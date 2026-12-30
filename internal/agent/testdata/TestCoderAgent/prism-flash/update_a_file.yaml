@@ -16,14 +16,14 @@ interactions:
       you return will be used as the title.\n- Never return anything that is more
       than one sentence (one line) long.\n</rules>\n\n /no_think","role":"system"},{"content":"Generate
       a concise title for the following content:\n\nupdate the main.go file by changing
-      the print to say hello from crush\n <think>\n\n</think>","role":"user"}],"model":"prism-flash","max_tokens":40,"stream_options":{"include_usage":true},"stream":true}'
+      the print to say hello from kremo\n <think>\n\n</think>","role":"user"}],"model":"prism-flash","max_tokens":40,"stream_options":{"include_usage":true},"stream":true}'
     headers:
       Accept:
       - application/json
       Content-Type:
       - application/json
       User-Agent:
-      - Charm-Crush/devel (https://charm.land/crush)
+      - Charm-Kremo/devel (https://charm.land/kremo)
     url: https://hyper.charm.land/v1/chat/completions
     method: POST
   response:
@@ -37,7 +37,7 @@ interactions:
 
       data: {"id":"chatcmpl-67d3e18edba17a4a7e3a0229","object":"chat.completion.chunk","created":1797541002,"model":"prism-flash","choices":[{"index":0,"delta":{"content":"Update main.go print"},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-67d3e18edba17a4a7e3a0229","object":"chat.completion.chunk","created":1797541002,"model":"prism-flash","choices":[{"index":0,"delta":{"content":" to say hello from crush"},"finish_reason":null}]}
+      data: {"id":"chatcmpl-67d3e18edba17a4a7e3a0229","object":"chat.completion.chunk","created":1797541002,"model":"prism-flash","choices":[{"index":0,"delta":{"content":" to say hello from kremo"},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-67d3e18edba17a4a7e3a0229","object":"chat.completion.chunk","created":1797541002,"model":"prism-flash","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
 
@@ -58,7 +58,7 @@ interactions:
     proto_minor: 1
     content_length: 17493
     host: ""
-    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Crush, a powerful
+    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Kremo, a powerful
       AI Assistant that runs in the CLI.\\n\\n\\u003ccritical_rules\\u003e\\nThese
       rules override everything else. Follow them strictly:\\n\\n1. **READ THE RELEVANT
       CONTEXT BEFORE EDITING**: Never edit a file you haven't already read the relevant
@@ -125,23 +125,23 @@ interactions:
       Avoid interactive commands - use non-interactive versions (e.g., `npm init -y`
       not `npm init`)\\n- Combine related commands to save time (e.g., `git status
       \\u0026\\u0026 git diff HEAD \\u0026\\u0026 git log -n 3`)\\n\\u003c/bash_commands\\u003e\\n\\u003c/tool_usage\\u003e\\n\\n\\u003cenv\\u003e\\nWorking
-      directory: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
+      directory: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
       a git repo: no\\nPlatform: linux\\nToday's date: 1/1/2025\\n\\n\\u003c/env\\u003e\\n\\n\\n\\n\\u003cavailable_skills\\u003e\\n
-      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ecrush-hooks\\u003c/name\\u003e\\n
+      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ekremo-hooks\\u003c/name\\u003e\\n
       \   \\u003cdescription\\u003eUse when the user wants to add, write, debug, or
-      configure a Crush hook — gating or blocking tool calls, approving or rewriting
+      configure a Kremo hook — gating or blocking tool calls, approving or rewriting
       tool input before execution, injecting context into tool results, or troubleshooting
-      hook behavior in crush.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ecrush://skills/crush-hooks/SKILL.md\\u003c/location\\u003e\\n
+      hook behavior in kremo.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ekremo://skills/kremo-hooks/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n
       \ \\u003cskill\\u003e\\n    \\u003cname\\u003ejq\\u003c/name\\u003e\\n    \\u003cdescription\\u003eUse
       when the user needs to query, filter, reshape, extract, create, or construct
       JSON data — including API responses, config files, log output, or any structured
       data — or when helping the user write or debug JSON transformations.\\u003c/description\\u003e\\n
-      \   \\u003clocation\\u003ecrush://skills/jq/SKILL.md\\u003c/location\\u003e\\n
+      \   \\u003clocation\\u003ekremo://skills/jq/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n\\u003c/available_skills\\u003e\\n\\u003cskills_usage\\u003e\\nA
       skill's `\\u003cdescription\\u003e` only says when it applies; the procedure
       lives in its SKILL.md. When one matches the task, call the view tool with its
-      `\\u003clocation\\u003e` exactly as shown (`crush://` locations are internal;
+      `\\u003clocation\\u003e` exactly as shown (`kremo://` locations are internal;
       pass them verbatim) before doing the task, then follow it. Files it mentions
       sit next to SKILL.md.\\n\\u003c/skills_usage\\u003e\\n\\n\\n\\n\\n\",\"role\":\"system\"},{\"content\":\"\\u003csystem_reminder\\u003eThis
       is a reminder that your todo list is currently empty. DO NOT mention this to
@@ -149,7 +149,7 @@ interactions:
       tasks that would benefit from a todo list please use the \\\"todos\\\" tool
       to create one.\\nIf not, please feel free to ignore. Again do not mention this
       message to the user.\\u003c/system_reminder\\u003e\",\"role\":\"user\"},{\"content\":\"update
-      the main.go file by changing the print to say hello from crush\",\"role\":\"user\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
+      the main.go file by changing the print to say hello from kremo\",\"role\":\"user\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
       shell commands. Commands that run past the timeout move to the background and
       return a shell ID.\\n\\n\\u003cusage\\u003e\\n- Runs in mvdan/sh, a Bash-compatible
       interpreter, on every platform including Windows. Use forward slashes in paths.\\n-
@@ -186,7 +186,7 @@ interactions:
       a capability, \\\"update\\\" an enhancement, \\\"fix\\\" a bug). Add a body
       only when the reasoning needs it.\\n4. Commit with attribution using a HEREDOC:\\n
       \  git commit -m \\\"$(cat \\u003c\\u003c'EOF'\\nCommit message here.\\n\\n\\n\U0001F498
-      Generated with Crush\\n\\nCo-Authored-By: Crush \\u003ccrush@charm.land\\u003e\\nEOF\\n)\\\"\\n5.
+      Generated with Kremo\\n\\nCo-Authored-By: Kremo \\u003cnoreply@altumptic.com\\u003e\\nEOF\\n)\\\"\\n5.
       If a pre-commit hook fails, fix and retry once. If the hook changed files, amend.\\n\\u003c/git_commits\\u003e\\n\\n\\u003cpull_requests\\u003e\\nOnly
       open or update a PR when the user asks.\\n1. Check `git status`, whether the
       branch tracks its remote, and `git log` plus `git diff main...HEAD` for every
@@ -194,7 +194,7 @@ interactions:
       a title and a 1-2 bullet body about why, covering all the changes, readable
       without the diff. Create it with a HEREDOC:\\n   gh pr create --title \\\"title\\\"
       --body \\\"$(cat \\u003c\\u003c'EOF'\\n\\u003csummary\\u003e\\n\\n\U0001F498
-      Generated with Crush\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
+      Generated with Kremo\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
       before it moves to the background (default 60)\",\"type\":\"integer\"},\"command\":{\"type\":\"string\"},\"description\":{\"description\":\"What
       it does, under ~30 characters\",\"type\":\"string\"},\"run_in_background\":{\"description\":\"Start
       it as a background job\",\"type\":\"boolean\"},\"working_dir\":{\"description\":\"Defaults
@@ -250,7 +250,7 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - Charm-Crush/devel (https://charm.land/crush)
+      - Charm-Kremo/devel (https://charm.land/kremo)
     url: https://hyper.charm.land/v1/chat/completions
     method: POST
   response:
@@ -280,7 +280,7 @@ interactions:
 
       data: {"id":"chatcmpl-415bbb063788c69a20fe65c3","object":"chat.completion.chunk","created":1797541003,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"file_path\": "}}]},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-415bbb063788c69a20fe65c3","object":"chat.completion.chunk","created":1797541003,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"/tmp/crush-test"}}]},"finish_reason":null}]}
+      data: {"id":"chatcmpl-415bbb063788c69a20fe65c3","object":"chat.completion.chunk","created":1797541003,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"/tmp/kremo-test"}}]},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-415bbb063788c69a20fe65c3","object":"chat.completion.chunk","created":1797541003,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"/TestCoderAgent/pr"}}]},"finish_reason":null}]}
 
@@ -311,7 +311,7 @@ interactions:
     proto_minor: 1
     content_length: 18074
     host: ""
-    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Crush, a powerful
+    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Kremo, a powerful
       AI Assistant that runs in the CLI.\\n\\n\\u003ccritical_rules\\u003e\\nThese
       rules override everything else. Follow them strictly:\\n\\n1. **READ THE RELEVANT
       CONTEXT BEFORE EDITING**: Never edit a file you haven't already read the relevant
@@ -378,23 +378,23 @@ interactions:
       Avoid interactive commands - use non-interactive versions (e.g., `npm init -y`
       not `npm init`)\\n- Combine related commands to save time (e.g., `git status
       \\u0026\\u0026 git diff HEAD \\u0026\\u0026 git log -n 3`)\\n\\u003c/bash_commands\\u003e\\n\\u003c/tool_usage\\u003e\\n\\n\\u003cenv\\u003e\\nWorking
-      directory: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
+      directory: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
       a git repo: no\\nPlatform: linux\\nToday's date: 1/1/2025\\n\\n\\u003c/env\\u003e\\n\\n\\n\\n\\u003cavailable_skills\\u003e\\n
-      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ecrush-hooks\\u003c/name\\u003e\\n
+      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ekremo-hooks\\u003c/name\\u003e\\n
       \   \\u003cdescription\\u003eUse when the user wants to add, write, debug, or
-      configure a Crush hook — gating or blocking tool calls, approving or rewriting
+      configure a Kremo hook — gating or blocking tool calls, approving or rewriting
       tool input before execution, injecting context into tool results, or troubleshooting
-      hook behavior in crush.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ecrush://skills/crush-hooks/SKILL.md\\u003c/location\\u003e\\n
+      hook behavior in kremo.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ekremo://skills/kremo-hooks/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n
       \ \\u003cskill\\u003e\\n    \\u003cname\\u003ejq\\u003c/name\\u003e\\n    \\u003cdescription\\u003eUse
       when the user needs to query, filter, reshape, extract, create, or construct
       JSON data — including API responses, config files, log output, or any structured
       data — or when helping the user write or debug JSON transformations.\\u003c/description\\u003e\\n
-      \   \\u003clocation\\u003ecrush://skills/jq/SKILL.md\\u003c/location\\u003e\\n
+      \   \\u003clocation\\u003ekremo://skills/jq/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n\\u003c/available_skills\\u003e\\n\\u003cskills_usage\\u003e\\nA
       skill's `\\u003cdescription\\u003e` only says when it applies; the procedure
       lives in its SKILL.md. When one matches the task, call the view tool with its
-      `\\u003clocation\\u003e` exactly as shown (`crush://` locations are internal;
+      `\\u003clocation\\u003e` exactly as shown (`kremo://` locations are internal;
       pass them verbatim) before doing the task, then follow it. Files it mentions
       sit next to SKILL.md.\\n\\u003c/skills_usage\\u003e\\n\\n\\n\\n\\n\",\"role\":\"system\"},{\"content\":\"\\u003csystem_reminder\\u003eThis
       is a reminder that your todo list is currently empty. DO NOT mention this to
@@ -402,9 +402,9 @@ interactions:
       tasks that would benefit from a todo list please use the \\\"todos\\\" tool
       to create one.\\nIf not, please feel free to ignore. Again do not mention this
       message to the user.\\u003c/system_reminder\\u003e\",\"role\":\"user\"},{\"content\":\"update
-      the main.go file by changing the print to say hello from crush\",\"role\":\"user\"},{\"reasoning_content\":\"I
+      the main.go file by changing the print to say hello from kremo\",\"role\":\"user\"},{\"reasoning_content\":\"I
       should start by examining the main.go file to understand the project structure.\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"file_path\\\":
-      \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
+      \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
       \    1|package main\\n     2|\\n     3|import \\\"fmt\\\"\\n     4|\\n     5|func
       main() {\\n     6|\\tfmt.Println(\\\"Hello, World!\\\")\\n     7|}\\n     8|\\n\\u003c/file\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_83d6272adf7549d9bc072e7d\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
       shell commands. Commands that run past the timeout move to the background and
@@ -443,7 +443,7 @@ interactions:
       a capability, \\\"update\\\" an enhancement, \\\"fix\\\" a bug). Add a body
       only when the reasoning needs it.\\n4. Commit with attribution using a HEREDOC:\\n
       \  git commit -m \\\"$(cat \\u003c\\u003c'EOF'\\nCommit message here.\\n\\n\\n\U0001F498
-      Generated with Crush\\n\\nCo-Authored-By: Crush \\u003ccrush@charm.land\\u003e\\nEOF\\n)\\\"\\n5.
+      Generated with Kremo\\n\\nCo-Authored-By: Kremo \\u003cnoreply@altumptic.com\\u003e\\nEOF\\n)\\\"\\n5.
       If a pre-commit hook fails, fix and retry once. If the hook changed files, amend.\\n\\u003c/git_commits\\u003e\\n\\n\\u003cpull_requests\\u003e\\nOnly
       open or update a PR when the user asks.\\n1. Check `git status`, whether the
       branch tracks its remote, and `git log` plus `git diff main...HEAD` for every
@@ -451,7 +451,7 @@ interactions:
       a title and a 1-2 bullet body about why, covering all the changes, readable
       without the diff. Create it with a HEREDOC:\\n   gh pr create --title \\\"title\\\"
       --body \\\"$(cat \\u003c\\u003c'EOF'\\n\\u003csummary\\u003e\\n\\n\U0001F498
-      Generated with Crush\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
+      Generated with Kremo\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
       before it moves to the background (default 60)\",\"type\":\"integer\"},\"command\":{\"type\":\"string\"},\"description\":{\"description\":\"What
       it does, under ~30 characters\",\"type\":\"string\"},\"run_in_background\":{\"description\":\"Start
       it as a background job\",\"type\":\"boolean\"},\"working_dir\":{\"description\":\"Defaults
@@ -507,7 +507,7 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - Charm-Crush/devel (https://charm.land/crush)
+      - Charm-Kremo/devel (https://charm.land/kremo)
     url: https://hyper.charm.land/v1/chat/completions
     method: POST
   response:
@@ -527,7 +527,7 @@ interactions:
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" hello from"},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" crush\" —"},"finish_reason":null}]}
+      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" kremo\" —"},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" so"},"finish_reason":null}]}
 
@@ -539,7 +539,7 @@ interactions:
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":"hello"},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" from crush\"."},"finish_reason":null}]}
+      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" from kremo\"."},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" The"},"finish_reason":null}]}
 
@@ -553,7 +553,7 @@ interactions:
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":"fmt.Println(\"hello"},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" from crush\")`."},"finish_reason":null}]}
+      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" from kremo\")`."},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"reasoning_content":" Let me use that"},"finish_reason":null}]}
 
@@ -585,7 +585,7 @@ interactions:
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":".Println(\\\"hello from"}}]},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":" crush\\\")"}}]},"finish_reason":null}]}
+      data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":" kremo\\\")"}}]},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-d555e0ce462f2d293f309028","object":"chat.completion.chunk","created":1797541009,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\""}}]},"finish_reason":null}]}
 
@@ -610,7 +610,7 @@ interactions:
     proto_minor: 1
     content_length: 18813
     host: ""
-    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Crush, a powerful
+    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Kremo, a powerful
       AI Assistant that runs in the CLI.\\n\\n\\u003ccritical_rules\\u003e\\nThese
       rules override everything else. Follow them strictly:\\n\\n1. **READ THE RELEVANT
       CONTEXT BEFORE EDITING**: Never edit a file you haven't already read the relevant
@@ -677,23 +677,23 @@ interactions:
       Avoid interactive commands - use non-interactive versions (e.g., `npm init -y`
       not `npm init`)\\n- Combine related commands to save time (e.g., `git status
       \\u0026\\u0026 git diff HEAD \\u0026\\u0026 git log -n 3`)\\n\\u003c/bash_commands\\u003e\\n\\u003c/tool_usage\\u003e\\n\\n\\u003cenv\\u003e\\nWorking
-      directory: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
+      directory: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
       a git repo: no\\nPlatform: linux\\nToday's date: 1/1/2025\\n\\n\\u003c/env\\u003e\\n\\n\\n\\n\\u003cavailable_skills\\u003e\\n
-      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ecrush-hooks\\u003c/name\\u003e\\n
+      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ekremo-hooks\\u003c/name\\u003e\\n
       \   \\u003cdescription\\u003eUse when the user wants to add, write, debug, or
-      configure a Crush hook — gating or blocking tool calls, approving or rewriting
+      configure a Kremo hook — gating or blocking tool calls, approving or rewriting
       tool input before execution, injecting context into tool results, or troubleshooting
-      hook behavior in crush.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ecrush://skills/crush-hooks/SKILL.md\\u003c/location\\u003e\\n
+      hook behavior in kremo.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ekremo://skills/kremo-hooks/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n
       \ \\u003cskill\\u003e\\n    \\u003cname\\u003ejq\\u003c/name\\u003e\\n    \\u003cdescription\\u003eUse
       when the user needs to query, filter, reshape, extract, create, or construct
       JSON data — including API responses, config files, log output, or any structured
       data — or when helping the user write or debug JSON transformations.\\u003c/description\\u003e\\n
-      \   \\u003clocation\\u003ecrush://skills/jq/SKILL.md\\u003c/location\\u003e\\n
+      \   \\u003clocation\\u003ekremo://skills/jq/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n\\u003c/available_skills\\u003e\\n\\u003cskills_usage\\u003e\\nA
       skill's `\\u003cdescription\\u003e` only says when it applies; the procedure
       lives in its SKILL.md. When one matches the task, call the view tool with its
-      `\\u003clocation\\u003e` exactly as shown (`crush://` locations are internal;
+      `\\u003clocation\\u003e` exactly as shown (`kremo://` locations are internal;
       pass them verbatim) before doing the task, then follow it. Files it mentions
       sit next to SKILL.md.\\n\\u003c/skills_usage\\u003e\\n\\n\\n\\n\\n\",\"role\":\"system\"},{\"content\":\"\\u003csystem_reminder\\u003eThis
       is a reminder that your todo list is currently empty. DO NOT mention this to
@@ -701,18 +701,18 @@ interactions:
       tasks that would benefit from a todo list please use the \\\"todos\\\" tool
       to create one.\\nIf not, please feel free to ignore. Again do not mention this
       message to the user.\\u003c/system_reminder\\u003e\",\"role\":\"user\"},{\"content\":\"update
-      the main.go file by changing the print to say hello from crush\",\"role\":\"user\"},{\"reasoning_content\":\"I
+      the main.go file by changing the print to say hello from kremo\",\"role\":\"user\"},{\"reasoning_content\":\"I
       should start by examining the main.go file to understand the project structure.\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"file_path\\\":
-      \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
+      \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
       \    1|package main\\n     2|\\n     3|import \\\"fmt\\\"\\n     4|\\n     5|func
       main() {\\n     6|\\tfmt.Println(\\\"Hello, World!\\\")\\n     7|}\\n     8|\\n\\u003c/file\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_83d6272adf7549d9bc072e7d\"},{\"reasoning_content\":\"The
-      user said \\\"say hello from crush\\\" — so change print to \\\"hello from crush\\\".
-      The exact phrasing: probably `fmt.Println(\\\"hello from crush\\\")`. Let me
+      user said \\\"say hello from kremo\\\" — so change print to \\\"hello from kremo\\\".
+      The exact phrasing: probably `fmt.Println(\\\"hello from kremo\\\")`. Let me
       use that.\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"file_path\\\":
-      \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\", \\\"old_string\\\":
+      \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\", \\\"old_string\\\":
       \\\"\\\\tfmt.Println(\\\\\\\"Hello, World!\\\\\\\")\\\", \\\"new_string\\\":
-      \\\"\\\\tfmt.Println(\\\\\\\"hello from crush\\\\\\\")\\\"}\",\"name\":\"edit\"},\"id\":\"call_a91cd3d194f94440905e7a8a\",\"type\":\"function\"}]},{\"content\":\"\\u003cresult\\u003e\\nContent
-      replaced in file: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\n\\u003c/result\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_a91cd3d194f94440905e7a8a\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
+      \\\"\\\\tfmt.Println(\\\\\\\"hello from kremo\\\\\\\")\\\"}\",\"name\":\"edit\"},\"id\":\"call_a91cd3d194f94440905e7a8a\",\"type\":\"function\"}]},{\"content\":\"\\u003cresult\\u003e\\nContent
+      replaced in file: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\n\\u003c/result\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_a91cd3d194f94440905e7a8a\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
       shell commands. Commands that run past the timeout move to the background and
       return a shell ID.\\n\\n\\u003cusage\\u003e\\n- Runs in mvdan/sh, a Bash-compatible
       interpreter, on every platform including Windows. Use forward slashes in paths.\\n-
@@ -749,7 +749,7 @@ interactions:
       a capability, \\\"update\\\" an enhancement, \\\"fix\\\" a bug). Add a body
       only when the reasoning needs it.\\n4. Commit with attribution using a HEREDOC:\\n
       \  git commit -m \\\"$(cat \\u003c\\u003c'EOF'\\nCommit message here.\\n\\n\\n\U0001F498
-      Generated with Crush\\n\\nCo-Authored-By: Crush \\u003ccrush@charm.land\\u003e\\nEOF\\n)\\\"\\n5.
+      Generated with Kremo\\n\\nCo-Authored-By: Kremo \\u003cnoreply@altumptic.com\\u003e\\nEOF\\n)\\\"\\n5.
       If a pre-commit hook fails, fix and retry once. If the hook changed files, amend.\\n\\u003c/git_commits\\u003e\\n\\n\\u003cpull_requests\\u003e\\nOnly
       open or update a PR when the user asks.\\n1. Check `git status`, whether the
       branch tracks its remote, and `git log` plus `git diff main...HEAD` for every
@@ -757,7 +757,7 @@ interactions:
       a title and a 1-2 bullet body about why, covering all the changes, readable
       without the diff. Create it with a HEREDOC:\\n   gh pr create --title \\\"title\\\"
       --body \\\"$(cat \\u003c\\u003c'EOF'\\n\\u003csummary\\u003e\\n\\n\U0001F498
-      Generated with Crush\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
+      Generated with Kremo\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
       before it moves to the background (default 60)\",\"type\":\"integer\"},\"command\":{\"type\":\"string\"},\"description\":{\"description\":\"What
       it does, under ~30 characters\",\"type\":\"string\"},\"run_in_background\":{\"description\":\"Start
       it as a background job\",\"type\":\"boolean\"},\"working_dir\":{\"description\":\"Defaults
@@ -813,7 +813,7 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - Charm-Crush/devel (https://charm.land/crush)
+      - Charm-Kremo/devel (https://charm.land/kremo)
     url: https://hyper.charm.land/v1/chat/completions
     method: POST
   response:
@@ -835,7 +835,7 @@ interactions:
 
       data: {"id":"chatcmpl-f0e1fae4d002e32d9de73e47","object":"chat.completion.chunk","created":1797541012,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":" main.go to verify output"}}]},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-f0e1fae4d002e32d9de73e47","object":"chat.completion.chunk","created":1797541012,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\", \"working_dir\": \"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\"}"}}]},"finish_reason":null}]}
+      data: {"id":"chatcmpl-f0e1fae4d002e32d9de73e47","object":"chat.completion.chunk","created":1797541012,"model":"prism-flash","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\", \"working_dir\": \"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\"}"}}]},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-f0e1fae4d002e32d9de73e47","object":"chat.completion.chunk","created":1797541012,"model":"prism-flash","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
 
@@ -856,7 +856,7 @@ interactions:
     proto_minor: 1
     content_length: 19298
     host: ""
-    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Crush, a powerful
+    body: "{\"max_tokens\":10000,\"messages\":[{\"content\":\"You are Kremo, a powerful
       AI Assistant that runs in the CLI.\\n\\n\\u003ccritical_rules\\u003e\\nThese
       rules override everything else. Follow them strictly:\\n\\n1. **READ THE RELEVANT
       CONTEXT BEFORE EDITING**: Never edit a file you haven't already read the relevant
@@ -923,23 +923,23 @@ interactions:
       Avoid interactive commands - use non-interactive versions (e.g., `npm init -y`
       not `npm init`)\\n- Combine related commands to save time (e.g., `git status
       \\u0026\\u0026 git diff HEAD \\u0026\\u0026 git log -n 3`)\\n\\u003c/bash_commands\\u003e\\n\\u003c/tool_usage\\u003e\\n\\n\\u003cenv\\u003e\\nWorking
-      directory: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
+      directory: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\nIs directory
       a git repo: no\\nPlatform: linux\\nToday's date: 1/1/2025\\n\\n\\u003c/env\\u003e\\n\\n\\n\\n\\u003cavailable_skills\\u003e\\n
-      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ecrush-hooks\\u003c/name\\u003e\\n
+      \ \\u003cskill\\u003e\\n    \\u003cname\\u003ekremo-hooks\\u003c/name\\u003e\\n
       \   \\u003cdescription\\u003eUse when the user wants to add, write, debug, or
-      configure a Crush hook — gating or blocking tool calls, approving or rewriting
+      configure a Kremo hook — gating or blocking tool calls, approving or rewriting
       tool input before execution, injecting context into tool results, or troubleshooting
-      hook behavior in crush.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ecrush://skills/crush-hooks/SKILL.md\\u003c/location\\u003e\\n
+      hook behavior in kremo.json.\\u003c/description\\u003e\\n    \\u003clocation\\u003ekremo://skills/kremo-hooks/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n
       \ \\u003cskill\\u003e\\n    \\u003cname\\u003ejq\\u003c/name\\u003e\\n    \\u003cdescription\\u003eUse
       when the user needs to query, filter, reshape, extract, create, or construct
       JSON data — including API responses, config files, log output, or any structured
       data — or when helping the user write or debug JSON transformations.\\u003c/description\\u003e\\n
-      \   \\u003clocation\\u003ecrush://skills/jq/SKILL.md\\u003c/location\\u003e\\n
+      \   \\u003clocation\\u003ekremo://skills/jq/SKILL.md\\u003c/location\\u003e\\n
       \   \\u003ctype\\u003ebuiltin\\u003c/type\\u003e\\n  \\u003c/skill\\u003e\\n\\u003c/available_skills\\u003e\\n\\u003cskills_usage\\u003e\\nA
       skill's `\\u003cdescription\\u003e` only says when it applies; the procedure
       lives in its SKILL.md. When one matches the task, call the view tool with its
-      `\\u003clocation\\u003e` exactly as shown (`crush://` locations are internal;
+      `\\u003clocation\\u003e` exactly as shown (`kremo://` locations are internal;
       pass them verbatim) before doing the task, then follow it. Files it mentions
       sit next to SKILL.md.\\n\\u003c/skills_usage\\u003e\\n\\n\\n\\n\\n\",\"role\":\"system\"},{\"content\":\"\\u003csystem_reminder\\u003eThis
       is a reminder that your todo list is currently empty. DO NOT mention this to
@@ -947,21 +947,21 @@ interactions:
       tasks that would benefit from a todo list please use the \\\"todos\\\" tool
       to create one.\\nIf not, please feel free to ignore. Again do not mention this
       message to the user.\\u003c/system_reminder\\u003e\",\"role\":\"user\"},{\"content\":\"update
-      the main.go file by changing the print to say hello from crush\",\"role\":\"user\"},{\"reasoning_content\":\"I
+      the main.go file by changing the print to say hello from kremo\",\"role\":\"user\"},{\"reasoning_content\":\"I
       should start by examining the main.go file to understand the project structure.\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"file_path\\\":
-      \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
+      \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\"}\",\"name\":\"view\"},\"id\":\"call_83d6272adf7549d9bc072e7d\",\"type\":\"function\"}]},{\"content\":\"\\u003cfile\\u003e\\n
       \    1|package main\\n     2|\\n     3|import \\\"fmt\\\"\\n     4|\\n     5|func
       main() {\\n     6|\\tfmt.Println(\\\"Hello, World!\\\")\\n     7|}\\n     8|\\n\\u003c/file\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_83d6272adf7549d9bc072e7d\"},{\"reasoning_content\":\"The
-      user said \\\"say hello from crush\\\" — so change print to \\\"hello from crush\\\".
-      The exact phrasing: probably `fmt.Println(\\\"hello from crush\\\")`. Let me
+      user said \\\"say hello from kremo\\\" — so change print to \\\"hello from kremo\\\".
+      The exact phrasing: probably `fmt.Println(\\\"hello from kremo\\\")`. Let me
       use that.\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"file_path\\\":
-      \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\", \\\"old_string\\\":
+      \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\\", \\\"old_string\\\":
       \\\"\\\\tfmt.Println(\\\\\\\"Hello, World!\\\\\\\")\\\", \\\"new_string\\\":
-      \\\"\\\\tfmt.Println(\\\\\\\"hello from crush\\\\\\\")\\\"}\",\"name\":\"edit\"},\"id\":\"call_a91cd3d194f94440905e7a8a\",\"type\":\"function\"}]},{\"content\":\"\\u003cresult\\u003e\\nContent
-      replaced in file: /tmp/crush-test/TestCoderAgent/prism-flash/update_a_file/main.go\\n\\u003c/result\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_a91cd3d194f94440905e7a8a\"},{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"command\\\":
+      \\\"\\\\tfmt.Println(\\\\\\\"hello from kremo\\\\\\\")\\\"}\",\"name\":\"edit\"},\"id\":\"call_a91cd3d194f94440905e7a8a\",\"type\":\"function\"}]},{\"content\":\"\\u003cresult\\u003e\\nContent
+      replaced in file: /tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file/main.go\\n\\u003c/result\\u003e\\n\",\"role\":\"tool\",\"tool_call_id\":\"call_a91cd3d194f94440905e7a8a\"},{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"command\\\":
       \\\"go run main.go\\\", \\\"description\\\": \\\"Run main.go to verify output\\\",
-      \\\"working_dir\\\": \\\"/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\\"}\",\"name\":\"bash\"},\"id\":\"chatcmpl-tool-9dd2490a37645fab\",\"type\":\"function\"}]},{\"content\":\"hello
-      from crush\\n\\n\\n\\u003ccwd\\u003e/tmp/crush-test/TestCoderAgent/prism-flash/update_a_file\\u003c/cwd\\u003e\",\"role\":\"tool\",\"tool_call_id\":\"chatcmpl-tool-9dd2490a37645fab\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
+      \\\"working_dir\\\": \\\"/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\\"}\",\"name\":\"bash\"},\"id\":\"chatcmpl-tool-9dd2490a37645fab\",\"type\":\"function\"}]},{\"content\":\"hello
+      from kremo\\n\\n\\n\\u003ccwd\\u003e/tmp/kremo-test/TestCoderAgent/prism-flash/update_a_file\\u003c/cwd\\u003e\",\"role\":\"tool\",\"tool_call_id\":\"chatcmpl-tool-9dd2490a37645fab\"}],\"model\":\"prism-flash\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Execute
       shell commands. Commands that run past the timeout move to the background and
       return a shell ID.\\n\\n\\u003cusage\\u003e\\n- Runs in mvdan/sh, a Bash-compatible
       interpreter, on every platform including Windows. Use forward slashes in paths.\\n-
@@ -998,7 +998,7 @@ interactions:
       a capability, \\\"update\\\" an enhancement, \\\"fix\\\" a bug). Add a body
       only when the reasoning needs it.\\n4. Commit with attribution using a HEREDOC:\\n
       \  git commit -m \\\"$(cat \\u003c\\u003c'EOF'\\nCommit message here.\\n\\n\\n\U0001F498
-      Generated with Crush\\n\\nCo-Authored-By: Crush \\u003ccrush@charm.land\\u003e\\nEOF\\n)\\\"\\n5.
+      Generated with Kremo\\n\\nCo-Authored-By: Kremo \\u003cnoreply@altumptic.com\\u003e\\nEOF\\n)\\\"\\n5.
       If a pre-commit hook fails, fix and retry once. If the hook changed files, amend.\\n\\u003c/git_commits\\u003e\\n\\n\\u003cpull_requests\\u003e\\nOnly
       open or update a PR when the user asks.\\n1. Check `git status`, whether the
       branch tracks its remote, and `git log` plus `git diff main...HEAD` for every
@@ -1006,7 +1006,7 @@ interactions:
       a title and a 1-2 bullet body about why, covering all the changes, readable
       without the diff. Create it with a HEREDOC:\\n   gh pr create --title \\\"title\\\"
       --body \\\"$(cat \\u003c\\u003c'EOF'\\n\\u003csummary\\u003e\\n\\n\U0001F498
-      Generated with Crush\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
+      Generated with Kremo\\nEOF\\n)\\\"\\n\\u003c/pull_requests\\u003e\\n\",\"name\":\"bash\",\"parameters\":{\"properties\":{\"auto_background_after\":{\"description\":\"Seconds
       before it moves to the background (default 60)\",\"type\":\"integer\"},\"command\":{\"type\":\"string\"},\"description\":{\"description\":\"What
       it does, under ~30 characters\",\"type\":\"string\"},\"run_in_background\":{\"description\":\"Start
       it as a background job\",\"type\":\"boolean\"},\"working_dir\":{\"description\":\"Defaults
@@ -1062,7 +1062,7 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - Charm-Crush/devel (https://charm.land/crush)
+      - Charm-Kremo/devel (https://charm.land/kremo)
     url: https://hyper.charm.land/v1/chat/completions
     method: POST
   response:
@@ -1080,7 +1080,7 @@ interactions:
 
       data: {"id":"chatcmpl-b533903237afca4d0a1f8a99","object":"chat.completion.chunk","created":1797541015,"model":"prism-flash","choices":[{"index":0,"delta":{"content":" print `"},"finish_reason":null}]}
 
-      data: {"id":"chatcmpl-b533903237afca4d0a1f8a99","object":"chat.completion.chunk","created":1797541015,"model":"prism-flash","choices":[{"index":0,"delta":{"content":"hello from crush`;"},"finish_reason":null}]}
+      data: {"id":"chatcmpl-b533903237afca4d0a1f8a99","object":"chat.completion.chunk","created":1797541015,"model":"prism-flash","choices":[{"index":0,"delta":{"content":"hello from kremo`;"},"finish_reason":null}]}
 
       data: {"id":"chatcmpl-b533903237afca4d0a1f8a99","object":"chat.completion.chunk","created":1797541015,"model":"prism-flash","choices":[{"index":0,"delta":{"content":" verified with"},"finish_reason":null}]}
 
