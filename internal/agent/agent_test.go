@@ -54,6 +54,11 @@ func setupAgent(t *testing.T, pair modelPair) (SessionAgent, fakeEnv) {
 }
 
 func TestCoderAgent(t *testing.T) {
+	// The recordings hold the upstream prompt and tool list, which Kremo
+	// changed. Recording them again needs a hosted Hyper key.
+	if os.Getenv("KREMO_RUN_CASSETTE_TESTS") == "" {
+		t.Skip("recorded model traffic predates the Kremo prompt and tools")
+	}
 	if runtime.GOOS == "windows" {
 		t.Skip("skipping on windows for now")
 	}

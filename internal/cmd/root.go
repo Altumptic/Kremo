@@ -103,6 +103,10 @@ func init() {
 		statsCmd,
 		sessionCmd,
 	)
+	// Kremo signs in to nothing, but credentials carried over from an
+	// earlier install still need a way out.
+	logoutCmd.Hidden = true
+	rootCmd.AddCommand(logoutCmd)
 }
 
 var rootCmd = &cobra.Command{
