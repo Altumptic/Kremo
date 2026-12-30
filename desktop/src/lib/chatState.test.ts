@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { chatReducer, initialChatState, isBusy, type ChatAction, type ChatState } from "./chatState";
+import type { Message } from "./types";
+
+const run = (...actions: ChatAction[]): ChatState => actions.reduce(chatReducer, initialChatState);
+
+const msg = (id: string, text: string): Message => ({
+  id,
+  session_id: "s",
+  role: "assistant",
+  parts: [{ type: "text", data: { text } }],
+});
+
+const event = (m: Message, change: "created" | "updated" | "deleted" = "updated"): ChatAction => ({
+  type: "event",
+  event: { kind: "message", change, message: m },
+});
+
+describe("messages", () => {
+  it("keeps what arrived while the history was loading", () => {
+    const state = run(
+      { type: "load_start", sessionId: "s" },
+      event(msg("2", "new")),
+      { type: "load_done", sessionId: "s", messages: [msg("1", "a"), msg("2", "old")] },
+    );
+    expect(state.messages.s.map((m) => m.parts?.[0].data?.text)).toEqual(["a", "new"]);
+  });
+
+  it("applies deletions and ignores sessions that are not open", () => {
+    const state = run(
+      { type: "load_start", sessionId: "s" },
+      { type: "load_done", sessionId: "s", messages: [msg("1", "a")] },
+      event(msg("1", "a"), "deleted"),
+      event({ ...msg("9", "x"), session_id: "other" }),
+    );
+    expect(state.messages.s).toEqual([]);
+    expect(state.messages.other).toBeUndefined();
+  });
+});
+
+describe("busy sessions", () => {
+  const complete = (runId: string): ChatAction => ({
+    type: "event",
+    event: { kind: "run_complete", sessionId: "s", runId, error: "", cancelled: false },
+  });
+
+  it("stays busy until its own run ends", () => {
+    const started = run({ type: "run_started", sessionId: "s", runId: "r1" });
+    expect(isBusy(chatReducer(started, complete("other")), "s")).toBe(true);
+    expect(isBusy(chatReducer(started, complete("r1")), "s")).toBe(false);
+  });
+
+  it("is cleared by a failed send or an idle check", () => {
+    const started = run({ type: "run_started", sessionId: "s", runId: "r1" });
+    expect(isBusy(chatReducer(started, { type: "run_failed", sessionId: "s", runId: "r1" }), "s")).toBe(false);
+    expect(isBusy(chatReducer(started, { type: "busy_checked", sessionId: "s", busy: false }), "s")).toBe(false);
+  });
+});
+
+describe("prompts", () => {
+  it("queues prompts and removes them when resolved", () => {
+    const request = (id: string) => ({
+      type: "event" as const,
+      event: {
+        kind: "permission" as const,
+        request: {
+          id,
+          session_id: "s",
+          tool_call_id: `t-${id}`,
+          tool_name: "bash",
+          description: "",
+          action: "",
+          params: {},
+          path: "",
+        },
+      },
+    });
+    const state = run(request("a"), request("b"), request("a"), {
+      type: "event",
+      event: { kind: "permission_resolved", toolCallId: "t-a" },
+    });
+    expect(state.permissions.map((p) => p.id)).toEqual(["b"]);
+  });
+
+  it("forgets everything about a deleted session", () => {
+    const state = run(
+      { type: "sessions", sessions: [{ id: "s", title: "t" }] },
+      { type: "run_started", sessionId: "s", runId: "r" },
+      { type: "session_removed", sessionId: "s" },
+    );
+    expect(state.sessions).toEqual([]);
+    expect(isBusy(state, "s")).toBe(false);
+  });
+});

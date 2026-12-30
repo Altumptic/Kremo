@@ -1,0 +1,41 @@
+// The only module that talks to the Tauri shell.
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { DaemonInfo, ProxyResponse } from "./types";
+
+export const getDaemonInfo = () => invoke<DaemonInfo>("get_daemon_info");
+export const restartCore = () => invoke<void>("restart_core");
+export const startSseStream = (workspaceId: string) =>
+  invoke<void>("start_sse_stream", { workspaceId });
+export const toggleWidget = () => invoke<void>("toggle_widget");
+export const hideWidget = () => invoke<void>("hide_widget");
+export const showMainWindow = () => invoke<void>("show_main_window");
+
+export const rawRequest = <T>(method: string, path: string, body?: unknown) =>
+  invoke<ProxyResponse<T>>("kremo_request", { method, path, body: body ?? null });
+
+/**
+ * Subscribes to a shell event and returns a synchronous disposer that is safe
+ * to call before the underlying listener has finished registering.
+ */
+export function subscribe<T>(
+  name: string,
+  handler: (payload: T) => void,
+): { ready: Promise<void>; dispose: () => void } {
+  let unlisten: UnlistenFn | null = null;
+  let disposed = false;
+  const ready = listen<T>(name, (event) => {
+    if (!disposed) handler(event.payload);
+  }).then((fn) => {
+    if (disposed) fn();
+    else unlisten = fn;
+  });
+  return {
+    ready,
+    dispose: () => {
+      disposed = true;
+      unlisten?.();
+      unlisten = null;
+    },
+  };
+}

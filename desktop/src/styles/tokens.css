@@ -1,0 +1,29 @@
+/* Altumptic stitch identity, dark only: black #0D0E0F, white #F4F0EA and
+   red #C81E2B. Every other value is a step between black and white. */
+:root {
+  color-scheme: dark;
+
+  --black: #0d0e0f;
+  --white: #f4f0ea;
+  --red: #c81e2b;
+  --red-deep: #a01822;
+
+  --bg: var(--black);
+  --bg-sunken: #090a0b;
+  --bg-surface: #131416;
+  --bg-card: #191a1d;
+  --bg-hover: #232428;
+  --border: #2c2d31;
+  --fg: var(--white);
+  --fg-secondary: #bfb9b2;
+  --fg-muted: #8b877f;
+  --red-soft: rgba(200, 30, 43, 0.14);
+
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 6px;
+  --radius-sm: 4px;
+
+  --fast: 0.12s ease;
+  --enter: 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+}

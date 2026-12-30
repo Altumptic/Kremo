@@ -1,0 +1,106 @@
+// Pure helpers for rendering message parts.
+import type { Message, MessagePart } from "./types";
+
+export interface ToolResultData {
+  content: string;
+  isError: boolean;
+}
+
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+export const partsOf = (m: Message): MessagePart[] => (Array.isArray(m.parts) ? m.parts : []);
+
+export const partText = (p: MessagePart, key: string): string => str(p.data?.[key]);
+
+/** Concatenated visible text of a message. */
+export function messageText(m: Message): string {
+  return partsOf(m)
+    .filter((p) => p.type === "text" && p.data?.hidden !== true)
+    .map((p) => partText(p, "text"))
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Error text of a finished-with-error message, or "". */
+export function finishError(m: Message): string {
+  const finish = partsOf(m).find((p) => p.type === "finish");
+  if (!finish || str(finish.data?.reason) !== "error") return "";
+  const msg = str(finish.data?.message);
+  const details = str(finish.data?.details);
+  return [msg, details].filter(Boolean).join(": ") || "The model returned an error.";
+}
+
+export function indexToolResults(messages: Message[]): Map<string, ToolResultData> {
+  const out = new Map<string, ToolResultData>();
+  for (const m of messages) {
+    for (const p of partsOf(m)) {
+      if (p.type !== "tool_result") continue;
+      const id = str(p.data?.tool_call_id);
+      if (id) {
+        out.set(id, { content: str(p.data?.content), isError: p.data?.is_error === true });
+      }
+    }
+  }
+  return out;
+}
+
+export function toolCallIds(messages: Message[]): Set<string> {
+  const ids = new Set<string>();
+  for (const m of messages) {
+    for (const p of partsOf(m)) {
+      if (p.type === "tool_call") ids.add(str(p.data?.id));
+    }
+  }
+  return ids;
+}
+
+/** Messages that have something to show: tool results render inside their call. */
+export function visibleMessages(messages: Message[]): Message[] {
+  const called = toolCallIds(messages);
+  return messages.filter((m) => {
+    const parts = partsOf(m);
+    if (m.role !== "tool") return true;
+    return parts.some((p) => p.type === "tool_result" && !called.has(str(p.data?.tool_call_id)));
+  });
+}
+
+/** A one-line summary of a tool call's JSON input. */
+export function toolSummary(input: string): string {
+  if (!input) return "";
+  try {
+    const parsed: unknown = JSON.parse(input);
+    if (parsed && typeof parsed === "object") {
+      const o = parsed as Record<string, unknown>;
+      for (const key of ["command", "file_path", "path", "pattern", "url", "query", "prompt", "name"]) {
+        if (typeof o[key] === "string" && o[key]) return clip(o[key] as string);
+      }
+    }
+  } catch {
+    // Input is still streaming.
+  }
+  return clip(input);
+}
+
+function clip(s: string, max = 120): string {
+  const line = s.split("\n", 1)[0];
+  return line.length > max || s.includes("\n") ? `${line.slice(0, max)}…` : line;
+}
+
+export function prettyJson(input: string): string {
+  try {
+    return JSON.stringify(JSON.parse(input), null, 2);
+  } catch {
+    return input;
+  }
+}
+
+export function diffClass(line: string): "diff-add" | "diff-del" | "" {
+  if (line.startsWith("+")) return "diff-add";
+  if (line.startsWith("-")) return "diff-del";
+  return "";
+}
+
+export function headLines(text: string, max: number): { lines: string[]; hidden: number } {
+  const lines = text.split("\n");
+  return { lines: lines.slice(0, max), hidden: Math.max(0, lines.length - max) };
+}

@@ -1,0 +1,30 @@
+[package]
+name = "kremo-desktop"
+version = "0.1.0"
+description = "Kremo by Altumptic — Local Autonomous AI Agent Desktop & Quick Widget"
+authors = ["Altumptic"]
+edition = "2021"
+
+[lib]
+name = "kremo_desktop_lib"
+# Desktop only. A cdylib exceeds the export limit of the windows-gnu linker;
+# add "staticlib" and "cdylib" back for mobile targets.
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

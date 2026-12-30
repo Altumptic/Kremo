@@ -1,0 +1,150 @@
+// Typed endpoints of the Go core. Every call throws ApiError on failure.
+import { rawRequest } from "./bridge";
+import type {
+  AgentInfo,
+  KremoConfig,
+  McpTestResult,
+  Message,
+  ModelInfo,
+  PermissionRequest,
+  PingResult,
+  QuestionResponse,
+  SelectedModel,
+  Session,
+  SkillInfo,
+  McpState,
+  McpTransport,
+} from "./types";
+import { errorMessage } from "./errors";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let resp;
+  try {
+    resp = await rawRequest<T>(method, path, body);
+  } catch (e) {
+    throw new ApiError(errorMessage(e), 0);
+  }
+  if (!resp.ok) {
+    const data = resp.data as unknown;
+    const msg =
+      data && typeof data === "object" && "message" in data
+        ? String((data as { message: unknown }).message)
+        : typeof data === "string" && data
+          ? data
+          : `Request failed (HTTP ${resp.status})`;
+    throw new ApiError(msg, resp.status);
+  }
+  return resp.data;
+}
+
+const seg = encodeURIComponent;
+const ws = (wid: string) => `/v1/workspaces/${seg(wid)}`;
+/** config.ScopeGlobal; the server decodes scopes as integers. */
+const SCOPE_GLOBAL = 0;
+
+export const api = {
+  openWorkspace: (path: string, clientId: string) =>
+    call<{ id: string }>("POST", "/v1/workspaces", { path, client_id: clientId }),
+
+  getConfig: (w: string) => call<KremoConfig>("GET", `${ws(w)}/config`),
+
+  getAgent: (w: string) => call<AgentInfo>("GET", `${ws(w)}/agent`),
+  initAgent: (w: string) =>
+    call<void>("POST", `${ws(w)}/agent/init`, { interactive: false, ask_questions: true }),
+  updateAgent: (w: string) => call<void>("POST", `${ws(w)}/agent/update`),
+  setModel: (w: string, model: SelectedModel) =>
+    call<void>("POST", `${ws(w)}/config/model`, {
+      scope: SCOPE_GLOBAL,
+      model_type: "large",
+      model,
+    }),
+
+  listSessions: (w: string) => call<Session[] | null>("GET", `${ws(w)}/sessions`),
+  createSession: (w: string, title: string) =>
+    call<Session>("POST", `${ws(w)}/sessions`, { title }),
+  deleteSession: (w: string, sid: string) =>
+    call<void>("DELETE", `${ws(w)}/sessions/${seg(sid)}`),
+  listMessages: (w: string, sid: string) =>
+    call<Message[] | null>("GET", `${ws(w)}/sessions/${seg(sid)}/messages`),
+  sendPrompt: (w: string, sid: string, prompt: string, runId: string) =>
+    call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, run_id: runId }),
+  getAgentSession: (w: string, sid: string) =>
+    call<{ is_busy: boolean }>("GET", `${ws(w)}/agent/sessions/${seg(sid)}`),
+  cancel: (w: string, sid: string) =>
+    call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/cancel`),
+
+  resolvePermission: (
+    w: string,
+    permission: PermissionRequest,
+    action: "allow" | "allow_session" | "deny",
+  ) => call<{ resolved: boolean }>("POST", `${ws(w)}/permissions/grant`, { permission, action }),
+  answerQuestion: (w: string, batchId: string, responses: QuestionResponse[]) =>
+    call<{ resolved: boolean }>("POST", `${ws(w)}/questions/answer`, {
+      batch_request_id: batchId,
+      responses,
+    }),
+  cancelQuestion: (w: string, batchId: string) =>
+    call<{ resolved: boolean }>("POST", `${ws(w)}/questions/cancel`, {
+      batch_request_id: batchId,
+    }),
+
+  saveProvider: (
+    w: string,
+    provider: {
+      id: string;
+      name: string;
+      type: string;
+      base_url: string;
+      api_key: string;
+      models: ModelInfo[];
+    },
+  ) => call<void>("POST", `${ws(w)}/kremo/providers`, provider),
+  deleteProvider: (w: string, id: string) =>
+    call<void>("DELETE", `${ws(w)}/kremo/providers/${seg(id)}`),
+  pingProvider: (w: string, body: { base_url: string; api_key: string; type: string }) =>
+    call<PingResult>("POST", `${ws(w)}/kremo/providers/ping`, body),
+
+  mcpStates: (w: string) => call<Record<string, McpState> | null>("GET", `${ws(w)}/mcp/states`),
+  saveMcp: (
+    w: string,
+    server: { name: string; type: McpTransport; command?: string; args?: string[]; url?: string },
+  ) => call<void>("POST", `${ws(w)}/kremo/mcp`, server),
+  deleteMcp: (w: string, name: string) => call<void>("DELETE", `${ws(w)}/kremo/mcp/${seg(name)}`),
+  setMcpDisabled: (w: string, name: string, disabled: boolean) =>
+    call<void>("POST", `${ws(w)}/mcp/config-disabled`, { name, disabled }),
+  testMcp: (w: string, body: { type: McpTransport; command: string; url: string }) =>
+    call<McpTestResult>("POST", `${ws(w)}/kremo/mcp/test`, body),
+  reconnectMcp: (w: string, name: string) =>
+    call<{ ok: boolean; tool_count?: number; error?: string }>(
+      "POST",
+      `${ws(w)}/kremo/mcp/reconnect`,
+      { name },
+    ),
+  logs: (w: string, lines: number) =>
+    call<{ lines: string[] | null }>("GET", `${ws(w)}/kremo/logs?lines=${lines}`),
+
+  listSkills: (w: string) => call<SkillInfo[] | null>("GET", `${ws(w)}/skills`),
+  sessionDisabledSkills: (w: string) => call<string[] | null>("GET", `${ws(w)}/skills/disabled`),
+  setSkillDisabled: (w: string, name: string, disabled: boolean) =>
+    call<void>("POST", `${ws(w)}/skills/config-disabled`, { name, disabled }),
+  setSessionSkillDisabled: (w: string, name: string, disabled: boolean) =>
+    call<void>("POST", `${ws(w)}/skills/disabled`, { name, disabled }),
+  readSkill: (w: string, skillId: string) =>
+    call<{ content: string }>("POST", `${ws(w)}/skills/read`, { skill_id: skillId }),
+  saveSkill: (
+    w: string,
+    skill: { name: string; description: string; content: string; scope: "project" | "global" },
+  ) => call<void>("POST", `${ws(w)}/kremo/skills`, skill),
+  deleteSkill: (w: string, name: string) =>
+    call<void>("DELETE", `${ws(w)}/kremo/skills/${seg(name)}`),
+};
