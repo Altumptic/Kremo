@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/exec"
@@ -503,6 +504,17 @@ func (c *controllerV1) handleGetKremoLogs(w http.ResponseWriter, r *http.Request
 	jsonEncode(w, KremoLogsResponse{Path: logPath, Lines: buf})
 }
 
+// reloadSkills picks up a skill written or removed by the API. The change is
+// already on disk, so a failure here is logged rather than returned.
+func (c *controllerV1) reloadSkills(ctx context.Context, workspaceID string) {
+	if err := c.backend.RediscoverSkills(ctx, workspaceID); err != nil {
+		slog.Warn("Failed to rediscover skills", "error", err)
+	}
+	if err := c.backend.ReloadConfig(ctx); err != nil {
+		slog.Warn("Failed to reload config after a skill change", "error", err)
+	}
+}
+
 // handlePostKremoSkill creates or updates a SKILL.md file and reloads skills.
 func (c *controllerV1) handlePostKremoSkill(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -544,7 +556,7 @@ func (c *controllerV1) handlePostKremoSkill(w http.ResponseWriter, r *http.Reque
 		c.handleError(w, r, err)
 		return
 	}
-	_ = c.backend.ReloadConfig(r.Context())
+	c.reloadSkills(r.Context(), id)
 	jsonEncode(w, map[string]any{"ok": true, "name": name, "path": target})
 }
 
@@ -581,6 +593,6 @@ func (c *controllerV1) handleDeleteKremoSkill(w http.ResponseWriter, r *http.Req
 		jsonError(w, http.StatusNotFound, "skill not found")
 		return
 	}
-	_ = c.backend.ReloadConfig(r.Context())
+	c.reloadSkills(r.Context(), id)
 	jsonEncode(w, map[string]any{"ok": true, "name": name})
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Kremo/internal/skills"
 )
 
 // CreateSession creates a new session in the given workspace.
@@ -206,6 +207,31 @@ func (b *Backend) SetSkillDisabled(ctx context.Context, workspaceID, name string
 	if err := ws.Sessions.SetSkillDisabled(ctx, name, disabled, ws.Cfg.SkillConfigDisabled(name)); err != nil {
 		return err
 	}
+	return ws.RefreshSkills(ctx)
+}
+
+// RediscoverSkills reads the workspace's skills from disk again and reapplies
+// the repository-scoped overrides.
+func (b *Backend) RediscoverSkills(ctx context.Context, workspaceID string) error {
+	ws, err := b.GetWorkspace(workspaceID)
+	if err != nil {
+		return err
+	}
+	var paths, disabled []string
+	if opts := ws.Cfg.Config().Options; opts != nil {
+		paths = opts.SkillsPaths
+		disabled = opts.DisabledSkills
+	}
+	var resolver func(string) (string, error)
+	if r := ws.Cfg.Resolver(); r != nil {
+		resolver = r.ResolveValue
+	}
+	ws.Skills.Rediscover(skills.DiscoveryConfig{
+		SkillsPaths:    paths,
+		DisabledSkills: disabled,
+		WorkingDir:     ws.Cfg.WorkingDir(),
+		Resolver:       resolver,
+	}, config.ProjectBoundary(ws.Cfg.WorkingDir()))
 	return ws.RefreshSkills(ctx)
 }
 

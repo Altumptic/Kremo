@@ -198,6 +198,25 @@ func (m *Manager) Shutdown() {
 	}
 }
 
+// Rediscover walks the skills paths again, so that skills created or removed
+// while the manager is alive show up without a restart. The arguments match
+// NewManagerFromConfig. A nil manager ignores it.
+func (m *Manager) Rediscover(cfg DiscoveryConfig, projectDir string) {
+	if m == nil {
+		return
+	}
+	cfg.SkillsPaths = TrustedRoots(cfg.ResolvePaths(), projectDir)
+	allSkills, activeSkills, states := DiscoverFromConfig(cfg)
+
+	m.mu.Lock()
+	m.allSkills = allSkills
+	m.activeSkills = activeSkills
+	m.states = states
+	m.resolvedPaths = cfg.SkillsPaths
+	m.tracker.SetActive(activeSkills)
+	m.mu.Unlock()
+}
+
 // NewManagerFromConfig trusts cfg's skills paths for projectDir (see
 // TrustedRoots), discovers skills in the trusted roots, and returns a
 // manager holding the results, the roots and cfg.WorkingDir.

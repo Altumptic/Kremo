@@ -74,6 +74,11 @@ export function toolSummary(input: string): string {
       for (const key of ["command", "file_path", "path", "pattern", "url", "query", "prompt", "name"]) {
         if (typeof o[key] === "string" && o[key]) return clip(o[key] as string);
       }
+      // The question tool carries its text one level down.
+      const first: unknown = Array.isArray(o.questions) ? o.questions[0] : undefined;
+      if (first && typeof first === "object" && "question" in first) {
+        return clip(String(first.question));
+      }
     }
   } catch {
     // Input is still streaming.
