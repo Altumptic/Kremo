@@ -55,11 +55,12 @@ type mcpPreset struct {
 var builtinMCPPresets = map[string]mcpPreset{
 	"blood-browser": {
 		Config: config.MCPConfig{
-			Type: config.MCPSSE,
-			URL:  "http://127.0.0.1:3030/sse",
+			Type:    config.MCPStdio,
+			Command: "blood-browser",
+			Args:    []string{"mcp"},
 		},
 		Description: "Preferred browser MCP for AI web reading (Strata 1.2 AI-3).",
-		Warning:     "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile and untrusted network boundary.",
+		Warning:     "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile and untrusted network boundary. On Windows its MCP server runs only in WSL; the blood-browser skill covers its commands, which run everywhere.",
 	},
 	"caido": {
 		Config: config.MCPConfig{

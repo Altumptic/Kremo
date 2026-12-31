@@ -19,7 +19,7 @@ import { useSettings } from "../lib/settings";
 import { KemchykMark } from "../components/Kemchyk";
 
 export const WidgetView: React.FC = () => {
-  const { phase, workspaceId, sessionId, chat, mcpTick, send, cancel, selectSession } = useKremo();
+  const { phase, workspaceId, sessionId, chat, mcpTick, send, cancel, selectSession, passcode, lockScreen } = useKremo();
   const { notify } = useUi();
   useSettings();
   const [prompt, setPrompt] = useState(() => loadState().widgetDraft);
@@ -48,6 +48,10 @@ export const WidgetView: React.FC = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") void bridge.hideWidget();
+      if (passcode && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyL") {
+        e.preventDefault();
+        void lockScreen();
+      }
     };
     const onFocus = () => input.current?.focus();
     window.addEventListener("keydown", onKey);
@@ -56,7 +60,7 @@ export const WidgetView: React.FC = () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("focus", onFocus);
     };
-  }, []);
+  }, [passcode, lockScreen]);
 
   const busy = isBusy(chat, sessionId);
   const messages = chat.messages[sessionId] ?? [];

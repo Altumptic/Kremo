@@ -171,6 +171,8 @@ export interface SkillInfo {
   description?: string;
   label?: string;
   source?: "system" | "user" | "project" | string;
+  /** Who the skill names as its author. */
+  author?: string;
 }
 
 export interface PingResult {
@@ -186,4 +188,78 @@ export interface McpTestResult {
   latency_ms?: number;
   detail?: string;
   error?: string;
+}
+
+/** The screen lock. sealed: the core has just started and reads nothing yet. */
+export interface LockState {
+  enabled: boolean;
+  locked: boolean;
+  sealed: boolean;
+  /** Whether an agent works, and whether one waits for an answer. */
+  busy: boolean;
+  waiting: boolean;
+}
+
+export interface GitChange {
+  path: string;
+  old_path?: string;
+  status: "added" | "modified" | "deleted" | "renamed" | string;
+  added: number;
+  removed: number;
+  binary?: boolean;
+}
+
+export interface GitChanges {
+  repository: boolean;
+  branch: string;
+  files: GitChange[];
+}
+
+export interface GitDiff {
+  path: string;
+  diff: string;
+  truncated?: boolean;
+}
+
+export interface FileContent {
+  path: string;
+  content: string;
+  size: number;
+  binary?: boolean;
+  truncated?: boolean;
+}
+
+export interface TerminalInfo {
+  id: string;
+  session_id: string;
+  command: string;
+  working_dir: string;
+  title?: string;
+  user_opened: boolean;
+  private: boolean;
+  user_controlled: boolean;
+  exited: boolean;
+  exit_code: number;
+}
+
+/** A run of cells of one style. A color is a palette index or "#rrggbb". */
+export interface TerminalSpan {
+  text: string;
+  fg?: string;
+  bg?: string;
+  bold?: boolean;
+  faint?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  reverse?: boolean;
+  strikethrough?: boolean;
+}
+
+export interface TerminalScreen {
+  terminal: TerminalInfo;
+  version: number;
+  cols: number;
+  rows: number;
+  cursor: { x: number; y: number; hidden?: boolean };
+  lines: TerminalSpan[][];
 }

@@ -20,7 +20,6 @@ import (
 	hyperp "github.com/Altumptic/Kremo/internal/agent/hyper"
 	"github.com/Altumptic/Kremo/internal/discover"
 	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/lock"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/oauth/copilot"
@@ -566,7 +565,7 @@ func (s *ConfigStore) atomicWrite(scope Scope, fn func(current []byte) ([]byte, 
 		return err
 	}
 
-	data, err := fsext.ReadFile(path)
+	data, err := ReadStateFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			data = []byte("{}")
@@ -580,7 +579,7 @@ func (s *ConfigStore) atomicWrite(scope Scope, fn func(current []byte) ([]byte, 
 		return err
 	}
 
-	return atomicWriteFile(path, newData, 0o600)
+	return WriteStateFile(path, newData, 0o600)
 }
 
 // configPath returns the file path for the given scope.
@@ -605,7 +604,7 @@ func (s *ConfigStore) HasConfigField(scope Scope, key string) bool {
 	if err != nil {
 		return false
 	}
-	data, err := fsext.ReadFile(path)
+	data, err := ReadStateFile(path)
 	if err != nil {
 		return false
 	}
@@ -1860,7 +1859,7 @@ func (s *ConfigStore) loadTokenFromDisk(scope Scope, providerID string) (*oauth.
 		path = clean
 	}
 
-	data, err := fsext.ReadFile(path)
+	data, err := ReadStateFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil
@@ -2107,7 +2106,7 @@ func (s *ConfigStore) reloadFromDiskLocked(ctx context.Context) error {
 
 	// Merge workspace config if present
 	workspacePath := filepath.Join(cfg.Options.DataDirectory, fmt.Sprintf("%s.json", appName))
-	if wsData, err := fsext.ReadFile(workspacePath); err == nil && len(wsData) > 0 {
+	if wsData, err := ReadStateFile(workspacePath); err == nil && len(wsData) > 0 {
 		if !json.Valid(wsData) {
 			return fmt.Errorf("invalid JSON in config file %s", workspacePath)
 		}

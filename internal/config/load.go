@@ -144,7 +144,7 @@ func migrateCatwalkV2File(path string, data []byte) []byte {
 	if info, err := os.Stat(path); err == nil {
 		perm = info.Mode().Perm()
 	}
-	if err := atomicWriteFile(path, migrated, perm); err != nil {
+	if err := rewriteConfigFile(path, migrated, perm); err != nil {
 		slog.Warn("Failed to write migrated config", "path", path, "error", err)
 	} else {
 		slog.Info("Migrated config file to the catwalk v3 model schema", "path", path)
@@ -247,6 +247,13 @@ func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigS
 	// Config env blocks never set it, so one project can't move another's.
 	dataDir = cmp.Or(dataDir, os.Getenv("KREMO_DATA_DIR"))
 
+	if err := RequireVault(ctx); err != nil {
+		return nil, err
+	}
+	if err := ApplyVault(ctx, GlobalConfigData()); err != nil {
+		slog.Warn("Failed to apply the passcode to the saved settings", "error", err)
+	}
+
 	// Migrate deprecated disable_notifications before loading config.
 	migrateDisableNotifications()
 
@@ -272,8 +279,12 @@ func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigS
 		cfg.Options.Debug = true
 	}
 
+	if err := ApplyVault(ctx, store.workspacePath); err != nil {
+		slog.Warn("Failed to apply the passcode to the project settings", "error", err)
+	}
+
 	// Load workspace config last so it has highest priority.
-	if wsData, err := fsext.ReadFile(store.workspacePath); err == nil && len(wsData) > 0 {
+	if wsData, err := ReadStateFile(store.workspacePath); err == nil && len(wsData) > 0 {
 		if !json.Valid(wsData) {
 			return nil, fmt.Errorf("invalid JSON in config file %s", store.workspacePath)
 		}
@@ -1347,7 +1358,7 @@ func loadFromConfigPaths(ctx context.Context, configPaths []string) (*Config, []
 		if path == "" {
 			continue
 		}
-		data, err := fsext.ReadFile(path)
+		data, err := ReadStateFile(path)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue
@@ -1539,7 +1550,7 @@ func migrateDisableNotifications() {
 	filesToClean := []string{}
 
 	for _, path := range []string{globalConfig, dataConfig} {
-		data, err := fsext.ReadFile(path)
+		data, err := ReadStateFile(path)
 		if err != nil {
 			continue
 		}
@@ -1573,12 +1584,12 @@ func migrateDisableNotifications() {
 	}
 
 	if migratedValue != "" {
-		data, err := fsext.ReadFile(dataConfig)
+		data, err := ReadStateFile(dataConfig)
 		if err == nil {
 			if !gjson.Get(string(data), "options.notifications").Exists() {
 				updated, err := sjson.Set(string(data), "options.notifications", migratedValue)
 				if err == nil {
-					if err := atomicWriteFile(dataConfig, []byte(updated), 0o600); err != nil {
+					if err := rewriteConfigFile(dataConfig, []byte(updated), 0o600); err != nil {
 						slog.Warn("Failed to migrate to notifications field", "error", err)
 					} else {
 						slog.Info("Migrated notification settings to notifications field", "value", migratedValue)
@@ -1590,7 +1601,7 @@ func migrateDisableNotifications() {
 
 	// Remove deprecated fields from all files that contain them.
 	for _, path := range filesToClean {
-		data, err := fsext.ReadFile(path)
+		data, err := ReadStateFile(path)
 		if err != nil {
 			continue
 		}
@@ -1600,7 +1611,7 @@ func migrateDisableNotifications() {
 		if updated == string(data) {
 			continue
 		}
-		if err := atomicWriteFile(path, []byte(updated), 0o600); err != nil {
+		if err := rewriteConfigFile(path, []byte(updated), 0o600); err != nil {
 			slog.Warn("Failed to write migrated config", "path", path, "error", err)
 		}
 	}

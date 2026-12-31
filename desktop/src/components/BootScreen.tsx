@@ -6,7 +6,7 @@ import { tr } from "../lib/i18n";
 
 export const BootScreen: React.FC = () => {
   const { phase, retry } = useKremo();
-  if (phase.status === "ready") return null;
+  if (phase.status === "ready" || phase.status === "locked") return null;
   return (
     <div className="boot-screen">
       <StitchGhost size={200} />

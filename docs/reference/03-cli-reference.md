@@ -89,6 +89,21 @@ root:
 kremo dirs
 ```
 
+## `kremo passcode`
+
+Lock Kremo and encrypt your data with a [passcode](../advanced/09-passcode.md):
+
+```bash
+# Say whether one is set
+kremo passcode
+
+# Set it, or change it
+kremo passcode set
+
+# Turn it off and decrypt everything
+kremo passcode off
+```
+
 ## `kremo session vacuum`
 
 Shrink the project's database. Deleting a session frees its space on disk

@@ -7,7 +7,7 @@ import { loadState, updateState, type SkillDraft } from "../lib/storage";
 import type { SkillInfo } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, type ViewProps } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
 
 const blank = (): SkillDraft => ({
@@ -16,13 +16,6 @@ const blank = (): SkillDraft => ({
   content: tr("# Instructions\n\nDescribe what Kemchyk should do.", "# Інструкції\n\nОпишіть, що має робити Кемчик."),
   scope: "project",
 });
-
-const sourceName = (source: string) =>
-  ({
-    system: tr("built in", "вбудована"),
-    user: tr("everywhere", "усюди"),
-    project: tr("this project", "цей проєкт"),
-  })[source] ?? source;
 
 interface Row {
   name: string;
@@ -38,6 +31,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
   const [sessionOff, setSessionOff] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [leaving, leave] = useLeaving();
 
   const load = useCallback(async () => {
     if (!workspaceId) return;
@@ -69,8 +63,17 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
   const off = new Set([...configOff, ...sessionOff]);
   const byName = new Map((skills ?? []).map((s) => [s.name, s]));
   const rows: Row[] = [...new Set([...byName.keys(), ...off])]
+    .filter((name) => !leaving.includes(name))
     .sort()
     .map((name) => ({ name, info: byName.get(name), off: off.has(name) }));
+  // What comes with Kremo first: it would drown in a long list of one's own.
+  const from = (source: string) => rows.filter((r) => r.info?.source === source);
+  const groups = [
+    { title: tr("Built into Kremo", "Базові, вбудовані в Kremo"), rows: from("system") },
+    { title: tr("This project", "Цей проєкт"), rows: from("project") },
+    { title: tr("Yours, everywhere", "Ваші, усюди"), rows: from("user") },
+    { title: tr("Disabled", "Вимкнені"), rows: rows.filter((r) => !r.info) },
+  ];
 
   const name = draft.name.trim().toLowerCase();
   const validName = NAME_PATTERN.test(name);
@@ -142,13 +145,18 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
-    try {
-      await api.deleteSkill(workspaceId, skill);
-      notify("success", tr(`Deleted "${skill}".`, `"${skill}" видалено.`));
-    } catch (e) {
-      notify("error", `${tr("Could not delete", "Не вдалося видалити")} "${skill}": ${errorMessage(e)}`);
-    }
-    await load();
+    await leave(skill, async () => {
+      try {
+        await api.deleteSkill(workspaceId, skill);
+        // A switched off skill would stay in the list by its name.
+        if (sessionOff.includes(skill)) await api.setSessionSkillDisabled(workspaceId, skill, false);
+        if (configOff.includes(skill)) await api.setSkillDisabled(workspaceId, skill, false);
+        notify("success", tr(`Deleted "${skill}".`, `"${skill}" видалено.`));
+      } catch (e) {
+        notify("error", `${tr("Could not delete", "Не вдалося видалити")} "${skill}": ${errorMessage(e)}`);
+      }
+      await Promise.all([refreshConfig(), load()]);
+    });
   };
 
   return (
@@ -210,35 +218,42 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
           {skills !== null && rows.length === 0 && (
             <EmptyState title={tr("No skills yet", "Навичок ще немає")}>{tr("Write one on the left.", "Напишіть першу ліворуч.")}</EmptyState>
           )}
-          {rows.map(({ name: skill, info, off: isOff }) => (
-            <div key={skill} className={`item ${isOff ? "is-off" : ""}`}>
-              <div className="min-0">
-                <div className="flex-row">
-                  <strong>{skill}</strong>
-                  {info?.source && <span className="pill">{sourceName(info.source)}</span>}
-                </div>
-                <div className="muted small">{isOff ? tr("Disabled", "Вимкнено") : info?.description || tr("Local skill", "Локальна навичка")}</div>
-              </div>
-              <div className="flex-row">
-                {info && (
-                  <button className="icon-btn" title={tr("Open in the editor", "Відкрити в редакторі")} aria-label={`${tr("Open", "Відкрити")} ${skill}`} onClick={() => open(info)}>
-                    <Eye size={14} />
-                  </button>
-                )}
-                <Toggle label={`${tr("Enable", "Увімкнути")} ${skill}`} checked={!isOff} onChange={(on) => void toggle(skill, on)} />
-                {info && info.source !== "system" && (
-                  <button
-                    className="icon-btn is-danger"
-                    title={tr("Delete", "Видалити")}
-                    aria-label={`${tr("Delete", "Видалити")} ${skill}`}
-                    onClick={() => remove(skill)}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+          {groups.map(({ title, rows: group }) =>
+            group.length === 0 ? null : (
+              <section key={title} className="skill-group">
+                <h2>{title}</h2>
+                {group.map(({ name: skill, info, off: isOff }) => (
+                  <div key={skill} className={`item ${isOff ? "is-off" : ""}`}>
+                    <div className="min-0">
+                      <div className="flex-row">
+                        <strong>{skill}</strong>
+                        {info?.author && <span className="pill">{`${tr("by", "від")} ${info.author}`}</span>}
+                      </div>
+                      <div className="muted small">{isOff ? tr("Disabled", "Вимкнено") : info?.description || tr("Local skill", "Локальна навичка")}</div>
+                    </div>
+                    <div className="item-actions">
+                      {info && (
+                        <button className="icon-btn" title={tr("Open in the editor", "Відкрити в редакторі")} aria-label={`${tr("Open", "Відкрити")} ${skill}`} onClick={() => open(info)}>
+                          <Eye size={14} />
+                        </button>
+                      )}
+                      <Toggle label={`${tr("Enable", "Увімкнути")} ${skill}`} checked={!isOff} onChange={(on) => void toggle(skill, on)} />
+                      {info && info.source !== "system" && (
+                        <button
+                          className="icon-btn is-danger"
+                          title={tr("Delete", "Видалити")}
+                          aria-label={`${tr("Delete", "Видалити")} ${skill}`}
+                          onClick={() => remove(skill)}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ),
+          )}
         </div>
       </div>
     </>

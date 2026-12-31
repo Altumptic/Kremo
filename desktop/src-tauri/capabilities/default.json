@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Default capabilities for Kremo Desktop main window and quick widget",
-  "windows": ["main", "widget"],
+  "webviews": ["main", "widget"],
   "permissions": [
     "core:default",
     "core:window:default",

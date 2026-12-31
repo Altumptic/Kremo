@@ -39,6 +39,9 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | `GET`    | `{id}/hyper/credits`              | The remaining Hyper credits, read with the server's credential.         |
 | `GET`    | `{id}/messages/user`              | The user's messages from every session.                                 |
 | `GET`    | `{id}/git/branch`                 | The project's current Git branch.                                       |
+| `GET`    | `{id}/git/changes`                | Files that differ from the last commit.                                 |
+| `GET`    | `{id}/git/diff`                   | The diff of one changed file.                                           |
+| `GET`    | `{id}/files/content`              | One of the project's text files.                                        |
 
 `/v1/projects` returns the list `kremo projects` prints on the server's machine.
 A folder may be gone by now, so opening one can fail:

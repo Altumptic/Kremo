@@ -5,6 +5,26 @@ description: Load Agent Skills from global and project directories, manage paths
 tags: Agent Skills, SKILL.md, user-invocable, disable-model-invocation
 ---
 
+### Built-in Skills
+
+Kremo comes with skills by Altumptic. The agent loads one when a task calls
+for it:
+
+| Skill              | For                                                       |
+| ------------------ | --------------------------------------------------------- |
+| `blood-browser`    | Reading, screenshotting and extracting from web pages     |
+| `bug-bounty`       | Authorized security testing, from scope to report         |
+| `code-review`      | Finding what a change breaks                              |
+| `debugging`        | Getting from a failure to its cause                       |
+| `fast-work`        | Finishing large tasks sooner without checking less        |
+| `interface-design` | Interfaces that look deliberate and work for everyone     |
+
+`jq`, `kremo-config` and `kremo-hooks` cover Kremo itself. The `blood-browser`
+skill needs [Blood Browser](https://github.com/context-dot-dev/blood-browser)
+on your `PATH`; without it the agent reads pages with its own `fetch`.
+
+A skill of your own with the same name takes the place of a built-in one.
+
 ### Disabling Skills
 
 You can prevent Kremo from using certain skills entirely. Disabled skills are

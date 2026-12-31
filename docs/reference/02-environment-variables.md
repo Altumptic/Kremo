@@ -89,6 +89,7 @@ variables:
 | `KREMO_GLOBAL_DATA`                  | Override the global data location                                                                       |
 | `KREMO_DATA_DIR`                     | Override the per-project `.kremo` directory                                                             |
 | `KREMO_CACHE_DIR`                    | Override the cache directory                                                                            |
+| `KREMO_PASSCODE`                     | The [passcode](/advanced/passcode), where Kremo has no terminal to ask for it on                        |
 | `KREMO_SKILLS_DIR`                   | Use this directory instead of the default global [skills](/integrations/skills) directories             |
 | `KREMO_DISABLE_METRICS`              | Set to `1` to opt out of [metrics](/advanced/metrics)                                                   |
 | `DO_NOT_TRACK`                       | Set to `1` to opt out of metrics (convention)                                                           |

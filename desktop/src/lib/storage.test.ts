@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   defaultState,
+  keepDraftsPrivate,
   loadState,
   parseState,
   STORAGE_KEY,
@@ -35,6 +36,42 @@ describe("parseState", () => {
     expect(state.logsOpen).toBe(false);
     expect(state.skillDraft).toBeNull();
     expect(parseState(JSON.stringify({ version: 1, tab: "nope" })).tab).toBe("chat");
+  });
+});
+
+describe("version 1", () => {
+  it("moves its default theme to Altumptic and keeps chosen ones", () => {
+    const theme = (t: string) => parseState(JSON.stringify({ version: 1, theme: t })).theme;
+    expect(theme("graphite")).toBe("altumptic");
+    expect(theme("frost")).toBe("frost");
+    expect(parseState(JSON.stringify({ version: 2, theme: "graphite" })).theme).toBe("graphite");
+  });
+});
+
+describe("side panel", () => {
+  it("keeps its width within bounds and drops unknown tabs", () => {
+    const panel = (o: object) => parseState(JSON.stringify({ version: 2, ...o }));
+    expect(panel({ panelWidth: 9 }).panelWidth).toBe(320);
+    expect(panel({ panelWidth: "wide" }).panelWidth).toBe(400);
+    expect(panel({ panelTab: "review" }).panelTab).toBe("review");
+    expect(panel({ panelTab: "plugins" }).panelTab).toBe("home");
+  });
+});
+
+describe("drafts behind a passcode", () => {
+  it("stay in memory only, and are stored again without one", () => {
+    const store = memory();
+    const disk = () => store.data.get(STORAGE_KEY) ?? "";
+    updateState(() => ({ drafts: { a: "secret plan" }, widgetDraft: "secret note" }), store);
+    expect(disk()).toContain("secret plan");
+    keepDraftsPrivate(true, store);
+    expect(disk()).not.toContain("secret");
+    updateState((s) => ({ drafts: { ...s.drafts, b: "secret too" } }), store);
+    expect(disk()).not.toContain("secret");
+    expect(loadState(store).drafts).toEqual({ a: "secret plan", b: "secret too" });
+    keepDraftsPrivate(false, store);
+    expect(disk()).toContain("secret too");
+    expect(loadState(store).widgetDraft).toBe("secret note");
   });
 });
 

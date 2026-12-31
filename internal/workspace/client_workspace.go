@@ -27,6 +27,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/log"
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Kremo/internal/passcode"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/pinentry"
 	"github.com/Altumptic/Kremo/internal/proto"
@@ -1008,6 +1009,20 @@ func (w *ClientWorkspace) ShouldOnboard() bool {
 	return w.cached().ShouldOnboard
 }
 
+// SetPasscode has the server encrypt what it stores, and takes the keys into
+// this process too. The passcode belongs to a computer, so it is not set on
+// another one from here.
+func (w *ClientWorkspace) SetPasscode(ctx context.Context, current, next string) ([]string, error) {
+	if w.client.OverTCP() {
+		return nil, errors.New("run `kremo passcode set` on the computer the server runs on")
+	}
+	skipped, err := w.client.SetPasscode(ctx, proto.PasscodeRequest{Current: current, Next: next})
+	if err != nil {
+		return nil, err
+	}
+	return skipped, passcode.Unlock(next)
+}
+
 func (w *ClientWorkspace) WorkingDir() string {
 	return w.cached().Path
 }
@@ -1198,6 +1213,7 @@ func (w *ClientWorkspace) ListSkills(ctx context.Context) ([]skills.CatalogEntry
 			Label:         entry.Label,
 			Source:        skills.SourceType(entry.Source),
 			UserInvocable: entry.UserInvocable,
+			Author:        entry.Author,
 		}
 	}
 	return result, nil

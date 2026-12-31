@@ -17,6 +17,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 
 struct EventStream {
     workspace_id: String,
+    /// Where a restarted stream resumes.
+    last_event_id: Arc<Mutex<Option<String>>>,
     task: JoinHandle<()>,
 }
 
@@ -191,7 +193,9 @@ pub async fn kremo_request(
     Ok(ProxyResponse { ok, status, data })
 }
 
-/// Opens the workspace event stream once; a different workspace replaces it.
+/// Opens the workspace event stream. When it is already open it starts anew
+/// from the last event: the core then repeats the prompts that wait for an
+/// answer, which the window that has just asked for the stream has not seen.
 #[tauri::command]
 pub async fn start_sse_stream(
     app: AppHandle,
@@ -207,23 +211,32 @@ pub async fn start_sse_stream(
         .stream
         .lock()
         .map_err(|_| "Stream state is unavailable.".to_string())?;
-    if guard.as_ref().is_some_and(|s| s.workspace_id == workspace_id) {
-        return Ok(());
-    }
+    let mut last_event_id = Arc::default();
     if let Some(old) = guard.take() {
         old.task.abort();
+        if old.workspace_id == workspace_id {
+            last_event_id = old.last_event_id;
+        }
     }
     let url = format!(
         "{}/v1/workspaces/{}/events?client_id={}",
         sc.base_url, workspace_id, state.client_id
     );
-    let task = tauri::async_runtime::spawn(run_stream(app, sc, url));
-    *guard = Some(EventStream { workspace_id, task });
+    let task = tauri::async_runtime::spawn(run_stream(app, sc, url, last_event_id.clone()));
+    *guard = Some(EventStream {
+        workspace_id,
+        last_event_id,
+        task,
+    });
     Ok(())
 }
 
-async fn run_stream(app: AppHandle, sc: Arc<SidecarHandle>, url: String) {
-    let mut last_event_id: Option<String> = None;
+async fn run_stream(
+    app: AppHandle,
+    sc: Arc<SidecarHandle>,
+    url: String,
+    last_event_id: Arc<Mutex<Option<String>>>,
+) {
     let mut backoff_ms = 500u64;
     loop {
         let mut req = sc
@@ -231,7 +244,7 @@ async fn run_stream(app: AppHandle, sc: Arc<SidecarHandle>, url: String) {
             .get(&url)
             .bearer_auth(&sc.token)
             .header("Accept", "text/event-stream");
-        if let Some(id) = &last_event_id {
+        if let Some(id) = last_event_id.lock().ok().and_then(|id| id.clone()) {
             req = req.header("Last-Event-ID", id);
         }
         if let Ok(resp) = req.send().await {
@@ -242,11 +255,11 @@ async fn run_stream(app: AppHandle, sc: Arc<SidecarHandle>, url: String) {
                 let mut stream = resp.bytes_stream();
                 while let Some(Ok(bytes)) = stream.next().await {
                     for event in parser.push(&bytes) {
-                        if let Some(id) = event.id {
-                            last_event_id = Some(id);
-                        }
                         if let Ok(data) = serde_json::from_str::<Value>(&event.data) {
                             let _ = app.emit("kremo-event", data);
+                        }
+                        if let (Some(id), Ok(mut last)) = (event.id, last_event_id.lock()) {
+                            *last = Some(id);
                         }
                     }
                 }
@@ -282,7 +295,8 @@ pub fn hide_widget(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn show_main_window(app: AppHandle) -> Result<(), String> {
-    if let Some(win) = app.get_webview_window("main") {
+    // Not get_webview_window: the browser makes it a window of two webviews.
+    if let Some(win) = app.get_window("main") {
         win.show().map_err(|e| e.to_string())?;
         let _ = win.unminimize();
         let _ = win.set_focus();

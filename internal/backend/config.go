@@ -73,12 +73,12 @@ func (w *Workspace) reloadConfig(ctx context.Context) error {
 	if err := w.Cfg.ReloadFromDisk(ctx); err != nil {
 		return err
 	}
+	// The config is in force from here on, even if the agent cannot follow,
+	// such as after its provider was deleted.
+	defer publishConfigChanged(w)
 	if coord := w.Coordinator(); coord != nil {
-		if err := coord.UpdateModels(ctx); err != nil {
-			return err
-		}
+		return coord.UpdateModels(ctx)
 	}
-	publishConfigChanged(w)
 	return nil
 }
 
@@ -302,6 +302,7 @@ func (b *Backend) ListSkills(workspaceID string) ([]proto.SkillInfo, error) {
 			Label:         entry.Label,
 			Source:        string(entry.Source),
 			UserInvocable: entry.UserInvocable,
+			Author:        entry.Author,
 		}
 	}
 	return result, nil

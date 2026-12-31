@@ -141,6 +141,7 @@ type Server struct {
 
 	backend *backend.Backend
 	logger  *slog.Logger
+	lock    screenLock
 
 	// selfShutdown runs the shutdown the backend asks for at most once.
 	// selfShutdownStarted is set before that shutdown begins and

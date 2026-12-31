@@ -179,6 +179,8 @@ type SkillInfo struct {
 	Label         string `json:"label"`
 	Source        string `json:"source"`
 	UserInvocable bool   `json:"user_invocable"`
+	// Author is who the skill names as its author, if anyone.
+	Author string `json:"author,omitempty"`
 }
 
 // ReadSkillRequest is the request body for reading a skill's content.

@@ -15,9 +15,16 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   itself, or always in the one you pick.
 - **Terminal and desktop.** A TUI, and a Tauri desktop app with a quick widget
   (<kbd>Alt+Space</kbd>) and a command palette (<kbd>Ctrl+K</kbd>).
+- **Everything beside the chat.** A side panel in the desktop app
+  (<kbd>Ctrl+J</kbd>) with the changes, files, a terminal and a browser.
+- **Lock it.** With an optional passcode, <kbd>Ctrl+L</kbd> hides the screen and
+  your chats and keys are [encrypted on disk](docs/advanced/09-passcode.md).
+  Kemchyk keeps working behind the lock.
 - **Yours to set up.** Themes in both, colour-blind ones included, and in the
   desktop app interface language, text size, chat width, sounds and more.
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
+- **Skills by Altumptic,** built in: code review, debugging, interface design,
+  authorized bug bounty work and more.
 - **MCP, LSP, skills, hooks and plugins.** When the agent wants to connect an
   MCP server it asks you first.
 - **No telemetry.** The provider catalog is embedded; nothing is fetched unless

@@ -30,3 +30,14 @@ func (c *controllerV1) handleGetWorkspaceFiles(w http.ResponseWriter, r *http.Re
 	}
 	jsonEncode(w, files)
 }
+
+// handleGetWorkspaceFileContent returns the text of one of the project's
+// files.
+func (c *controllerV1) handleGetWorkspaceFileContent(w http.ResponseWriter, r *http.Request) {
+	content, err := c.backend.ReadProjectFile(r.PathValue("id"), r.URL.Query().Get("path"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, content)
+}

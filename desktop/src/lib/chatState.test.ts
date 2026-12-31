@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chatReducer, initialChatState, isBusy, type ChatAction, type ChatState } from "./chatState";
-import type { Message } from "./types";
+import type { Message, Session } from "./types";
 
 const run = (...actions: ChatAction[]): ChatState => actions.reduce(chatReducer, initialChatState);
 
@@ -90,5 +90,21 @@ describe("prompts", () => {
     );
     expect(state.sessions).toEqual([]);
     expect(isBusy(state, "s")).toBe(false);
+  });
+});
+
+describe("deleting a chat", () => {
+  const updated = (id: string): ChatAction => ({
+    type: "event",
+    event: { kind: "session", change: "updated", session: { id, title: id } as Session },
+  });
+  const ids = (s: ChatState) => s.sessions.map((x) => x.id);
+
+  it("is not undone by a late event or an older list", () => {
+    const gone = [updated("a"), updated("b"), { type: "session_removed", sessionId: "a" }] as ChatAction[];
+    expect(ids(run(...gone, updated("a")))).toEqual(["b"]);
+    const list: ChatAction = { type: "sessions", sessions: [{ id: "a" }, { id: "b" }] as Session[] };
+    expect(ids(run(...gone, list))).toEqual(["b"]);
+    expect(ids(run(...gone, { type: "session_kept", sessionId: "a" }, list))).toEqual(["a", "b"]);
   });
 });

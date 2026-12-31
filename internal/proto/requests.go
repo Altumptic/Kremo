@@ -111,6 +111,47 @@ type GitBranchResponse struct {
 	Branch string `json:"branch"`
 }
 
+// GitChange is a file that differs from the last commit.
+type GitChange struct {
+	// Path is relative to the project, with forward slashes.
+	Path string `json:"path"`
+	// OldPath is the path before a rename.
+	OldPath string `json:"old_path,omitempty"`
+	// Status is "added", "modified", "deleted", or "renamed".
+	Status string `json:"status"`
+	// Added and Removed count lines. Both are 0 for a binary file.
+	Added   int  `json:"added"`
+	Removed int  `json:"removed"`
+	Binary  bool `json:"binary,omitempty"`
+}
+
+// GitChanges lists what differs from the last commit in a project.
+type GitChanges struct {
+	// Repository reports whether the project is under Git at all.
+	Repository bool        `json:"repository"`
+	Branch     string      `json:"branch"`
+	Files      []GitChange `json:"files"`
+}
+
+// GitDiff is the unified diff of one file.
+type GitDiff struct {
+	Path string `json:"path"`
+	Diff string `json:"diff"`
+	// Truncated reports that the diff was too long and ends early.
+	Truncated bool `json:"truncated,omitempty"`
+}
+
+// FileContent is a text file of the project.
+type FileContent struct {
+	Path    string `json:"path"`
+	Content string `json:"content"`
+	Size    int64  `json:"size"`
+	// Binary reports that the file is not text, so Content is empty.
+	Binary bool `json:"binary,omitempty"`
+	// Truncated reports that the file was too long and Content ends early.
+	Truncated bool `json:"truncated,omitempty"`
+}
+
 // ProviderUsageResponse carries the quota a provider's plan reports, read
 // by the server with its own credential.
 type ProviderUsageResponse struct {

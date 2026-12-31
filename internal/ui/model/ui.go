@@ -613,6 +613,9 @@ type UI struct {
 	resumeCommand []string
 	quitting      bool
 
+	// lock covers the screen while Kremo is locked, and is nil otherwise.
+	lock *lockScreen
+
 	// pinentryActive tracks whether the terminal is currently handed over
 	// to a pinentry dialog; pinentryTouchPending tracks the last
 	// touch state gpg reported, so repeated events do not re-show the hint.
@@ -932,6 +935,9 @@ func (m *UI) sendNotification(n notification.Notification) tea.Cmd {
 		return nil
 	}
 
+	if m.Locked() {
+		n.Message = "Unlock Kremo to see more."
+	}
 	return m.notifyBackend.Send(n)
 }
 
@@ -1101,6 +1107,9 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// breaks, so every input gets the paste with LF line endings.
 		paste.Content = strings.ReplaceAll(paste.Content, "\r\n", "\n")
 		msg = paste
+	}
+	if cmd, taken := m.updateLock(msg); taken {
+		return m, cmd
 	}
 	if click, ok := msg.(tea.MouseClickMsg); ok {
 		// We only use the left button for now, and the right one in the
@@ -2971,6 +2980,9 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.loadSession(msg.SessionID),
 		))
 		m.dialog.CloseDialog(dialog.CommandsID)
+	case dialog.ActionLockScreen:
+		m.dialog.CloseDialog(dialog.CommandsID)
+		cmds = append(cmds, requestLock)
 	case dialog.ActionToggleHelp:
 		m.status.ToggleHelp()
 		m.dialog.CloseDialog(dialog.CommandsID)
@@ -3763,6 +3775,10 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 		}
 	}
 
+	if key.Matches(msg, m.keyMap.Lock) {
+		return requestLock
+	}
+
 	if key.Matches(msg, m.keyMap.Quit) && !m.dialog.ContainsDialog(dialog.QuitID) {
 		// Always handle quit keys first
 		if cmd := m.openQuitDialog(); cmd != nil {
@@ -4509,6 +4525,13 @@ func (m *UI) View() tea.View {
 	}
 	v.MouseMode = mouseMode(m.mouseEnabled, m.activeInline != nil || m.dialog.HandlesHover() || m.hasAttachments())
 	v.ReportFocus = m.caps.ReportFocusEvents
+	if m.lock != nil {
+		v.MouseMode = tea.MouseModeNone
+		v.WindowTitle = "kremo"
+		v.Content, v.Cursor = m.renderer.frame(m.width, m.height, false, m.drawLock, nil)
+		m.applyTerminalStatus(&v)
+		return v
+	}
 	v.WindowTitle = windowTitle(m.com.Workspace.WorkingDir())
 	// The mode menu reads its number keys by where they sit, so it works on
 	// any keyboard layout. Terminals that support it report that only while
@@ -4794,6 +4817,7 @@ func (m *UI) FullHelp() [][]key.Binding {
 			k.Models,
 			k.Sessions,
 			k.ToggleYolo,
+			k.Lock,
 		)
 		if hasSession {
 			mainBinds = append(mainBinds, k.Chat.NewSession, k.Chat.EndFollow)
@@ -4882,6 +4906,7 @@ func (m *UI) FullHelp() [][]key.Binding {
 					k.Models,
 					k.Sessions,
 					k.ToggleYolo,
+					k.Lock,
 				},
 			)
 			editorBinds := []key.Binding{

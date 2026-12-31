@@ -19,6 +19,42 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Fails(503).
 			Handle(c.handleGetHealth),
 
+		apigen.Get("/v1/lock").
+			Summary("Get the screen lock").
+			Description("While locked, or before a server that has just started was given the " +
+				"passcode, every endpoint but this one, `/v1/unlock`, and those that tell nothing " +
+				"about the work answers 423. Agents keep working while the screen is locked.").
+			Tags("lock").
+			Responds(proto.LockState{}).
+			Fails(500).
+			Handle(c.handleGetLock),
+
+		apigen.Post("/v1/lock").
+			Summary("Lock the screen").
+			Description("Also ends the event streams. Fails with 409 when no passcode is set.").
+			Tags("lock").
+			Responds(proto.LockState{}).
+			Fails(409, 500).
+			Handle(c.handlePostLock),
+
+		apigen.Post("/v1/unlock").
+			Summary("Unlock the screen").
+			Description("Answers 403 to a wrong passcode, and 429 with Retry-After after several.").
+			Tags("lock").
+			Accepts(proto.UnlockRequest{}).
+			Responds(proto.LockState{}).
+			Fails(400, 403, 429, 500).
+			Handle(c.handlePostUnlock),
+
+		apigen.Post("/v1/passcode").
+			Summary("Set, change or remove the passcode").
+			Description("While a passcode is set, chats, saved settings and keys are encrypted on disk.").
+			Tags("lock").
+			Accepts(proto.PasscodeRequest{}).
+			Responds(proto.PasscodeResult{}).
+			Fails(400, 403, 409, 429, 500).
+			Handle(c.handlePostPasscode),
+
 		apigen.Get("/v1/version").
 			Summary("Get server version").
 			Tags("system").
@@ -845,6 +881,26 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Fails(404, 500).
 			Handle(c.handleGetWorkspaceGitBranch),
 
+		apigen.Get("/v1/workspaces/{id}/git/changes").
+			Summary("List changed files").
+			Description("Returns the project's files that differ from the last commit, new ones "+
+				"included, with the lines each one gained and lost. repository is false when "+
+				"the project is not under Git.").
+			Tags("git").
+			PathParam("id", "Workspace ID").
+			Responds(proto.GitChanges{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceGitChanges),
+
+		apigen.Get("/v1/workspaces/{id}/git/diff").
+			Summary("Get the diff of a changed file").
+			Tags("git").
+			PathParam("id", "Workspace ID").
+			QueryParam("path", "One of the paths git/changes lists").
+			Responds(proto.GitDiff{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceGitDiff),
+
 		apigen.Get("/v1/workspaces/{id}/files").
 			Summary("List or search files").
 			Description("Returns the project's files and folders, as the TUI suggests them "+
@@ -858,6 +914,17 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Responds([]string{}).
 			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceFiles),
+
+		apigen.Get("/v1/workspaces/{id}/files/content").
+			Summary("Read a file").
+			Description("Returns a text file of the project. Files outside the project are refused, "+
+				"also through symbolic links, and a long file is cut after 1 MiB.").
+			Tags("project").
+			PathParam("id", "Workspace ID").
+			QueryParam("path", "Path relative to the project").
+			Responds(proto.FileContent{}).
+			Fails(400, 404, 500).
+			Handle(c.handleGetWorkspaceFileContent),
 
 		apigen.Get("/v1/workspaces/{id}/skills").
 			Summary("List visible skills").

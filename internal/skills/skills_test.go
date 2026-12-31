@@ -506,6 +506,19 @@ func TestDiscoverBuiltin(t *testing.T) {
 	require.True(t, foundHooks, "kremo-hooks builtin skill not found")
 }
 
+func TestBuiltinSkillsByAltumptic(t *testing.T) {
+	t.Parallel()
+
+	authors := map[string]string{}
+	for _, entry := range Catalog(DiscoverBuiltin(), nil, "") {
+		require.Equal(t, SourceSystem, entry.Source)
+		authors[entry.Name] = entry.Author
+	}
+	for _, name := range []string{"blood-browser", "bug-bounty", "code-review", "debugging", "fast-work", "interface-design"} {
+		require.Equal(t, "Altumptic", authors[name], name)
+	}
+}
+
 func TestDeduplicate(t *testing.T) {
 	t.Parallel()
 

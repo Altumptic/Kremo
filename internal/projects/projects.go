@@ -68,6 +68,9 @@ func lockProjects() (string, func(), error) {
 	}, nil
 }
 
+// Path returns where the list is kept.
+func Path() string { return projectsFilePath() }
+
 // Load reads the projects list from disk.
 func Load() (*ProjectList, error) {
 	path, unlock, err := lockProjects()
@@ -80,7 +83,7 @@ func Load() (*ProjectList, error) {
 
 // load reads the projects list at path. The caller must hold lockProjects.
 func load(path string) (*ProjectList, error) {
-	data, err := os.ReadFile(path)
+	data, err := config.ReadStateFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return &ProjectList{Projects: []Project{}}, nil
@@ -115,7 +118,7 @@ func save(path string, list *ProjectList) error {
 
 	// Replace the file in one step so that a crash, or a reader that does
 	// not take the lock, never sees a partly written list.
-	return config.AtomicWriteFile(path, data, 0o600)
+	return config.WriteStateFile(path, data, 0o600)
 }
 
 // Register adds or updates a project in the list.

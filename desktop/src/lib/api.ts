@@ -2,7 +2,11 @@
 import { rawRequest } from "./bridge";
 import type {
   AgentInfo,
+  FileContent,
+  GitChanges,
+  GitDiff,
   KremoConfig,
+  LockState,
   McpTestResult,
   Message,
   ModelInfo,
@@ -12,6 +16,8 @@ import type {
   SelectedModel,
   Session,
   SkillInfo,
+  TerminalInfo,
+  TerminalScreen,
   McpState,
   McpTransport,
 } from "./types";
@@ -28,6 +34,15 @@ export class ApiError extends Error {
   }
 }
 
+/** The screen is locked: the core tells nothing until it gets the passcode. */
+export const LOCKED = 423;
+
+let onLocked: () => void = () => undefined;
+/** Sets what to do when the core turns out to be locked. */
+export const whenLocked = (fn: () => void) => {
+  onLocked = fn;
+};
+
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   let resp;
   try {
@@ -36,6 +51,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     throw new ApiError(errorMessage(e), 0);
   }
   if (!resp.ok) {
+    if (resp.status === LOCKED) onLocked();
     const data = resp.data as unknown;
     const msg =
       data && typeof data === "object" && "message" in data
@@ -54,6 +70,38 @@ const ws = (wid: string) => `/v1/workspaces/${seg(wid)}`;
 const SCOPE_GLOBAL = 0;
 
 export const api = {
+  getLock: () => call<LockState>("GET", "/v1/lock"),
+  lock: () => call<LockState>("POST", "/v1/lock"),
+  unlock: (passcode: string) => call<LockState>("POST", "/v1/unlock", { passcode }),
+  /** An empty next one turns the passcode off. */
+  setPasscode: (current: string, next: string) =>
+    call<{ skipped: string[] }>("POST", "/v1/passcode", { current, next }),
+
+  gitChanges: (w: string) => call<GitChanges>("GET", `${ws(w)}/git/changes`),
+  gitDiff: (w: string, path: string) =>
+    call<GitDiff>("GET", `${ws(w)}/git/diff?path=${seg(path)}`),
+  findFiles: (w: string, query: string) =>
+    call<string[] | null>("GET", `${ws(w)}/files?limit=200&query=${seg(query)}`),
+  readFile: (w: string, path: string) =>
+    call<FileContent>("GET", `${ws(w)}/files/content?path=${seg(path)}`),
+
+  listTerminals: (w: string) => call<TerminalInfo[] | null>("GET", `${ws(w)}/terminals`),
+  /** The user's shell. A private one stays out of the chat. */
+  openTerminal: (w: string, sid: string, cols: number, rows: number) =>
+    call<TerminalInfo>("POST", `${ws(w)}/terminals`, { session_id: sid, private: true, cols, rows }),
+  /** Waits up to 20 seconds for a screen newer than after. */
+  terminalScreen: (w: string, tid: string, after: number) =>
+    call<TerminalScreen>(
+      "GET",
+      `${ws(w)}/terminals/${seg(tid)}/screen${after ? `?after=${after}&wait=20` : ""}`,
+    ),
+  terminalInput: (w: string, tid: string, input: { text?: string; keys?: string[]; paste?: boolean }) =>
+    call<void>("POST", `${ws(w)}/terminals/${seg(tid)}/input`, input),
+  resizeTerminal: (w: string, tid: string, cols: number, rows: number) =>
+    call<void>("POST", `${ws(w)}/terminals/${seg(tid)}/resize`, { cols, rows }),
+  controlTerminal: (w: string, tid: string, action: "agent" | "user" | "kill") =>
+    call<void>("POST", `${ws(w)}/terminals/${seg(tid)}/control`, { action }),
+
   openWorkspace: (path: string, clientId: string) =>
     call<{ id: string }>("POST", "/v1/workspaces", { path, client_id: clientId }),
 

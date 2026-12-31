@@ -19,7 +19,7 @@
         "minWidth": 960,
         "minHeight": 640,
         "decorations": false,
-        "backgroundColor": "#1C1D1E",
+        "backgroundColor": "#141517",
         "center": true,
         "theme": "Dark",
         "visible": true
@@ -37,7 +37,7 @@
         "center": true,
         "theme": "Dark",
         "resizable": false,
-        "backgroundColor": "#1C1D1E"
+        "backgroundColor": "#141517"
       }
     ],
     "security": {

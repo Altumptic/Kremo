@@ -23,8 +23,7 @@ func TestOpenDBWaitsForALockedDatabase(t *testing.T) {
 	_, err = holder.ExecContext(t.Context(), "CREATE TABLE t (x); BEGIN EXCLUSIVE")
 	require.NoError(t, err)
 
-	conn, err := openDB(path)
-	require.NoError(t, err)
+	conn := sql.OpenDB(&switchConnector{path: path})
 	t.Cleanup(func() { _ = conn.Close() })
 
 	pinged := make(chan error, 1)

@@ -12,6 +12,20 @@ export const toggleWidget = () => invoke<void>("toggle_widget");
 export const hideWidget = () => invoke<void>("hide_widget");
 export const showMainWindow = () => invoke<void>("show_main_window");
 
+/** The page of the side panel's browser, drawn over the main window. */
+export interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export const browserOpen = (url: string, bounds: Bounds) =>
+  invoke<void>("browser_open", { url, bounds });
+/** Moves the page, or hides it without bounds. */
+export const browserPlace = (bounds: Bounds | null) => invoke<void>("browser_place", { bounds });
+export const browserGo = (action: "back" | "forward" | "reload" | "close") =>
+  invoke<void>("browser_go", { action });
+
 export const minimizeWindow = () => getCurrentWindow().minimize();
 export const toggleMaximize = () => getCurrentWindow().toggleMaximize();
 /** The shell hides the window to the tray. */

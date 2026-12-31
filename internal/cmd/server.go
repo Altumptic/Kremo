@@ -118,6 +118,9 @@ started this way does not reap itself or its workspaces when idle.
 			}
 		}
 
+		if err := awaitPasscode(cmd.Context(), hostURL, token, spawned, dialing); err != nil {
+			return err
+		}
 		cfg, err := config.Load(cmd.Context(), config.GlobalWorkspaceDir(), dataDir, debug)
 		if err != nil {
 			return fmt.Errorf("failed to load configuration: %v", err)

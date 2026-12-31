@@ -36,6 +36,7 @@ func (s *Server) RequireToken(token string) error {
 // The exemption goes by the route mux picks rather than by path, so no
 // spelling of a path can pass for a public one.
 func (s *Server) authHandler(mux *http.ServeMux) http.Handler {
+	next := s.lockHandler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if s.token != "" && !s.hasToken(r) {
 			if _, pattern := mux.Handler(r); !publicRoutes[pattern] {
@@ -45,7 +46,7 @@ func (s *Server) authHandler(mux *http.ServeMux) http.Handler {
 				return
 			}
 		}
-		mux.ServeHTTP(w, r)
+		next.ServeHTTP(w, r)
 	})
 }
 

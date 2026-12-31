@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import type { Tab } from "../lib/storage";
 import { StitchLoader, StitchMark } from "./Vyshyvanka";
 import { tr } from "../lib/i18n";
@@ -91,4 +91,21 @@ export function Segmented<T extends string>({
       ))}
     </div>
   );
+}
+
+/**
+ * Items being deleted, which leave the list at once. One comes back when its
+ * deletion fails.
+ */
+export function useLeaving(): [string[], (name: string, remove: () => Promise<void>) => Promise<void>] {
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const leave = useCallback(async (name: string, remove: () => Promise<void>) => {
+    setLeaving((list) => [...list, name]);
+    try {
+      await remove();
+    } finally {
+      setLeaving((list) => list.filter((n) => n !== name));
+    }
+  }, []);
+  return [leaving, leave];
 }

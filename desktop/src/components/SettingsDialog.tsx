@@ -1,12 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Bell,
   Check,
   Info,
   Keyboard,
+  LockKeyhole,
   MessageSquare,
   MonitorSmartphone,
   Palette,
+  Play,
   RotateCcw,
   SlidersHorizontal,
   Volume2,
@@ -20,6 +22,8 @@ import type { AgentLanguage } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { Segmented, Toggle } from "./common";
+import { Passcode } from "./Passcode";
+import { StitchMark } from "./Vyshyvanka";
 
 const sections = () =>
   [
@@ -27,10 +31,11 @@ const sections = () =>
     { id: "look", label: tr("Appearance", "Вигляд"), icon: <Palette size={15} /> },
     { id: "chat", label: tr("Chat", "Чат"), icon: <MessageSquare size={15} /> },
     { id: "signals", label: tr("Notifications", "Сповіщення"), icon: <Bell size={15} /> },
+    { id: "passcode", label: tr("Passcode", "Код доступу"), icon: <LockKeyhole size={15} /> },
     { id: "keys", label: tr("Shortcuts", "Клавіші"), icon: <Keyboard size={15} /> },
     { id: "about", label: tr("About", "Про Kremo"), icon: <Info size={15} /> },
   ] as const;
-type Section = ReturnType<typeof sections>[number]["id"];
+export type Section = ReturnType<typeof sections>[number]["id"];
 
 const Row: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({
   title,
@@ -214,7 +219,7 @@ const Appearance: React.FC = () => {
         >
           <span className="mini-pair">
             <Miniature theme="linen" />
-            <Miniature theme="graphite" />
+            <Miniature theme="altumptic" />
           </span>
           <span className="theme-name">
             <MonitorSmartphone size={13} /> {tr("System", "Системна")}
@@ -345,6 +350,8 @@ const Shortcuts: React.FC = () => {
     [tr("Search and commands", "Пошук і команди"), "Ctrl K"],
     [tr("Settings", "Налаштування"), "Ctrl ,"],
     [tr("Sidebar", "Бічна панель"), "Ctrl B"],
+    [tr("Side panel", "Права панель"), "Ctrl J"],
+    [tr("Lock the screen", "Заблокувати екран"), "Ctrl L"],
     [tr("Bigger, smaller", "Більше, менше"), "Ctrl + -"],
     [tr("Normal size", "Звичайний розмір"), "Ctrl 0"],
     [
@@ -373,22 +380,66 @@ const Shortcuts: React.FC = () => {
   );
 };
 
-const About: React.FC = () => {
+const PasscodeSection: React.FC<Links> = ({ onClose }) => (
+  <Passcode
+    onLock={onClose}
+    autoLock={
+      <Choice
+        name="autoLock"
+        title={tr("Lock by itself", "Блокувати самостійно")}
+        hint={tr("After this long without you, in minutes.", "Якщо вас немає стільки хвилин.")}
+        options={[
+          ["off", tr("Never", "Ніколи")],
+          ["1", "1"],
+          ["5", "5"],
+          ["60", "60"],
+        ]}
+      />
+    }
+  />
+);
+
+const About: React.FC<Links> = ({ onIntro }) => {
   const { daemon } = useKremo();
   return (
     <>
-      <div className="about">
+      <section className="about">
         <img src="/kremo-ghost.png" alt="" />
         <div>
-          <strong>{agentName()}</strong>
+          <h3>{agentName()}</h3>
           <p>
             {tr(
-              "The agent of Kremo by Altumptic. Works on your machine, with your own models and keys.",
-              "Агент Kremo від Altumptic. Працює на вашому комп'ютері, з вашими моделями й ключами.",
+              "A small ghost in an embroidered shirt who does the work: reads the project, edits files, runs commands and checks what came out. He asks before he changes anything, unless you tell him not to, and speaks English and Ukrainian.",
+              "Маленький привид у вишиванці, який і робить усю роботу: читає проєкт, править файли, запускає команди й перевіряє, що вийшло. Перш ніж щось змінити, питає вас, якщо ви не сказали інакше. Говорить українською й англійською.",
+            )}
+          </p>
+          <button className="btn btn-sm" onClick={onIntro}>
+            <Play size={12} /> {tr("Meet him again", "Познайомитися ще раз")}
+          </button>
+        </div>
+      </section>
+      <section className="about-more">
+        <div>
+          <h3>Kremo</h3>
+          <p>
+            {tr(
+              "The home he lives in: this app, a terminal and a quick widget over one local core. You bring the models and keys. Chats stay on your computer, and there is no telemetry.",
+              "Дім, у якому він живе: ця програма, термінал і швидкий віджет на одному локальному ядрі. Моделі й ключі ваші. Чати лишаються на вашому комп'ютері, телеметрії немає.",
             )}
           </p>
         </div>
-      </div>
+        <div>
+          <h3>
+            <StitchMark size={15} /> Altumptic
+          </h3>
+          <p>
+            {tr(
+              "The company behind Kremo. Its colors are black, ivory and crimson, and its signature is embroidery: the hem over the message box, the QR cards and Kemchyk himself are sewn in cross-stitch.",
+              "Компанія, яка робить Kremo. Її кольори чорний, айворі й червоний, а підпис це вишивка: смуга над полем повідомлення, QR-картки й сам Кемчик вишиті хрестиком.",
+            )}
+          </p>
+        </div>
+      </section>
       <div className="rows">
         <Row title={tr("Version", "Версія")}>
           <code>{daemon?.version || tr("unknown", "невідома")}</code>
@@ -407,21 +458,26 @@ const About: React.FC = () => {
   );
 };
 
-const BODY: Record<Section, React.FC> = {
+/** What a section can ask of the dialog around it. */
+interface Links {
+  onClose: () => void;
+  onIntro: () => void;
+}
+
+const BODY: Record<Section, React.FC<Links>> = {
   general: General,
   look: Appearance,
   chat: Chat,
   signals: Signals,
+  passcode: PasscodeSection,
   keys: Shortcuts,
   about: About,
 };
 
-export const SettingsDialog: React.FC<{ open: boolean; onClose: () => void }> = ({
-  open,
-  onClose,
-}) => {
+export const SettingsDialog: React.FC<
+  { open: boolean; section: Section; onSection: (s: Section) => void } & Links
+> = ({ open, section, onSection, onClose, onIntro }) => {
   const ref = useRef<HTMLDialogElement>(null);
-  const [section, setSection] = useState<Section>("general");
 
   useEffect(() => {
     const d = ref.current;
@@ -448,7 +504,7 @@ export const SettingsDialog: React.FC<{ open: boolean; onClose: () => void }> = 
               key={s.id}
               className={`side-btn ${section === s.id ? "active" : ""}`}
               aria-current={section === s.id ? "page" : undefined}
-              onClick={() => setSection(s.id)}
+              onClick={() => onSection(s.id)}
             >
               {s.icon} <span>{s.label}</span>
             </button>
@@ -461,7 +517,7 @@ export const SettingsDialog: React.FC<{ open: boolean; onClose: () => void }> = 
               <X size={17} />
             </button>
           </div>
-          {open && <Body />}
+          {open && <Body onClose={onClose} onIntro={onIntro} />}
         </div>
       </div>
     </dialog>

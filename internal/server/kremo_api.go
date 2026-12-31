@@ -148,6 +148,14 @@ func (c *controllerV1) handlePostKremoProvider(w http.ResponseWriter, r *http.Re
 	jsonEncode(w, map[string]any{"ok": true, "id": req.ID})
 }
 
+// reloadAfterDelete puts a deletion into force. The entry is gone whatever
+// comes of it: with the last provider deleted, say, no agent can be built.
+func (c *controllerV1) reloadAfterDelete(ctx context.Context) {
+	if err := c.backend.ReloadConfig(ctx); err != nil {
+		slog.Warn("Failed to reload config after a deletion", "error", err)
+	}
+}
+
 // handleDeleteKremoProvider removes a provider entry from global config.
 func (c *controllerV1) handleDeleteKremoProvider(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -165,10 +173,7 @@ func (c *controllerV1) handleDeleteKremoProvider(w http.ResponseWriter, r *http.
 		c.handleError(w, r, err)
 		return
 	}
-	if err := c.backend.ReloadConfig(r.Context()); err != nil {
-		c.handleError(w, r, err)
-		return
-	}
+	c.reloadAfterDelete(r.Context())
 	jsonEncode(w, map[string]any{"ok": true, "id": providerID})
 }
 
@@ -362,10 +367,7 @@ func (c *controllerV1) handleDeleteKremoMCP(w http.ResponseWriter, r *http.Reque
 		c.handleError(w, r, err)
 		return
 	}
-	if err := c.backend.ReloadConfig(r.Context()); err != nil {
-		c.handleError(w, r, err)
-		return
-	}
+	c.reloadAfterDelete(r.Context())
 	jsonEncode(w, map[string]any{"ok": true, "name": name})
 }
 

@@ -48,7 +48,9 @@ internal/
                                    pinentry (native passphrase dialogs via loopback pinentry)
   sshaskpass/                      Integrated SSH askpass: OpenSSH credential prompts and security key
                                    touches rendered as native dialogs and warnings
-  skills/                          Skill file discovery and loading
+  vault/                           Keys, passcode wrapping, file encryption
+  passcode/                        Turns the passcode on and off across everything stored
+  skills/                          Skill discovery and loading; builtin/ holds the embedded ones
   shell/                           Bash command execution with background job support
   event/                           Telemetry (PostHog)
   pubsub/                          Internal pub/sub for cross-component messaging

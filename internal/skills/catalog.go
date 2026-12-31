@@ -27,6 +27,8 @@ type CatalogEntry struct {
 	Label         string     `json:"label"`
 	Source        SourceType `json:"source"`
 	UserInvocable bool       `json:"user_invocable"`
+	// Author is who the skill names as its author, if anyone.
+	Author string `json:"author,omitempty"`
 }
 
 // SkillReadResult holds metadata about a skill returned alongside its
@@ -57,6 +59,7 @@ func Catalog(active []*Skill, skillPaths []string, workingDir string) []CatalogE
 			Label:         label,
 			Source:        source,
 			UserInvocable: skill.UserInvocable,
+			Author:        skill.Metadata["author"],
 		})
 	}
 	return entries

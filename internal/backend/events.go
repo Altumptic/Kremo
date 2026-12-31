@@ -4,6 +4,7 @@ import (
 	"context"
 	"iter"
 	"log/slog"
+	"maps"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
@@ -306,7 +307,17 @@ func (b *Backend) MCPGetStates(workspaceID string) (map[string]mcptools.ClientIn
 	if err != nil {
 		return nil, err
 	}
-	return ws.MCPManager.GetStates(), nil
+	states := ws.MCPManager.GetStates()
+	// A server deleted from the config is torn down in the background; it is
+	// gone for the user right away.
+	if ws.Cfg != nil {
+		configured := ws.Cfg.Config().MCP
+		maps.DeleteFunc(states, func(name string, _ mcptools.ClientInfo) bool {
+			_, ok := configured[name]
+			return !ok
+		})
+	}
+	return states, nil
 }
 
 // MCPRefreshPrompts refreshes prompts for a workspace's named MCP client.

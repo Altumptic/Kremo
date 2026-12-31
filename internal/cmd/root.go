@@ -25,7 +25,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	fang "charm.land/fang/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/colorprofile"
 	"github.com/Altumptic/Kremo/internal/app"
 	"github.com/Altumptic/Kremo/internal/client"
 	"github.com/Altumptic/Kremo/internal/config"
@@ -44,8 +43,10 @@ import (
 	"github.com/Altumptic/Kremo/internal/ui/exitbanner"
 	ui "github.com/Altumptic/Kremo/internal/ui/model"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Kremo/internal/vault"
 	"github.com/Altumptic/Kremo/internal/version"
 	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	xstrings "github.com/charmbracelet/x/exp/strings"
@@ -118,6 +119,11 @@ var rootCmd = &cobra.Command{
 		// cmd.Root() stands in for rootCmd, which can't refer to itself.
 		if cmd == serverCmd || cmd == cmd.Root() && hasTerminal(term.IsTerminal, os.Stdin.Fd(), os.Stdout.Fd()) {
 			setSoftMemoryLimit(os.Getenv, debug.SetMemoryLimit, trackMemoryLimit)
+		}
+		if needsPasscode(cmd) {
+			if err := config.RequireVault(cmd.Context()); err != nil {
+				return err
+			}
 		}
 		if clean, _ := cmd.Flags().GetBool("clean"); clean {
 			if err := startClean(); err != nil {
@@ -198,6 +204,7 @@ kremo --continue
 		if resumeToken != "" {
 			env = append(env, ansi.ProgramResumeTokenEnv+"="+resumeToken)
 		}
+		vault.Ask = nil // The terminal belongs to the TUI from here on.
 		// Don't leak the errors to the TUI
 		browser.Stderr = nil
 		browser.Stdout = nil
@@ -243,6 +250,9 @@ var heartbit = lipgloss.NewStyle().Foreground(lipgloss.Color("#D63642")).SetStri
 // session title and the hint to resume it with `kremo -s <id>`. The banner
 // style decides how much of that is shown; see config.ExitBanner.
 func printSessionResume(model *ui.UI, theme *styles.Styles, banner config.ExitBanner) {
+	if model.Locked() {
+		return // It would tell what the lock hides.
+	}
 	tw, _, _ := term.GetSize(os.Stdout.Fd())
 	body := exitbanner.Render(theme, banner, model.CurrentSession(), tw)
 	if body == "" {
@@ -319,6 +329,7 @@ func Execute() {
 	slog.SetDefault(slog.New(slog.DiscardHandler))
 
 	resumeToken = takeResumeToken()
+	setupPasscode()
 
 	// NOTE: very hacky: we create a colorprofile writer with STDOUT, then make
 	// it forward to a bytes.Buffer, write the colored heartbit to it, and then
@@ -676,6 +687,10 @@ func connectToServer(cmd *cobra.Command) (*client.Client, *proto.Workspace, func
 
 	c, err := newClient(cwd, hostURL)
 	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	if err := unlockServer(cmd.Context(), hostURL, c); err != nil {
 		return nil, nil, nil, err
 	}
 

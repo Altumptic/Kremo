@@ -190,6 +190,21 @@ func (b *Backend) GetAgentInfo(workspaceID string) (proto.AgentInfo, error) {
 	return agentInfo, nil
 }
 
+// Activity reports whether an agent works in any workspace, and whether one
+// waits for an answer from the user.
+func (b *Backend) Activity() (busy, waiting bool) {
+	for _, ws := range b.workspaces.Seq2() {
+		if coord := ws.Coordinator(); coord != nil && coord.IsBusy() {
+			busy = true
+		}
+		for range pendingSessionPrompts(ws) {
+			waiting = true
+			break
+		}
+	}
+	return busy, waiting
+}
+
 // Coordinator returns the workspace's agent coordinator, or nil when it
 // has not been created yet.
 func (w *Workspace) Coordinator() agent.Coordinator {

@@ -13,6 +13,8 @@ export interface ChatState {
   queued: Record<string, number>;
   permissions: PermissionRequest[];
   questions: QuestionRequest[];
+  /** Deleted chats: a late event about one must not bring it back. */
+  gone: string[];
 }
 
 export const initialChatState: ChatState = {
@@ -24,10 +26,13 @@ export const initialChatState: ChatState = {
   queued: {},
   permissions: [],
   questions: [],
+  gone: [],
 };
 
 export type ChatAction =
   | { type: "event"; event: AppEvent }
+  /** The screen locked: forget everything. */
+  | { type: "reset" }
   | { type: "sessions"; sessions: Session[] }
   | { type: "load_start"; sessionId: string }
   | { type: "load_done"; sessionId: string; messages: Message[] }
@@ -36,6 +41,8 @@ export type ChatAction =
   | { type: "run_failed"; sessionId: string; runId: string }
   | { type: "busy_checked"; sessionId: string; busy: boolean }
   | { type: "session_removed"; sessionId: string }
+  /** The core refused to delete it. */
+  | { type: "session_kept"; sessionId: string }
   | { type: "permission_done"; id: string }
   | { type: "question_done"; id: string };
 
@@ -87,7 +94,7 @@ function applyEvent(state: ChatState, event: AppEvent): ChatState {
     case "session": {
       const { session, change } = event;
       if (change === "deleted") return removeSession(state, session.id);
-      if (!topLevel(session)) return state;
+      if (!topLevel(session) || state.gone.includes(session.id)) return state;
       return { ...state, sessions: upsertById(state.sessions, session, true) };
     }
     case "permission":
@@ -129,15 +136,18 @@ function removeSession(state: ChatState, id: string): ChatState {
     queued: without(state.queued, id),
     permissions: state.permissions.filter((p) => p.session_id !== id),
     questions: state.questions.filter((q) => q.session_id !== id),
+    gone: state.gone.includes(id) ? state.gone : [...state.gone, id],
   };
 }
 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
+    case "reset":
+      return initialChatState;
     case "event":
       return applyEvent(state, action.event);
     case "sessions": {
-      const sessions = action.sessions.filter(topLevel);
+      const sessions = action.sessions.filter((s) => topLevel(s) && !state.gone.includes(s.id));
       const serverBusy: Record<string, boolean> = {};
       for (const s of sessions) if (s.is_busy) serverBusy[s.id] = true;
       return { ...state, sessions, serverBusy };
@@ -191,6 +201,8 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
           };
     case "session_removed":
       return removeSession(state, action.sessionId);
+    case "session_kept":
+      return { ...state, gone: state.gone.filter((id) => id !== action.sessionId) };
     case "permission_done":
       return { ...state, permissions: state.permissions.filter((p) => p.id !== action.id) };
     case "question_done":

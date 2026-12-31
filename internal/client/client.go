@@ -1,6 +1,7 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"net/url"
 	stdpath "path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/Altumptic/Kremo/internal/proto"
@@ -114,6 +116,66 @@ func (c *Client) VersionInfo(ctx context.Context) (*proto.VersionInfo, error) {
 	}
 	return &vi, nil
 }
+
+// LockState returns the state of the server's screen lock.
+func (c *Client) LockState(ctx context.Context) (*proto.LockState, error) {
+	rsp, err := c.get(ctx, "lock", nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+	if rsp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("read the lock: status %d", rsp.StatusCode)
+	}
+	var state proto.LockState
+	if err := json.NewDecoder(rsp.Body).Decode(&state); err != nil {
+		return nil, err
+	}
+	return &state, nil
+}
+
+// Unlock unlocks the server.
+func (c *Client) Unlock(ctx context.Context, req proto.UnlockRequest) error {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return err
+	}
+	rsp, err := c.post(ctx, "unlock", nil, bytes.NewReader(body), http.Header{"Content-Type": {"application/json"}})
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+	if rsp.StatusCode != http.StatusOK {
+		var e proto.Error
+		_ = json.NewDecoder(rsp.Body).Decode(&e)
+		return fmt.Errorf("status %d: %s", rsp.StatusCode, e.Message)
+	}
+	return nil
+}
+
+// SetPasscode sets, replaces or, without a next one, removes the passcode of
+// the server. It returns the data directories that follow later.
+func (c *Client) SetPasscode(ctx context.Context, req proto.PasscodeRequest) ([]string, error) {
+	rsp, err := c.post(ctx, "passcode", nil, jsonBody(req), http.Header{"Content-Type": {"application/json"}})
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+	if rsp.StatusCode != http.StatusOK {
+		var e proto.Error
+		if err := json.NewDecoder(rsp.Body).Decode(&e); err != nil || e.Message == "" {
+			return nil, fmt.Errorf("set the passcode: status %d", rsp.StatusCode)
+		}
+		return nil, errors.New(e.Message)
+	}
+	var result proto.PasscodeResult
+	err = json.NewDecoder(rsp.Body).Decode(&result)
+	return result.Skipped, err
+}
+
+// OverTCP reports whether the server is reached over the network, so it may
+// run on another computer.
+func (c *Client) OverTCP() bool { return strings.HasPrefix(c.network, "tcp") }
 
 // ShutdownServerIfIdle asks the server to shut down, which it grants only
 // if it is hosting nothing. There is deliberately no unconditional

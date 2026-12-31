@@ -2,24 +2,24 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   Cpu,
-  Minus,
+  Lock,
   PanelLeft,
+  PanelRight,
   PictureInPicture2,
   Plug,
   Plus,
   QrCode,
   Search,
   Settings as SettingsIcon,
-  Square,
   Trash2,
   TriangleAlert,
-  X,
 } from "lucide-react";
 import * as bridge from "./lib/bridge";
 import { isBusy } from "./lib/chatState";
 import { tr } from "./lib/i18n";
+import { idleFor } from "./lib/idle";
 import { settings, setPrefs, stepTextSize, THEME_INFO, useSettings } from "./lib/settings";
-import { loadState, updateState, type Tab } from "./lib/storage";
+import { loadState, updateState, type PanelTab, type Tab } from "./lib/storage";
 import { ago, baseName } from "./lib/time";
 import type { Session } from "./lib/types";
 import { useKremo } from "./state/KremoStore";
@@ -27,8 +27,11 @@ import { useUi } from "./state/ui";
 import { BootScreen } from "./components/BootScreen";
 import { CommandPalette, type PaletteAction } from "./components/CommandPalette";
 import { KemchykMark } from "./components/Kemchyk";
-import { SettingsDialog } from "./components/SettingsDialog";
+import { Intro } from "./components/Intro";
+import { SettingsDialog, type Section } from "./components/SettingsDialog";
+import { WindowControls } from "./components/WindowControls";
 import type { ViewProps } from "./components/common";
+import { SidePanel } from "./panel/SidePanel";
 import { ChatView } from "./views/ChatView";
 import { McpView } from "./views/McpView";
 import { ProvidersView } from "./views/ProvidersView";
@@ -55,10 +58,12 @@ const CHATS_SHOWN = 12;
 const stamp = (s: Session) => s.updated_at || s.created_at || 0;
 
 export default function App() {
-  const { phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession } =
-    useKremo();
+  const {
+    phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, passcode,
+    lockScreen,
+  } = useKremo();
   const { notify, confirm } = useUi();
-  useSettings();
+  const { autoLock } = useSettings();
   const [tab, setTab] = useState<Tab>(() =>
     settings().startPage === "new" ? "chat" : loadState().tab,
   );
@@ -67,6 +72,12 @@ export default function App() {
   const [sidebar, setSidebar] = useState(() => loadState().sidebarOpen);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [section, setSection] = useState<Section>("general");
+  const [panel, setPanel] = useState(() => {
+    const { panelOpen, panelTab, panelWidth } = loadState();
+    return { open: panelOpen, tab: panelTab, width: panelWidth };
+  });
+  const [intro, setIntro] = useState(() => !loadState().greeted);
   const [allChats, setAllChats] = useState(false);
 
   const open = useCallback((next: Tab) => {
@@ -88,6 +99,31 @@ export default function App() {
     });
   }, []);
 
+  const togglePanel = useCallback(() => setPanel((p) => ({ ...p, open: !p.open })), []);
+  const showPanel = useCallback((next: PanelTab) => setPanel((p) => ({ ...p, open: true, tab: next })), []);
+  useEffect(() => {
+    updateState(() => ({ panelOpen: panel.open, panelTab: panel.tab }));
+  }, [panel.open, panel.tab]);
+
+  const lock = useCallback(() => {
+    if (passcode) {
+      void lockScreen();
+      return;
+    }
+    setSection("passcode");
+    setSettingsOpen(true);
+  }, [passcode, lockScreen]);
+
+  // Lock by itself after a while without input in either window.
+  useEffect(() => {
+    if (!passcode || autoLock === "off") return;
+    const limit = Number(autoLock) * 60_000;
+    const timer = setInterval(() => {
+      if (idleFor() >= limit) void lockScreen();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [passcode, autoLock, lockScreen]);
+
   const widget = useCallback(() => {
     bridge.toggleWidget().catch(() => notify("error", tr("Could not open the quick widget.", "Не вдалося відкрити віджет.")));
   }, [notify]);
@@ -99,11 +135,12 @@ export default function App() {
     const keys: Record<string, () => void> = {
       KeyK: () => setPaletteOpen((v) => !v),
       KeyB: toggleSidebar,
+      KeyJ: togglePanel,
       Comma: () => setSettingsOpen((v) => !v),
       Equal: () => stepTextSize(1),
       Minus: () => stepTextSize(-1),
       Digit0: () => stepTextSize(0),
-      ...(ready ? { KeyN: newChat } : {}),
+      ...(ready ? { KeyN: newChat, KeyL: lock } : {}),
     };
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !keys[e.code]) return;
@@ -112,7 +149,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [newChat, toggleSidebar, ready]);
+  }, [newChat, toggleSidebar, togglePanel, lock, ready]);
 
   const sessions = useMemo(
     () => [...chat.sessions].sort((a, b) => stamp(b) - stamp(a)),
@@ -126,6 +163,12 @@ export default function App() {
     ...NAV.map((n) => ({ id: n.id, label: `${tr("Open", "Відкрити")}: ${n.label}`, run: () => open(n.id) })),
     { id: "settings", label: tr("Settings", "Налаштування"), hint: "Ctrl+,", run: () => setSettingsOpen(true) },
     { id: "sidebar", label: tr("Toggle sidebar", "Показати або сховати бічну панель"), hint: "Ctrl+B", run: toggleSidebar },
+    { id: "panel", label: tr("Toggle side panel", "Показати або сховати праву панель"), hint: "Ctrl+J", run: togglePanel },
+    { id: "panel-review", label: tr("Changes in the project", "Зміни в проєкті"), run: () => showPanel("review") },
+    { id: "panel-files", label: tr("Open a file", "Відкрити файл"), run: () => showPanel("files") },
+    { id: "panel-terminal", label: tr("Terminal", "Термінал"), run: () => showPanel("terminal") },
+    { id: "panel-browser", label: tr("Browser", "Браузер"), run: () => showPanel("browser") },
+    { id: "lock", label: tr("Lock the screen", "Заблокувати екран"), hint: "Ctrl+L", run: lock },
     { id: "widget", label: tr("Toggle quick widget", "Швидкий віджет"), hint: "Alt+Space", run: widget },
     ...THEME_INFO.map((t) => ({
       id: `theme-${t.id}`,
@@ -170,7 +213,10 @@ export default function App() {
     tab === "chat" ? current?.title || tr("New chat", "Новий чат") : NAV.find((n) => n.id === tab)?.label;
 
   return (
-    <div className={`shell ${sidebar ? "" : "is-wide"}`}>
+    <div
+      className={`shell ${sidebar ? "" : "is-wide"} ${panel.open ? "has-panel" : ""}`}
+      style={{ "--panel-width": `${panel.width}px` } as React.CSSProperties}
+    >
       <header className="titlebar" data-tauri-drag-region>
         <div className="titlebar-tools">
           <KemchykMark />
@@ -191,22 +237,31 @@ export default function App() {
           >
             <Search size={16} />
           </button>
+          {passcode && (
+            <button
+              className="icon-btn"
+              title={`${tr("Lock the screen", "Заблокувати екран")} (Ctrl+L)`}
+              aria-label={tr("Lock the screen", "Заблокувати екран")}
+              onClick={lock}
+            >
+              <Lock size={15} />
+            </button>
+          )}
         </div>
         <div className="crumbs" data-tauri-drag-region>
           {daemon?.cwd && <span title={daemon.cwd}>{baseName(daemon.cwd)}</span>}
           {ready && <strong>{place}</strong>}
         </div>
-        <div className="window-controls">
-          <button aria-label={tr("Minimize", "Згорнути")} onClick={() => void bridge.minimizeWindow()}>
-            <Minus size={15} />
-          </button>
-          <button aria-label={tr("Maximize", "Розгорнути")} onClick={() => void bridge.toggleMaximize()}>
-            <Square size={12} />
-          </button>
-          <button className="is-close" aria-label={tr("Close to tray", "Сховати в трей")} onClick={() => void bridge.closeWindow()}>
-            <X size={16} />
-          </button>
-        </div>
+        <button
+          className="icon-btn"
+          title={`${tr("Side panel", "Права панель")} (Ctrl+J)`}
+          aria-label={tr("Side panel", "Права панель")}
+          aria-pressed={panel.open}
+          onClick={togglePanel}
+        >
+          <PanelRight size={16} />
+        </button>
+        <WindowControls />
       </header>
 
       <aside className="sidebar" {...(sidebar ? {} : { inert: "" })}>
@@ -326,8 +381,40 @@ export default function App() {
         })}
       </main>
 
+      <SidePanel
+        {...panel}
+        onTab={showPanel}
+        onWidth={(width, done) => {
+          setPanel((p) => ({ ...p, width }));
+          if (done) updateState(() => ({ panelWidth: width }));
+        }}
+        onClose={togglePanel}
+        onWidget={widget}
+        onChat={(id) => {
+          selectSession(id);
+          open("chat");
+        }}
+      />
+
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} actions={actions} />
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsDialog
+        open={settingsOpen}
+        section={section}
+        onSection={setSection}
+        onClose={() => setSettingsOpen(false)}
+        onIntro={() => {
+          setSettingsOpen(false);
+          setIntro(true);
+        }}
+      />
+      {intro && (
+        <Intro
+          onDone={() => {
+            setIntro(false);
+            updateState(() => ({ greeted: true }));
+          }}
+        />
+      )}
     </div>
   );
 }

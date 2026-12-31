@@ -11,7 +11,7 @@ Install [Kremo](/installation) first, any method you like, then come back here :
 
 Run `kremo` and the model picker shows up on first launch. Choose a provider
 and paste its API key, or point Kremo at a local server such as Ollama or LM
-Studio (see [Local models](/providers/local)). Press <kbd>ctrl+l</kbd> to bring
+Studio (see [Local models](/providers/local)). Press <kbd>alt+p</kbd> to bring
 the picker back at any time.
 
 ## 2. Say hello
@@ -70,7 +70,7 @@ It matches the plumage of some pigeons :)
 Not a Hyper person? No problem. You can also use Kremo with many other
 providers such as Anthropic, OpenAI, Gemini, OpenRouter and so on:
 
-1. Press <kbd>ctrl+l</kbd> to open the model picker.
+1. Press <kbd>alt+p</kbd> to open the model picker.
 2. Choose the provider of your choice.
 3. Paste your API key.
 

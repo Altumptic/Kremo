@@ -11,7 +11,7 @@ import React, {
   useState,
 } from "react";
 import * as bridge from "../lib/bridge";
-import { api } from "../lib/api";
+import { api, whenLocked } from "../lib/api";
 import {
   busySessionIds,
   chatReducer,
@@ -24,11 +24,12 @@ import { tr } from "../lib/i18n";
 import { parseEvent } from "../lib/protocol";
 import { settings } from "../lib/settings";
 import { signal } from "../lib/signal";
-import { loadState, updateState } from "../lib/storage";
+import { keepDraftsPrivate, loadState, updateState } from "../lib/storage";
 import type {
   AgentInfo,
   DaemonInfo,
   KremoConfig,
+  LockState,
   PermissionRequest,
   QuestionRequest,
   QuestionResponse,
@@ -41,6 +42,8 @@ export type Role = "main" | "widget";
 export type Phase =
   | { status: "booting"; step: string }
   | { status: "ready" }
+  /** The screen is locked. The agent may be working behind it. */
+  | { status: "locked"; lock: LockState }
   | { status: "failed"; error: string };
 
 interface Store {
@@ -57,6 +60,14 @@ interface Store {
   mcpTick: number;
   skillsTick: number;
   retry: () => void;
+  /** Whether a passcode is set. */
+  passcode: boolean;
+  /** Locks the screen, which needs a passcode. */
+  lockScreen: () => Promise<void>;
+  /** Throws an ApiError when the passcode is refused. */
+  unlock: (passcode: string) => Promise<void>;
+  /** An empty next one turns the passcode off. Returns the folders left out. */
+  changePasscode: (current: string, next: string) => Promise<string[]>;
   refreshConfig: () => Promise<void>;
   selectSession: (id: string) => void;
   createSession: (title?: string) => Promise<string>;
@@ -109,6 +120,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [mcpTick, setMcpTick] = useState(0);
   const [skillsTick, setSkillsTick] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [passcode, setPasscode] = useState(false);
   /** Bumped when events may have been missed. */
   const [syncTick, setSyncTick] = useState(0);
 
@@ -159,13 +171,33 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [],
   );
 
+  /** Drops all that is on screen and starts over, which finds the lock. */
+  const restart = useCallback(() => {
+    dispatch({ type: "reset" });
+    sessionRef.current = "";
+    setSessionId("");
+    setConfig(null);
+    setAgent(null);
+    setWorkspaceId("");
+    setStreamConnected(false);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  const passcodeChanged = useCallback((on: boolean) => {
+    setPasscode(on);
+    keepDraftsPrivate(on);
+  }, []);
+
   // Boot: wait for the core, open the workspace, listen, then stream.
   useEffect(() => {
     let cancelled = false;
     const subscriptions: { dispose: () => void }[] = [];
 
     const boot = async () => {
-      setPhase({ status: "booting", step: tr("Starting the core", "Запускаю ядро") });
+      // The lock stays up until the core says otherwise.
+      setPhase((p) =>
+        p.status === "locked" ? p : { status: "booting", step: tr("Starting the core", "Запускаю ядро") },
+      );
       let info: DaemonInfo | null = null;
       for (let i = 0; i < BOOT_ATTEMPTS && !cancelled; i++) {
         info = await bridge.getDaemonInfo();
@@ -177,6 +209,14 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       if (cancelled || !info) return;
       if (!info.running) {
         throw new Error(info.error ?? tr("The local core did not answer in time.", "Локальне ядро не відповіло вчасно."));
+      }
+
+      const lock = await api.getLock();
+      if (cancelled) return;
+      passcodeChanged(lock.enabled);
+      if (lock.locked) {
+        setPhase({ status: "locked", lock });
+        return;
       }
 
       setPhase({ status: "booting", step: tr("Opening the project", "Відкриваю проєкт") });
@@ -269,13 +309,88 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     };
 
     boot().catch((e) => {
+      // Locked while it was opening: whenLocked has started it over.
       if (!cancelled) setPhase({ status: "failed", error: errorMessage(e) });
     });
     return () => {
       cancelled = true;
       subscriptions.forEach((s) => s.dispose());
     };
-  }, [attempt, role, notify, report, refreshSessions, selectSession]);
+  }, [attempt, role, notify, report, refreshSessions, selectSession, passcodeChanged]);
+
+  // Either window, or a refused request, can find the screen locked. The core
+  // also ends the event stream then.
+  useEffect(() => {
+    if (phase.status !== "ready" && phase.status !== "booting") return;
+    let over = false;
+    whenLocked(() => {
+      if (over) return;
+      over = true;
+      restart();
+    });
+    const stream = bridge.subscribe<{ connected: boolean }>("kremo-stream", (s) => {
+      if (!s.connected) {
+        void api.getLock().then((l) => {
+          if (l.locked && !over) {
+            over = true;
+            restart();
+          }
+        }, () => undefined);
+      }
+    });
+    return () => {
+      over = true;
+      whenLocked(() => undefined);
+      stream.dispose();
+    };
+  }, [phase.status, restart]);
+
+  // Behind the lock: whether the agent works, and whether it was unlocked
+  // from the other window.
+  const isLocked = phase.status === "locked";
+  useEffect(() => {
+    if (!isLocked) return;
+    const timer = setInterval(() => {
+      void api.getLock().then((lock) => {
+        if (lock.locked) setPhase((p) => (p.status === "locked" ? { status: "locked", lock } : p));
+        else restart();
+      }, () => undefined);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [isLocked, restart]);
+
+  const lockScreen = useCallback(async () => {
+    try {
+      setPhase({ status: "locked", lock: await api.lock() });
+      restart();
+    } catch (e) {
+      report(tr("Could not lock the screen", "Не вдалося заблокувати екран"), e);
+    }
+  }, [restart, report]);
+
+  const unlock = useCallback(
+    async (code: string) => {
+      const { sealed } = phase.status === "locked" ? phase.lock : { sealed: false };
+      await api.unlock(code);
+      // The core starts for real now, at the same address.
+      for (let i = 0; sealed && i < BOOT_ATTEMPTS; i++) {
+        const lock = await api.getLock().catch(() => null);
+        if (lock && !lock.sealed) break;
+        await sleep(250);
+      }
+      restart();
+    },
+    [phase, restart],
+  );
+
+  const changePasscode = useCallback(
+    async (currentCode: string, next: string) => {
+      const { skipped } = await api.setPasscode(currentCode, next);
+      passcodeChanged(Boolean(next));
+      return skipped;
+    },
+    [passcodeChanged],
+  );
 
   // Watch the core process.
   useEffect(() => {
@@ -347,23 +462,25 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const deleteSession = useCallback(
     async (id: string) => {
       if (!workspaceId) return;
+      const wasOpen = sessionRef.current === id;
+      if (wasOpen) selectSession(chatRef.current.sessions.find((s) => s.id !== id)?.id ?? "");
+      dispatch({ type: "session_removed", sessionId: id });
       try {
         await api.deleteSession(workspaceId, id);
       } catch (e) {
+        dispatch({ type: "session_kept", sessionId: id });
         report(tr("Could not delete the session", "Не вдалося видалити чат"), e);
+        await refreshSessions(workspaceId).catch(() => undefined);
+        if (wasOpen) selectSession(id);
         return;
       }
-      dispatch({ type: "session_removed", sessionId: id });
       updateState((s) => {
         const drafts = { ...s.drafts };
         delete drafts[id];
         return { drafts };
       });
-      if (sessionRef.current === id) {
-        selectSession(chatRef.current.sessions.find((s) => s.id !== id)?.id ?? "");
-      }
     },
-    [workspaceId, selectSession, report],
+    [workspaceId, selectSession, refreshSessions, report],
   );
 
   const send = useCallback(
@@ -516,6 +633,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       mcpTick,
       skillsTick,
       retry,
+      passcode,
+      lockScreen,
+      unlock,
+      changePasscode,
       refreshConfig,
       selectSession,
       createSession,
@@ -531,7 +652,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     }),
     [
       phase, daemon, workspaceId, config, agent, activeModel, streamConnected, chat, sessionId,
-      mcpTick, skillsTick, retry, refreshConfig, selectSession, createSession, deleteSession,
+      mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
       send, cancel, resolvePermission, answerQuestion, dismissQuestion, setModel,
       applyProviderChange, setOption,
     ],

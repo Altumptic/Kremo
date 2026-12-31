@@ -70,9 +70,10 @@ func init() {
 // the same data directory concurrently while still blocking a second
 // kremo process from racing the storage.
 type connEntry struct {
-	db       *sql.DB
-	refCount int
-	lock     *dataDirLock
+	db        *sql.DB
+	connector *switchConnector
+	refCount  int
+	lock      *dataDirLock
 }
 
 var (
@@ -163,13 +164,15 @@ func Connect(ctx context.Context, dataDir string, opts ...ConnectOption) (*sql.D
 		}
 	}
 
-	conn, err := openDB(dbPath)
+	key, err := openKey(ctx, dbPath)
 	if err != nil {
 		if lock != nil {
 			lock.release()
 		}
 		return nil, err
 	}
+	connector := &switchConnector{path: dbPath, key: key}
+	conn := sql.OpenDB(connector)
 
 	// Serialize all access through a single connection. SQLite
 	// serializes writes at the file level anyway, and allowing multiple
@@ -211,7 +214,7 @@ func Connect(ctx context.Context, dataDir string, opts ...ConnectOption) (*sql.D
 		return nil, fmt.Errorf("failed to apply migrations: %w", err)
 	}
 
-	pool[absPath] = &connEntry{db: conn, refCount: 1, lock: lock}
+	pool[absPath] = &connEntry{db: conn, connector: connector, refCount: 1, lock: lock}
 	return conn, nil
 }
 
@@ -315,10 +318,15 @@ func ConnectReadOnly(ctx context.Context, dbPath string) (*sql.DB, error) {
 		return nil, fmt.Errorf("database path is empty")
 	}
 
-	db, err := openDBReadOnly(dbPath)
+	key, err := currentKey(dbPath)
 	if err != nil {
 		return nil, err
 	}
+	connector, err := connectorFor(dbPath, key, true)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open database: %w", err)
+	}
+	db := sql.OpenDB(spaceGuardConnector{Connector: connector, dir: filepath.Dir(dbPath)})
 
 	db.SetMaxOpenConns(1)
 

@@ -59,8 +59,11 @@ const EYE_TOP = Math.min(...EYE_ROWS);
 const EYE_BOTTOM = Math.max(...EYE_ROWS);
 const SEW_MS = 1500;
 
-/** The mascot, sewn row by row. Its eyes blink and its threads shy from the pointer. */
-export const StitchGhost: React.FC<{ size?: number }> = ({ size = 240 }) => {
+/**
+ * The mascot, sewn row by row. Its eyes blink, or stay shut while asleep, and
+ * its threads shy from the pointer.
+ */
+export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ size = 240, asleep = false }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const { shown, calm } = useSettings();
   const started = useRef(0);
@@ -85,7 +88,7 @@ export const StitchGhost: React.FC<{ size?: number }> = ({ size = 240 }) => {
       const age = calm ? Infinity : now - started.current;
       const cell = Math.min(canvas.clientWidth / COLS, canvas.clientHeight / ROWS);
       const left = (canvas.clientWidth - cell * COLS) / 2;
-      const blink = !calm && age > SEW_MS && now % 4600 < 130;
+      const shut = asleep || (!calm && age > SEW_MS && now % 4600 < 130);
       const paths: Record<string, Path2D> = {};
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
@@ -109,7 +112,7 @@ export const StitchGhost: React.FC<{ size?: number }> = ({ size = 240 }) => {
           }
         }
         let c = s.c;
-        if (blink && c === "e" && Math.abs(s.y - (EYE_TOP + EYE_BOTTOM) / 2) > 0.6) c = "2";
+        if (shut && c === "e" && Math.abs(s.y - (EYE_TOP + EYE_BOTTOM) / 2) > 0.6) c = "2";
         cross((paths[c] ??= new Path2D()), x, y, cell * 0.36 * grown);
       }
       ctx.lineCap = "round";
@@ -133,7 +136,7 @@ export const StitchGhost: React.FC<{ size?: number }> = ({ size = 240 }) => {
       stop();
       window.removeEventListener("pointermove", move);
     };
-  }, [shown, calm]);
+  }, [shown, calm, asleep]);
 
   return (
     <canvas

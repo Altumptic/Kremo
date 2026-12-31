@@ -3,14 +3,14 @@
 import { containsSecret } from "./secrets";
 
 export const STORAGE_KEY = "kremo.ui";
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 
 export const TABS = ["chat", "providers", "mcp", "skills", "qr"] as const;
 export type Tab = (typeof TABS)[number];
 
 export const THEMES = [
-  "graphite",
   "altumptic",
+  "graphite",
   "midnight",
   "polissia",
   "linen",
@@ -31,6 +31,8 @@ export const CHOICES = {
   thoughts: ["closed", "open", "hidden"],
   steps: ["closed", "open"],
   startPage: ["last", "new"],
+  /** Minutes without input before the screen locks, once there is a passcode. */
+  autoLock: ["off", "1", "5", "60"],
 } as const;
 
 /** Preferences that are on or off, with their defaults. */
@@ -50,7 +52,7 @@ export type Prefs = Choices & typeof SWITCHES & { theme: ThemeChoice };
 export const defaultPrefs = (): Prefs => ({
   ...(Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, v[0]])) as Choices),
   ...SWITCHES,
-  theme: "graphite",
+  theme: "altumptic",
 });
 
 function parsePrefs(data: Record<string, unknown>): Prefs {
@@ -72,6 +74,11 @@ export interface SkillDraft {
   scope: "project" | "global";
 }
 
+export const PANEL_TABS = ["home", "review", "files", "terminal", "browser"] as const;
+export type PanelTab = (typeof PANEL_TABS)[number];
+export const PANEL_MIN = 320;
+export const PANEL_MAX = 1100;
+
 export interface UiState extends Prefs {
   version: typeof STORAGE_VERSION;
   tab: Tab;
@@ -84,6 +91,11 @@ export interface UiState extends Prefs {
   activeModel: string;
   logsOpen: boolean;
   sidebarOpen: boolean;
+  panelOpen: boolean;
+  panelTab: PanelTab;
+  panelWidth: number;
+  /** The greeting of the first launch was shown. */
+  greeted: boolean;
   skillDraft: SkillDraft | null;
 }
 
@@ -97,6 +109,10 @@ export const defaultState = (): UiState => ({
   activeModel: "",
   logsOpen: false,
   sidebarOpen: true,
+  panelOpen: true,
+  panelTab: "home",
+  panelWidth: 400,
+  greeted: false,
   skillDraft: null,
   ...defaultPrefs(),
 });
@@ -123,11 +139,15 @@ function stringMap(v: unknown): Record<string, string> {
   return out;
 }
 
-/** Upgrades older shapes. Version 0 is the unversioned {tab, drafts} shape. */
+/**
+ * Upgrades older shapes. Version 0 is the unversioned {tab, drafts} shape.
+ * Version 1 stored Graphite, its default, for everyone who chose no theme.
+ */
 function migrate(raw: Record<string, unknown>): Record<string, unknown> {
   const version = typeof raw.version === "number" ? raw.version : 0;
-  if (version === 0) return { ...raw, version: 1 };
-  return raw;
+  if (version > 1) return raw;
+  const theme = raw.theme === "graphite" ? "altumptic" : raw.theme;
+  return { ...raw, theme, version: 2 };
 }
 
 export function parseState(json: string | null): UiState {
@@ -156,6 +176,13 @@ export function parseState(json: string | null): UiState {
     activeModel: str(data.activeModel),
     logsOpen: bool(data.logsOpen, base.logsOpen),
     sidebarOpen: bool(data.sidebarOpen, base.sidebarOpen),
+    panelOpen: bool(data.panelOpen, base.panelOpen),
+    panelTab: PANEL_TABS.includes(data.panelTab as PanelTab) ? (data.panelTab as PanelTab) : base.panelTab,
+    panelWidth:
+      typeof data.panelWidth === "number" && Number.isFinite(data.panelWidth)
+        ? Math.min(PANEL_MAX, Math.max(PANEL_MIN, data.panelWidth))
+        : base.panelWidth,
+    greeted: bool(data.greeted, base.greeted),
     skillDraft: isObj(skill)
       ? {
           name: str(skill.name),
@@ -192,9 +219,23 @@ function browserStore(): KeyValueStore | null {
   }
 }
 
+/** What the person wrote and did not send. */
+type Unsent = Pick<UiState, "drafts" | "widgetDraft" | "skillDraft">;
+
+/** While a passcode is set, unsent text lives here and not on disk. */
+let kept: Unsent | null = null;
+
+/** Keeps unsent text off the disk, or lets it be stored again. */
+export function keepDraftsPrivate(on: boolean, store: KeyValueStore | null = browserStore()) {
+  if (on === Boolean(kept)) return;
+  const { drafts, widgetDraft, skillDraft } = loadState(store);
+  kept = on ? { drafts, widgetDraft, skillDraft } : null;
+  updateState(() => ({ drafts, widgetDraft, skillDraft }), store);
+}
+
 export function loadState(store: KeyValueStore | null = browserStore()): UiState {
   try {
-    return parseState(store?.getItem(STORAGE_KEY) ?? null);
+    return { ...parseState(store?.getItem(STORAGE_KEY) ?? null), ...kept };
   } catch {
     return defaultState();
   }
@@ -210,8 +251,13 @@ export function updateState(
 ): UiState {
   const current = loadState(store);
   const next = scrub({ ...current, ...change(current) });
+  let stored = next;
+  if (kept) {
+    kept = { drafts: next.drafts, widgetDraft: next.widgetDraft, skillDraft: next.skillDraft };
+    stored = { ...next, drafts: {}, widgetDraft: "", skillDraft: null };
+  }
   try {
-    store?.setItem(STORAGE_KEY, JSON.stringify(next));
+    store?.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {
     // Persistence is a convenience; a full or blocked store is not an error.
   }

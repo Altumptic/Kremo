@@ -2,34 +2,6 @@
    choice lands on <html data-theme>; the theme cards in Settings put the same
    attribute on themselves to preview a theme with its real colors. */
 :root,
-[data-theme="graphite"] {
-  color-scheme: dark;
-  --shell: #1c1d1e;
-  --bg: #151617;
-  --surface: #1b1c1d;
-  --raised: #252627;
-  --hover: #303132;
-  --border: #2a2b2c;
-  --fg: #ecdfc6;
-  --fg-secondary: #c9b996;
-  --fg-muted: #978a72;
-  --accent: #e88b50;
-  --accent-hover: #f3a06a;
-  --on-accent: #1c1207;
-  --danger: #ee7168;
-  --ok: #a9b665;
-  --link: #7fb2d9;
-  --ghost-1: #f0e4cf;
-  --ghost-2: #cfc0a5;
-  --ghost-3: #a08f76;
-  --ghost-eye: #0c0c0c;
-  --accent-soft: rgba(232, 139, 80, 0.13);
-  --accent-line: rgba(232, 139, 80, 0.42);
-  --danger-soft: rgba(238, 113, 104, 0.13);
-  --scrim: rgba(0, 0, 0, 0.55);
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
 [data-theme="altumptic"] {
   color-scheme: dark;
   --shell: #141517;
@@ -54,6 +26,34 @@
   --accent-soft: rgba(211, 38, 51, 0.13);
   --accent-line: rgba(211, 38, 51, 0.42);
   --danger-soft: rgba(255, 107, 116, 0.13);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --shell: #1c1d1e;
+  --bg: #151617;
+  --surface: #1b1c1d;
+  --raised: #252627;
+  --hover: #303132;
+  --border: #2a2b2c;
+  --fg: #ecdfc6;
+  --fg-secondary: #c9b996;
+  --fg-muted: #978a72;
+  --accent: #e88b50;
+  --accent-hover: #f3a06a;
+  --on-accent: #1c1207;
+  --danger: #ee7168;
+  --ok: #a9b665;
+  --link: #7fb2d9;
+  --ghost-1: #f0e4cf;
+  --ghost-2: #cfc0a5;
+  --ghost-3: #a08f76;
+  --ghost-eye: #0c0c0c;
+  --accent-soft: rgba(232, 139, 80, 0.13);
+  --accent-line: rgba(232, 139, 80, 0.42);
+  --danger-soft: rgba(238, 113, 104, 0.13);
   --scrim: rgba(0, 0, 0, 0.55);
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
 }
@@ -224,6 +224,26 @@
   --danger-soft: rgba(156, 74, 0, 0.09);
   --scrim: rgba(22, 26, 32, 0.28);
   --shadow: 0 24px 70px rgba(22, 26, 32, 0.2), 0 2px 10px rgba(22, 26, 32, 0.08);
+}
+
+/* The 16 terminal colors: one set for dark themes and one for light ones. */
+:root {
+  --ansi-0: light-dark(#1d1a18, #5c5a57);
+  --ansi-1: light-dark(#b3192a, #ff6b74);
+  --ansi-2: light-dark(#2f6f3e, #9cc48f);
+  --ansi-3: light-dark(#8a5a00, #e3b66b);
+  --ansi-4: light-dark(#1f5f99, #86b1e8);
+  --ansi-5: light-dark(#8a3b86, #d39bd0);
+  --ansi-6: light-dark(#1a6c70, #7fc4c4);
+  --ansi-7: light-dark(#69625b, #d8d2c8);
+  --ansi-8: light-dark(#4a4541, #8f8a83);
+  --ansi-9: light-dark(#c4303f, #ff8f96);
+  --ansi-10: light-dark(#3b8149, #b7dba9);
+  --ansi-11: light-dark(#9a6b0c, #f2cc8c);
+  --ansi-12: light-dark(#2f72b0, #a9caf5);
+  --ansi-13: light-dark(#9d4e99, #e6b8e3);
+  --ansi-14: light-dark(#2a7d82, #a2dcdc);
+  --ansi-15: light-dark(#8a837b, #ffffff);
 }
 
 :root {

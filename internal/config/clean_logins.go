@@ -16,6 +16,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/lock"
 	"github.com/Altumptic/Kremo/internal/plugins"
 	"github.com/Altumptic/Kremo/internal/shellconfig"
+	"github.com/Altumptic/Kremo/internal/vault"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )
@@ -41,7 +42,10 @@ func CopyLogins(ctx context.Context, from, to string) error {
 	if err := os.Setenv(cleanLoginsEnv, from); err != nil {
 		return err
 	}
-	data, err := fsext.ReadFile(from)
+	if err := vault.Require(ctx, filepath.Join(filepath.Dir(from), vault.FileName)); err != nil {
+		return err
+	}
+	data, err := ReadStateFile(from)
 	if os.IsNotExist(err) {
 		return nil
 	}
@@ -96,7 +100,7 @@ func CopyLogins(ctx context.Context, from, to string) error {
 	if err := os.MkdirAll(filepath.Dir(to), 0o700); err != nil {
 		return err
 	}
-	return atomicWriteFile(to, []byte(out), 0o600)
+	return WriteStateFile(to, []byte(out), 0o600)
 }
 
 // cleanLoginsPath is the real global data file a --clean start copied its
@@ -119,7 +123,7 @@ func saveLoginBack(path, providerID string, fields map[string]any) error {
 		return fmt.Errorf("acquire config lock: %w", err)
 	}
 	defer release()
-	data, err := fsext.ReadFile(path)
+	data, err := ReadStateFile(path)
 	if err != nil {
 		return err
 	}
@@ -132,7 +136,7 @@ func saveLoginBack(path, providerID string, fields map[string]any) error {
 			return err
 		}
 	}
-	return atomicWriteFile(path, []byte(v), 0o600)
+	return WriteStateFile(path, []byte(v), 0o600)
 }
 
 // pluginProviders runs the global plugins and returns the definitions they

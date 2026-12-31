@@ -63,6 +63,10 @@ func TestConnectToServer_ClientStaysOutOfServerLog(t *testing.T) {
 // and after, and checks where the records landed.
 func connectAndLog(t *testing.T, dataDir string) {
 	srv := clienttest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/lock" {
+			require.NoError(t, json.NewEncoder(w).Encode(proto.LockState{}))
+			return
+		}
 		require.Equal(t, "/v1/workspaces", r.URL.Path)
 		require.NoError(t, json.NewEncoder(w).Encode(proto.Workspace{
 			ID:     "ws",

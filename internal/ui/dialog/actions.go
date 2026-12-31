@@ -51,6 +51,7 @@ type ActionSelectModel struct {
 type (
 	ActionNewSession              struct{}
 	ActionToggleHelp              struct{}
+	ActionLockScreen              struct{}
 	ActionToggleCompactMode       struct{}
 	ActionToggleThinking          struct{}
 	ActionTogglePills             struct{}

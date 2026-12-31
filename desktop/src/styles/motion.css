@@ -61,6 +61,17 @@
     scale: 0.97;
   }
 }
+@keyframes refuse {
+  25% {
+    translate: -7px;
+  }
+  50% {
+    translate: 6px;
+  }
+  75% {
+    translate: -3px;
+  }
+}
 @keyframes pulse {
   50% {
     opacity: 0.4;

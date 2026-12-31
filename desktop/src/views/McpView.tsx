@@ -7,7 +7,7 @@ import { loadState, updateState } from "../lib/storage";
 import type { McpState, McpTestResult, McpTransport } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, type ViewProps } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
 
 interface Preset {
@@ -22,14 +22,14 @@ interface Preset {
 const PRESETS: Preset[] = [
   {
     name: "blood-browser",
-    type: "sse",
-    command: "",
-    args: "",
-    url: "http://127.0.0.1:3030/sse",
+    type: "stdio",
+    command: "blood-browser",
+    args: "mcp",
+    url: "",
     warning: () =>
       tr(
-        "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile.",
-        "Blood Browser не проходив аудиту безпеки, і його процеси не ізольовані. Використовуйте окремий профіль.",
+        "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile. On Windows its MCP server runs only in WSL.",
+        "Blood Browser не проходив аудиту безпеки, і його процеси не ізольовані. Використовуйте окремий профіль. У Windows його MCP-сервер працює лише через WSL.",
       ),
   },
   { name: "caido", type: "http", command: "", args: "", url: "http://127.0.0.1:8080/mcp" },
@@ -64,6 +64,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
   const [error, setError] = useState("");
   const [test, setTest] = useState<McpTestResult | null>(null);
   const [busy, setBusy] = useState("");
+  const [leaving, leave] = useLeaving();
   const [logsOpen, setLogsOpen] = useState(() => loadState().logsOpen);
   const [logs, setLogs] = useState<string[]>([]);
   const [logsError, setLogsError] = useState("");
@@ -110,7 +111,9 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
   const name = form.name.trim();
   const complete = stdio ? Boolean(form.command.trim()) : /^https?:\/\/\S+$/.test(form.url.trim());
   const servers = config?.mcp ?? {};
-  const names = [...new Set([...Object.keys(servers), ...Object.keys(states ?? {})])].sort();
+  const names = [...new Set([...Object.keys(servers), ...Object.keys(states ?? {})])]
+    .filter((n) => !leaving.includes(n))
+    .sort();
 
   /** Runs one server action, reports its failure and reloads. */
   const act = async (key: string, what: string, action: () => Promise<void>) => {
@@ -180,7 +183,9 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
-    await act(server, tr("Could not delete the server", "Не вдалося видалити сервер"), () => api.deleteMcp(workspaceId, server));
+    await leave(server, () =>
+      act(server, tr("Could not delete the server", "Не вдалося видалити сервер"), () => api.deleteMcp(workspaceId, server)),
+    );
   };
 
   return (
@@ -313,7 +318,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
                   </div>
                   {info?.error && <div className="error-text">{info.error}</div>}
                 </div>
-                <div className="flex-row">
+                <div className="item-actions">
                   <button
                     className="icon-btn"
                     title={tr("Reconnect", "Перепідключити")}

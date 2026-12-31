@@ -6,7 +6,7 @@ import { mergeModels, NAME_PATTERN, parseModelLines, wouldEraseKey } from "../li
 import type { PingResult, ProviderConfig } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, Loading, ViewHeader, type ViewProps } from "../components/common";
+import { EmptyState, Loading, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
 
 const PRESETS = [
@@ -29,8 +29,11 @@ export const ProvidersView: React.FC<ViewProps> = () => {
   const [ping, setPing] = useState<PingResult | null>(null);
   const [busy, setBusy] = useState<"" | "ping" | "save">("");
   const [expanded, setExpanded] = useState<string[]>([]);
+  const [leaving, leave] = useLeaving();
 
-  const providers = Object.entries(config?.providers ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const providers = Object.entries(config?.providers ?? {})
+    .filter(([id]) => !leaving.includes(id))
+    .sort(([a], [b]) => a.localeCompare(b));
   const existing: ProviderConfig | undefined = config?.providers?.[form.id.trim()];
   const erasesKey = wouldEraseKey(existing, apiKey);
   const validId = NAME_PATTERN.test(form.id.trim());
@@ -113,6 +116,10 @@ export const ProvidersView: React.FC<ViewProps> = () => {
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
+    await leave(id, () => drop(id));
+  };
+
+  const drop = async (id: string) => {
     try {
       await api.deleteProvider(workspaceId, id);
       // Only the global config is edited; other sources keep the provider.

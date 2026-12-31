@@ -1,4 +1,5 @@
 mod api;
+mod browser;
 mod sidecar;
 mod sse;
 
@@ -13,6 +14,19 @@ use api::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let commands: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
+        Box::new(tauri::generate_handler![
+            api::get_daemon_info,
+            api::restart_core,
+            api::kremo_request,
+            api::start_sse_stream,
+            api::toggle_widget,
+            api::hide_widget,
+            api::show_main_window,
+            browser::browser_open,
+            browser::browser_place,
+            browser::browser_go,
+        ]);
     let app = tauri::Builder::default()
         .manage(AppState::new())
         .plugin(
@@ -26,15 +40,15 @@ pub fn run() {
                 })
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![
-            api::get_daemon_info,
-            api::restart_core,
-            api::kremo_request,
-            api::start_sse_stream,
-            api::toggle_widget,
-            api::hide_widget,
-            api::show_main_window,
-        ])
+        .invoke_handler(move |invoke| {
+            // Tauri already refuses pages from elsewhere. This holds even if
+            // one ever passes for a page of the app.
+            if invoke.message.webview_ref().label() == browser::LABEL {
+                invoke.resolver.reject("Not available to web pages.");
+                return true;
+            }
+            commands(invoke)
+        })
         .setup(move |app| {
             // Register the global Alt+Space shortcut for the quick widget.
             // It fails when another application already owns the keys.

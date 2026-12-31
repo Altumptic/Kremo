@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -1188,8 +1189,11 @@ func (c *controllerV1) handleError(w http.ResponseWriter, r *http.Request, err e
 	case errors.Is(err, backend.ErrWorkspaceNotFound):
 		status = http.StatusNotFound
 	case errors.Is(err, backend.ErrLSPClientNotFound), errors.Is(err, session.ErrNotFound),
-		errors.Is(err, backend.ErrTerminalNotFound):
+		errors.Is(err, backend.ErrTerminalNotFound), errors.Is(err, backend.ErrNoChange),
+		errors.Is(err, fs.ErrNotExist):
 		status = http.StatusNotFound
+	case errors.Is(err, backend.ErrNotAProjectFile):
+		status = http.StatusBadRequest
 	case errors.Is(err, backend.ErrAgentHoldsKeyboard),
 		errors.Is(err, shell.ErrInteractiveActive),
 		errors.Is(err, shell.ErrInteractiveClosed):

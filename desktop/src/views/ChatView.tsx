@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { isBusy } from "../lib/chatState";
 import { useSettings } from "../lib/settings";
+import { onMention } from "../lib/mention";
 import { loadState, updateState } from "../lib/storage";
 import { baseName } from "../lib/time";
 import { useKremo } from "../state/KremoStore";
@@ -37,6 +38,20 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
   useEffect(() => {
     if (active) input.current?.focus();
   }, [active, sessionId]);
+
+  useEffect(
+    () =>
+      onMention((path) => {
+        setDrafts((d) => {
+          const text = d[draftKey] ?? "";
+          const next = `${text}${text && !/\s$/.test(text) ? " " : ""}${path} `;
+          updateState((s) => ({ drafts: { ...s.drafts, [draftKey]: next } }));
+          return { ...d, [draftKey]: next };
+        });
+        input.current?.focus();
+      }),
+    [draftKey],
+  );
 
   const busy = isBusy(chat, sessionId);
   const messages = chat.messages[sessionId] ?? [];
