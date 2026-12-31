@@ -1,10 +1,13 @@
 package db
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"database/sql"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -166,29 +169,84 @@ func TestWritersKeepGoingWhileEncrypting(t *testing.T) {
 
 // Another Kremo that has the database open keeps it from being replaced, and
 // nobody loses anything.
+// holdDatabaseEnv makes TestHoldDatabase the other Kremo that has the
+// database it names open.
+const holdDatabaseEnv = "KREMO_TEST_HOLD_DATABASE"
+
+// TestHoldDatabase is not a test of its own, see [holdDatabase]. It prints the
+// number of sessions once at first, then for every line it is sent.
+func TestHoldDatabase(t *testing.T) {
+	path := os.Getenv(holdDatabaseEnv)
+	if path == "" {
+		t.Skip("runs in a process of its own")
+	}
+	c, err := plainConnector(path, false)
+	require.NoError(t, err)
+	conn := sql.OpenDB(c)
+	defer conn.Close()
+	conn.SetMaxOpenConns(1)
+	for in := bufio.NewScanner(os.Stdin); ; {
+		var n int
+		require.NoError(t, conn.QueryRowContext(t.Context(), "SELECT count(*) FROM sessions").Scan(&n))
+		fmt.Printf("sessions: %d\n", n)
+		if !in.Scan() {
+			return
+		}
+	}
+}
+
+// holdDatabase opens the database at path in another process, as another
+// Kremo would. On Unix the locks of one process do not keep it out itself, so
+// a second connection in this one would prove nothing.
+func holdDatabase(t *testing.T, path string) (sessions func() string, letGo func()) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestHoldDatabase$")
+	cmd.Env = append(os.Environ(), holdDatabaseEnv+"="+path)
+	in, err := cmd.StdinPipe()
+	require.NoError(t, err)
+	out, err := cmd.StdoutPipe()
+	require.NoError(t, err)
+	require.NoError(t, cmd.Start())
+	lines := bufio.NewScanner(out)
+	read := func() string {
+		t.Helper()
+		require.True(t, lines.Scan(), "the other process ended")
+		return lines.Text()
+	}
+	require.Equal(t, "sessions: 1", read())
+	return func() string {
+			t.Helper()
+			_, err := in.Write([]byte("\n"))
+			require.NoError(t, err)
+			return read()
+		}, func() {
+			t.Helper()
+			require.NoError(t, in.Close())
+			for lines.Scan() {
+			}
+			require.NoError(t, cmd.Wait())
+		}
+}
+
 func TestDatabaseInUseIsLeftAlone(t *testing.T) {
 	path, dir := vaultFor(t), t.TempDir()
 	conn, err := Connect(t.Context(), dir)
 	require.NoError(t, err)
 	addSession(t, conn, "1")
-
-	c, err := plainConnector(filepath.Join(dir, "kremo.db"), false)
-	require.NoError(t, err)
-	other := sql.OpenDB(c)
-	defer other.Close()
-	requireSessions(t, other, 1)
+	sessions, letGo := holdDatabase(t, filepath.Join(dir, "kremo.db"))
 
 	require.NoError(t, vault.Create(path, "1234"))
 	require.ErrorIs(t, ApplyVault(t.Context(), dir), ErrInUse)
 	addSession(t, conn, "2")
-	requireSessions(t, other, 2)
+	require.Equal(t, "sessions: 2", sessions())
 	require.NoError(t, Release(dir))
 
 	conn, err = Connect(t.Context(), dir)
 	require.NoError(t, err, "opens as it is")
 	requireSessions(t, conn, 2)
+	require.Equal(t, "sessions: 2", sessions())
 
-	require.NoError(t, other.Close())
+	letGo()
 	require.NoError(t, ApplyVault(t.Context(), dir))
 	requireSessions(t, conn, 2)
 	requireOnDisk(t, dir, true)

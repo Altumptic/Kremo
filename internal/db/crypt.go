@@ -121,7 +121,11 @@ func currentKey(path string) (string, error) {
 // waits for a moment and carries on.
 func ApplyVault(ctx context.Context, dataDir string) error {
 	path := filepath.Join(dataDir, "kremo.db")
-	if kind, err := kindOf(path); err != nil || kind == noFile {
+	// Only look, and do not open the file: on Unix, closing it would drop the
+	// locks that this process holds on a database it has open.
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return nil
+	} else if err != nil {
 		return err
 	}
 	absPath, err := filepath.Abs(path)

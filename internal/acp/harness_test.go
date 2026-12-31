@@ -472,8 +472,23 @@ func (c *client) WaitForTerminalExit(ctx context.Context, p acp.WaitForTerminalE
 	case <-ctx.Done():
 		return acp.WaitForTerminalExitResponse{}, ctx.Err()
 	}
+	// A command can end before the client hears of the call that runs it, and
+	// the call then shows plain output. Tests are about the usual order.
+	for deadline := time.Now().Add(2 * time.Second); !c.shows(p.SessionId, p.TerminalId) && time.Now().Before(deadline); {
+		time.Sleep(5 * time.Millisecond)
+	}
 	code := int64(t.cmd.ProcessState.ExitCode())
 	return acp.WaitForTerminalExitResponse{ExitCode: &code}, nil
+}
+
+// shows reports whether a tool call has shown the terminal.
+func (c *client) shows(id acp.SessionId, terminal acp.TerminalId) bool {
+	for _, u := range c.updates(id) {
+		if data, err := json.Marshal(u); err == nil && strings.Contains(string(data), `"terminalId":"`+string(terminal)+`"`) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *client) setAllow(fn func(context.Context, acp.RequestPermissionRequest) acp.RequestPermissionResponse) {
