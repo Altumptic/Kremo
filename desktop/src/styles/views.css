@@ -1219,6 +1219,12 @@
   .view:not(.view-chat) {
     padding: 28px 24px 40px;
   }
+}
+/* By the room a page has, which the side panel takes from as well. */
+.view:not(.view-chat) {
+  container: view / inline-size;
+}
+@container view (max-width: 760px) {
   .split-2 {
     grid-template-columns: minmax(0, 1fr);
   }
