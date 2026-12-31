@@ -33,8 +33,9 @@ blood-browser screenshot --viewport 390x844 -o phone.png URL
 blood-browser pdf -o page.pdf URL
 ```
 
-- Several URLs in one command load in one go. Output is one JSON line per
-  page, in order, or use `-o 'page-{n}.md'`.
+- Several URLs in one command load in one go, on Windows one after another.
+  Output is one JSON line per page, in order, or use `-o 'page-{n}.md'`. Many
+  URLs go in a text file, one per line: `--urls-file urls.txt`.
 - `--block image,font,media` speeds up reading. Leave it out for screenshots.
 - A page that fills in late: `--wait-for '.result'`. Do not guess with
   `--delay-ms`.
@@ -77,8 +78,10 @@ deletes anything.
 - Exit code 2 is a mistake in the command, 4 a page that did not load, 5 a
   timeout, 6 a page it cannot render or a selector that never matched. If it
   cannot render the page, fall back to `fetch`.
-- JSON breaks in the quoting: write it to a file and pass
-  `--spec "$(cat spec.json)"`.
+- JSON breaks in the quoting: write it to a UTF-8 file and pass its name after
+  `@`, as in `--spec '@spec.json'`. `--actions` and `--script` take one too.
+- An option that is not there: the version is old. `blood-browser version`
+  shows it. Tell the user, do not update it unasked.
 - A login wall, a CAPTCHA or a bot check: stop and tell the user. Do not work
   around it.
 - For a browser that stays open between steps, connect the `blood-browser` MCP

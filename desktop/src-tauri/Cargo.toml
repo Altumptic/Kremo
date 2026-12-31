@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Kremo by Altumptic — Local Autonomous AI Agent Desktop & Quick Widget"
 authors = ["Altumptic"]
 edition = "2021"
+# cargo update keeps to crates that this version can build.
+rust-version = "1.94"
 
 [lib]
 name = "kremo_desktop_lib"
@@ -19,10 +21,11 @@ tauri = { version = "2", features = ["tray-icon", "image-png", "unstable"] }
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
-rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+# Without TLS: it talks to the core on 127.0.0.1 only.
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
 tokio = { version = "1", features = ["full"] }
 futures-util = "0.3"
 uuid = { version = "1", features = ["v4"] }

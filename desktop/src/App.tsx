@@ -282,7 +282,7 @@ export default function App() {
         <WindowControls />
       </header>
 
-      <aside className="sidebar" {...(sidebar ? {} : { inert: "" })}>
+      <aside className="sidebar" {...(sidebar ? {} : { inert: true })}>
         <button
           className={`side-btn side-new ${tab === "chat" && !sessionId ? "active" : ""}`}
           disabled={!ready}

@@ -473,22 +473,21 @@ func (mgr *Manager) getOrRenewClient(ctx context.Context, name string) (*ClientS
 // and channel replies do, time to rebuild a session that hangs.
 const maxPingTimeout = 10 * time.Second
 
-// pingSession pings a session with the server's configured timeout.
+// pingSession asks the server of a session for a sign of life, within the
+// server's configured timeout.
 func pingSession(ctx context.Context, s *ClientSession, timeout time.Duration) error {
 	pingCtx, cancel := context.WithTimeout(ctx, min(timeout, maxPingTimeout))
 	defer cancel()
-	var params *mcp.PingParams
-	if version := s.InitializeResult().ProtocolVersion; version >= "2026-07-28" {
-		// MCP has no ping since this version. Its servers answer with
-		// MethodNotFound, but only to a request that has the metadata every
-		// request must carry now.
-		params = &mcp.PingParams{Meta: mcp.Meta{
-			mcp.MetaKeyProtocolVersion:    version,
-			mcp.MetaKeyClientCapabilities: map[string]any{},
-		}}
-	}
 	// Nobody signs in that fast. Rebuilding the session asks them to.
-	err := s.Ping(mcpoauth.WithoutInteractive(pingCtx), params)
+	pingCtx = mcpoauth.WithoutInteractive(pingCtx)
+	var err error
+	if s.InitializeResult().ProtocolVersion >= "2026-07-28" {
+		// MCP has no ping since this version, and the SDK refuses it without
+		// asking the server. Every server must answer server/discover.
+		_, err = s.Discover(pingCtx, nil)
+	} else {
+		err = s.Ping(pingCtx, nil)
+	}
 	// MethodNotFound means the server answered; it just doesn't implement ping.
 	var wireErr *jsonrpc.Error
 	if errors.As(err, &wireErr) && wireErr.Code == jsonrpc.CodeMethodNotFound {

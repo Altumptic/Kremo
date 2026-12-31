@@ -24,6 +24,7 @@ const rules: Rule[] = [
   [/^Forbidden$/i, "Доступ заборонено"],
   [/^Bad request$/i, "Провайдер не прийняв запит"],
   [/^Not found$/i, "Не знайдено"],
+  [/^found$/, "знайдено"],
   [/^Too many requests$/i, "Забагато запитів"],
   [/^Payment required$/i, "Потрібна оплата"],
   [/^(Internal server error|Server error)$/i, "Помилка на боці сервера"],

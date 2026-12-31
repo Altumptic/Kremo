@@ -161,7 +161,7 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
   };
 
   return (
-    <aside className="panel" aria-label={tr("Side panel", "Права панель")} {...(open ? {} : { inert: "" })}>
+    <aside className="panel" aria-label={tr("Side panel", "Права панель")} {...(open ? {} : { inert: true })}>
       <div
         className="panel-edge"
         role="separator"

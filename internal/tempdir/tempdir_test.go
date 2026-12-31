@@ -49,7 +49,9 @@ func TestOwnerHelper(t *testing.T) {
 		os.Exit(2)
 	}
 	fmt.Println(dir)
-	select {}
+	// Not select {}: with no other goroutine the runtime calls that a deadlock
+	// and exits before the test can kill this process.
+	time.Sleep(time.Hour)
 }
 
 // A killed owner never runs remove; the next Make removes its directory,

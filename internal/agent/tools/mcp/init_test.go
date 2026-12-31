@@ -950,9 +950,11 @@ func TestCreateSession_Sessionless(t *testing.T) {
 		require.NotNil(t, sess)
 		t.Cleanup(func() { sess.Close() })
 
+		// The stream opens in the background.
+		require.Eventually(t, func() bool { return listenTotal.Load() >= 1 },
+			5*time.Second, time.Millisecond, "expected the listen stream attempt")
 		_, err = sess.ListTools(t.Context(), &mcp.ListToolsParams{})
 		require.NoError(t, err, "a 404 on the listen stream must not break later RPCs")
-		require.GreaterOrEqual(t, listenTotal.Load(), int64(1), "expected the listen stream attempt")
 	})
 }
 

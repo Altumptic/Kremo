@@ -88,8 +88,8 @@ var builtinMCPPresets = map[string]mcpPreset{
 	"sqlite": {
 		Config: config.MCPConfig{
 			Type:    config.MCPStdio,
-			Command: "npx",
-			Args:    []string{"-y", "@modelcontextprotocol/server-sqlite", "./data.db"},
+			Command: "uvx",
+			Args:    []string{"mcp-server-sqlite", "--db-path", "./data.db"},
 		},
 		Description: "Local SQLite inspection MCP server.",
 	},
