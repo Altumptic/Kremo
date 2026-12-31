@@ -30,6 +30,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/gateway"
 	"github.com/Altumptic/Kremo/internal/home"
 	"github.com/Altumptic/Kremo/internal/jq"
+	"github.com/Altumptic/Kremo/internal/modelsdev"
 	"github.com/Altumptic/Kremo/internal/plugins"
 	"github.com/Altumptic/Kremo/internal/shellconfig"
 	powernapConfig "github.com/charmbracelet/x/powernap/pkg/config"
@@ -608,6 +609,12 @@ func (c *Config) configureProviders(ctx context.Context, store *ConfigStore, env
 		c.Providers.Set(string(p.ID), prepared)
 	}
 
+	for id, pc := range c.Providers.Seq2() {
+		if !knownProviderNames[id] {
+			c.Providers.Set(id, fromModelsDev(id, pc, resolver))
+		}
+	}
+
 	// A declared catalog is discovery in its own right: the provider publishes
 	// a listing whose shape only the plugin understands. Its program is
 	// compiled before any fetching starts, so a jq typo is a load error naming
@@ -772,6 +779,40 @@ func (c *Config) configureProviders(ctx context.Context, store *ConfigStore, env
 	}
 
 	return nil
+}
+
+// fromModelsDev fills in what the config leaves out of a provider that
+// models.dev lists, so that its ID and a key are enough to use it. A provider
+// that only shares the ID, and lives elsewhere, stays as it is.
+func fromModelsDev(id string, pc ProviderConfig, resolver VariableResolver) ProviderConfig {
+	listed, ok := modelsdev.Get(id)
+	if !ok || (pc.BaseURL == "" && len(listed.Variables()) > 0) || (pc.BaseURL != "" && !listed.Serves(pc.BaseURL)) {
+		return pc
+	}
+	if pc.BaseURL == "" {
+		pc.BaseURL = listed.BaseURL
+		pc.Type = cmp.Or(pc.Type, listed.Type)
+	}
+	pc.Name = cmp.Or(pc.Name, listed.Name)
+	if pc.APIKey == "" && listed.Env != "" && !pc.UsesOAuth() {
+		if key, err := resolver.ResolveValue("$" + listed.Env); err == nil && key != "" {
+			pc.APIKey = "$" + listed.Env
+		}
+	}
+	if len(pc.Models) == 0 {
+		if pc.Catalog == nil && (pc.AutoDiscoverModels == nil || !*pc.AutoDiscoverModels) {
+			pc.Models = slices.Clone(listed.Models)
+		}
+		return pc
+	}
+	models := slices.Clone(pc.Models)
+	for i, m := range models {
+		if at := slices.IndexFunc(listed.Models, func(l catwalk.Model) bool { return l.ID == m.ID }); at >= 0 {
+			models[i] = inheritCatalogModel(m, listed.Models[at])
+		}
+	}
+	pc.Models = models
+	return pc
 }
 
 // inheritCatalogModel fills the fields a user model leaves unset from the

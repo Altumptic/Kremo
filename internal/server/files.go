@@ -23,7 +23,7 @@ func (c *controllerV1) handleGetWorkspaceFiles(w http.ResponseWriter, r *http.Re
 		}
 		limit = min(n, proto.MaxListedFiles)
 	}
-	files, err := c.backend.ListFiles(r.PathValue("id"), params.Get("query"), limit)
+	files, err := c.backend.ListFiles(r.PathValue("id"), params.Get("dir"), params.Get("query"), limit)
 	if err != nil {
 		c.handleError(w, r, err)
 		return
@@ -34,7 +34,8 @@ func (c *controllerV1) handleGetWorkspaceFiles(w http.ResponseWriter, r *http.Re
 // handleGetWorkspaceFileContent returns the text of one of the project's
 // files.
 func (c *controllerV1) handleGetWorkspaceFileContent(w http.ResponseWriter, r *http.Request) {
-	content, err := c.backend.ReadProjectFile(r.PathValue("id"), r.URL.Query().Get("path"))
+	params := r.URL.Query()
+	content, err := c.backend.ReadProjectFile(r.PathValue("id"), params.Get("dir"), params.Get("path"))
 	if err != nil {
 		c.handleError(w, r, err)
 		return

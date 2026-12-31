@@ -22,14 +22,17 @@ import {
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
 import { parseEvent } from "../lib/protocol";
-import { settings } from "../lib/settings";
+import { describePlace, joinRoots } from "../lib/places";
+import { settings, useSettings } from "../lib/settings";
 import { signal } from "../lib/signal";
-import { keepDraftsPrivate, loadState, updateState } from "../lib/storage";
+import { keepDraftsPrivate, loadState, STORAGE_KEY, updateState } from "../lib/storage";
+import { baseName } from "../lib/time";
 import type {
   AgentInfo,
   DaemonInfo,
   KremoConfig,
   LockState,
+  PermissionMode,
   PermissionRequest,
   QuestionRequest,
   QuestionResponse,
@@ -46,10 +49,24 @@ export type Phase =
   | { status: "locked"; lock: LockState }
   | { status: "failed"; error: string };
 
+/** Where the agent works right now. */
+export interface OpenPlace {
+  path: string;
+  /** Anywhere on the computer. The path is the home folder then. */
+  whole: boolean;
+  /** The other folders of the project, or the drives. */
+  roots: string[];
+}
+
 interface Store {
   phase: Phase;
   daemon: DaemonInfo | null;
   workspaceId: string;
+  place: OpenPlace;
+  /** Opens another folder. An agent at work in this one goes on. */
+  openPlace: (path: string, whole?: boolean, roots?: string[]) => void;
+  /** Sets the other folders of the project. */
+  setRoots: (roots: string[]) => void;
   config: KremoConfig | null;
   agent: AgentInfo | null;
   activeModel: string;
@@ -111,6 +128,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [phase, setPhase] = useState<Phase>({ status: "booting", step: tr("Starting the core", "Запускаю ядро") });
   const [daemon, setDaemon] = useState<DaemonInfo | null>(null);
   const [workspaceId, setWorkspaceId] = useState("");
+  const [place, setPlace] = useState<OpenPlace>({ path: "", whole: false, roots: [] });
+  /** Workspaces the user left while the agent worked there. */
+  const [away, setAway] = useState<string[]>([]);
+  const { awake, awakeScreen, quitOnClose } = useSettings();
   const [config, setConfig] = useState<KremoConfig | null>(null);
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [storedModel] = useState(() => loadState().activeModel);
@@ -125,6 +146,12 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [syncTick, setSyncTick] = useState(0);
 
   const projectRef = useRef("");
+  const placeRef = useRef(place);
+  placeRef.current = place;
+  /** Folder of each workspace opened so far, to name it in a notice. */
+  const opened = useRef(new Map<string, string>());
+  /** Chats that were told of further folders. */
+  const told = useRef(new Set<string>());
   const chatRef = useRef(chat);
   chatRef.current = chat;
   const sessionRef = useRef(sessionId);
@@ -183,6 +210,59 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     setAttempt((n) => n + 1);
   }, []);
 
+  const openPlace = useCallback(
+    (path: string, whole = false, roots?: string[]) => {
+      if (busySessionIds(chatRef.current).length > 0) {
+        const left = [...opened.current].find(([, p]) => p === projectRef.current)?.[0];
+        if (left) setAway((list) => [...new Set([...list, left])]);
+      }
+      updateState((s) => ({
+        place: { path, whole },
+        ...(roots ? { rootsByProject: { ...s.rootsByProject, [path]: joinRoots(path, [], roots) } } : {}),
+      }));
+      restart();
+    },
+    [restart],
+  );
+
+  const setRoots = useCallback((roots: string[]) => {
+    const { path } = placeRef.current;
+    const next = joinRoots(path, [], roots);
+    setPlace((p) => ({ ...p, roots: next }));
+    updateState((s) => ({ rootsByProject: { ...s.rootsByProject, [path]: next } }));
+  }, []);
+
+  // The widget works in the folder of the main window.
+  useEffect(() => {
+    if (role !== "widget") return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !placeRef.current.path) return;
+      const { place: next, rootsByProject } = loadState();
+      if (!next) return;
+      const now = placeRef.current;
+      if (next.path !== now.path || next.whole !== now.whole) restart();
+      else if (!now.whole) setPlace((p) => ({ ...p, roots: rootsByProject[p.path] ?? [] }));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [role, restart]);
+
+  // News of folders the user went away from.
+  useEffect(() => {
+    if (role !== "main") return;
+    const news = bridge.subscribe<{ workspace_id: string; news: string }>("kremo-away", (n) => {
+      const name = baseName(opened.current.get(n.workspace_id) ?? "");
+      if (n.news === "waiting") {
+        notify("info", tr(`Kemchyk is waiting for you in ${name}.`, `Кемчик чекає на вас у ${name}.`));
+      } else {
+        setAway((list) => list.filter((id) => id !== n.workspace_id));
+        notify("success", tr(`Kemchyk is done in ${name}.`, `Кемчик закінчив у ${name}.`));
+      }
+      signal();
+    });
+    return news.dispose;
+  }, [role, notify]);
+
   const passcodeChanged = useCallback((on: boolean) => {
     setPasscode(on);
     keepDraftsPrivate(on);
@@ -220,9 +300,33 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       }
 
       setPhase({ status: "booting", step: tr("Opening the project", "Відкриваю проєкт") });
-      const { id } = await api.openWorkspace(info.cwd, info.client_id);
+      const wanted = loadState().place;
+      let at = wanted ?? { path: info.cwd, whole: false };
+      let workspace: { id: string };
+      try {
+        workspace = await api.openWorkspace(at.path, info.client_id);
+      } catch (e) {
+        if (cancelled || !wanted) throw e;
+        // The folder was moved or deleted, or sits on a drive that is away.
+        const why = /cannot find|no such file|not ready/i.test(errorMessage(e))
+          ? tr("There is no such folder now.", "Такої теки зараз немає.")
+          : errorMessage(e);
+        notify("error", `${tr("Could not open", "Не вдалося відкрити")} ${wanted.path}. ${why}`);
+        const { path, whole } = placeRef.current;
+        const back = path !== "" && path !== wanted.path;
+        at = back ? { path, whole } : { path: info.cwd, whole: false };
+        workspace = await api.openWorkspace(at.path, info.client_id);
+        if (role === "main") updateState(() => ({ place: back ? at : null }));
+      }
+      const { id } = workspace;
+      const roots = at.whole
+        ? (await bridge.wholeComputer()).roots
+        : (loadState().rootsByProject[at.path] ?? []);
       if (cancelled) return;
-      projectRef.current = info.cwd;
+      projectRef.current = at.path;
+      opened.current.set(id, at.path);
+      setAway((list) => list.filter((w) => w !== id));
+      setPlace({ ...at, roots });
 
       const events = bridge.subscribe<unknown>("kremo-event", (raw) => {
         const event = parseEvent(raw);
@@ -271,12 +375,12 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             }
         }
       });
-      let opened = false;
+      let connectedBefore = false;
       const status = bridge.subscribe<{ connected: boolean }>("kremo-stream", (s) => {
         setStreamConnected(s.connected);
         if (s.connected) {
-          if (opened) setSyncTick((n) => n + 1);
-          opened = true;
+          if (connectedBefore) setSyncTick((n) => n + 1);
+          connectedBefore = true;
         }
       });
       subscriptions.push(events, status);
@@ -294,7 +398,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       if (cancelled) return;
       setConfig(cfg);
       setAgent(agentInfo);
-      const remembered = loadState()[sessionKey(role)][info.cwd];
+      const remembered = loadState()[sessionKey(role)][at.path];
       const initial = role === "main" && settings().startPage === "new"
         ? ""
         : sessions.some((s) => s.id === remembered)
@@ -443,6 +547,16 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     return () => clearInterval(timer);
   }, [workspaceId, busyKey]);
 
+  // The computer stays awake for the agent, also behind the lock.
+  const working = phase.status === "locked" ? phase.lock.busy : busyKey !== "" || away.length > 0;
+  const stayAwake = awake === "always" || (awake === "working" && working);
+  useEffect(() => {
+    if (role === "main") void bridge.keepAwake(stayAwake, stayAwake && awakeScreen).catch(() => undefined);
+  }, [role, stayAwake, awakeScreen]);
+  useEffect(() => {
+    if (role === "main") void bridge.quitOnClose(quitOnClose).catch(() => undefined);
+  }, [role, quitOnClose]);
+
   const createSession = useCallback(
     async (title = tr("New chat", "Новий чат")) => {
       if (!workspaceId) return "";
@@ -497,6 +611,11 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         const runId = crypto.randomUUID();
         dispatch({ type: "run_started", sessionId: sid, runId });
         try {
+          const { path, whole, roots } = placeRef.current;
+          if (whole || roots.length > 0 || told.current.has(sid)) {
+            await api.setSessionContext(workspaceId, sid, roots, describePlace(path, whole, roots));
+            told.current.add(sid);
+          }
           await api.sendPrompt(workspaceId, sid, text.trim(), runId);
           return { failedIn: null };
         } catch (e) {
@@ -591,6 +710,8 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       if (!workspaceId) return;
       try {
         await api.setOption(workspaceId, key, value);
+        // The option is for the next start; this is for now.
+        if (key === "default_mode") await api.setMode(workspaceId, value as PermissionMode);
       } catch (e) {
         report(tr("Could not save the setting", "Не вдалося зберегти налаштування"), e);
       }
@@ -624,6 +745,9 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       phase,
       daemon,
       workspaceId,
+      place,
+      openPlace,
+      setRoots,
       config,
       agent,
       activeModel,
@@ -651,7 +775,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       setOption,
     }),
     [
-      phase, daemon, workspaceId, config, agent, activeModel, streamConnected, chat, sessionId,
+      phase, daemon, workspaceId, place, openPlace, setRoots, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
       send, cancel, resolvePermission, answerQuestion, dismissQuestion, setModel,
       applyProviderChange, setOption,

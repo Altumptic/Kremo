@@ -26,9 +26,36 @@ export const browserPlace = (bounds: Bounds | null) => invoke<void>("browser_pla
 export const browserGo = (action: "back" | "forward" | "reload" | "close") =>
   invoke<void>("browser_go", { action });
 
+/** Asks for folders with the system's dialog. */
+export const pickFolders = (title: string, start: string) =>
+  invoke<string[]>("pick_folders", { title, start });
+/** The home folder and every drive. */
+export const wholeComputer = () => invoke<{ home: string; roots: string[] }>("whole_computer");
+
+export interface UserBrowser {
+  name: string;
+  path: string;
+  /** What drives it. "other" can only be handed links. */
+  kind: "chromium" | "firefox" | "tor" | "other" | string;
+}
+export interface Browsers {
+  found: UserBrowser[];
+  /** null is the system's own choice. */
+  chosen: UserBrowser | null;
+}
+export const listBrowsers = () => invoke<Browsers>("list_browsers");
+export const chooseBrowser = (path: string) => invoke<Browsers>("choose_browser", { path });
+export const pickBrowser = (title: string) => invoke<Browsers>("pick_browser", { title });
+/** Opens a page in the chosen browser. */
+export const openInBrowser = (url: string) => invoke<void>("open_link", { url });
+
+export const keepAwake = (system: boolean, screen: boolean) =>
+  invoke<void>("keep_awake", { system, screen });
+export const quitOnClose = (quit: boolean) => invoke<void>("quit_on_close", { quit });
+
 export const minimizeWindow = () => getCurrentWindow().minimize();
 export const toggleMaximize = () => getCurrentWindow().toggleMaximize();
-/** The shell hides the window to the tray. */
+/** The shell hides the window to the tray, or quits when told to. */
 export const closeWindow = () => getCurrentWindow().close();
 /** Flashes the taskbar button until the window is opened. */
 export const requestAttention = () =>

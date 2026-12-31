@@ -12,13 +12,16 @@ import (
 var ErrNoChange = errors.New("this file has no changes")
 
 // GitChanges lists the project's files that differ from the last commit.
-func (b *Backend) GitChanges(ctx context.Context, workspaceID string) (proto.GitChanges, error) {
+func (b *Backend) GitChanges(ctx context.Context, workspaceID, dir string) (proto.GitChanges, error) {
 	out := proto.GitChanges{Files: []proto.GitChange{}}
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return out, err
 	}
-	dir := ws.Cfg.WorkingDir()
+	dir, err = folderOf(ws, dir)
+	if err != nil {
+		return out, err
+	}
 	changes, err := gitutil.Changes(ctx, dir)
 	if errors.Is(err, gitutil.ErrNoRepository) {
 		return out, nil
@@ -38,12 +41,15 @@ func (b *Backend) GitChanges(ctx context.Context, workspaceID string) (proto.Git
 }
 
 // GitDiff returns the diff of one of the files GitChanges lists.
-func (b *Backend) GitDiff(ctx context.Context, workspaceID, path string) (proto.GitDiff, error) {
+func (b *Backend) GitDiff(ctx context.Context, workspaceID, dir, path string) (proto.GitDiff, error) {
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return proto.GitDiff{}, err
 	}
-	dir := ws.Cfg.WorkingDir()
+	dir, err = folderOf(ws, dir)
+	if err != nil {
+		return proto.GitDiff{}, err
+	}
 	changes, err := gitutil.Changes(ctx, dir)
 	if err != nil {
 		return proto.GitDiff{}, err

@@ -7,6 +7,7 @@ import { parseDiff } from "../lib/diff";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
 import { mention } from "../lib/mention";
+import { within } from "../lib/places";
 import type { GitChange, GitChanges } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 
@@ -37,7 +38,7 @@ export const Diff: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-const ChangedFile: React.FC<{ change: GitChange; onOpen: (path: string) => void }> = ({ change, onOpen }) => {
+const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: string) => void }> = ({ dir, change, onOpen }) => {
   const { workspaceId } = useKremo();
   const [open, setOpen] = useState(false);
   const [diff, setDiff] = useState<string | null>(null);
@@ -49,7 +50,7 @@ const ChangedFile: React.FC<{ change: GitChange; onOpen: (path: string) => void 
   useEffect(() => {
     if (!open) return;
     let over = false;
-    api.gitDiff(workspaceId, path).then(
+    api.gitDiff(workspaceId, dir, path).then(
       (d) => {
         if (over) return;
         setError("");
@@ -60,7 +61,7 @@ const ChangedFile: React.FC<{ change: GitChange; onOpen: (path: string) => void 
     return () => {
       over = true;
     };
-  }, [open, workspaceId, path, added, removed, status]);
+  }, [open, workspaceId, dir, path, added, removed, status]);
 
   return (
     <li className={`change ${open ? "is-open" : ""}`}>
@@ -74,7 +75,7 @@ const ChangedFile: React.FC<{ change: GitChange; onOpen: (path: string) => void 
           </span>
           <Counts added={added} removed={removed} />
         </button>
-        <button className="icon-btn icon-btn-sm" title={tr("Mention in the chat", "Згадати в чаті")} aria-label={`${tr("Mention in the chat", "Згадати в чаті")}: ${path}`} onClick={() => mention(path)}>
+        <button className="icon-btn icon-btn-sm" title={tr("Mention in the chat", "Згадати в чаті")} aria-label={`${tr("Mention in the chat", "Згадати в чаті")}: ${path}`} onClick={() => mention(within(dir, path))}>
           <AtSign size={13} />
         </button>
       </div>
@@ -101,27 +102,34 @@ const ChangedFile: React.FC<{ change: GitChange; onOpen: (path: string) => void 
 };
 
 /** The project's changes, read anew while someone looks at them. */
-export function useChanges(active: boolean) {
+export function useChanges(active: boolean, dir: string) {
   const { workspaceId, chat } = useKremo();
   const [changes, setChanges] = useState<GitChanges | null>(null);
   const [error, setError] = useState("");
   const busy = busySessionIds(chat).length > 0;
-  const asking = useRef(false);
+  /** The folder being asked about. */
+  const asking = useRef<string | null>(null);
+
+  useEffect(() => {
+    setChanges(null);
+    setError("");
+  }, [workspaceId, dir]);
 
   const load = useCallback(async () => {
-    if (!workspaceId || asking.current) return;
-    asking.current = true;
+    if (!workspaceId || asking.current === dir) return;
+    asking.current = dir;
     try {
-      const next = await api.gitChanges(workspaceId);
+      const next = await api.gitChanges(workspaceId, dir);
+      if (asking.current !== dir) return;
       // The same answer keeps its identity, so nothing is drawn again.
       setChanges((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       setError("");
     } catch (e) {
-      setError(errorMessage(e));
+      if (asking.current === dir) setError(errorMessage(e));
     } finally {
-      asking.current = false;
+      if (asking.current === dir) asking.current = null;
     }
-  }, [workspaceId]);
+  }, [workspaceId, dir]);
 
   // Once more when a run ends, then only while the agent works.
   useEffect(() => {
@@ -136,13 +144,14 @@ export function useChanges(active: boolean) {
     };
   }, [active, busy, load]);
 
-  return { changes, error, load };
+  return { changes, error, load, dir };
 }
 
 export const Review: React.FC<ReturnType<typeof useChanges> & { onOpen: (path: string) => void }> = ({
   changes,
   error,
   load,
+  dir,
   onOpen,
 }) => {
   if (error && !changes) return <ErrorNotice message={error} onRetry={() => void load()} />;
@@ -173,7 +182,7 @@ export const Review: React.FC<ReturnType<typeof useChanges> & { onOpen: (path: s
       ) : (
         <ul className="changes">
           {changes.files.map((f) => (
-            <ChangedFile key={f.path} change={f} onOpen={onOpen} />
+            <ChangedFile key={f.path} dir={dir} change={f} onOpen={onOpen} />
           ))}
         </ul>
       )}

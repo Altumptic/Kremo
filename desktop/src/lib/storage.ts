@@ -33,6 +33,10 @@ export const CHOICES = {
   startPage: ["last", "new"],
   /** Minutes without input before the screen locks, once there is a passcode. */
   autoLock: ["off", "1", "5", "60"],
+  /** Where a link in a chat opens: the side panel or the user's browser. */
+  links: ["panel", "browser"],
+  /** When the computer may not fall asleep. */
+  awake: ["off", "working", "always"],
 } as const;
 
 /** Preferences that are on or off, with their defaults. */
@@ -44,6 +48,10 @@ export const SWITCHES = {
   /** Signals while the window is in the background. */
   sound: false,
   flash: true,
+  /** The screen stays on as well while the computer is kept awake. */
+  awakeScreen: false,
+  /** Closing the window ends Kremo instead of hiding it to the tray. */
+  quitOnClose: false,
 };
 
 type Choices = { [K in keyof typeof CHOICES]: (typeof CHOICES)[K][number] };
@@ -79,9 +87,19 @@ export type PanelTab = (typeof PANEL_TABS)[number];
 export const PANEL_MIN = 320;
 export const PANEL_MAX = 1100;
 
+/** Where the agent works. Whole: anywhere on the computer, from home. */
+export interface Place {
+  path: string;
+  whole: boolean;
+}
+
 export interface UiState extends Prefs {
   version: typeof STORAGE_VERSION;
   tab: Tab;
+  /** The folder the user opened, or null for the one Kremo started in. */
+  place: Place | null;
+  /** The other folders of a project, by its main one. */
+  rootsByProject: Record<string, string[]>;
   /** Selected session per project folder. */
   sessionByProject: Record<string, string>;
   widgetSessionByProject: Record<string, string>;
@@ -102,6 +120,8 @@ export interface UiState extends Prefs {
 export const defaultState = (): UiState => ({
   version: STORAGE_VERSION,
   tab: "chat",
+  place: null,
+  rootsByProject: {},
   sessionByProject: {},
   widgetSessionByProject: {},
   drafts: {},
@@ -165,10 +185,20 @@ export function parseState(json: string | null): UiState {
   if (data.version !== STORAGE_VERSION) return base;
 
   const skill = data.skillDraft;
+  const place = isObj(data.place) && str(data.place.path);
   return {
     ...parsePrefs(data),
     version: STORAGE_VERSION,
     tab: TABS.includes(data.tab as Tab) ? (data.tab as Tab) : base.tab,
+    place: place ? { path: place, whole: isObj(data.place) && data.place.whole === true } : null,
+    rootsByProject: isObj(data.rootsByProject)
+      ? Object.fromEntries(
+          Object.entries(data.rootsByProject).map(([k, v]) => [
+            k,
+            Array.isArray(v) ? v.filter((r): r is string => typeof r === "string") : [],
+          ]),
+        )
+      : {},
     sessionByProject: stringMap(data.sessionByProject),
     widgetSessionByProject: stringMap(data.widgetSessionByProject),
     drafts: stringMap(data.drafts),

@@ -22,6 +22,7 @@ internal/
     config.go                      Config struct, context file paths, agent definitions
     load.go                        kremorc and kremo.json loading and validation
     provider.go                    Provider configuration and model resolution
+  modelsdev/                       Embedded providers of models.dev beyond Catwalk's; go generate updates it
   shellconfig/                      Bash-powered config format (kremorc builtins)
   agent/
     agent.go                       SessionAgent: runs LLM conversations per session

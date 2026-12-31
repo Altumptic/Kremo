@@ -4,6 +4,9 @@ import type { Tab } from "../lib/storage";
 import { useKremo } from "../state/KremoStore";
 import { tr } from "../lib/i18n";
 
+/** Drawing thousands of models at once is slow, and nobody reads them. */
+const SHOWN = 150;
+
 export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
   const { config, activeModel, setModel } = useKremo();
   const [open, setOpen] = useState(false);
@@ -31,6 +34,9 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
       models: p.models.filter((m) => `${p.name} ${m.id} ${m.name ?? ""}`.toLowerCase().includes(wanted)),
     }))
     .filter((p) => p.models.length);
+  const matches = groups.reduce((n, p) => n + p.models.length, 0);
+  /** The rest of a long list shows up once the search narrows it. */
+  let room = SHOWN;
   const slash = activeModel.indexOf("/");
   const label = activeModel.slice(slash + 1);
 
@@ -71,10 +77,13 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
             />
           )}
           <div className="menu-scroll">
-            {groups.map((p) => (
+            {groups.map((p) => {
+              const models = p.models.slice(0, room);
+              room -= models.length;
+              return models.length === 0 ? null : (
               <div key={p.id} role="group" aria-label={p.name}>
                 <div className="menu-title">{p.name}</div>
-                {p.models.map((m) => {
+                {models.map((m) => {
                   const on = activeModel === `${p.id}/${m.id}`;
                   return (
                     <button
@@ -92,7 +101,11 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
                   );
                 })}
               </div>
-            ))}
+              );
+            })}
+            {matches > SHOWN && (
+              <div className="menu-title">{tr(`${matches - SHOWN} more. Type to find one.`, `Ще ${matches - SHOWN}. Почніть писати назву.`)}</div>
+            )}
             {groups.length === 0 && <div className="menu-title">{tr("No model matches.", "Такої моделі немає.")}</div>}
           </div>
           <button className="menu-item menu-foot" onClick={() => go("providers")}>

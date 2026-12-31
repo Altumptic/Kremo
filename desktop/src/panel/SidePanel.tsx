@@ -12,7 +12,9 @@ import {
 import { asAddress } from "../lib/address";
 import { busySessionIds } from "../lib/chatState";
 import { tr } from "../lib/i18n";
+import { onOpenPage } from "../lib/links";
 import { PANEL_MAX, PANEL_MIN, type PanelTab } from "../lib/storage";
+import { baseName } from "../lib/time";
 import { useKremo } from "../state/KremoStore";
 import { Browser } from "./Browser";
 import { Files } from "./Files";
@@ -39,10 +41,14 @@ interface Props {
 }
 
 export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, onClose, onWidget, onChat }) => {
-  const { chat, phase } = useKremo();
+  const { chat, phase, place } = useKremo();
   const ready = phase.status === "ready";
   const live = open && ready;
-  const review = useChanges(live && (tab === "review" || tab === "home"));
+  const folders = place.whole ? [] : place.roots;
+  /** Another folder of the project to look into, or "" for its main one. */
+  const [chosen, setDir] = useState("");
+  const dir = folders.includes(chosen) ? chosen : "";
+  const review = useChanges(live && (tab === "review" || tab === "home"), dir);
   const [query, setQuery] = useState("");
   const [path, setPath] = useState("");
   const [target, setTarget] = useState<{ url: string; n: number } | null>(null);
@@ -54,6 +60,19 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
   useEffect(() => {
     setVisited((v) => (v.includes(tab) ? v : [...v, tab]));
   }, [tab]);
+
+  useEffect(() => {
+    setPath("");
+  }, [place.path, dir]);
+
+  useEffect(
+    () =>
+      onOpenPage((url) => {
+        setTarget((t) => ({ url, n: (t?.n ?? 0) + 1 }));
+        onTab("browser");
+      }),
+    [onTab],
+  );
 
   const openFile = (file: string) => {
     setPath(file);
@@ -126,7 +145,7 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
     ),
     review: () => <Review {...review} onOpen={openFile} />,
     files: () => (
-      <Files active={live && tab === "files"} query={query} onQuery={setQuery} path={path} onOpen={setPath} />
+      <Files active={live && tab === "files"} dir={dir} query={query} onQuery={setQuery} path={path} onOpen={setPath} />
     ),
     terminal: () => <Terminal active={live && tab === "terminal"} />,
     browser: () => <Browser active={live && tab === "browser"} target={target} />,
@@ -183,6 +202,16 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
             <PanelRight size={15} />
           </button>
         </div>
+        {folders.length > 0 && (tab === "review" || tab === "files") && (
+          <select className="select panel-folder" aria-label={tr("Folder", "Тека")} title={dir || place.path} value={dir} onChange={(e) => setDir(e.target.value)}>
+            <option value="">{baseName(place.path)}</option>
+            {folders.map((f) => (
+              <option key={f} value={f} title={f}>
+                {baseName(f)}
+              </option>
+            ))}
+          </select>
+        )}
         {(["home", "review", "files", "terminal", "browser"] as const)
           .filter((id) => id === tab || visited.includes(id))
           .map((id) => (

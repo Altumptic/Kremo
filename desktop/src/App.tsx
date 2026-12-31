@@ -20,12 +20,13 @@ import { tr } from "./lib/i18n";
 import { idleFor } from "./lib/idle";
 import { settings, setPrefs, stepTextSize, THEME_INFO, useSettings } from "./lib/settings";
 import { loadState, updateState, type PanelTab, type Tab } from "./lib/storage";
-import { ago, baseName } from "./lib/time";
+import { ago } from "./lib/time";
 import type { Session } from "./lib/types";
 import { useKremo } from "./state/KremoStore";
 import { useUi } from "./state/ui";
 import { BootScreen } from "./components/BootScreen";
 import { CommandPalette, type PaletteAction } from "./components/CommandPalette";
+import { FolderPicker } from "./components/FolderPicker";
 import { KemchykMark } from "./components/Kemchyk";
 import { Intro } from "./components/Intro";
 import { SettingsDialog, type Section } from "./components/SettingsDialog";
@@ -57,10 +58,13 @@ const CHATS_SHOWN = 12;
 
 const stamp = (s: Session) => s.updated_at || s.created_at || 0;
 
+/** In a small window the panel lies over the chat, so it opens only when asked. */
+const panelCovers = () => window.matchMedia("(max-width: 860px)").matches;
+
 export default function App() {
   const {
     phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, passcode,
-    lockScreen,
+    lockScreen, place: where,
   } = useKremo();
   const { notify, confirm } = useUi();
   const { autoLock } = useSettings();
@@ -75,7 +79,7 @@ export default function App() {
   const [section, setSection] = useState<Section>("general");
   const [panel, setPanel] = useState(() => {
     const { panelOpen, panelTab, panelWidth } = loadState();
-    return { open: panelOpen, tab: panelTab, width: panelWidth };
+    return { open: panelOpen && !panelCovers(), tab: panelTab, width: panelWidth };
   });
   const [intro, setIntro] = useState(() => !loadState().greeted);
   const [allChats, setAllChats] = useState(false);
@@ -102,7 +106,7 @@ export default function App() {
   const togglePanel = useCallback(() => setPanel((p) => ({ ...p, open: !p.open })), []);
   const showPanel = useCallback((next: PanelTab) => setPanel((p) => ({ ...p, open: true, tab: next })), []);
   useEffect(() => {
-    updateState(() => ({ panelOpen: panel.open, panelTab: panel.tab }));
+    updateState(() => (panelCovers() ? { panelTab: panel.tab } : { panelOpen: panel.open, panelTab: panel.tab }));
   }, [panel.open, panel.tab]);
 
   const lock = useCallback(() => {
@@ -169,6 +173,19 @@ export default function App() {
     { id: "panel-terminal", label: tr("Terminal", "Термінал"), run: () => showPanel("terminal") },
     { id: "panel-browser", label: tr("Browser", "Браузер"), run: () => showPanel("browser") },
     { id: "lock", label: tr("Lock the screen", "Заблокувати екран"), hint: "Ctrl+L", run: lock },
+    ...(["app", "permissions", "browser", "support"] as const).map((id) => ({
+      id: `settings-${id}`,
+      label: {
+        app: tr("Sleep and closing the window", "Сон і закриття вікна"),
+        permissions: tr("Permissions", "Дозволи"),
+        browser: tr("Choose a browser", "Вибрати браузер"),
+        support: tr("Support the author", "Підтримати автора"),
+      }[id],
+      run: () => {
+        setSection(id);
+        setSettingsOpen(true);
+      },
+    })),
     { id: "widget", label: tr("Toggle quick widget", "Швидкий віджет"), hint: "Alt+Space", run: widget },
     ...THEME_INFO.map((t) => ({
       id: `theme-${t.id}`,
@@ -249,7 +266,7 @@ export default function App() {
           )}
         </div>
         <div className="crumbs" data-tauri-drag-region>
-          {daemon?.cwd && <span title={daemon.cwd}>{baseName(daemon.cwd)}</span>}
+          {ready && <FolderPicker below />}
           {ready && <strong>{place}</strong>}
         </div>
         <button
@@ -288,7 +305,9 @@ export default function App() {
         <div className="side-chats">
           <h2>{tr("Chats", "Чати")}</h2>
           {ready && sessions.length === 0 && (
-            <p className="side-note">{tr("Your chats in this folder will be listed here.", "Тут будуть ваші чати в цій теці.")}</p>
+            <p className="side-note">{where.whole
+              ? tr("Your chats without a folder will be listed here.", "Тут будуть ваші чати без теки.")
+              : tr("Your chats in this folder will be listed here.", "Тут будуть ваші чати в цій теці.")}</p>
           )}
           {shown.map((s) => {
             const waiting = [...chat.permissions, ...chat.questions].some(

@@ -597,6 +597,24 @@ func (s *ConfigStore) configPath(scope Scope) (string, error) {
 	}
 }
 
+// AllowedTools returns the tools one config file lets run without asking,
+// and not what the others add.
+func (s *ConfigStore) AllowedTools(scope Scope) []string {
+	path, err := s.configPath(scope)
+	if err != nil {
+		return nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var tools []string
+	for _, tool := range gjson.GetBytes(data, "permissions.allowed_tools").Array() {
+		tools = append(tools, tool.String())
+	}
+	return tools
+}
+
 // HasConfigField checks whether a key exists in the config file for the given
 // scope.
 func (s *ConfigStore) HasConfigField(scope Scope, key string) bool {

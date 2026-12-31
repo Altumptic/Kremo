@@ -140,6 +140,15 @@ type App struct {
 	agentInitMu sync.Mutex
 }
 
+// AllowedTools returns the tools the config lets run without asking.
+func AllowedTools(cfg *config.Config) []string {
+	if cfg.Permissions == nil || cfg.Permissions.AllowedTools == nil {
+		return nil
+	}
+	servers := append(slices.Collect(maps.Keys(cfg.MCP)), config.DockerMCPName)
+	return mcpname.UpgradeAllowList(cfg.Permissions.AllowedTools, servers)
+}
+
 // New initializes a new application instance. skillsMgr carries the
 // per-workspace skill discovery results computed by the caller; the
 // caller is responsible for constructing it (typically via
@@ -153,11 +162,6 @@ func New(ctx context.Context, conn *sql.DB, store *config.ConfigStore, skillsMgr
 	messages := message.NewService(q)
 	files := history.NewService(q, conn)
 	cfg := store.Config()
-	var allowedTools []string
-	if cfg.Permissions != nil && cfg.Permissions.AllowedTools != nil {
-		servers := append(slices.Collect(maps.Keys(cfg.MCP)), config.DockerMCPName)
-		allowedTools = mcpname.UpgradeAllowList(cfg.Permissions.AllowedTools, servers)
-	}
 
 	promptScope := uuid.NewString()
 	shellEnv := promptShellEnv(promptScope)
@@ -168,7 +172,7 @@ func New(ctx context.Context, conn *sql.DB, store *config.ConfigStore, skillsMgr
 		return store.Config().Options.GetCoreutils()
 	}), hooks.WithShellEnv(shellEnv...), hooks.WithBaseEnv(store.Env))
 
-	permSvc := permission.NewPermissionService(store.WorkingDir(), allowedTools, permissionHooks{hookRunner})
+	permSvc := permission.NewPermissionService(store.WorkingDir(), AllowedTools(cfg), permissionHooks{hookRunner})
 	if store.Overrides().PermissionMode != permission.PermissionModeNormal {
 		permSvc.SetPermissionMode(store.Overrides().PermissionMode)
 	}

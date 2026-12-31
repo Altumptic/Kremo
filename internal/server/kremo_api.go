@@ -29,10 +29,11 @@ var kremoSafeName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`)
 
 // KremoProviderRequest describes a provider upsert payload from the Desktop UI.
 type KremoProviderRequest struct {
-	ID           string            `json:"id"`
-	Name         string            `json:"name,omitempty"`
-	Type         string            `json:"type,omitempty"`
-	BaseURL      string            `json:"base_url"`
+	ID   string `json:"id"`
+	Name string `json:"name,omitempty"`
+	Type string `json:"type,omitempty"`
+	// BaseURL may be left out for a provider of the catalog.
+	BaseURL      string            `json:"base_url,omitempty"`
 	APIKey       string            `json:"api_key,omitempty"`
 	Disable      bool              `json:"disable,omitempty"`
 	ExtraHeaders map[string]string `json:"extra_headers,omitempty"`
@@ -41,6 +42,9 @@ type KremoProviderRequest struct {
 
 // KremoPingRequest describes a provider connectivity/healthcheck request.
 type KremoPingRequest struct {
+	// ID names a provider whose stored key is used when APIKey is empty and
+	// the address is still its own.
+	ID           string            `json:"id,omitempty"`
 	BaseURL      string            `json:"base_url"`
 	APIKey       string            `json:"api_key,omitempty"`
 	Type         string            `json:"type,omitempty"`
@@ -97,30 +101,32 @@ func (c *controllerV1) handlePostKremoProvider(w http.ResponseWriter, r *http.Re
 		jsonError(w, http.StatusBadRequest, "invalid provider id (use alphanumeric, ., _, -)")
 		return
 	}
-	if req.BaseURL == "" {
-		jsonError(w, http.StatusBadRequest, "base_url is required")
-		return
-	}
-	if !strings.HasPrefix(req.BaseURL, "http://") && !strings.HasPrefix(req.BaseURL, "https://") {
+	if req.BaseURL != "" && !strings.HasPrefix(req.BaseURL, "http://") && !strings.HasPrefix(req.BaseURL, "https://") {
 		jsonError(w, http.StatusBadRequest, "base_url must start with http:// or https://")
 		return
 	}
-	provType := config.NormalizeProviderType(catwalk.Type(cmp.Or(strings.TrimSpace(req.Type), string(catwalk.TypeCompletions))))
-
 	ws, err := c.backend.GetWorkspace(id)
 	if err != nil {
 		c.handleError(w, r, err)
+		return
+	}
+	if req.BaseURL == "" && !inCatalog(ws.Cfg.KnownProviders(), req.ID) {
+		jsonError(w, http.StatusBadRequest, "base_url is required")
 		return
 	}
 	// Fields are written one by one so that whatever the request leaves out,
 	// the stored API key above all, survives an edit.
 	prefix := "providers." + req.ID + "."
 	fields := map[string]any{
-		prefix + "id":       req.ID,
-		prefix + "name":     cmp.Or(strings.TrimSpace(req.Name), req.ID),
-		prefix + "type":     provType,
-		prefix + "base_url": req.BaseURL,
-		prefix + "disable":  req.Disable,
+		prefix + "id":      req.ID,
+		prefix + "disable": req.Disable,
+	}
+	if req.BaseURL != "" {
+		fields[prefix+"base_url"] = req.BaseURL
+		if !slices.ContainsFunc(ws.Cfg.KnownProviders(), func(p catwalk.Provider) bool { return string(p.ID) == req.ID }) {
+			fields[prefix+"name"] = cmp.Or(strings.TrimSpace(req.Name), req.ID)
+			fields[prefix+"type"] = config.NormalizeProviderType(catwalk.Type(cmp.Or(strings.TrimSpace(req.Type), string(catwalk.TypeCompletions))))
+		}
 	}
 	if req.APIKey != "" {
 		fields[prefix+"api_key"] = req.APIKey
@@ -142,6 +148,10 @@ func (c *controllerV1) handlePostKremoProvider(w http.ResponseWriter, r *http.Re
 	// Loading drops a provider with no models, which would otherwise look
 	// like a successful save of an entry that never shows up.
 	if _, ok := ws.Cfg.Config().Providers.Get(req.ID); !ok && !req.Disable {
+		if req.BaseURL == "" {
+			jsonError(w, http.StatusBadRequest, "this provider needs an API key")
+			return
+		}
 		jsonError(w, http.StatusBadRequest, "no models could be discovered; add at least one model ID")
 		return
 	}
@@ -191,7 +201,10 @@ func (c *controllerV1) handlePostKremoProviderPing(w http.ResponseWriter, r *htt
 	}
 
 	probeURL := baseURL + "/models"
-	isAnthropic := strings.Contains(strings.ToLower(req.Type), "anthropic")
+	isAnthropic := config.NormalizeProviderType(catwalk.Type(strings.ToLower(req.Type))) == catwalk.TypeMessages
+	if req.APIKey == "" && req.ID != "" {
+		req.APIKey = c.storedKey(r.PathValue("id"), req.ID, baseURL)
+	}
 	if isAnthropic && !strings.HasSuffix(baseURL, "/v1") {
 		probeURL = baseURL + "/v1/models"
 	}

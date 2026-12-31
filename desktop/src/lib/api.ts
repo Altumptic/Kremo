@@ -2,16 +2,21 @@
 import { rawRequest } from "./bridge";
 import type {
   AgentInfo,
+  CatalogProvider,
   FileContent,
   GitChanges,
   GitDiff,
   KremoConfig,
+  LocalServer,
   LockState,
   McpTestResult,
   Message,
   ModelInfo,
+  PermissionMode,
   PermissionRequest,
+  Permissions,
   PingResult,
+  Project,
   QuestionResponse,
   SelectedModel,
   Session,
@@ -65,6 +70,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 const seg = encodeURIComponent;
+/** Another folder of the project, as a further query parameter. */
+const inDir = (dir: string) => (dir ? `&dir=${seg(dir)}` : "");
 const ws = (wid: string) => `/v1/workspaces/${seg(wid)}`;
 /** config.ScopeGlobal; the server decodes scopes as integers. */
 const SCOPE_GLOBAL = 0;
@@ -77,13 +84,14 @@ export const api = {
   setPasscode: (current: string, next: string) =>
     call<{ skipped: string[] }>("POST", "/v1/passcode", { current, next }),
 
-  gitChanges: (w: string) => call<GitChanges>("GET", `${ws(w)}/git/changes`),
-  gitDiff: (w: string, path: string) =>
-    call<GitDiff>("GET", `${ws(w)}/git/diff?path=${seg(path)}`),
-  findFiles: (w: string, query: string) =>
-    call<string[] | null>("GET", `${ws(w)}/files?limit=200&query=${seg(query)}`),
-  readFile: (w: string, path: string) =>
-    call<FileContent>("GET", `${ws(w)}/files/content?path=${seg(path)}`),
+  gitChanges: (w: string, dir: string) =>
+    call<GitChanges>("GET", `${ws(w)}/git/changes${dir ? `?dir=${seg(dir)}` : ""}`),
+  gitDiff: (w: string, dir: string, path: string) =>
+    call<GitDiff>("GET", `${ws(w)}/git/diff?path=${seg(path)}${inDir(dir)}`),
+  findFiles: (w: string, dir: string, query: string) =>
+    call<string[] | null>("GET", `${ws(w)}/files?limit=200&query=${seg(query)}${inDir(dir)}`),
+  readFile: (w: string, dir: string, path: string) =>
+    call<FileContent>("GET", `${ws(w)}/files/content?path=${seg(path)}${inDir(dir)}`),
 
   listTerminals: (w: string) => call<TerminalInfo[] | null>("GET", `${ws(w)}/terminals`),
   /** The user's shell. A private one stays out of the chat. */
@@ -102,6 +110,7 @@ export const api = {
   controlTerminal: (w: string, tid: string, action: "agent" | "user" | "kill") =>
     call<void>("POST", `${ws(w)}/terminals/${seg(tid)}/control`, { action }),
 
+  listProjects: () => call<Project[] | null>("GET", "/v1/projects"),
   openWorkspace: (path: string, clientId: string) =>
     call<{ id: string }>("POST", "/v1/workspaces", { path, client_id: clientId }),
 
@@ -114,6 +123,13 @@ export const api = {
       key: `options.${key}`,
       value,
     }),
+
+  getPermissions: (w: string) => call<Permissions>("GET", `${ws(w)}/kremo/permissions`),
+  setPermissions: (w: string, allowed: Permissions) =>
+    call<Permissions>("PUT", `${ws(w)}/kremo/permissions`, allowed),
+  /** For the open folder, until Kremo is restarted. */
+  setMode: (w: string, mode: PermissionMode) =>
+    call<void>("POST", `${ws(w)}/permissions/mode`, { mode }),
 
   getAgent: (w: string) => call<AgentInfo>("GET", `${ws(w)}/agent`),
   initAgent: (w: string) =>
@@ -133,6 +149,9 @@ export const api = {
     call<void>("DELETE", `${ws(w)}/sessions/${seg(sid)}`),
   listMessages: (w: string, sid: string) =>
     call<Message[] | null>("GET", `${ws(w)}/sessions/${seg(sid)}/messages`),
+  /** Folders a chat may read besides its own, and what to tell the agent. */
+  setSessionContext: (w: string, sid: string, roots: string[], systemPrompt: string) =>
+    call<void>("PUT", `${ws(w)}/sessions/${seg(sid)}/context`, { roots, system_prompt: systemPrompt }),
   sendPrompt: (w: string, sid: string, prompt: string, runId: string) =>
     call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, run_id: runId }),
   getAgentSession: (w: string, sid: string) =>
@@ -155,20 +174,24 @@ export const api = {
       batch_request_id: batchId,
     }),
 
+  providerCatalog: (w: string) => call<CatalogProvider[] | null>("GET", `${ws(w)}/kremo/catalog`),
+  localServers: (w: string) => call<LocalServer[] | null>("GET", `${ws(w)}/kremo/providers/local`),
   saveProvider: (
     w: string,
     provider: {
       id: string;
-      name: string;
-      type: string;
-      base_url: string;
+      name?: string;
+      type?: string;
+      /** Left out for a provider of the catalog. */
+      base_url?: string;
+      /** Empty keeps the stored one. */
       api_key: string;
-      models: ModelInfo[];
+      models?: ModelInfo[];
     },
   ) => call<void>("POST", `${ws(w)}/kremo/providers`, provider),
   deleteProvider: (w: string, id: string) =>
     call<void>("DELETE", `${ws(w)}/kremo/providers/${seg(id)}`),
-  pingProvider: (w: string, body: { base_url: string; api_key: string; type: string }) =>
+  pingProvider: (w: string, body: { id: string; base_url: string; api_key: string; type: string }) =>
     call<PingResult>("POST", `${ws(w)}/kremo/providers/ping`, body),
 
   mcpStates: (w: string) => call<Record<string, McpState> | null>("GET", `${ws(w)}/mcp/states`),

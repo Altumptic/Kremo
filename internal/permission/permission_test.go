@@ -1017,3 +1017,12 @@ func TestPermissionService_PromptGranted(t *testing.T) {
 		require.Zero(t, called)
 	})
 }
+
+func TestSetAllowedTools(t *testing.T) {
+	t.Parallel()
+	service := NewPermissionService(t.TempDir(), nil, nil)
+	service.SetAllowedTools([]string{"edit"})
+	granted, err := service.Request(t.Context(), CreatePermissionRequest{SessionID: "s", ToolName: "edit", Action: "write", Path: "a"})
+	require.NoError(t, err)
+	require.True(t, granted)
+}

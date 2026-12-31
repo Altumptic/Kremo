@@ -1,7 +1,11 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AppWindow,
   Bell,
   Check,
+  FolderOpen,
+  Globe,
+  HeartHandshake,
   Info,
   Keyboard,
   LockKeyhole,
@@ -10,15 +14,20 @@ import {
   Palette,
   Play,
   RotateCcw,
+  ShieldCheck,
   SlidersHorizontal,
   Volume2,
   X,
 } from "lucide-react";
+import { api } from "../lib/api";
+import * as bridge from "../lib/bridge";
+import { BROWSER_MCP, browserServer, isBrowserServer } from "../lib/browserControl";
+import { errorMessage } from "../lib/errors";
 import { agentName, tr } from "../lib/i18n";
 import { resetPrefs, setPrefs, THEME_INFO, useSettings } from "../lib/settings";
 import { chime } from "../lib/signal";
 import type { CHOICES, SWITCHES } from "../lib/storage";
-import type { AgentLanguage } from "../lib/types";
+import type { AgentLanguage, Permissions as Allowed } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { Segmented, Toggle } from "./common";
@@ -28,12 +37,16 @@ import { StitchMark } from "./Vyshyvanka";
 const sections = () =>
   [
     { id: "general", label: tr("General", "Загальні"), icon: <SlidersHorizontal size={15} /> },
+    { id: "app", label: tr("Application", "Програма"), icon: <AppWindow size={15} /> },
+    { id: "permissions", label: tr("Permissions", "Дозволи"), icon: <ShieldCheck size={15} /> },
+    { id: "browser", label: tr("Browser", "Браузер"), icon: <Globe size={15} /> },
     { id: "look", label: tr("Appearance", "Вигляд"), icon: <Palette size={15} /> },
     { id: "chat", label: tr("Chat", "Чат"), icon: <MessageSquare size={15} /> },
     { id: "signals", label: tr("Notifications", "Сповіщення"), icon: <Bell size={15} /> },
     { id: "passcode", label: tr("Passcode", "Код доступу"), icon: <LockKeyhole size={15} /> },
     { id: "keys", label: tr("Shortcuts", "Клавіші"), icon: <Keyboard size={15} /> },
     { id: "about", label: tr("About", "Про Kremo"), icon: <Info size={15} /> },
+    { id: "support", label: tr("Support the author", "Підтримати автора"), icon: <HeartHandshake size={15} /> },
   ] as const;
 export type Section = ReturnType<typeof sections>[number]["id"];
 
@@ -111,22 +124,6 @@ const Miniature: React.FC<{ theme: string }> = ({ theme }) => (
 const General: React.FC = () => {
   const { config, setOption } = useKremo();
   const { confirm, notify } = useUi();
-  const mode = config?.options?.default_mode || "normal";
-
-  const changeMode = async (next: string) => {
-    if (next === "yolo") {
-      const ok = await confirm({
-        title: tr("Work without asking?", "Працювати без запитань?"),
-        body: tr(
-          "Kemchyk will edit files and run commands without asking first. Dangerous commands stay blocked.",
-          "Кемчик змінюватиме файли й запускатиме команди без дозволу. Небезпечні команди лишаться заблокованими.",
-        ),
-        confirmLabel: tr("Do not ask", "Не питати"),
-      });
-      if (!ok) return;
-    }
-    await setOption("default_mode", next);
-  };
 
   const reset = async () => {
     const ok = await confirm({
@@ -171,20 +168,6 @@ const General: React.FC = () => {
           onChange={(next) => void setOption("language", next)}
         />
       </Row>
-      <Row
-        title={tr("Before changing files", "Перед змінами у файлах")}
-        hint={tr("Applies after you restart Kremo.", "Діятиме після перезапуску Kremo.")}
-      >
-        <Segmented
-          label={tr("Before changing files", "Перед змінами у файлах")}
-          value={mode}
-          options={[
-            ["normal", tr("Ask me", "Питати мене")],
-            ["yolo", tr("Do not ask", "Не питати")],
-          ]}
-          onChange={(next) => void changeMode(next)}
-        />
-      </Row>
       <Choice
         name="startPage"
         title={tr("Open Kremo with", "Відкривати Kremo")}
@@ -202,6 +185,247 @@ const General: React.FC = () => {
         </button>
       </Row>
     </div>
+  );
+};
+
+const Application: React.FC = () => {
+  const { awake } = useSettings();
+  return (
+    <div className="rows">
+      <Choice
+        name="awake"
+        title={tr("Keep the computer awake", "Не давати комп'ютеру заснути")}
+        hint={tr("So that a long task does not stop halfway. Also behind the screen lock.", "Щоб довге завдання не зупинилося на півдорозі. Діє і за блокуванням екрана.")}
+        options={[
+          ["off", tr("No", "Ні")],
+          ["working", tr("While Kemchyk works", "Поки працює Кемчик")],
+          ["always", tr("Always", "Завжди")],
+        ]}
+      />
+      {awake !== "off" && (
+        <Switch
+          name="awakeScreen"
+          title={tr("Keep the screen on too", "Не гасити й екран")}
+          hint={tr("Off: the screen goes dark as usual and the work goes on.", "Вимкнено: екран гасне як завжди, а робота триває.")}
+        />
+      )}
+      <Switch
+        name="quitOnClose"
+        title={tr("Closing the window quits Kremo", "Закриття вікна вимикає Kremo")}
+        hint={tr("Off: it stays by the clock and Kemchyk goes on working.", "Вимкнено: Kremo лишається біля годинника, а Кемчик працює далі.")}
+      />
+    </div>
+  );
+};
+
+const PermissionsSection: React.FC = () => {
+  const { config, setOption, workspaceId } = useKremo();
+  const { confirm, notify } = useUi();
+  const mode = config?.options?.default_mode || "normal";
+  const [allowed, setAllowed] = useState<Allowed | null>(null);
+
+  useEffect(() => {
+    if (workspaceId) api.getPermissions(workspaceId).then(setAllowed, (e) => notify("error", errorMessage(e)));
+  }, [workspaceId, notify]);
+
+  const changeMode = async (next: string) => {
+    const warning = {
+      yolo: tr(
+        "Kemchyk will edit files and run commands without asking first. Dangerous commands stay blocked.",
+        "Кемчик змінюватиме файли й запускатиме команди без дозволу. Небезпечні команди лишаться заблокованими.",
+      ),
+      sysadmin: tr(
+        "Nothing is blocked, not even commands that wipe a disk or a repository. For a virtual machine or a computer you can afford to lose.",
+        "Не блокується нічого, навіть команди, що стирають диск чи репозиторій. Для віртуальної машини або комп'ютера, який не шкода.",
+      ),
+    }[next];
+    if (warning) {
+      const ok = await confirm({
+        title: next === "yolo" ? tr("Work without asking?", "Працювати без запитань?") : tr("Give full access?", "Дати повний доступ?"),
+        body: warning,
+        confirmLabel: next === "yolo" ? tr("Do not ask", "Не питати") : tr("Full access", "Повний доступ"),
+      });
+      if (!ok) return;
+    }
+    await setOption("default_mode", next);
+  };
+
+  const allow = async (change: Partial<Allowed>) => {
+    if (!allowed) return;
+    setAllowed({ ...allowed, ...change });
+    try {
+      setAllowed(await api.setPermissions(workspaceId, { ...allowed, ...change }));
+    } catch (e) {
+      setAllowed(allowed);
+      notify("error", `${tr("Could not save the setting", "Не вдалося зберегти налаштування")}: ${errorMessage(e)}`);
+    }
+  };
+
+  const rows: [keyof Allowed, string, string][] = [
+    ["edit", tr("Change files", "Змінювати файли"), tr("In the project and outside it.", "У проєкті й поза ним.")],
+    ["read", tr("Read files outside the project", "Читати файли поза проєктом"), tr("Inside the project he always may.", "У самому проєкті можна завжди.")],
+    ["web", tr("Read web pages and search", "Читати сторінки й шукати в інтернеті"), tr("The addresses he opens can carry what he has read.", "Адреси, які він відкриває, можуть містити прочитане.")],
+  ];
+
+  return (
+    <>
+      <div className="rows">
+        <Row title={tr("Before he acts", "Перед дією")} hint={tr("Also for new windows and the terminal.", "Також для нових вікон і термінала.")}>
+          <Segmented
+            label={tr("Before he acts", "Перед дією")}
+            value={mode}
+            options={[
+              ["normal", tr("Ask me", "Питати мене")],
+              ["yolo", tr("Do not ask", "Не питати")],
+              ["sysadmin", tr("Full access", "Повний доступ")],
+            ]}
+            onChange={(next) => void changeMode(next)}
+          />
+        </Row>
+      </div>
+      <h3>{tr("Kemchyk may without asking", "Кемчик може без запитань")}</h3>
+      <div className="rows">
+        {rows.map(([key, title, hint]) => (
+          <Row key={key} title={title} hint={hint}>
+            <Toggle label={title} disabled={!allowed || mode !== "normal"} checked={mode !== "normal" || Boolean(allowed?.[key])} onChange={(on) => void allow({ [key]: on })} />
+          </Row>
+        ))}
+      </div>
+      <p className="settings-note">
+        {tr(
+          "Commands always ask in this mode. In a request you can allow one kind of command until the end of the chat.",
+          "Команди в цьому режимі завжди питають дозволу. У самому запиті можна дозволити такі команди до кінця чату.",
+        )}
+      </p>
+    </>
+  );
+};
+
+const BrowserSection: React.FC = () => {
+  const { config, workspaceId, refreshConfig } = useKremo();
+  const { notify } = useUi();
+  const [browsers, setBrowsers] = useState<bridge.Browsers | null>(null);
+  const [busy, setBusy] = useState(false);
+  const chosen = browsers?.chosen ?? null;
+  const taken = config?.mcp?.[BROWSER_MCP];
+  const ours = isBrowserServer(taken);
+  const drives = ours && !taken?.disabled;
+  const server = browserServer(chosen);
+
+  const fail = useCallback((e: unknown) => notify("error", errorMessage(e)), [notify]);
+  useEffect(() => {
+    bridge.listBrowsers().then(setBrowsers, fail);
+  }, [fail]);
+
+  /** Starts the control of a browser, or ends it. */
+  const drive = async (b: bridge.UserBrowser | null, on: boolean) => {
+    const next = on ? browserServer(b) : null;
+    if (next) await api.saveMcp(workspaceId, { name: BROWSER_MCP, type: "stdio", ...next });
+    else await api.deleteMcp(workspaceId, BROWSER_MCP);
+    await refreshConfig();
+  };
+
+  const change = async (what: () => Promise<bridge.Browsers>) => {
+    setBusy(true);
+    try {
+      const next = await what();
+      const moved = next.chosen?.path !== chosen?.path;
+      setBrowsers(next);
+      if (drives && moved) {
+        await drive(next.chosen, true);
+        if (!browserServer(next.chosen)) {
+          notify("info", tr("Kemchyk no longer controls a browser: this one cannot be driven.", "Кемчик більше не керує браузером: цим керувати не можна."));
+        }
+      }
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = async (on: boolean) => {
+    setBusy(true);
+    try {
+      await drive(chosen, on);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const why = !chosen
+    ? tr("Choose a browser below first.", "Спершу виберіть браузер нижче.")
+    : chosen.kind === "tor"
+      ? tr("Not for Tor Browser: remote control would undo what keeps you anonymous. Links open in it fine.", "Не для Tor Browser: керування ззовні знищило б анонімність. Посилання в ньому відкриваються.")
+      : !server
+        ? tr("Only browsers built on Chrome or Firefox can be controlled.", "Керувати можна лише браузерами на основі Chrome або Firefox.")
+        : taken && !ours
+          ? tr('An MCP server named "browser" of your own is in the way.', 'Заважає ваш власний MCP-сервер із назвою "browser".')
+          : tr(
+              "He clicks, types and reads pages there, in a separate profile without your sign-ins. Needs Node.js; the first start downloads the control server.",
+              "Він натискає, пише й читає сторінки в окремому профілі без ваших входів. Потрібен Node.js; перший запуск завантажує сервер керування.",
+            );
+
+  return (
+    <>
+      <div className="rows">
+        <Choice
+          name="links"
+          title={tr("Open links in", "Відкривати посилання в")}
+          hint={tr("Links Kemchyk writes in a chat.", "Посилання, які Кемчик пише в чаті.")}
+          options={[
+            ["panel", tr("Side panel", "Правій панелі")],
+            ["browser", tr("My browser", "Моєму браузері")],
+          ]}
+        />
+        <Row title={tr("Kemchyk controls the browser", "Кемчик керує браузером")} hint={why}>
+          <Toggle label={tr("Kemchyk controls the browser", "Кемчик керує браузером")} checked={drives} disabled={busy || (!drives && (!server || (Boolean(taken) && !ours)))} onChange={(on) => void toggle(on)} />
+        </Row>
+      </div>
+      <h3>{tr("My browser", "Мій браузер")}</h3>
+      <div className="browsers" role="radiogroup" aria-label={tr("My browser", "Мій браузер")}>
+        <button role="radio" aria-checked={Boolean(browsers) && !chosen} disabled={busy} onClick={() => void change(() => bridge.chooseBrowser(""))}>
+          <strong>{tr("As in the system", "Як у системі")}</strong>
+          {browsers && !chosen && <Check size={14} strokeWidth={3} />}
+        </button>
+        {browsers?.found.map((b) => (
+          <button key={b.path} role="radio" aria-checked={chosen?.path === b.path} disabled={busy} title={b.path} onClick={() => void change(() => bridge.chooseBrowser(b.path))}>
+            <strong>{b.name}</strong>
+            <span className="muted small one-line">{b.path}</span>
+            {chosen?.path === b.path && <Check size={14} strokeWidth={3} />}
+          </button>
+        ))}
+        <button className="is-other" disabled={busy} onClick={() => void change(() => bridge.pickBrowser(tr("Choose the program of the browser", "Виберіть програму браузера")))}>
+          <FolderOpen size={14} /> {tr("Another one", "Інший")}
+        </button>
+      </div>
+    </>
+  );
+};
+
+const KOFI = "https://ko-fi.com/thefear";
+
+const Support: React.FC = () => {
+  const { notify } = useUi();
+  return (
+    <section className="about">
+      <img src="/kremo-ghost.png" alt="" />
+      <div>
+        <h3>Altumptic (the fear078)</h3>
+        <p>
+          {tr(
+            "Kremo is free and stays that way, with nothing held back for those who pay. If Kemchyk saves you time, you can buy his author a coffee.",
+            "Kremo безкоштовний і таким лишиться, нічого не приховано для тих, хто платить. Якщо Кемчик заощаджує вам час, можете пригостити його автора кавою.",
+          )}
+        </p>
+        <button className="btn btn-primary" title={KOFI} onClick={() => void bridge.openInBrowser(KOFI).catch((e) => notify("error", errorMessage(e)))}>
+          <HeartHandshake size={14} /> {tr("Support on Ko-fi", "Підтримати на Ko-fi")}
+        </button>
+        <p className="muted small">{tr("Opens ko-fi.com/thefear in your browser.", "Відкриє ko-fi.com/thefear у вашому браузері.")}</p>
+      </div>
+    </section>
   );
 };
 
@@ -400,7 +624,7 @@ const PasscodeSection: React.FC<Links> = ({ onClose }) => (
 );
 
 const About: React.FC<Links> = ({ onIntro }) => {
-  const { daemon } = useKremo();
+  const { daemon, place } = useKremo();
   return (
     <>
       <section className="about">
@@ -445,7 +669,7 @@ const About: React.FC<Links> = ({ onIntro }) => {
           <code>{daemon?.version || tr("unknown", "невідома")}</code>
         </Row>
         <Row title={tr("Project folder", "Тека проєкту")}>
-          <code>{daemon?.cwd || tr("not opened", "не відкрита")}</code>
+          <code>{place.path || tr("not opened", "не відкрита")}</code>
         </Row>
         <Row title={tr("Local core", "Локальне ядро")}>
           <code>{daemon?.running ? `127.0.0.1:${daemon.port}` : tr("stopped", "зупинено")}</code>
@@ -466,12 +690,16 @@ interface Links {
 
 const BODY: Record<Section, React.FC<Links>> = {
   general: General,
+  app: Application,
+  permissions: PermissionsSection,
+  browser: BrowserSection,
   look: Appearance,
   chat: Chat,
   signals: Signals,
   passcode: PasscodeSection,
   keys: Shortcuts,
   about: About,
+  support: Support,
 };
 
 export const SettingsDialog: React.FC<

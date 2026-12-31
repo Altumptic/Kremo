@@ -19,12 +19,17 @@ struct EventStream {
     workspace_id: String,
     /// Where a restarted stream resumes.
     last_event_id: Arc<Mutex<Option<String>>>,
+    /// Whether the windows show this workspace.
+    shown: Arc<AtomicBool>,
     task: JoinHandle<()>,
 }
 
 pub struct AppState {
     sidecar: Mutex<Result<Arc<SidecarHandle>, String>>,
     stream: Mutex<Option<EventStream>>,
+    /// Streams of folders the user went away from while the agent worked
+    /// there. The core stops a workspace nobody listens to.
+    away: Mutex<Vec<EventStream>>,
     /// One identity for the whole app, shared by both windows.
     client_id: String,
     pub shortcut_ok: AtomicBool,
@@ -35,6 +40,7 @@ impl AppState {
         Self {
             sidecar: Mutex::new(SidecarHandle::spawn().map(Arc::new)),
             stream: Mutex::new(None),
+            away: Mutex::default(),
             client_id: Uuid::new_v4().to_string(),
             shortcut_ok: AtomicBool::new(false),
         }
@@ -52,6 +58,9 @@ impl AppState {
             if let Some(stream) = guard.take() {
                 stream.task.abort();
             }
+        }
+        if let Ok(mut away) = self.away.lock() {
+            away.drain(..).for_each(|s| s.task.abort());
         }
     }
 
@@ -211,31 +220,105 @@ pub async fn start_sse_stream(
         .stream
         .lock()
         .map_err(|_| "Stream state is unavailable.".to_string())?;
+    let mut away = state
+        .away
+        .lock()
+        .map_err(|_| "Stream state is unavailable.".to_string())?;
     let mut last_event_id = Arc::default();
     if let Some(old) = guard.take() {
-        old.task.abort();
         if old.workspace_id == workspace_id {
+            old.task.abort();
             last_event_id = old.last_event_id;
+        } else {
+            old.shown.store(false, Ordering::Relaxed);
+            tauri::async_runtime::spawn(leave_when_idle(app.clone(), sc.clone(), old.workspace_id.clone()));
+            away.push(old);
         }
     }
+    // Back in a folder: the window reads it anew, so nothing is resumed.
+    away.retain(|s| {
+        if s.workspace_id == workspace_id {
+            s.task.abort();
+        }
+        s.workspace_id != workspace_id
+    });
     let url = format!(
         "{}/v1/workspaces/{}/events?client_id={}",
         sc.base_url, workspace_id, state.client_id
     );
-    let task = tauri::async_runtime::spawn(run_stream(app, sc, url, last_event_id.clone()));
+    let shown = Arc::new(AtomicBool::new(true));
+    let task = tauri::async_runtime::spawn(run_stream(
+        app,
+        sc,
+        url,
+        workspace_id.clone(),
+        last_event_id.clone(),
+        shown.clone(),
+    ));
     *guard = Some(EventStream {
         workspace_id,
         last_event_id,
+        shown,
         task,
     });
     Ok(())
+}
+
+/// Lets go of a workspace the user left once the agent there is done.
+async fn leave_when_idle(app: AppHandle, sc: Arc<SidecarHandle>, workspace_id: String) {
+    let url = format!("{}/v1/workspaces/{}/agent", sc.base_url, workspace_id);
+    let mut idle = 0;
+    // Two answers in a row: a queued prompt starts a moment after a run ends.
+    while idle < 2 {
+        tokio::time::sleep(Duration::from_secs(4)).await;
+        let busy = match sc.http.get(&url).bearer_auth(&sc.token).timeout(Duration::from_secs(10)).send().await {
+            // A locked core tells nothing, and works on.
+            Ok(resp) if resp.status().as_u16() == 423 => true,
+            Ok(resp) => resp
+                .json::<Value>()
+                .await
+                .is_ok_and(|v| v.get("is_busy").and_then(Value::as_bool).unwrap_or(false)),
+            Err(_) => false,
+        };
+        idle = if busy { 0 } else { idle + 1 };
+        let state = app.state::<AppState>();
+        let Ok(mut away) = state.away.lock() else { return };
+        if !away.iter().any(|s| s.workspace_id == workspace_id) {
+            return;
+        }
+        if idle == 2 {
+            away.retain(|s| {
+                if s.workspace_id == workspace_id {
+                    s.task.abort();
+                }
+                s.workspace_id != workspace_id
+            });
+        }
+    }
+}
+
+/// What the user should hear of from a folder that is not on screen.
+fn news_from_away(event: &Value) -> Option<&'static str> {
+    match event.get("type").and_then(Value::as_str)? {
+        "permission_request" | "question_batch_request" => Some("waiting"),
+        "run_complete" => Some("done"),
+        _ => None,
+    }
+}
+
+#[derive(Serialize, Clone)]
+struct News {
+    workspace_id: String,
+    news: &'static str,
 }
 
 async fn run_stream(
     app: AppHandle,
     sc: Arc<SidecarHandle>,
     url: String,
+    workspace_id: String,
     last_event_id: Arc<Mutex<Option<String>>>,
+    shown: Arc<AtomicBool>,
 ) {
     let mut backoff_ms = 500u64;
     loop {
@@ -250,20 +333,29 @@ async fn run_stream(
         if let Ok(resp) = req.send().await {
             if resp.status().is_success() {
                 backoff_ms = 500;
-                let _ = app.emit("kremo-stream", StreamStatus { connected: true });
+                if shown.load(Ordering::Relaxed) {
+                    let _ = app.emit("kremo-stream", StreamStatus { connected: true });
+                }
                 let mut parser = SseParser::default();
                 let mut stream = resp.bytes_stream();
                 while let Some(Ok(bytes)) = stream.next().await {
                     for event in parser.push(&bytes) {
                         if let Ok(data) = serde_json::from_str::<Value>(&event.data) {
-                            let _ = app.emit("kremo-event", data);
+                            if shown.load(Ordering::Relaxed) {
+                                let _ = app.emit("kremo-event", data);
+                            } else if let Some(news) = news_from_away(&data) {
+                                let workspace_id = workspace_id.clone();
+                                let _ = app.emit("kremo-away", News { workspace_id, news });
+                            }
                         }
                         if let (Some(id), Ok(mut last)) = (event.id, last_event_id.lock()) {
                             *last = Some(id);
                         }
                     }
                 }
-                let _ = app.emit("kremo-stream", StreamStatus { connected: false });
+                if shown.load(Ordering::Relaxed) {
+                    let _ = app.emit("kremo-stream", StreamStatus { connected: false });
+                }
             }
         }
         tokio::time::sleep(Duration::from_millis(backoff_ms)).await;

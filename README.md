@@ -9,14 +9,24 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 
 ## What it does
 
-- **Bring your own key.** Any OpenAI- or Anthropic-compatible endpoint,
-  including Ollama and LM Studio on localhost. No accounts.
+- **Bring your own key.** Over 300 providers in the catalog, Qwen, Mistral,
+  Kimi and GLM among them, or any OpenAI- or Anthropic-compatible address. No
+  accounts.
+- **Or no key at all.** The desktop app finds Ollama, LM Studio, llama.cpp,
+  vLLM, KoboldCpp and other servers running on your computer. Any model they
+  have works, uncensored ones included.
+- **Where you want it.** One folder, a project of several folders, or the whole
+  computer.
 - **Kemchyk.** The agent you talk to. It answers in English or Ukrainian: by
   itself, or always in the one you pick.
 - **Terminal and desktop.** A TUI, and a Tauri desktop app with a quick widget
   (<kbd>Alt+Space</kbd>) and a command palette (<kbd>Ctrl+K</kbd>).
 - **Everything beside the chat.** A side panel in the desktop app
   (<kbd>Ctrl+J</kbd>) with the changes, files, a terminal and a browser.
+- **Your browser.** Links open in the one you pick, Tor Browser too. Kemchyk can
+  drive Chrome, Edge, Firefox or Zen when you switch that on (needs Node.js).
+- **You set the limits.** Choose what Kemchyk may do without asking, and whether
+  the computer may sleep while it works.
 - **Lock it.** With an optional passcode, <kbd>Ctrl+L</kbd> hides the screen and
   your chats and keys are [encrypted on disk](docs/advanced/09-passcode.md).
   Kemchyk keeps working behind the lock.
@@ -46,6 +56,11 @@ The desktop app and notes for users coming from Crush are in
 Early. There are no signed releases yet, and the Strata 1.2 self-assessment is
 pending ([checklist](STRATA-CHECKLIST.md)). Security reports:
 [SECURITY.md](SECURITY.md).
+
+## Support
+
+Kremo is free. If it saves you time, you can support its author, Altumptic (the
+fear078), on [Ko-fi](https://ko-fi.com/thefear).
 
 ## License and origin
 

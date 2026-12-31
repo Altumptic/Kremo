@@ -888,8 +888,9 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 				"the project is not under Git.").
 			Tags("git").
 			PathParam("id", "Workspace ID").
+			QueryParam("dir", "Another folder of a project that spans several, as an absolute path").
 			Responds(proto.GitChanges{}).
-			Fails(404, 500).
+			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceGitChanges),
 
 		apigen.Get("/v1/workspaces/{id}/git/diff").
@@ -897,8 +898,9 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Tags("git").
 			PathParam("id", "Workspace ID").
 			QueryParam("path", "One of the paths git/changes lists").
+			QueryParam("dir", "Another folder of a project that spans several, as an absolute path").
 			Responds(proto.GitDiff{}).
-			Fails(404, 500).
+			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceGitDiff),
 
 		apigen.Get("/v1/workspaces/{id}/files").
@@ -911,6 +913,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			PathParam("id", "Workspace ID").
 			QueryParam("query", "Text to search the paths for; the match is fuzzy and ignores case").
 			QueryParam("limit", "Most paths to return; defaults to 100, at most 10000").
+			QueryParam("dir", "Another folder of a project that spans several, as an absolute path").
 			Responds([]string{}).
 			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceFiles),
@@ -922,6 +925,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Tags("project").
 			PathParam("id", "Workspace ID").
 			QueryParam("path", "Path relative to the project").
+			QueryParam("dir", "Another folder of a project that spans several, as an absolute path").
 			Responds(proto.FileContent{}).
 			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceFileContent),
@@ -1227,6 +1231,45 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Accepts(proto.SkillSetDisabledRequest{}).
 			Fails(400, 404, 500).
 			Handle(c.handlePostWorkspaceSetSkillConfigDisabled),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/permissions").
+			Summary("What runs without asking").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Responds(KremoPermissions{}).
+			Fails(404, 500).
+			Handle(c.handleGetKremoPermissions),
+
+		apigen.Put("/v1/workspaces/{id}/kremo/permissions").
+			Summary("Set what runs without asking").
+			Description("Written to the global config and in force at once in every open workspace. "+
+				"Commands are not among them: permissions/mode is what lets those run.").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Accepts(KremoPermissions{}).
+			Responds(KremoPermissions{}).
+			Fails(400, 404, 500).
+			Handle(c.handlePutKremoPermissions),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/catalog").
+			Summary("List the providers to choose from").
+			Description("Lists the hosted providers Kremo knows, those of Catwalk and of models.dev. "+
+				"Creating one with its ID needs only a key, and values for the variables in its address.").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Responds([]KremoCatalogProvider{}).
+			Fails(404, 500).
+			Handle(c.handleGetKremoCatalog),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/providers/local").
+			Summary("Find model servers on this computer").
+			Description("Tries the usual addresses of Ollama, LM Studio, llama.cpp and others, and returns "+
+				"every one with whether it answers and the models it has.").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Responds([]KremoLocalServer{}).
+			Fails(404, 500).
+			Handle(c.handleGetKremoLocalServers),
 
 		apigen.Post("/v1/workspaces/{id}/kremo/providers").
 			Summary("Create or update a local/BYOK provider").

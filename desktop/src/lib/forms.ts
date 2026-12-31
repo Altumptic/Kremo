@@ -1,6 +1,6 @@
 // Pure logic behind the configuration forms and the QR studio.
 import { containsSecret } from "./secrets";
-import type { McpConfig, ModelInfo, ProviderConfig } from "./types";
+import type { McpConfig, ModelInfo } from "./types";
 
 export const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 
@@ -43,12 +43,11 @@ export function mergeModels(ids: string[], existing: ModelInfo[] | null | undefi
   return ids.map((id) => existing?.find((m) => m.id === id) ?? { id, name: id });
 }
 
-/**
- * Saving replaces the whole provider entry, so a blank key field would erase
- * a stored key.
- */
-export const wouldEraseKey = (existing: ProviderConfig | undefined, apiKey: string): boolean =>
-  Boolean(existing?.api_key) && apiKey.trim() === "";
+/** Puts values in place of the ${NAME} parts of an address. */
+export const fillAddress = (address: string, values: Record<string, string>): string =>
+  address.replace(/\$\{(\w+)\}/g, (whole, name: string) =>
+    values[name]?.trim() ? encodeURIComponent(values[name].trim()).replace(/%2F/gi, "/").replace(/%3A/gi, ":") : whole,
+  );
 
 const SECRET_FLAG = /(key|token|secret|password|passwd|auth|credential)/i;
 

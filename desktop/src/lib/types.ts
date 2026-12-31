@@ -175,6 +175,47 @@ export interface SkillInfo {
   author?: string;
 }
 
+/** A hosted provider to choose from. */
+export interface CatalogProvider {
+  id: string;
+  name: string;
+  type: string;
+  base_url?: string;
+  /** Names in ${} in base_url to fill in. */
+  variables?: string[];
+  /** The variable that holds the key by custom, and whether it is set. */
+  env?: string;
+  env_set?: boolean;
+  doc?: string;
+  sign_in?: "aws" | "google" | "copilot" | string;
+  models: string[] | null;
+}
+
+/** A program that serves models on this computer. */
+export interface LocalServer {
+  id: string;
+  name: string;
+  type: string;
+  base_url: string;
+  running: boolean;
+  models?: string[] | null;
+}
+
+/** What Kemchyk does without asking first. */
+export interface Permissions {
+  edit: boolean;
+  read: boolean;
+  web: boolean;
+}
+
+export type PermissionMode = "normal" | "yolo" | "sysadmin";
+
+/** A folder Kremo was used in. */
+export interface Project {
+  path: string;
+  last_accessed: string;
+}
+
 export interface PingResult {
   ok: boolean;
   status_code?: number;

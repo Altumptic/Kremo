@@ -5,10 +5,11 @@ import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
 import { mention } from "../lib/mention";
+import { within } from "../lib/places";
 import type { FileContent } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 
-const Viewer: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose }) => {
+const Viewer: React.FC<{ dir: string; path: string; onClose: () => void }> = ({ dir, path, onClose }) => {
   const { workspaceId } = useKremo();
   const [file, setFile] = useState<FileContent | null>(null);
   const [error, setError] = useState("");
@@ -17,14 +18,14 @@ const Viewer: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose
     let over = false;
     setFile(null);
     setError("");
-    api.readFile(workspaceId, path).then(
+    api.readFile(workspaceId, dir, path).then(
       (f) => !over && setFile(f),
       (e) => !over && setError(errorMessage(e)),
     );
     return () => {
       over = true;
     };
-  }, [workspaceId, path]);
+  }, [workspaceId, dir, path]);
 
   const lines = file ? file.content.replace(/\n$/, "").split("\n").length : 0;
   return (
@@ -36,7 +37,7 @@ const Viewer: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose
         <span className="bar-path" title={path}>
           <bdi>{path}</bdi>
         </span>
-        <button className="icon-btn icon-btn-sm" title={tr("Mention in the chat", "Згадати в чаті")} aria-label={tr("Mention in the chat", "Згадати в чаті")} onClick={() => mention(path)}>
+        <button className="icon-btn icon-btn-sm" title={tr("Mention in the chat", "Згадати в чаті")} aria-label={tr("Mention in the chat", "Згадати в чаті")} onClick={() => mention(within(dir, path))}>
           <AtSign size={13} />
         </button>
       </div>
@@ -61,11 +62,13 @@ const Viewer: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose
 
 export const Files: React.FC<{
   active: boolean;
+  /** Another folder of the project, or "" for its main one. */
+  dir: string;
   query: string;
   onQuery: (q: string) => void;
   path: string;
   onOpen: (path: string) => void;
-}> = ({ active, query, onQuery, path, onOpen }) => {
+}> = ({ active, dir, query, onQuery, path, onOpen }) => {
   const { workspaceId } = useKremo();
   const [found, setFound] = useState<string[] | null>(null);
   const [error, setError] = useState("");
@@ -79,7 +82,7 @@ export const Files: React.FC<{
     if (!active || path || !workspaceId) return;
     let over = false;
     const timer = setTimeout(() => {
-      api.findFiles(workspaceId, query.trim()).then(
+      api.findFiles(workspaceId, dir, query.trim()).then(
         (files) => {
           if (over) return;
           setFound(files ?? []);
@@ -92,9 +95,9 @@ export const Files: React.FC<{
       over = true;
       clearTimeout(timer);
     };
-  }, [active, path, query, workspaceId]);
+  }, [active, dir, path, query, workspaceId]);
 
-  if (path) return <Viewer path={path} onClose={() => onOpen("")} />;
+  if (path) return <Viewer dir={dir} path={path} onClose={() => onOpen("")} />;
   return (
     <>
       <div className="panel-bar">

@@ -171,6 +171,8 @@ type Service interface {
 	// prompting.
 	InheritAutoApproval(parentSessionID, childSessionID string)
 	SetPermissionMode(mode PermissionMode)
+	// SetAllowedTools replaces the tools that run without asking.
+	SetAllowedTools(tools []string)
 	PermissionMode() PermissionMode
 	SubscribeNotifications(ctx context.Context) <-chan pubsub.Event[PermissionNotification]
 	SubscribeModeChanges(ctx context.Context) <-chan pubsub.Event[ModeChangedEvent]
@@ -219,6 +221,7 @@ type permissionService struct {
 	autoApproveSessions   map[string]bool
 	autoApproveSessionsMu sync.RWMutex
 	allowedTools          []string
+	allowedToolsMu        sync.RWMutex
 	observer              PromptObserver
 	mode                  PermissionMode
 	modeMu                sync.RWMutex
@@ -314,7 +317,8 @@ func (s *permissionService) Request(ctx context.Context, opts CreatePermissionRe
 
 	// Check if the tool/action combination is in the allowlist
 	commandKey := opts.ToolName + ":" + opts.Action
-	if slices.Contains(s.allowedTools, commandKey) || slices.Contains(s.allowedTools, opts.ToolName) {
+	allowed := s.allowed()
+	if slices.Contains(allowed, commandKey) || slices.Contains(allowed, opts.ToolName) {
 		return true, nil
 	}
 
@@ -530,6 +534,18 @@ func (s *permissionService) PermissionMode() PermissionMode {
 	s.modeMu.RLock()
 	defer s.modeMu.RUnlock()
 	return s.mode
+}
+
+func (s *permissionService) SetAllowedTools(tools []string) {
+	s.allowedToolsMu.Lock()
+	defer s.allowedToolsMu.Unlock()
+	s.allowedTools = slices.Clone(tools)
+}
+
+func (s *permissionService) allowed() []string {
+	s.allowedToolsMu.RLock()
+	defer s.allowedToolsMu.RUnlock()
+	return s.allowedTools
 }
 
 func NewPermissionService(workingDir string, allowedTools []string, observer PromptObserver) Service {

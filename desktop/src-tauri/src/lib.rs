@@ -1,5 +1,6 @@
 mod api;
 mod browser;
+mod shell;
 mod sidecar;
 mod sse;
 
@@ -8,9 +9,11 @@ use std::sync::atomic::Ordering;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, RunEvent, WindowEvent};
+use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 use api::AppState;
+use shell::ShellState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -26,9 +29,24 @@ pub fn run() {
             browser::browser_open,
             browser::browser_place,
             browser::browser_go,
+            shell::pick_folders,
+            shell::whole_computer,
+            shell::list_browsers,
+            shell::choose_browser,
+            shell::pick_browser,
+            shell::open_link,
+            shell::keep_awake,
+            shell::quit_on_close,
         ]);
     let app = tauri::Builder::default()
         .manage(AppState::new())
+        .manage(ShellState::default())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .with_denylist(&["widget"])
+                .build(),
+        )
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
@@ -50,6 +68,8 @@ pub fn run() {
             commands(invoke)
         })
         .setup(move |app| {
+            fit_to_screen(app.handle());
+
             // Register the global Alt+Space shortcut for the quick widget.
             // It fails when another application already owns the keys.
             let shortcut = Shortcut::new(Some(Modifiers::ALT), Code::Space);
@@ -104,6 +124,12 @@ pub fn run() {
         .on_window_event(|window, event| {
             // Hide main/widget windows to tray instead of killing the local daemon.
             if let WindowEvent::CloseRequested { api, .. } = event {
+                let quit = window.state::<ShellState>().quit_on_close.load(Ordering::Relaxed);
+                if quit && window.label() == "main" {
+                    // Exiting ends the core as well.
+                    window.app_handle().exit(0);
+                    return;
+                }
                 let _ = window.hide();
                 api.prevent_close();
             }
@@ -118,4 +144,25 @@ pub fn run() {
             }
         }
     });
+}
+
+/// Gives the window a size that suits the screen on the first launch. Later
+/// ones bring back what the user left.
+fn fit_to_screen(app: &tauri::AppHandle) {
+    let saved = app
+        .path()
+        .app_config_dir()
+        .is_ok_and(|dir| dir.join(app.filename()).exists());
+    let Some(window) = app.get_window("main").filter(|_| !saved) else {
+        return;
+    };
+    if let Ok(Some(monitor)) = window.current_monitor() {
+        let area = monitor.work_area().size.to_logical::<f64>(monitor.scale_factor());
+        let size = tauri::LogicalSize::new(
+            (area.width * 0.82).clamp(720.0, 1600.0),
+            (area.height * 0.88).clamp(520.0, 1040.0),
+        );
+        let _ = window.set_size(size);
+        let _ = window.center();
+    }
 }

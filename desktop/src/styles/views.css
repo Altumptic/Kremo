@@ -60,15 +60,25 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.crumbs > span {
-  flex: none;
-  max-width: 40%;
+.crumbs > .picker {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: visible;
+  pointer-events: auto;
+}
+.crumbs .chip {
+  height: 28px;
+  padding: 0 9px;
+  color: var(--fg-muted);
+}
+.crumbs .menu {
+  color: var(--fg);
 }
 .crumbs strong {
   color: var(--fg);
   font-weight: 500;
 }
-.crumbs span + strong::before {
+.crumbs .picker + strong::before {
   content: "/";
   margin-right: 8px;
   color: var(--fg-muted);
@@ -711,6 +721,14 @@
   field-sizing: content;
   resize: none;
 }
+.composer-picks {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.composer-picks .picker {
+  flex: 0 1 auto;
+}
 .composer-bar {
   display: flex;
   align-items: center;
@@ -986,6 +1004,9 @@
 .about .btn {
   margin-top: 12px;
 }
+.about .btn + p {
+  margin-top: 10px;
+}
 .about-more {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1219,6 +1240,251 @@
   .view:not(.view-chat) {
     padding: 28px 24px 40px;
   }
+}
+/* A small window: the pages come first, the frame gives way. */
+@media (max-width: 900px) {
+  .shell {
+    --side: 216px;
+  }
+  .titlebar-tools,
+  .sidebar {
+    width: 216px;
+  }
+  .settings-grid {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+  .settings-body {
+    padding: 16px 20px 24px;
+  }
+}
+/* Side by side there is no room for a chat, so the panel lies over it. */
+@media (max-width: 860px) {
+  .shell.has-panel {
+    --panel: 0px;
+  }
+  .shell .panel {
+    position: fixed;
+    inset: 44px 0 0 auto;
+    z-index: 8;
+    width: min(var(--panel-width), 100vw - 60px);
+    background: var(--shell);
+    box-shadow: var(--shadow);
+  }
+  .shell:not(.has-panel) .panel {
+    display: none;
+  }
+}
+/* A low window: nothing is centered out of reach. */
+@media (max-height: 640px) {
+  .settings-nav {
+    padding-block: 12px;
+  }
+  .settings-nav .side-btn {
+    min-height: 32px;
+  }
+  .hero {
+    gap: 12px;
+  }
+  .hero h1 {
+    font-size: 22px;
+  }
+  .hero .stitch-ghost {
+    /* Over the size the drawing sets for itself. */
+    width: 130px !important;
+    height: 116px !important;
+    margin-bottom: -22px;
+  }
+  .ideas {
+    margin-top: 12px;
+  }
+}
+.settings-nav {
+  overflow-y: auto;
+}
+.row {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.row-text {
+  flex: 1 1 240px;
+}
+.panel-folder {
+  flex: none;
+  width: auto;
+  min-height: 32px;
+  margin: 8px 8px 0;
+  padding-block: 4px;
+  background-color: var(--surface);
+  font-size: 13px;
+}
+
+/* Providers */
+.providers {
+  max-width: 980px;
+}
+.providers section + section {
+  margin-top: 34px;
+}
+.providers h3 {
+  margin-bottom: 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.providers h4 {
+  margin: 22px 0 0;
+  color: var(--fg-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.providers section > p {
+  max-width: 78ch;
+}
+.providers section > p.small {
+  margin-top: 18px;
+}
+.provider {
+  border-bottom: 1px solid var(--border);
+}
+.provider:last-child {
+  border-bottom: 0;
+}
+.provider-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.provider-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  text-align: left;
+}
+.provider-open svg {
+  flex: none;
+  color: var(--fg-muted);
+  transition: rotate var(--fast);
+}
+.provider.is-open .provider-open svg {
+  rotate: 90deg;
+}
+.provider-open strong {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.provider .pill {
+  gap: 4px;
+  margin-right: 6px;
+}
+.provider-models {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 18px 25px;
+}
+.provider-models .input {
+  max-width: 340px;
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: var(--round-m);
+  background: var(--surface);
+  text-align: left;
+  transition: background var(--fast);
+}
+.offer:hover {
+  background: var(--raised);
+}
+.offer strong,
+.offer > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.offer strong {
+  font-weight: 600;
+}
+.offer strong .dot {
+  margin-right: 5px;
+}
+.offer > span {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.offer b {
+  color: var(--ok);
+  font-weight: 500;
+}
+.offer.is-live {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.local-idle {
+  margin-top: 12px;
+}
+.catalog-search {
+  position: sticky;
+  /* Up over the padding of the page, so that no card shows above it. */
+  top: -36px;
+  z-index: 2;
+  margin: 0 -4px;
+  padding: 6px 4px 12px;
+  background: var(--bg);
+}
+.show-more {
+  margin-top: 14px;
+}
+
+/* Browsers */
+.browsers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -10px;
+}
+.browsers button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--round-m);
+  text-align: left;
+}
+.browsers button:hover {
+  background: var(--hover);
+}
+.browsers button[aria-checked="true"] {
+  background: var(--accent-soft);
+}
+.browsers strong {
+  flex: none;
+  font-weight: 500;
+}
+.browsers svg {
+  flex: none;
+}
+.browsers [role="radio"] svg {
+  margin-left: auto;
+  color: var(--accent);
+}
+.browsers .is-other {
+  gap: 8px;
+  color: var(--fg-secondary);
 }
 /* By the room a page has, which the side panel takes from as well. */
 .view:not(.view-chat) {

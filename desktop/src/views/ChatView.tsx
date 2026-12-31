@@ -7,6 +7,7 @@ import { loadState, updateState } from "../lib/storage";
 import { baseName } from "../lib/time";
 import { useKremo } from "../state/KremoStore";
 import { Loading, type ViewProps } from "../components/common";
+import { FolderPicker } from "../components/FolderPicker";
 import { MessageList } from "../components/MessageList";
 import { ModelPicker } from "../components/ModelPicker";
 import { PromptStack } from "../components/Prompts";
@@ -20,8 +21,14 @@ const ideas = () => [
   tr("Find a bug and fix it", "Знайди помилку і виправ її"),
 ];
 
+const computerIdeas = () => [
+  tr("Find what takes up space on the disk", "Знайди, що займає місце на диску"),
+  tr("Suggest how to tidy up my Downloads", "Запропонуй, як навести лад у Завантаженнях"),
+  tr("Show what starts together with the system", "Покажи, що запускається разом із системою"),
+];
+
 export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
-  const { chat, sessionId, activeModel, daemon, send, cancel } = useKremo();
+  const { chat, sessionId, activeModel, place, send, cancel } = useKremo();
   const { sendKey, mascot, ideas: showIdeas } = useSettings();
   const draftKey = sessionId || "new";
   const [drafts, setDrafts] = useState(() => loadState().drafts);
@@ -57,7 +64,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
   const messages = chat.messages[sessionId] ?? [];
   const loading = Boolean(chat.loading[sessionId]) && messages.length === 0;
   const fresh = !loading && !busy && messages.length === 0;
-  const folder = daemon?.cwd ? baseName(daemon.cwd) : "";
+  const folder = place.path ? baseName(place.path) : "";
   const queued = chat.queued[sessionId] ?? 0;
 
   const submit = async () => {
@@ -84,7 +91,9 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             fresh && (
               <div className="hero">
                 <h1>
-                  {folder
+                  {place.whole
+                    ? tr("What needs doing on this computer?", "Що зробити на цьому комп'ютері?")
+                    : folder
                     ? tr(`What needs doing in ${folder}?`, `Що зробити в ${folder}?`)
                     : tr("What needs doing?", "Що зробити?")}
                 </h1>
@@ -121,7 +130,10 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             }}
           />
           <div className="composer-bar" onClick={(e) => e.stopPropagation()}>
-            <ModelPicker go={go} />
+            <div className="composer-picks">
+              <FolderPicker />
+              <ModelPicker go={go} />
+            </div>
             {busy ? (
               <button
                 className="send-btn is-stop"
@@ -147,7 +159,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
         {fresh &&
           (activeModel ? showIdeas && (
             <div className="ideas">
-              {ideas().map((idea) => (
+              {(place.whole ? computerIdeas() : ideas()).map((idea) => (
                 <button
                   key={idea}
                   className="btn"

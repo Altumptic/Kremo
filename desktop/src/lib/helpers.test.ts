@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   decodeBase64Utf8,
+  fillAddress,
   mergeModels,
   parseSkillFile,
   redactArgs,
   sanitizeMcp,
   splitArgs,
-  wouldEraseKey,
 } from "./forms";
 import { finishError, indexToolResults, messageText, toolSummary, visibleMessages } from "./parts";
 import { emptyAnswer, isAnswered, toggleChoice, toResponse } from "./questions";
@@ -54,14 +54,17 @@ describe("forms", () => {
     expect(splitArgs(`-y pkg "C:\\My Files" ''`)).toEqual(["-y", "pkg", "C:\\My Files", ""]);
   });
 
-  it("keeps stored model details and detects a key that would be erased", () => {
+  it("keeps stored model details", () => {
     expect(mergeModels(["a", "b"], [{ id: "a", context_window: 5 }])).toEqual([
       { id: "a", context_window: 5 },
       { id: "b", name: "b" },
     ]);
-    expect(wouldEraseKey({ api_key: "[redacted]" }, " ")).toBe(true);
-    expect(wouldEraseKey({ api_key: "[redacted]" }, "new")).toBe(false);
-    expect(wouldEraseKey(undefined, "")).toBe(false);
+  });
+
+  it("fills in an address", () => {
+    const address = "https://${HOST}/accounts/${ID}/v1";
+    expect(fillAddress(address, { HOST: "a.example:8080", ID: " x y " })).toBe("https://a.example:8080/accounts/x%20y/v1");
+    expect(fillAddress(address, { ID: "1" })).toContain("${HOST}");
   });
 
   it("strips credentials from exported MCP servers", () => {

@@ -417,6 +417,33 @@
   color: var(--fg-secondary);
   overflow-wrap: anywhere;
 }
+.dialog.connect {
+  width: min(520px, 92vw);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.connect form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.connect p,
+.connect h3 {
+  margin: 0;
+}
+.connect .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.connect .dialog-actions {
+  margin-top: 6px;
+}
+.form-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -503,6 +530,11 @@
 .chip svg {
   flex: none;
 }
+.chip em {
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-style: normal;
+}
 .chip span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -559,6 +591,51 @@
 }
 .menu-item svg {
   flex: none;
+}
+.menu-item small,
+.menu-row small {
+  margin-left: 4px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.menu-folders {
+  width: min(400px, 78vw);
+}
+.menu-folders .menu-item {
+  justify-content: flex-start;
+}
+.menu-folders .menu-item > svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 6px 3px 12px;
+}
+.menu-row > svg {
+  flex: none;
+  color: var(--fg-muted);
+}
+.menu-row > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-row strong {
+  font-weight: 500;
+}
+.menu hr {
+  margin: 6px 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.is-below .menu {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform-origin: 20% 0;
 }
 .menu-foot {
   margin-top: 4px;

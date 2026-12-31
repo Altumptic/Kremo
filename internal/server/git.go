@@ -28,7 +28,7 @@ func (c *controllerV1) handleGetWorkspaceGitBranch(w http.ResponseWriter, r *htt
 
 // handleGetWorkspaceGitChanges lists what differs from the last commit.
 func (c *controllerV1) handleGetWorkspaceGitChanges(w http.ResponseWriter, r *http.Request) {
-	changes, err := c.backend.GitChanges(r.Context(), r.PathValue("id"))
+	changes, err := c.backend.GitChanges(r.Context(), r.PathValue("id"), r.URL.Query().Get("dir"))
 	if err != nil {
 		c.handleError(w, r, err)
 		return
@@ -38,7 +38,8 @@ func (c *controllerV1) handleGetWorkspaceGitChanges(w http.ResponseWriter, r *ht
 
 // handleGetWorkspaceGitDiff returns the diff of one changed file.
 func (c *controllerV1) handleGetWorkspaceGitDiff(w http.ResponseWriter, r *http.Request) {
-	diff, err := c.backend.GitDiff(r.Context(), r.PathValue("id"), r.URL.Query().Get("path"))
+	params := r.URL.Query()
+	diff, err := c.backend.GitDiff(r.Context(), r.PathValue("id"), params.Get("dir"), params.Get("path"))
 	if err != nil {
 		c.handleError(w, r, err)
 		return

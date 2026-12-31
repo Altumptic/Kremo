@@ -5,7 +5,9 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
 import { useUi } from "../state/ui";
+import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
+import { isWebPage, openLink } from "../lib/links";
 import { useSettings } from "../lib/settings";
 
 export const CopyButton: React.FC<{ text: () => string; label: string }> = ({ text, label }) => {
@@ -47,16 +49,20 @@ const CodeBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   );
 };
 
-/** Following a link would replace the app in its own window, so it is copied. */
+/** Pages open where Settings say. Any other link is copied. */
 const Link: React.FC<{ href?: string; children?: React.ReactNode }> = ({ href = "", children }) => {
   const { notify } = useUi();
   return (
     <a
       href={href}
-      title={`${href} ${tr("(click to copy)", "(натисніть, щоб скопіювати)")}`}
+      title={isWebPage(href) ? href : `${href} ${tr("(click to copy)", "(натисніть, щоб скопіювати)")}`}
       onAuxClick={(e) => e.preventDefault()}
       onClick={(e) => {
         e.preventDefault();
+        if (isWebPage(href)) {
+          openLink(href).catch((err) => notify("error", errorMessage(err)));
+          return;
+        }
         navigator.clipboard.writeText(href).then(
           () => notify("success", tr("Link copied.", "Посилання скопійовано.")),
           () => notify("error", tr("Could not reach the clipboard.", "Буфер обміну недоступний.")),
