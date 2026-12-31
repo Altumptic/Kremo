@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -33,7 +34,7 @@ type RenameToolRenderContext struct{}
 func (r *RenameToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Rename Symbol", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Rename Symbol"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.RenameParams
@@ -44,7 +45,7 @@ func (r *RenameToolRenderContext) RenderTool(sty *styles.Styles, width int, opts
 		toolParams = append(toolParams, "path", fsext.PrettyPathIn(params.Path, opts.WorkingDir))
 	}
 
-	header := toolHeader(sty, opts.Status, "Rename Symbol", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Rename Symbol"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}

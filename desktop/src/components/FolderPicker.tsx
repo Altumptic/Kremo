@@ -75,7 +75,7 @@ export const FolderPicker: React.FC<{ below?: boolean }> = ({ below }) => {
   };
 
   const several = !place.whole && place.roots.length > 0;
-  const name = place.whole ? tr("Whole computer", "Увесь комп'ютер") : baseName(place.path);
+  const name = place.whole ? tr("Whole computer", "Увесь комп’ютер") : baseName(place.path);
   const Icon = place.whole ? HardDrive : several ? Folders : Folder;
   const others = recent.filter((p) => place.whole || !samePath(p.path, place.path)).slice(0, RECENT);
 
@@ -133,10 +133,10 @@ export const FolderPicker: React.FC<{ below?: boolean }> = ({ below }) => {
           <button
             className="menu-item"
             aria-pressed={place.whole}
-            title={tr("Reads files on every drive. Asks before changing any.", "Читає файли на всіх дисках. Перед змінами питає.")}
+            title={tr("Reads files on every drive. Asks before changing any.", "Бачить файли на всіх дисках.")}
             onClick={() => (place.whole ? setOpen(false) : void whole())}
           >
-            <HardDrive size={14} /> <span>{tr("Whole computer, no folder", "Увесь комп'ютер, без теки")}</span>
+            <HardDrive size={14} /> <span>{tr("Whole computer, no folder", "Увесь комп’ютер, без теки")}</span>
             {place.whole && <Check size={14} />}
           </button>
           {others.length > 0 && (

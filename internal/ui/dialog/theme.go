@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -116,53 +117,53 @@ func NewTheme(com *common.Common) *Theme {
 
 	th.input = textinput.New()
 	th.input.SetVirtualCursor(false)
-	th.input.Placeholder = "Type to filter"
+	th.input.Placeholder = i18n.T("Type to filter")
 	th.input.SetStyles(com.Styles.TextInput)
 	th.input.Focus()
 
 	th.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	th.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	th.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	th.keyMap.UpDown = upDownKey("choose")
 	th.keyMap.EditTheme = key.NewBinding(
 		key.WithKeys("ctrl+e"),
-		key.WithHelp("ctrl+e", "edit"),
+		key.WithHelp("ctrl+e", i18n.T("edit")),
 	)
 	th.keyMap.Rename = key.NewBinding(
 		key.WithKeys("ctrl+r"),
-		key.WithHelp("ctrl+r", "rename"),
+		key.WithHelp("ctrl+r", i18n.T("rename")),
 	)
 	th.keyMap.Revert = key.NewBinding(
 		key.WithKeys("ctrl+d"),
-		key.WithHelp("ctrl+d", "revert"),
+		key.WithHelp("ctrl+d", i18n.T("revert")),
 	)
 	th.keyMap.Delete = key.NewBinding(
 		key.WithKeys("ctrl+x"),
-		key.WithHelp("ctrl+x", "delete"),
+		key.WithHelp("ctrl+x", i18n.T("delete")),
 	)
 	th.keyMap.ConfirmDelete = key.NewBinding(
 		key.WithKeys("y", "enter"),
-		key.WithHelp("y", "delete"),
+		key.WithHelp("y", i18n.T("delete")),
 	)
 	th.keyMap.CancelDelete = key.NewBinding(
 		key.WithKeys("n", "esc"),
-		key.WithHelp("n", "cancel"),
+		key.WithHelp("n", i18n.T("cancel")),
 	)
 	th.keyMap.ConfirmRename = key.NewBinding(
 		key.WithKeys("enter"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
-	th.keyMap.CancelRename = cancelKey
-	th.keyMap.Close = CloseKey
+	th.keyMap.CancelRename = cancelKey()
+	th.keyMap.Close = CloseKey()
 
 	th.setThemeItems()
 	return th
@@ -449,7 +450,7 @@ func (th *Theme) currentThemeName() string {
 func (th *Theme) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := th.com.Styles
 	f := newPickerFrame(t, area, defaultDialogMaxWidth, defaultDialogHeight, &th.input, &th.help, th)
-	f.Title = "Themes"
+	f.Title = i18n.T("Themes")
 	var cur *tea.Cursor
 	var renaming *ThemeItem
 	messageHeight := 0
@@ -459,13 +460,13 @@ func (th *Theme) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		f.TitleGradientFromColor = t.Dialog.Sessions.DeletingTitleGradientFromColor
 		f.TitleGradientToColor = t.Dialog.Sessions.DeletingTitleGradientToColor
 		f.ViewStyle = t.Dialog.Sessions.DeletingView
-		f.AddPart(t.Dialog.Sessions.DeletingMessage.Render("Delete this theme?"))
+		f.AddPart(t.Dialog.Sessions.DeletingMessage.Render(i18n.T("Delete this theme?")))
 	case themesModeRenaming:
 		f.TitleStyle = t.Dialog.Sessions.RenamingingTitle
 		f.TitleGradientFromColor = t.Dialog.Sessions.RenamingTitleGradientFromColor
 		f.TitleGradientToColor = t.Dialog.Sessions.RenamingTitleGradientToColor
 		f.ViewStyle = t.Dialog.Sessions.RenamingView
-		message := t.Dialog.Sessions.RenamingingMessage.Render("Rename this theme?")
+		message := t.Dialog.Sessions.RenamingingMessage.Render(i18n.T("Rename this theme?"))
 		f.AddPart(message)
 		renaming = th.selectedThemeItem()
 		if renaming == nil {
@@ -479,7 +480,7 @@ func (th *Theme) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	}
 
 	visibleCount := len(th.list.FilteredItems())
-	f.addList(th.list, !th.hasSelectableTheme(), emptyNoMatches, func(int) {
+	f.addList(th.list, !th.hasSelectableTheme(), i18n.T(emptyNoMatches), func(int) {
 		if renaming != nil {
 			start, end := th.list.VisibleItemIndices()
 			cur = renameCursorOffset(t, cur, messageHeight, start, end, th.list.Selected())
@@ -598,7 +599,7 @@ func (th *Theme) setThemeItems() {
 	items = append(items, &ThemeItem{
 		pickerRow: newPickerRow(),
 		name:      newThemeItemName,
-		label:     "New Theme…",
+		label:     i18n.T("New Theme…"),
 		t:         th.com.Styles,
 		mode:      th.mode,
 	})
@@ -609,7 +610,7 @@ func (th *Theme) setThemeItems() {
 	// System section.
 	items = append(items, &ThemeSectionHeader{
 		Versioned: &list.Versioned{},
-		title:     "System",
+		title:     i18n.T("System"),
 		t:         th.com.Styles,
 	})
 	for _, info := range systemThemes {
@@ -621,7 +622,7 @@ func (th *Theme) setThemeItems() {
 		items = append(items, &themeSpacer{Versioned: &list.Versioned{}, height: 1})
 		items = append(items, &ThemeSectionHeader{
 			Versioned: &list.Versioned{},
-			title:     "User",
+			title:     i18n.T("User"),
 			t:         th.com.Styles,
 		})
 		for _, info := range userThemes {
@@ -653,7 +654,7 @@ func (th *Theme) setThemeItems() {
 func (th *Theme) newThemeItem(info styles.ThemeInfo, currentTheme string) *ThemeItem {
 	label := info.Name
 	if info.Overridden {
-		label += " (overridden)"
+		label += i18n.T(" (overridden)")
 	}
 	item := &ThemeItem{
 		pickerRow:  newPickerRow(),

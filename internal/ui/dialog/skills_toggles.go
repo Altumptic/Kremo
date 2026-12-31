@@ -1,6 +1,7 @@
 package dialog
 
 import (
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -56,7 +57,7 @@ var _ Dialog = (*SkillToggles)(nil)
 // NewSkillsToggles creates a new skills toggles dialog.
 func NewSkillsToggles(com *common.Common, items []SkillToggleItem) *SkillToggles {
 	m := &SkillToggles{items: items}
-	m.init(com, m, "Toggle Skills", "No skills configured.")
+	m.init(com, m, i18n.T("Toggle Skills"), i18n.T("No skills configured."))
 	return m
 }
 

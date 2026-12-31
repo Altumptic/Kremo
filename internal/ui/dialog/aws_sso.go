@@ -4,6 +4,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/pkg/browser"
@@ -58,12 +59,12 @@ func NewAWSSSO(com *common.Common, command string) (*AWSSSO, tea.Cmd) {
 
 	m.keyMap.Open = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "open in browser"),
+		key.WithHelp("enter", i18n.T("open in browser")),
 	)
 	// Same keys as the MCP dialog, which also has no code to copy.
 	m.keyMap.CopyURL = key.NewBinding(
 		key.WithKeys("c", "u"),
-		key.WithHelp("c", "copy url"),
+		key.WithHelp("c", i18n.T("copy url")),
 	)
 
 	return m, m.spinner.Tick
@@ -113,10 +114,10 @@ func (m *AWSSSO) HandleMsg(msg tea.Msg) Action {
 
 		case key.Matches(msg, m.keyMap.CopyURL):
 			if m.state == awsSSOStateWaiting && m.url != "" {
-				return ActionCmd{common.CopyToClipboard(m.url, "URL copied to clipboard")}
+				return ActionCmd{common.CopyToClipboard(m.url, i18n.T("URL copied to clipboard"))}
 			}
 
-		case key.Matches(msg, CloseKey):
+		case key.Matches(msg, CloseKey()):
 			return ActionClose{}
 		}
 	}
@@ -129,7 +130,7 @@ func (m *AWSSSO) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := m.com.Styles
 	width, innerWidth := authWidths(t, area, authDialogMaxWidth)
 	help := renderDialogHelp(t, &m.help, m, innerWidth)
-	view, _ := authFrame(t, width, area.Dy(), "AWS SSO Authentication", m.body(innerWidth), help, false)
+	view, _ := authFrame(t, width, area.Dy(), i18n.T("AWS SSO Authentication"), m.body(innerWidth), help, false)
 	DrawCenter(scr, area, view)
 	return nil
 }
@@ -147,12 +148,12 @@ func (m *AWSSSO) body(innerWidth int) []authPart {
 			// Show the whole URL, broken at fixed widths: the user code
 			// sits at its end. Each piece keeps the hyperlink.
 			urlBox := authLinkBlock(t, innerWidth, m.url, "aws-sso-verify", "")
-			waiting := authSpinnerLine(t, m.spinner, innerWidth, "Waiting for authentication...")
+			waiting := authSpinnerLine(t, m.spinner, innerWidth, i18n.T("Waiting for authentication..."))
 			return []authPart{gap, authClipPart(urlBox), gap, authTextPart(waiting), gap}
 		}
 
 		// No URL yet; still waiting for command output.
-		spinnerLine := authSpinnerLine(t, m.spinner, innerWidth, "Starting "+m.command+"...")
+		spinnerLine := authSpinnerLine(t, m.spinner, innerWidth, i18n.T("Starting ")+m.command+"...")
 		return []authPart{gap, authTextPart(spinnerLine), gap}
 
 	case awsSSOStateSuccess:

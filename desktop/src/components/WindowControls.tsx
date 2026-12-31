@@ -11,7 +11,7 @@ export const WindowControls: React.FC = () => (
     <button aria-label={tr("Maximize", "Розгорнути")} onClick={() => void bridge.toggleMaximize()}>
       <Square size={12} />
     </button>
-    <button className="is-close" aria-label={tr("Close to tray", "Сховати в трей")} onClick={() => void bridge.closeWindow()}>
+    <button className="is-close" aria-label={tr("Close to tray", "Сховати в область сповіщень")} onClick={() => void bridge.closeWindow()}>
       <X size={16} />
     </button>
   </div>

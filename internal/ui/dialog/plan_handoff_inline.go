@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -95,7 +96,7 @@ type planHandoffSelectionPoint struct {
 // NewPlanHandoffInline creates an inline plan handoff prompt. Wire its
 // callbacks before setting it as the active inline editor.
 func NewPlanHandoffInline(com *common.Common) *PlanHandoffInline {
-	editor := newQuestionTextarea(com.Styles, "Describe the changes...", 1000)
+	editor := newQuestionTextarea(com.Styles, i18n.T("Describe the changes..."), 1000)
 	editor.MinHeight = 3
 	editor.MaxHeight = 8
 	editor.SetHeight(3)
@@ -106,29 +107,29 @@ func NewPlanHandoffInline(com *common.Common) *PlanHandoffInline {
 		editor:         editor,
 		keyLeftRight: key.NewBinding(
 			key.WithKeys("left", "right", "h", "l"),
-			key.WithHelp("←/→", "switch"),
+			key.WithHelp("←/→", i18n.T("switch")),
 		),
 		keyEnter: key.NewBinding(
 			key.WithKeys("enter"),
-			key.WithHelp("enter", "confirm"),
+			key.WithHelp("enter", i18n.T("confirm")),
 		),
 		keyNewline: key.NewBinding(
 			key.WithKeys("shift+enter", "alt+enter", "ctrl+j"),
-			key.WithHelp("ctrl+j", "newline"),
+			key.WithHelp("ctrl+j", i18n.T("newline")),
 		),
 		keyCoding: key.NewBinding(
 			key.WithKeys("c", "C"),
-			key.WithHelp("c", "start coding"),
+			key.WithHelp("c", i18n.T("start coding")),
 		),
 		keyYolo: key.NewBinding(
 			key.WithKeys("y", "Y"),
-			key.WithHelp("y", "yolo coding"),
+			key.WithHelp("y", i18n.T("turbo coding")),
 		),
 		keyNo: key.NewBinding(
 			key.WithKeys("n", "N"),
-			key.WithHelp("n", "revise plan"),
+			key.WithHelp("n", i18n.T("revise plan")),
 		),
-		keyClose: CloseKey,
+		keyClose: CloseKey(),
 	}
 }
 
@@ -226,7 +227,7 @@ func (p *PlanHandoffInline) Height(width int) int {
 		return p.choiceLayout(width).height
 	}
 	iconPrompt := questionIconPrompt(p.com.Styles, p.focused)
-	return len(wrapLines(planHandoffFeedbackPrompt, width-planHandoffIndent-lipgloss.Width(iconPrompt))) +
+	return len(wrapLines(i18n.T(planHandoffFeedbackPrompt), width-planHandoffIndent-lipgloss.Width(iconPrompt))) +
 		1 + p.editor.Height() + 1
 }
 
@@ -235,7 +236,7 @@ func (p *PlanHandoffInline) choiceLayout(width int) planHandoffChoiceLayout {
 	iconPrompt := questionIconPrompt(p.com.Styles, p.focused)
 	iconWidth := lipgloss.Width(iconPrompt)
 	question := iconPrompt + p.com.Styles.Editor.QuestionUnselected.Render(
-		ansi.Wrap(planHandoffQuestion, max(1, width-planHandoffIndent-iconWidth), ""),
+		ansi.Wrap(i18n.T(planHandoffQuestion), max(1, width-planHandoffIndent-iconWidth), ""),
 	)
 
 	hoveredBtn := -1
@@ -252,7 +253,7 @@ func (p *PlanHandoffInline) choiceLayout(width int) planHandoffChoiceLayout {
 	}
 	buttons := []common.ButtonOpts{
 		{
-			Text:           "Start coding",
+			Text:           i18n.T("Start coding"),
 			Selected:       selectedChoice == choiceStartCoding,
 			Hovered:        hoveredBtn == choiceStartCoding,
 			Inactive:       inactive,
@@ -260,7 +261,7 @@ func (p *PlanHandoffInline) choiceLayout(width int) planHandoffChoiceLayout {
 			UnderlineIndex: 6,
 		},
 		{
-			Text:           "Code with YOLO",
+			Text:           i18n.T("Code with Turbo"),
 			Selected:       selectedChoice == choiceCodeYOLO,
 			Hovered:        hoveredBtn == choiceCodeYOLO,
 			Inactive:       inactive,
@@ -268,7 +269,7 @@ func (p *PlanHandoffInline) choiceLayout(width int) planHandoffChoiceLayout {
 			UnderlineIndex: 10,
 		},
 		{
-			Text:           "Revise plan",
+			Text:           i18n.T("Revise plan"),
 			Selected:       selectedChoice == choiceRevisePlan,
 			Hovered:        hoveredBtn == choiceRevisePlan,
 			Inactive:       inactive,
@@ -357,7 +358,7 @@ func (p *PlanHandoffInline) drawEditor(scr uv.Screen, area uv.Rectangle) *tea.Cu
 	iconWidth := lipgloss.Width(iconPrompt)
 	blockX := area.Min.X + planHandoffIndent
 	questionText := p.com.Styles.Editor.QuestionUnselected.Render(
-		ansi.Wrap(planHandoffFeedbackPrompt, max(1, area.Dx()-planHandoffIndent-iconWidth), ""),
+		ansi.Wrap(i18n.T(planHandoffFeedbackPrompt), max(1, area.Dx()-planHandoffIndent-iconWidth), ""),
 	)
 	question := strings.Split(iconPrompt+questionText, "\n")
 
@@ -448,7 +449,7 @@ func (p *PlanHandoffInline) SetFocused(focused bool) {
 // ShortHelp returns key bindings for the status bar.
 func (p *PlanHandoffInline) ShortHelp() []key.Binding {
 	if p.editing {
-		return []key.Binding{p.keyEnter, p.keyNewline, backKey}
+		return []key.Binding{p.keyEnter, p.keyNewline, backKey()}
 	}
 	return []key.Binding{p.keyLeftRight, p.keyEnter, p.keyCoding, p.keyYolo, p.keyNo}
 }
@@ -514,7 +515,7 @@ func (p *PlanHandoffInline) HandleMouseRelease(x, y int) (bool, tea.Cmd) {
 	if selected == "" {
 		return true, nil
 	}
-	return true, common.CopyToClipboard(selected, "Selected text copied to clipboard")
+	return true, common.CopyToClipboard(selected, i18n.T("Selected text copied to clipboard"))
 }
 
 // SelectedText returns the current request-changes selection.

@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/sshaskpass"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -49,12 +50,12 @@ func NewSSH(com *common.Common, req sshaskpass.PromptRequest) *SSH {
 
 	m.input = textinput.New()
 	m.input.SetVirtualCursor(false)
-	m.input.Placeholder = "Type your password..."
+	m.input.Placeholder = i18n.T("Type your password...")
 	switch req.Title {
 	case "SSH Passphrase":
-		m.input.Placeholder = "Type your passphrase..."
+		m.input.Placeholder = i18n.T("Type your passphrase...")
 	case "Security Key PIN":
-		m.input.Placeholder = "Type your PIN..."
+		m.input.Placeholder = i18n.T("Type your PIN...")
 	}
 	m.input.EchoMode = textinput.EchoPassword
 	m.input.EchoCharacter = '•'
@@ -68,9 +69,9 @@ func NewSSH(com *common.Common, req sshaskpass.PromptRequest) *SSH {
 
 	m.keyMap.Submit = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", cmp.Or(submitLabel(req.Kind), "submit")),
+		key.WithHelp("enter", cmp.Or(submitLabel(req.Kind), i18n.T("submit"))),
 	)
-	m.keyMap.Close = cancelKey
+	m.keyMap.Close = cancelKey()
 
 	return &m
 }
@@ -176,9 +177,9 @@ func (m *SSH) headerView() string {
 	headerOffset := titleStyle.GetHorizontalFrameSize() + t.Dialog.View.GetHorizontalFrameSize()
 	var title string
 	if m.confirm {
-		title = textStyle.Render(cmp.Or(m.req.Title, "Confirm"))
+		title = textStyle.Render(cmp.Or(m.req.Title, i18n.T("Confirm")))
 	} else {
-		title = textStyle.Render("Enter your ") + accentStyle.Render(m.noun()) + textStyle.Render(".")
+		title = textStyle.Render(i18n.T("Enter your ")) + accentStyle.Render(m.noun()) + textStyle.Render(".")
 	}
 	return common.DialogTitle(t, titleStyle.Render(title), m.width-headerOffset, t.Dialog.TitleGradFromColor, t.Dialog.TitleGradToColor)
 }
@@ -211,15 +212,15 @@ func (m *SSH) noun() string {
 		return m.req.Title
 	}
 	if m.req.Kind == sshaskpass.KindConfirm {
-		return "Confirmation"
+		return i18n.T("Confirmation")
 	}
-	return "SSH Password"
+	return i18n.T("SSH Password")
 }
 
 // submitLabel returns the submit key help label for a credential kind.
 func submitLabel(kind sshaskpass.Kind) string {
 	if kind == sshaskpass.KindConfirm {
-		return "confirm"
+		return i18n.T("confirm")
 	}
 	return ""
 }

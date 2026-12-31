@@ -7,6 +7,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -41,11 +42,11 @@ func NewYesNo(sty *styles.Styles, req question.Question) *YesNo {
 		questionEditor: newQuestionEditor(sty),
 		Request:        req,
 		selectedNo:     true, // Default to "No" for safety.
-		keyLeftRight:   key.NewBinding(key.WithKeys("left", "right", "h", "l"), key.WithHelp("←/→", "switch")),
-		keyEnter:       key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "confirm")),
-		keyYes:         key.NewBinding(key.WithKeys("y", "Y"), key.WithHelp("y", "yes")),
-		keyNo:          key.NewBinding(key.WithKeys("n", "N"), key.WithHelp("n", "no")),
-		keyClose:       CloseKey,
+		keyLeftRight:   key.NewBinding(key.WithKeys("left", "right", "h", "l"), key.WithHelp("←/→", i18n.T("switch"))),
+		keyEnter:       key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("confirm"))),
+		keyYes:         key.NewBinding(key.WithKeys("y", "Y"), key.WithHelp("y", i18n.T("yes"))),
+		keyNo:          key.NewBinding(key.WithKeys("n", "N"), key.WithHelp("n", i18n.T("no"))),
+		keyClose:       CloseKey(),
 	}
 }
 
@@ -95,7 +96,7 @@ func (d *YesNo) GetRequest() question.Question { return d.Request }
 // ShortHelp returns key bindings for the status bar help display.
 func (d *YesNo) ShortHelp() []key.Binding {
 	if d.activeNoteKey != "" && d.noteEditor.Focused() {
-		return []key.Binding{backKey, key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "save note"))}
+		return []key.Binding{backKey(), key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("save note")))}
 	}
 	return []key.Binding{d.keyLeftRight, d.keyEnter, d.keyYes, d.keyNo, d.keyNote}
 }
@@ -225,8 +226,8 @@ func (d *YesNo) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 
 	// Draw buttons. Build compositor first so hover uses current geometry.
 	buttonOptsList := []common.ButtonOpts{
-		{Text: "Yes", Selected: !d.selectedNo, Padding: 3, UnderlineIndex: 0},
-		{Text: "No", Selected: d.selectedNo, Padding: 3, UnderlineIndex: 0},
+		{Text: i18n.T("Yes"), Selected: !d.selectedNo, Padding: 3, UnderlineIndex: 0},
+		{Text: i18n.T("No"), Selected: d.selectedNo, Padding: 3, UnderlineIndex: 0},
 	}
 	d.compositor = common.ButtonHitCompositor(d.Styles, buttonOptsList, " ", area.Min.X, y)
 	d.buttonArea = image.Rect(area.Min.X, y, area.Max.X, y+1).Intersect(area)

@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 	"github.com/charmbracelet/x/ansi"
@@ -170,12 +171,12 @@ func openURL(url string) tea.Cmd {
 			if i := strings.Index(url, ":"); i >= 0 {
 				scheme = url[:i]
 			}
-			return util.ReportInfo("Blocked non-http link: " + scheme)()
+			return util.ReportInfo(i18n.T("Blocked non-http link: ") + scheme)()
 		}
 		if err := browser.OpenURL(url); err != nil {
 			return util.ReportError(err)()
 		}
-		return util.ReportInfo("Opened " + url)()
+		return util.ReportInfo(i18n.T("Opened ") + url)()
 	}
 }
 

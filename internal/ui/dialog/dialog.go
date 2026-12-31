@@ -7,6 +7,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 )
@@ -32,7 +33,7 @@ func dialogHelp(action, esc key.Binding, rest ...key.Binding) []key.Binding {
 func upDownKey(label string) key.Binding {
 	return key.NewBinding(
 		key.WithKeys("up", "down"),
-		key.WithHelp("↑/↓", label),
+		key.WithHelp("↑/↓", i18n.T(label)),
 	)
 }
 
@@ -42,20 +43,21 @@ func upDownKey(label string) key.Binding {
 func escKey(label string) key.Binding {
 	return key.NewBinding(
 		key.WithKeys("esc", "alt+esc"),
-		key.WithHelp("esc", label),
+		key.WithHelp("esc", i18n.T(label)),
 	)
 }
 
-var (
-	// CloseKey closes a dialog when nothing is lost by leaving.
-	CloseKey = escKey("exit")
-	// cancelKey is esc where leaving abandons something in progress,
-	// such as a sign-in, a rename or unsaved edits.
-	cancelKey = escKey("cancel")
-	// backKey is esc where it returns to the previous step rather than
-	// leaving the dialog.
-	backKey = escKey("back")
-)
+// CloseKey closes a dialog when nothing is lost by leaving. The keys are made
+// when asked for, so that their labels follow the language.
+func CloseKey() key.Binding { return escKey("exit") }
+
+// cancelKey is esc where leaving abandons something in progress, such as a
+// sign-in, a rename or unsaved edits.
+func cancelKey() key.Binding { return escKey("cancel") }
+
+// backKey is esc where it returns to the previous step rather than leaving the
+// dialog.
+func backKey() key.Binding { return escKey("back") }
 
 // Action represents an action taken in a dialog after handling a message.
 type Action any

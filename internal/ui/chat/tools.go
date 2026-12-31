@@ -18,6 +18,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/diff"
 	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/hooks"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/mcpname"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/stringext"
@@ -687,7 +688,7 @@ func (t *baseToolMessageItem) HandleMouseClickCmd(btn ansi.MouseButton, x, y int
 func (t *baseToolMessageItem) HandleKeyEvent(key tea.KeyMsg) (bool, tea.Cmd) {
 	if k := key.String(); k == "c" || k == "y" {
 		text := t.formatToolForCopy()
-		return true, common.CopyToClipboard(text, "Tool content copied to clipboard")
+		return true, common.CopyToClipboard(text, i18n.T("Tool content copied to clipboard"))
 	}
 	return false, nil
 }
@@ -800,9 +801,9 @@ func toolStateBlock(sty *styles.Styles, opts *ToolRenderOpts, width int, header 
 	case ToolStatusError:
 		msg = toolErrorBlock(sty, opts.Result, width, opts.ExpandedContent)
 	case ToolStatusCanceled:
-		msg = sty.Tool.StateCancelled.Render("Canceled.")
+		msg = sty.Tool.StateCancelled.Render(i18n.T("Canceled."))
 	case ToolStatusAwaitingPermission:
-		msg = sty.Tool.StateWaiting.Render("Requesting permission...")
+		msg = sty.Tool.StateWaiting.Render(i18n.T("Requesting permission..."))
 	case ToolStatusRunning:
 		return header, true
 	default:
@@ -864,11 +865,11 @@ func toolErrorText(result *message.ToolResult) string {
 	}
 	switch toolWarningOutcome(result) {
 	case message.ToolResultOutcomeDenied:
-		return "Permission denied."
+		return i18n.T("Permission denied.")
 	case message.ToolResultOutcomeCancelled:
-		return "Cancelled."
+		return i18n.T("Cancelled.")
 	case message.ToolResultOutcomeInterrupted:
-		return "Tool call interrupted."
+		return i18n.T("Tool call interrupted.")
 	default:
 		return result.Content
 	}
@@ -881,12 +882,12 @@ func toolErrorContent(sty *styles.Styles, result *message.ToolResult, width int)
 	}
 	errContent := strings.ReplaceAll(toolErrorText(result), "\n", " ")
 	if toolWarningOutcome(result) != "" {
-		deniedTag := sty.Tool.WarnTag.Render("WARN")
+		deniedTag := sty.Tool.WarnTag.Render(i18n.T("WARN"))
 		deniedTagWidth := lipgloss.Width(deniedTag)
 		errContent = ansi.Truncate(errContent, width-deniedTagWidth-3, "…")
 		return fmt.Sprintf("%s %s", deniedTag, sty.Tool.WarnMessage.Render(errContent))
 	}
-	errTag := sty.Tool.ErrorTag.Render("ERROR")
+	errTag := sty.Tool.ErrorTag.Render(i18n.T("ERROR"))
 	tagWidth := lipgloss.Width(errTag)
 	errContent = ansi.Truncate(errContent, width-tagWidth-3, "…")
 	return fmt.Sprintf("%s %s", errTag, sty.Tool.ErrorMessage.Render(errContent))
@@ -899,9 +900,9 @@ func toolErrorBlock(sty *styles.Styles, result *message.ToolResult, width int, e
 	if result == nil {
 		return ""
 	}
-	tag, msgStyle := sty.Tool.ErrorTag.Render("ERROR"), sty.Tool.ErrorMessage
+	tag, msgStyle := sty.Tool.ErrorTag.Render(i18n.T("ERROR")), sty.Tool.ErrorMessage
 	if toolWarningOutcome(result) != "" {
-		tag, msgStyle = sty.Tool.WarnTag.Render("WARN"), sty.Tool.WarnMessage
+		tag, msgStyle = sty.Tool.WarnTag.Render(i18n.T("WARN")), sty.Tool.WarnMessage
 	}
 	indent := lipgloss.Width(tag) + 1
 	textWidth := max(1, width-indent-2)
@@ -929,7 +930,7 @@ func toolErrorBlock(sty *styles.Styles, result *message.ToolResult, width int, e
 	if hidden > 0 {
 		out = append(out, sty.Tool.ContentTruncation.
 			Width(max(1, width)).
-			Render(ansi.Truncate(fmt.Sprintf(assistantMessageTruncateFormat, hidden), max(1, width), "…")))
+			Render(ansi.Truncate(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), hidden), max(1, width), "…")))
 	}
 	return strings.Join(out, "\n")
 }
@@ -962,7 +963,7 @@ func toolParamList(sty *styles.Styles, main string, pairs []string, width int, o
 	var kvPairs []string
 	for i := 0; i+1 < len(pairs); i += 2 {
 		if pairs[i+1] != "" {
-			kvPairs = append(kvPairs, fmt.Sprintf("%s=%s", pairs[i], pairs[i+1]))
+			kvPairs = append(kvPairs, fmt.Sprintf(i18n.T("%s=%s"), i18n.T(pairs[i]), pairs[i+1]))
 		}
 	}
 
@@ -1095,7 +1096,7 @@ func renderPlainToolOutput(sty *styles.Styles, content string, width int, expand
 	if tail && !expanded && hidden > 0 {
 		out = append(out, sty.Tool.ContentTruncation.
 			Width(width).
-			Render(fmt.Sprintf(assistantMessageTruncateFormat, hidden)))
+			Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), hidden)))
 	}
 	for _, ln := range visible {
 		ln = " " + ln
@@ -1107,7 +1108,7 @@ func renderPlainToolOutput(sty *styles.Styles, content string, width int, expand
 	if !tail && !expanded && hidden > 0 {
 		out = append(out, sty.Tool.ContentTruncation.
 			Width(width).
-			Render(fmt.Sprintf(assistantMessageTruncateFormat, hidden)))
+			Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), hidden)))
 	}
 
 	return strings.Join(out, "\n")
@@ -1162,7 +1163,7 @@ func toolOutputCodeContent(sty *styles.Styles, path, content string, offset, wid
 		out = append(
 			out, sty.Tool.ContentCodeTruncation.
 				Width(width).
-				Render(fmt.Sprintf(assistantMessageTruncateFormat, len(lines)-maxLines)),
+				Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), len(lines)-maxLines)),
 		)
 	}
 
@@ -1176,7 +1177,7 @@ func toolOutputImageContent(sty *styles.Styles, data, mediaType string) string {
 
 	return sty.Tool.Body.Render(fmt.Sprintf(
 		"%s %s %s %s",
-		sty.Tool.ResourceLoadedText.Render("Loaded Image"),
+		sty.Tool.ResourceLoadedText.Render(i18n.T("Loaded Image")),
 		sty.Tool.ResourceLoadedIndicator.Render(styles.ArrowRightIcon),
 		sty.Tool.MediaType.Render(mediaType),
 		sty.Tool.ResourceSize.Render(sizeStr),
@@ -1187,7 +1188,7 @@ func toolOutputImageContent(sty *styles.Styles, data, mediaType string) string {
 func toolOutputSkillContent(sty *styles.Styles, name, description string) string {
 	return sty.Tool.Body.Render(fmt.Sprintf(
 		"%s %s %s %s",
-		sty.Tool.ResourceLoadedText.Render("Loaded Skill"),
+		sty.Tool.ResourceLoadedText.Render(i18n.T("Loaded Skill")),
 		sty.Tool.ResourceLoadedIndicator.Render(styles.ArrowRightIcon),
 		sty.Tool.ResourceName.Render(name),
 		sty.Tool.ResourceSize.Render(description),
@@ -1248,7 +1249,7 @@ func toolOutputHookIndicator(sty *styles.Styles, metadata string, width int) str
 	// per-line layout is:
 	//   "Hook " + name(padded) + [" " + matcher(padded)] + " → " + detail
 	if width > 0 {
-		fixed := lipgloss.Width(sty.Tool.HookLabel.Render("Hook")) + 1
+		fixed := lipgloss.Width(sty.Tool.HookLabel.Render(i18n.T("Hook"))) + 1
 		if maxMatcherWidth > 0 {
 			fixed += 1 + maxMatcherWidth
 		}
@@ -1323,7 +1324,7 @@ func renderHookLine(sty *styles.Styles, hi hooks.HookInfo, rawName, detail strin
 
 	return fmt.Sprintf(
 		"%s %s%s%s %s %s",
-		labelStyle.Render("Hook"),
+		labelStyle.Render(i18n.T("Hook")),
 		name,
 		namePad,
 		matcherPart,
@@ -1417,7 +1418,7 @@ func toolOutputDiffContent(sty *styles.Styles, formatter *diffview.DiffView, wid
 	if hidden > 0 {
 		truncMsg := sty.Tool.DiffTruncation.
 			Width(bodyWidth).
-			Render(fmt.Sprintf(assistantMessageTruncateFormat, hidden))
+			Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), hidden))
 		formatted = formatted + "\n" + truncMsg
 	}
 
@@ -1448,7 +1449,7 @@ func formatTimeout(timeout int) string {
 	if timeout == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%ds", timeout)
+	return fmt.Sprintf(i18n.T("%ds"), timeout)
 }
 
 // formatNonZero returns string representation of non-zero integers, empty string for zero.
@@ -1548,7 +1549,7 @@ func toolOutputMarkdownContent(sty *styles.Styles, content string, width int, ex
 		out = append(
 			out, sty.Tool.ContentTruncation.
 				Width(width).
-				Render(fmt.Sprintf(assistantMessageTruncateFormat, len(lines)-maxLines)),
+				Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), len(lines)-maxLines)),
 		)
 	}
 
@@ -1583,7 +1584,7 @@ func (t *baseToolMessageItem) formatToolForCopy() string {
 		}
 	} else if t.status == ToolStatusCanceled {
 		parts = append(parts, "### Status:")
-		parts = append(parts, "Cancelled")
+		parts = append(parts, i18n.T("Cancelled"))
 	} else {
 		parts = append(parts, "### Status:")
 		parts = append(parts, "Pending...")
@@ -1777,9 +1778,9 @@ func (t *baseToolMessageItem) formatResultForCopy() string {
 
 	if t.result.Data != "" {
 		if strings.HasPrefix(t.result.MIMEType, "image/") {
-			return fmt.Sprintf("[Image: %s]", t.result.MIMEType)
+			return fmt.Sprintf(i18n.T("[Image: %s]"), t.result.MIMEType)
 		}
-		return fmt.Sprintf("[Media: %s]", t.result.MIMEType)
+		return fmt.Sprintf(i18n.T("[Media: %s]"), t.result.MIMEType)
 	}
 
 	switch t.toolCall.Name {
@@ -2108,51 +2109,51 @@ func renderedToolName(toolCall message.ToolCall) string {
 func prettifyToolName(name string) string {
 	switch name {
 	case agent.AgentToolName:
-		return "Agent"
+		return i18n.T("Agent")
 	case agent.AgentDispatchToolName:
-		return "Create Subagent"
+		return i18n.T("Create Subagent")
 	case agent.AgentSendToolName:
-		return "Message Subagent"
+		return i18n.T("Message Subagent")
 	case agent.AgentStatusToolName:
-		return "Subagent Status"
+		return i18n.T("Subagent Status")
 	case agent.AgentStopToolName:
-		return "Stop Subagent"
+		return i18n.T("Stop Subagent")
 	case tools.BashToolName:
-		return "Bash"
+		return i18n.T("Bash")
 	case tools.JobOutputToolName:
-		return "Job: Output"
+		return i18n.T("Job: Output")
 	case tools.JobKillToolName:
-		return "Job: Kill"
+		return i18n.T("Job: Kill")
 	case tools.JobListToolName:
-		return "Job: List"
+		return i18n.T("Job: List")
 	case tools.DownloadToolName:
-		return "Download"
+		return i18n.T("Download")
 	case tools.EditToolName:
-		return "Edit"
+		return i18n.T("Edit")
 	case tools.MultiEditToolName:
-		return "Multi-Edit"
+		return i18n.T("Multi-Edit")
 	case tools.FetchToolName:
-		return "Fetch"
+		return i18n.T("Fetch")
 	case tools.AgenticFetchToolName:
-		return "Agentic Fetch"
+		return i18n.T("Agentic Fetch")
 	case tools.WebFetchToolName:
-		return "Fetch"
+		return i18n.T("Fetch")
 	case tools.WebSearchToolName:
-		return "Search"
+		return i18n.T("Search")
 	case tools.GlobToolName:
-		return "Glob"
+		return i18n.T("Glob")
 	case tools.GrepToolName:
-		return "Grep"
+		return i18n.T("Grep")
 	case tools.LSToolName:
-		return "List"
+		return i18n.T("List")
 	case tools.SourcegraphToolName:
-		return "Sourcegraph"
+		return i18n.T("Sourcegraph")
 	case tools.TodosToolName:
-		return "To-Do"
+		return i18n.T("To-Do")
 	case tools.ViewToolName:
-		return "View"
+		return i18n.T("View")
 	case tools.WriteToolName:
-		return "Write"
+		return i18n.T("Write")
 	}
 	if parts, ok := mcpname.Parse(name); ok {
 		return humanizedToolName(parts.Server) + " " + styles.ArrowRightIcon + " " + humanizedToolName(parts.Tool)

@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/passcode"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/logo"
@@ -121,9 +122,9 @@ func (m *UI) updateLock(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		m.lock = nil
 		if len(msg.skipped) > 0 {
-			return util.ReportInfo("Passcode set. Chats open in another Kremo are encrypted when they are opened next: " + strings.Join(msg.skipped, ", ")), true
+			return util.ReportInfo(i18n.T("Passcode set. Chats open in another Kremo are encrypted when they are opened next: ") + strings.Join(msg.skipped, ", ")), true
 		}
-		return util.ReportInfo("Passcode set. Press ctrl+l to lock the screen."), true
+		return util.ReportInfo(i18n.T("Passcode set. Press ctrl+l to lock the screen.")), true
 	}
 	if m.lock == nil {
 		return nil, false
@@ -193,7 +194,7 @@ func (m *UI) submitPasscode() tea.Cmd {
 	case lockRepeat:
 		if typed != l.chosen {
 			l.stage = lockChoose
-			l.retry("The two differ. Choose it again.")
+			l.retry(i18n.T("The two differ. Choose it again."))
 			return nil
 		}
 		l.checking = true
@@ -241,11 +242,11 @@ func (m *UI) lockCaption() string {
 	}
 	switch state {
 	case tea.ProgramStateBlocked:
-		return "Kemchyk is waiting for your answer"
+		return i18n.T("Kemchyk is waiting for your answer")
 	case tea.ProgramStateWorking:
-		return "Kemchyk is working"
+		return i18n.T("Kemchyk is working")
 	}
-	return "Kremo is locked"
+	return i18n.T("Kremo is locked")
 }
 
 // drawLock draws the lock screen over the whole of area.
@@ -253,20 +254,20 @@ func (m *UI) drawLock(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := m.com.Styles
 	l := m.lock
 
-	title, hint := m.lockCaption(), "enter unlock   ctrl+c quit"
+	title, hint := m.lockCaption(), i18n.T("enter unlock   ctrl+c quit")
 	var notes []string
 	switch l.stage {
 	case lockChoose:
-		title, hint = "Choose a passcode", "enter next   esc cancel"
+		title, hint = i18n.T("Choose a passcode"), i18n.T("enter next   esc cancel")
 		notes = []string{
-			"It locks the screen with ctrl+l and encrypts your chats, settings and keys.",
-			"A forgotten passcode cannot be recovered, and neither can the data.",
+			i18n.T("It locks the screen with ctrl+l and encrypts your chats, settings and keys."),
+			i18n.T("A forgotten passcode cannot be recovered, and neither can the data."),
 		}
 	case lockRepeat:
-		title, hint = "Repeat the passcode", "enter set   esc cancel"
+		title, hint = i18n.T("Repeat the passcode"), i18n.T("enter set   esc cancel")
 	}
 	if l.quitArmed {
-		hint = "Press ctrl+c again to quit"
+		hint = i18n.T("Press ctrl+c again to quit")
 	}
 
 	width := area.Dx()
@@ -276,9 +277,9 @@ func (m *UI) drawLock(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	below := t.Dialog.OAuth.ErrorText.UnsetPadding().UnsetMargins()
 	status := l.problem
 	if l.checking {
-		below, status = t.Welcome.Hint, "Checking..."
+		below, status = t.Welcome.Hint, i18n.T("Checking...")
 		if l.stage == lockRepeat {
-			status = "Encrypting..."
+			status = i18n.T("Encrypting...")
 		}
 	}
 

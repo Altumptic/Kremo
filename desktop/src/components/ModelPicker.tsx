@@ -3,6 +3,7 @@ import { Check, ChevronDown, Cpu } from "lucide-react";
 import type { Tab } from "../lib/storage";
 import { useKremo } from "../state/KremoStore";
 import { tr } from "../lib/i18n";
+import { modelName } from "../lib/models";
 
 /** Drawing thousands of models at once is slow, and nobody reads them. */
 const SHOWN = 150;
@@ -38,7 +39,7 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
   /** The rest of a long list shows up once the search narrows it. */
   let room = SHOWN;
   const slash = activeModel.indexOf("/");
-  const label = activeModel.slice(slash + 1);
+  const label = modelName(config, activeModel.slice(0, Math.max(0, slash)), activeModel.slice(slash + 1));
 
   const move = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {

@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/logo"
@@ -64,7 +65,7 @@ func logoSection(t *styles.Styles, contentWidth int) string {
 	// Wrap the greeting and the message together: wrapping only the message
 	// leaves the greeting's own width unaccounted for and overflows the frame.
 	return kremoLogo + "\n" +
-		t.ExitBanner.Text.Width(contentWidth).Render("Kremo · Altumptic — Local Autonomous Agent")
+		t.ExitBanner.Text.Width(contentWidth).Render(i18n.T("Kremo · Altumptic — Local Autonomous Agent"))
 }
 
 // sessionResumeLines returns the "Session  <title>\nContinue kremo -s <hash>"
@@ -72,15 +73,15 @@ func logoSection(t *styles.Styles, contentWidth int) string {
 func sessionResumeLines(t *styles.Styles, sess *session.Session, contentWidth int) string {
 	title := stringext.Printable(strings.ReplaceAll(sess.Title, "\n", " "))
 
-	labelWidth := lipgloss.Width("Session  ")
+	labelWidth := lipgloss.Width(i18n.T("Session  "))
 	titleWidth := contentWidth - labelWidth
 	if titleWidth > 0 {
 		title = ansi.Truncate(title, titleWidth, "…")
 	}
 
 	hash := session.HashID(sess.ID)[:7]
-	sessionLine := t.ExitBanner.Label.Render("Session  ") + t.ExitBanner.Text.Render(title)
-	continueLine := t.ExitBanner.Label.Render("Continue ") + t.ExitBanner.Text.Render("kremo -s "+hash)
+	sessionLine := t.ExitBanner.Label.Render(i18n.T("Session  ")) + t.ExitBanner.Text.Render(title)
+	continueLine := t.ExitBanner.Label.Render(i18n.T("Continue ")) + t.ExitBanner.Text.Render("kremo -s "+hash)
 	return sessionLine + "\n" + continueLine
 }
 
@@ -88,26 +89,26 @@ func sessionResumeLines(t *styles.Styles, sess *session.Session, contentWidth in
 func randomExitMessage() string {
 	messages := []string{
 		"",
-		"See ya later.",
-		"You look great.",
-		"Have a gorgeous time.",
-		"Get some rest.",
-		"Come back soon.",
-		"You worked handsomely.",
-		"Time for a snack.",
-		"Who’s hungry?",
-		"That was fun.",
-		"See you at breakfast?",
-		"Time for a nap.",
-		"Who wants some spaghetti?",
-		"Take care of yourself.",
-		"Remember to hydrate.",
-		"Time for a swim?",
-		"You’re quite glamorous, you know.",
-		"Nice work.",
-		"You’re a sensation.",
-		"Where’s my eyeliner?",
-		"It’s tea time.",
+		i18n.T("See ya later."),
+		i18n.T("You look great."),
+		i18n.T("Have a gorgeous time."),
+		i18n.T("Get some rest."),
+		i18n.T("Come back soon."),
+		i18n.T("You worked handsomely."),
+		i18n.T("Time for a snack."),
+		i18n.T("Who’s hungry?"),
+		i18n.T("That was fun."),
+		i18n.T("See you at breakfast?"),
+		i18n.T("Time for a nap."),
+		i18n.T("Who wants some spaghetti?"),
+		i18n.T("Take care of yourself."),
+		i18n.T("Remember to hydrate."),
+		i18n.T("Time for a swim?"),
+		i18n.T("You’re quite glamorous, you know."),
+		i18n.T("Nice work."),
+		i18n.T("You’re a sensation."),
+		i18n.T("Where’s my eyeliner?"),
+		i18n.T("It’s tea time."),
 	}
 	return messages[rand.IntN(len(messages))]
 }

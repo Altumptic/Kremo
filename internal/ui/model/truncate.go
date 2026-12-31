@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -18,7 +19,7 @@ func truncateRows(rows []string, maxItems, width int, hint lipgloss.Style) []str
 		return rows
 	}
 	remaining := len(rows) - (maxItems - 1)
-	text := fmt.Sprintf("…and %d more", remaining)
+	text := fmt.Sprintf(i18n.T("…and %d more"), remaining)
 	if ansi.StringWidth(text) > width {
 		text = ansi.Truncate(fmt.Sprintf("+%d", remaining), width, "")
 	}

@@ -287,7 +287,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
       notify(
         "error",
         e instanceof ApiError && e.status === 409
-          ? tr("Another terminal is open. Kremo runs one at a time.", "Уже відкрито інший термінал. Kremo тримає один за раз.")
+          ? tr("Another terminal is open. Kremo runs one at a time.", "Уже відкрито інший термінал. У Kremo одночасно працює лише один.")
           : `${tr("Could not open a terminal", "Не вдалося відкрити термінал")}: ${errorMessage(e)}`,
       );
     } finally {
@@ -307,7 +307,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
   if (!current) {
     return (
       <EmptyState title={tr("Your shell, next to the chat", "Ваш термінал поруч із чатом")}>
-        {tr("Kemchyk does not see what you type here. His own terminals show up here too.", "Кемчик не бачить, що ви тут пишете. Його термінали теж з'являться тут.")}
+        {tr("Kemchyk does not see what you type here. His own terminals show up here too.", "Кемчик не бачить, що ви тут пишете. Його термінали теж з’являться тут.")}
         <br />
         <button className="btn btn-primary panel-cta" disabled={opening || !workspaceId} onClick={() => void open()}>
           <SquareTerminal size={14} /> {opening ? tr("Opening...", "Відкриваю...") : tr("Open a terminal", "Відкрити термінал")}
@@ -336,7 +336,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
           <>
             {!current.user_controlled ? (
               <button className="btn btn-sm" onClick={() => void control("user")}>
-                <Keyboard size={13} /> {tr("Take the keyboard", "Взяти клавіатуру")}
+                <Keyboard size={13} /> {tr("Take the keyboard", "Керувати вручну")}
               </button>
             ) : (
               his && (

@@ -15,8 +15,8 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/charlievieth/fastwalk"
 	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/charlievieth/fastwalk"
 	"gopkg.in/yaml.v3"
 )
 
@@ -241,8 +241,7 @@ func DiscoverWithStates(paths []string) ([]*Skill, []*SkillState) {
 		// points. This ensures skills in symlinked subdirectories are discovered.
 		// fastwalk is concurrent, so we protect shared state (seen, skills) with mu.
 		conf := fastwalk.Config{
-			Follow:  true,
-			ToSlash: fastwalk.DefaultToSlash(),
+			Follow: true,
 		}
 		err := fastwalk.Walk(&conf, base, func(path string, d os.DirEntry, err error) error {
 			if err != nil {

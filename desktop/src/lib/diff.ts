@@ -46,3 +46,63 @@ export function parseDiff(diff: string): DiffLine[] {
   }
   return out;
 }
+
+const CONTEXT = 3;
+/** Above this many compared pairs a change is shown as removed and added. */
+const MAX_PAIRS = 4_000_000;
+
+/** Compares two texts line by line, keeping a few lines around each change. */
+export function compareTexts(before: string, after: string): DiffLine[] {
+  const a = before === "" ? [] : before.replace(/\n$/, "").split("\n");
+  const b = after === "" ? [] : after.replace(/\n$/, "").split("\n");
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head++;
+  let tail = 0;
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  const n = a.length - head - tail;
+  const m = b.length - head - tail;
+
+  // Longest common run of lines in the part that differs.
+  const width = m + 1;
+  const small = n * m <= MAX_PAIRS;
+  const common = new Uint32Array(small ? (n + 1) * width : 0);
+  if (small) {
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        common[i * width + j] =
+          a[head + i] === b[head + j]
+            ? common[(i + 1) * width + j + 1] + 1
+            : Math.max(common[(i + 1) * width + j], common[i * width + j + 1]);
+      }
+    }
+  }
+
+  const all: DiffLine[] = [];
+  const same = (i: number, j: number) => all.push({ kind: "same", text: a[i], before: i + 1, after: j + 1 });
+  for (let i = 0; i < head; i++) same(i, i);
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (small && i < n && j < m && a[head + i] === b[head + j]) {
+      same(head + i++, head + j++);
+    } else if (i < n && (j >= m || !small || common[(i + 1) * width + j] >= common[i * width + j + 1])) {
+      all.push({ kind: "del", text: a[head + i], before: head + ++i });
+    } else {
+      all.push({ kind: "add", text: b[head + j], after: head + ++j });
+    }
+  }
+  for (let k = tail; k > 0; k--) same(a.length - k, b.length - k);
+
+  const near = new Uint8Array(all.length);
+  all.forEach((l, at) => {
+    if (l.kind !== "same") near.fill(1, Math.max(0, at - CONTEXT), at + CONTEXT + 1);
+  });
+  const out: DiffLine[] = [];
+  let changes = 0;
+  all.forEach((l, at) => {
+    if (!near[at]) return;
+    if (!near[at - 1] && changes++ > 0) out.push({ kind: "hunk", text: "" });
+    out.push(l);
+  });
+  return out;
+}

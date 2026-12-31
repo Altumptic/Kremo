@@ -616,7 +616,7 @@ type Options struct {
 	CacheWarmingInterval *int                 `json:"cache_warming_interval,omitempty" jsonschema:"description=Seconds a tool must run before each cache warming request. Keep it below the provider's cache lifetime.,default=240,example=240,example=3000"`
 	SavePlans            *bool                `json:"save_plans,omitempty" jsonschema:"description=Save each finished plan from the plan agent as a Markdown file in .kremo/plans,default=true"`
 	CompactPrompt        *bool                `json:"compact_prompt,omitempty" jsonschema:"description=Use the compact coder system prompt\\, which keeps the core rules and drops the extended guidance to save context on every request. Models with a context window of 64K tokens or less also go without a few optional tools. Set to false for the full prompt.,default=true"`
-	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Kremo starts in. yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.,enum=normal,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
+	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Kremo starts in. auto does routine work inside the project and asks about the rest\\, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.,enum=normal,enum=auto,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
 }
 
 // Language is the language the agent writes to the user in. Kremo's agent
@@ -668,6 +668,7 @@ type DefaultMode string
 // Default mode values.
 const (
 	DefaultModeNormal   DefaultMode = "normal"
+	DefaultModeAuto     DefaultMode = "auto"
 	DefaultModeYolo     DefaultMode = "yolo"
 	DefaultModeSysadmin DefaultMode = "sysadmin"
 	DefaultModePlan     DefaultMode = "plan"
@@ -680,6 +681,8 @@ func (o *Options) DefaultPermissionMode() permission.PermissionMode {
 		return permission.PermissionModeNormal
 	}
 	switch o.DefaultMode {
+	case DefaultModeAuto:
+		return permission.PermissionModeAuto
 	case DefaultModeYolo:
 		return permission.PermissionModeYolo
 	case DefaultModeSysadmin:

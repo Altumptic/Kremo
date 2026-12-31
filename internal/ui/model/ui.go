@@ -45,6 +45,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/history"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/permission"
@@ -714,11 +715,11 @@ func New(com *common.Common, initialSessionID string, continueLast bool) *UI {
 	// to "ctrl+shift+a" instead (line-start is also available via "home").
 	ta.KeyMap.LineStart = key.NewBinding(
 		key.WithKeys("home", "ctrl+a"),
-		key.WithHelp("home", "line start"),
+		key.WithHelp("home", i18n.T("line start")),
 	)
 	ta.KeyMap.SelectAll = key.NewBinding(
 		key.WithKeys("ctrl+shift+a"),
-		key.WithHelp("ctrl+shift+a", "select all"),
+		key.WithHelp("ctrl+shift+a", i18n.T("select all")),
 	)
 	// Copying is handled by kremo's keymap (Editor.CopySelection) so it can
 	// use kremo's clipboard backend and user feedback; disable the
@@ -936,7 +937,7 @@ func (m *UI) sendNotification(n notification.Notification) tea.Cmd {
 	}
 
 	if m.Locked() {
-		n.Message = "Unlock Kremo to see more."
+		n.Message = i18n.T("Unlock Kremo to see more.")
 	}
 	return m.notifyBackend.Send(n)
 }
@@ -1535,8 +1536,8 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmds = append(cmds, cmd)
 		}
 		if cmd := m.sendNotification(notification.Notification{
-			Title:   "Kremo is waiting...",
-			Message: fmt.Sprintf("Permission required to execute \"%s\"", msg.Payload.ToolName),
+			Title:   i18n.T("Kremo is waiting..."),
+			Message: fmt.Sprintf(i18n.T("Permission required to execute \"%s\""), msg.Payload.ToolName),
 		}); cmd != nil {
 			cmds = append(cmds, cmd)
 		}
@@ -1561,8 +1562,8 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.chat.ScrollToBottom()
 		if cmd := m.sendNotification(notification.Notification{
-			Title:   "Kremo is waiting...",
-			Message: fmt.Sprintf("%d questions need your input", len(msg.Payload.Questions)),
+			Title:   i18n.T("Kremo is waiting..."),
+			Message: fmt.Sprintf(i18n.T("%d questions need your input"), len(msg.Payload.Questions)),
 		}); cmd != nil {
 			cmds = append(cmds, cmd)
 		}
@@ -1586,12 +1587,12 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.chat.ScrollToBottom()
 		cmds = append(cmds, m.attachTerminalPanel(msg.Payload.Session, msg.Payload.Command, msg.Payload.AgentDriven, msg.Payload.SessionID))
-		note := "The agent opened a terminal for you to act in"
+		note := i18n.T("The agent opened a terminal for you to act in")
 		if msg.Payload.AgentDriven {
-			note = "The agent is working in a terminal you can watch"
+			note = i18n.T("The agent is working in a terminal you can watch")
 		}
 		if cmd := m.sendNotification(notification.Notification{
-			Title:   "Interactive terminal",
+			Title:   i18n.T("Interactive terminal"),
 			Message: note,
 		}); cmd != nil {
 			cmds = append(cmds, cmd)
@@ -1606,7 +1607,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		cmds = append(cmds, m.attachTerminalPanel(msg.Session, msg.UserCommand, false, chatSessionID))
 	case terminalSpawnErrorMsg:
-		err := fmt.Errorf("interactive terminal: %w", msg.Err)
+		err := fmt.Errorf(i18n.T("interactive terminal: %w"), msg.Err)
 		if errors.Is(msg.Err, shell.ErrInteractiveActive) {
 			// The running terminal may be hidden with another chat.
 			err = errTerminalRunning
@@ -1652,8 +1653,8 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			menu.SetKeyPositions(msg.SupportsKeyDisambiguation())
 		}
 		if msg.SupportsKeyDisambiguation() {
-			m.keyMap.Models.SetHelp("ctrl+m", "models")
-			m.keyMap.Editor.Newline.SetHelp("shift+enter", "newline")
+			m.keyMap.Models.SetHelp("ctrl+m", i18n.T("models"))
+			m.keyMap.Editor.Newline.SetHelp("shift+enter", i18n.T("newline"))
 		}
 	case copyChatHighlightMsg:
 		// A newer click may be growing the selection to a word or a line.
@@ -2046,9 +2047,9 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		cmds = append(cmds, m.status.Show(msg))
 	case app.UpdateAvailableMsg:
-		text := fmt.Sprintf("Kremo update available: v%s → v%s.", msg.CurrentVersion, msg.LatestVersion)
+		text := fmt.Sprintf(i18n.T("Kremo update available: v%s → v%s."), msg.CurrentVersion, msg.LatestVersion)
 		if msg.IsDevelopment {
-			text = fmt.Sprintf("This is a development version of Kremo. The latest version is v%s.", msg.LatestVersion)
+			text = fmt.Sprintf(i18n.T("This is a development version of Kremo. The latest version is v%s."), msg.LatestVersion)
 		}
 		cmds = append(cmds, m.status.Show(util.InfoMsg{
 			Type: util.InfoTypeUpdate,
@@ -2079,7 +2080,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.transparent {
 			status = "enabled"
 		}
-		cmds = append(cmds, util.ReportInfo("Transparent background "+status))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Transparent background ")+i18n.T(status)))
 	case util.ClearStatusMsg:
 		m.status.ClearInfoMsg(msg.Seq)
 	case completions.CompletionItemsLoadedMsg:
@@ -2121,24 +2122,24 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case uiFocusEditor:
 		// Textarea placeholder logic
 		if m.bangMode && m.privateBang {
-			m.textarea.Placeholder = "Run in a private terminal the agent can't see"
+			m.textarea.Placeholder = i18n.T("Run in a private terminal the agent can't see")
 		} else if m.bangMode {
-			m.textarea.Placeholder = "Run a shell command"
+			m.textarea.Placeholder = i18n.T("Run a shell command")
 		} else if m.compactionVisible() {
-			m.textarea.Placeholder = "Hang on..."
+			m.textarea.Placeholder = i18n.T("Hang on...")
 		} else if m.isAgentBusy() {
 			m.textarea.Placeholder = m.workingPlaceholder
 		} else if m.mode == uiInputModePlan {
-			m.textarea.Placeholder = "Let's plan"
+			m.textarea.Placeholder = i18n.T("Let's plan")
 		} else {
 			m.textarea.Placeholder = m.readyPlaceholder
 		}
 		if m.summarizingNote == "" && !m.bangMode && m.mode != uiInputModePlan {
 			switch m.permModeCached() {
 			case permission.PermissionModeYolo:
-				m.textarea.Placeholder = "Go crazy"
+				m.textarea.Placeholder = i18n.T("Go crazy")
 			case permission.PermissionModeSysadmin:
-				m.textarea.Placeholder = "Sysadmin mode!"
+				m.textarea.Placeholder = i18n.T("Sysadmin mode!")
 			}
 		}
 	}
@@ -2155,7 +2156,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if att, isAttachment := msg.(message.Attachment); isAttachment {
 		if m.attachmentsLimitReached() {
 			max := m.currentModelMaxAttachments()
-			cmds = append(cmds, util.ReportWarn(fmt.Sprintf("Maximum attachment reached for this session (%d)", max)))
+			cmds = append(cmds, util.ReportWarn(fmt.Sprintf(i18n.T("Maximum attachment reached for this session (%d)"), max)))
 		} else if m.changeAttachments(func() bool { return m.attachments.Update(att) }) {
 			m.invalidateFrames()
 		}
@@ -2351,7 +2352,7 @@ func forEachToolItem(items []chat.MessageItem, visit func(chat.ToolMessageItem))
 func (m *UI) handleConnectionEvent(msg workspace.ConnectionEvent) []tea.Cmd {
 	info := util.InfoMsg{
 		Type: util.InfoTypeWarn,
-		Msg:  "Lost connection to the Kremo server — reconnecting…",
+		Msg:  i18n.T("Lost connection to the Kremo server — reconnecting…"),
 		TTL:  30 * time.Second,
 	}
 	switch msg.State {
@@ -2359,13 +2360,13 @@ func (m *UI) handleConnectionEvent(msg workspace.ConnectionEvent) []tea.Cmd {
 		slog.Warn("Server connection degraded", "error", msg.Err, "stuck", msg.Stuck)
 		if msg.Stuck {
 			info.Type = util.InfoTypeError
-			info.Msg = "Can't restore the connection to the Kremo server. Restart Kremo to recover."
+			info.Msg = i18n.T("Can't restore the connection to the Kremo server. Restart Kremo to recover.")
 			info.TTL = time.Minute
 		}
 	case workspace.ConnectionRecovered:
 		info = util.InfoMsg{
 			Type: util.InfoTypeSuccess,
-			Msg:  "Reconnected to the Kremo server.",
+			Msg:  i18n.T("Reconnected to the Kremo server."),
 			TTL:  DefaultStatusTTL,
 		}
 	}
@@ -2875,7 +2876,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.notifications", msg.Style); err != nil {
 				cmds = append(cmds, util.ReportError(err))
 			} else {
-				cmds = append(cmds, util.CmdHandler(util.NewInfoMsg("Notifications set to: "+msg.Style)))
+				cmds = append(cmds, util.CmdHandler(util.NewInfoMsg(i18n.T("Notifications set to: ")+msg.Style)))
 			}
 			// Reinitialize notification backend with new style.
 			m.notifyBackend = selectNotificationBackend(m.caps, cfg)
@@ -2888,12 +2889,13 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			if cfg := m.com.Config(); cfg != nil && cfg.Options != nil {
 				cfg.Options.Language = msg.Language
 			}
+			m.useLanguage(msg.Language)
 			cmds = append(cmds, util.ReportInfo(languageChanged(msg.Language)))
 		}
 		m.dialog.CloseDialog(dialog.LanguageID)
 	case dialog.ActionNewSession:
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before starting a new session..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before starting a new session...")))
 			break
 		}
 		if cmd := m.newSession(); cmd != nil {
@@ -2907,16 +2909,16 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.dialog.CloseFrontDialog()
 			m.dialog.OpenDialog(dialog.NewArguments(
 				m.com,
-				"Compact Session",
-				m.com.Styles.Dialog.Arguments.InputLabelBlurred.Render("Optional")+" "+
-					m.com.Styles.Dialog.Arguments.InputLabelFocused.Render("tell the checkpoint what to emphasize. Empty is fine, and means a general summary of the whole session."),
+				i18n.T("Compact Session"),
+				m.com.Styles.Dialog.Arguments.InputLabelBlurred.Render(i18n.T("Optional"))+" "+
+					m.com.Styles.Dialog.Arguments.InputLabelFocused.Render(i18n.T("tell the checkpoint what to emphasize. Empty is fine, and means a general summary of the whole session.")),
 				msg.Arguments,
 				msg,
 			))
 			break
 		}
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before summarizing session..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before summarizing session...")))
 			break
 		}
 		cmds = append(cmds, m.afterStop(func() tea.Msg {
@@ -2938,16 +2940,16 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.dialog.CloseFrontDialog()
 			m.dialog.OpenDialog(dialog.NewArguments(
 				m.com,
-				"Compact (Preview First)",
-				m.com.Styles.Dialog.Arguments.InputLabelBlurred.Render("Optional")+" "+
-					m.com.Styles.Dialog.Arguments.InputLabelFocused.Render("tell the checkpoint what to emphasize. The result is written for reading, and only applied if you keep it."),
+				i18n.T("Compact (Preview First)"),
+				m.com.Styles.Dialog.Arguments.InputLabelBlurred.Render(i18n.T("Optional"))+" "+
+					m.com.Styles.Dialog.Arguments.InputLabelFocused.Render(i18n.T("tell the checkpoint what to emphasize. The result is written for reading, and only applied if you keep it.")),
 				msg.Arguments,
 				msg,
 			))
 			break
 		}
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before previewing a checkpoint..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before previewing a checkpoint...")))
 			break
 		}
 		m.previewCanceled = false
@@ -2967,7 +2969,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		m.dialog.CloseDialog(dialog.CommandsID)
 	case dialog.ActionRestoreSummarize:
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before restoring the checkpoint..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before restoring the checkpoint...")))
 			break
 		}
 		cmds = append(cmds, tea.Sequence(
@@ -2988,7 +2990,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		m.dialog.CloseDialog(dialog.CommandsID)
 	case dialog.ActionExternalEditor:
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is working, please wait..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is working, please wait...")))
 			break
 		}
 		editorValue := m.textarea.Value()
@@ -3009,9 +3011,9 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		cmds = append(cmds, m.updateCoderModel(func(model *config.SelectedModel) string {
 			model.Think = !model.Think
 			if model.Think {
-				return "Thinking mode enabled"
+				return i18n.T("Thinking mode enabled")
 			}
-			return "Thinking mode disabled"
+			return i18n.T("Thinking mode disabled")
 		}))
 		m.dialog.CloseDialog(dialog.CommandsID)
 	case dialog.ActionToggleTransparentBackground:
@@ -3047,7 +3049,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		m.applyTheme(newStyles)
 		m.preThemeStyles = nil
 		m.userAppliedTheme()
-		cmds = append(cmds, util.ReportInfo("Theme switched to "+themeName))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Theme switched to ")+themeName))
 		m.userThemeSelected = true
 		m.dialog.CloseDialog(dialog.ThemeID)
 	case dialog.ActionPreviewTheme:
@@ -3104,7 +3106,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.preThemeStyles = nil
 			m.userAppliedTheme()
 		}
-		cmds = append(cmds, util.ReportInfo("Theme saved"))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Theme saved")))
 		m.dialog.CloseDialog(dialog.ThemeEditorID)
 		if td, ok := m.dialog.Dialog(dialog.ThemeID).(*dialog.Theme); ok {
 			td.RefreshThemes(themeName)
@@ -3137,7 +3139,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 				m.userAppliedTheme()
 			}
 		}
-		cmds = append(cmds, util.ReportInfo("Reverted "+msg.Name+" to its built-in colors"))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Reverted ")+msg.Name+i18n.T(" to its built-in colors")))
 		m.dialog.CloseDialog(dialog.ThemeID)
 		m.openThemeDialog()
 	case dialog.ActionCreateTheme:
@@ -3174,7 +3176,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			cmds = append(cmds, util.ReportError(err))
 			break
 		}
-		cmds = append(cmds, util.ReportInfo("Created new theme: "+name))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Created new theme: ")+name))
 		m.dialog.CloseDialog(dialog.ThemeNewID)
 		m.dialog.CloseDialog(dialog.ThemeID)
 		m.openThemeEditorDialog(name)
@@ -3196,7 +3198,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 				break
 			}
 		}
-		cmds = append(cmds, util.ReportInfo("Renamed theme "+oldName+" to "+newName))
+		cmds = append(cmds, util.ReportInfo(fmt.Sprintf(i18n.T("Renamed theme %s to %s"), oldName, newName)))
 		m.dialog.CloseDialog(dialog.ThemeID)
 		m.openThemeDialog()
 	case dialog.ActionDeleteTheme:
@@ -3219,7 +3221,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.preThemeStyles = nil
 			m.userAppliedTheme()
 		}
-		cmds = append(cmds, util.ReportInfo("Deleted theme "+msg.Name))
+		cmds = append(cmds, util.ReportInfo(i18n.T("Deleted theme ")+msg.Name))
 		m.dialog.CloseDialog(dialog.ThemeID)
 		m.openThemeDialog()
 	case dialog.ActionToggleMouseSupport:
@@ -3243,7 +3245,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			if newValue {
 				status = "enabled"
 			}
-			return util.NewInfoMsg("Mouse support " + status)
+			return util.NewInfoMsg(i18n.T("Mouse support ") + status)
 		})
 		m.dialog.CloseDialog(dialog.CommandsID)
 	case dialog.ActionQuit:
@@ -3264,7 +3266,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		cmds = append(cmds, tea.Sequence(m.applySkillToggle(msg), m.refreshSkillOverrides()))
 	case dialog.ActionInitializeProject:
 		if m.isAgentBusy() {
-			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before summarizing session..."))
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before summarizing session...")))
 			break
 		}
 		cmds = append(cmds, m.initializeProject())
@@ -3277,7 +3279,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 	case dialog.ActionSelectReasoningEffort:
 		cmds = append(cmds, m.updateCoderModel(func(model *config.SelectedModel) string {
 			model.ReasoningEffort = msg.Effort
-			return "Reasoning effort set to " + msg.Effort
+			return i18n.T("Reasoning effort set to ") + msg.Effort
 		}))
 		m.dialog.CloseDialog(dialog.ReasoningID)
 	case dialog.ActionPermissionResponse:
@@ -3326,7 +3328,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.dialog.CloseFrontDialog()
 			argsDialog := dialog.NewArguments(
 				m.com,
-				"Custom Command Arguments",
+				i18n.T("Custom Command Arguments"),
 				"",
 				msg.Arguments,
 				msg, // Pass the action as the result
@@ -3350,7 +3352,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 	case dialog.ActionRunMCPPrompt:
 		if len(msg.Arguments) > 0 && msg.Args == nil {
 			m.dialog.CloseFrontDialog()
-			title := cmp.Or(msg.Title, "MCP Prompt Arguments")
+			title := cmp.Or(msg.Title, i18n.T("MCP Prompt Arguments"))
 			argsDialog := dialog.NewArguments(
 				m.com,
 				title,
@@ -3567,7 +3569,7 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 		if !cfg.IsModelAvailable(providerID, msg.Model.Model) {
 			m.dialog.CloseDialog(dialog.ModelsID)
 			cmds = append(cmds, util.ReportError(fmt.Errorf(
-				"%s isn't offered by your %s account; choose another model",
+				i18n.T("%s isn't offered by your %s account; choose another model"),
 				msg.Model.Model, cmp.Or(msg.Provider.Name, providerID),
 			)))
 			if cmd := m.openModelsDialog(); cmd != nil {
@@ -3622,7 +3624,7 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 		if catwalkModel := cfg.GetModel(msg.Model.Provider, msg.Model.Model); catwalkModel != nil && catwalkModel.Name != "" {
 			modelName = catwalkModel.Name
 		}
-		modelMsg := fmt.Sprintf("%s model changed to %s%s", modelType, modelName, note)
+		modelMsg := fmt.Sprintf(i18n.T("%s model changed to %s%s"), modelType, modelName, note)
 
 		return util.NewInfoMsg(modelMsg)
 	}))
@@ -3732,7 +3734,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 			}
 		case key.Matches(msg, m.keyMap.Suspend):
 			if m.isAgentBusy() {
-				cmds = append(cmds, util.ReportWarn("Agent is busy, please wait..."))
+				cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait...")))
 				return true
 			}
 			cmds = append(cmds, tea.Suspend)
@@ -3747,9 +3749,9 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 				return true
 			}
 			if m.toggleMode(permission.PermissionModeYolo) {
-				cmds = append(cmds, util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: yoloModeBannerMsg}))
+				cmds = append(cmds, util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: i18n.T(yoloModeBannerMsg)}))
 			} else {
-				cmds = append(cmds, util.ReportInfo("Yolo mode disabled"))
+				cmds = append(cmds, util.ReportInfo(i18n.T("Turbo mode disabled")))
 			}
 			return true
 		case key.Matches(msg, m.keyMap.ModeMenu) && m.modeMenuAvailable():
@@ -3910,7 +3912,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 
 			case key.Matches(msg, m.keyMap.Editor.SendMessage):
 				if m.modeSwitching {
-					cmds = append(cmds, util.ReportInfo("Switching input mode, one moment..."))
+					cmds = append(cmds, util.ReportInfo(i18n.T("Switching input mode, one moment...")))
 					break
 				}
 				prevHeight := m.textarea.Height()
@@ -3971,7 +3973,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 					break
 				}
 				if m.isAgentBusy() {
-					cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before starting a new session..."))
+					cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before starting a new session...")))
 					break
 				}
 				if cmd := m.newSession(); cmd != nil {
@@ -3986,7 +3988,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 				}
 			case key.Matches(msg, m.keyMap.Editor.OpenEditor):
 				if m.isAgentBusy() {
-					cmds = append(cmds, util.ReportWarn("Agent is working, please wait..."))
+					cmds = append(cmds, util.ReportWarn(i18n.T("Agent is working, please wait...")))
 					break
 				}
 				editorValue := m.textarea.Value()
@@ -4003,7 +4005,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 				if m.textarea.HasSelection() {
 					cmds = append(cmds, common.CopyToClipboardWithCallback(
 						m.textarea.SelectedText(),
-						"Selection copied to clipboard",
+						i18n.T("Selection copied to clipboard"),
 						nil,
 					))
 					m.textarea.ClearSelection()
@@ -4012,7 +4014,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 				if m.textarea.HasSelection() {
 					cmds = append(cmds, common.CopyToClipboardWithCallback(
 						m.textarea.SelectedText(),
-						"Selection cut to clipboard",
+						i18n.T("Selection cut to clipboard"),
 						nil,
 					))
 					m.textarea.DeleteSelection()
@@ -4147,7 +4149,7 @@ func (m *UI) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 					break
 				}
 				if m.isAgentBusy() {
-					cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before starting a new session..."))
+					cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before starting a new session...")))
 					break
 				}
 				m.focus = uiFocusEditor
@@ -4602,7 +4604,7 @@ func attachmentsKeymap(km KeyMap) attachments.Keymap {
 // attachment chips.
 func (m *UI) attachmentsHelp() []key.Binding {
 	back := m.keyMap.Editor.Escape
-	back.SetHelp("esc", "back to typing")
+	back.SetHelp("esc", i18n.T("back to typing"))
 	return []key.Binding{
 		m.keyMap.Editor.AttachmentLeft,
 		m.keyMap.Editor.OpenAttachment,
@@ -4648,7 +4650,7 @@ func (m *UI) ShortHelp() []key.Binding {
 	tab := k.Tab
 	commands := k.Commands
 	if m.focus == uiFocusEditor && m.textarea.Value() == "" {
-		commands.SetHelp("/ or ctrl+p", "commands")
+		commands.SetHelp(i18n.T("/ or ctrl+p"), i18n.T("commands"))
 	}
 
 	switch m.state {
@@ -4658,9 +4660,9 @@ func (m *UI) ShortHelp() []key.Binding {
 		if m.isAgentBusy() {
 			cancelBinding := k.Chat.Cancel
 			if m.isCanceling {
-				cancelBinding.SetHelp("esc", "press again to cancel")
+				cancelBinding.SetHelp("esc", i18n.T("press again to cancel"))
 			} else if m.promptQueue.ServerQueued() {
-				cancelBinding.SetHelp("esc", "clear queue")
+				cancelBinding.SetHelp("esc", i18n.T("clear queue"))
 			}
 			binds = append(binds, cancelBinding)
 		}
@@ -4670,12 +4672,12 @@ func (m *UI) ShortHelp() []key.Binding {
 			// A docked terminal sits between the editor and the chat in the
 			// focus ring.
 			if m.activeTerminal != nil && !m.activeTerminal.fullscreen {
-				tab.SetHelp("tab", "focus terminal")
+				tab.SetHelp("tab", i18n.T("focus terminal"))
 			} else {
-				tab.SetHelp("tab", "focus chat")
+				tab.SetHelp("tab", i18n.T("focus chat"))
 			}
 		default:
-			tab.SetHelp("tab", "focus editor")
+			tab.SetHelp("tab", i18n.T("focus editor"))
 		}
 
 		binds = append(
@@ -4777,12 +4779,12 @@ func (m *UI) FullHelp() [][]key.Binding {
 	var binds [][]key.Binding
 	k := &m.keyMap
 	help := k.Help
-	help.SetHelp("ctrl+g", "less")
+	help.SetHelp("ctrl+g", i18n.T("less"))
 	hasAttachments := len(m.attachments.List()) > 0
 	hasSession := m.hasSession()
 	commands := k.Commands
 	if m.focus == uiFocusEditor && m.textarea.Value() == "" {
-		commands.SetHelp("/ or ctrl+p", "commands")
+		commands.SetHelp(i18n.T("/ or ctrl+p"), i18n.T("commands"))
 	}
 
 	switch m.state {
@@ -4792,9 +4794,9 @@ func (m *UI) FullHelp() [][]key.Binding {
 		if m.isAgentBusy() {
 			cancelBinding := k.Chat.Cancel
 			if m.isCanceling {
-				cancelBinding.SetHelp("esc", "press again to cancel")
+				cancelBinding.SetHelp("esc", i18n.T("press again to cancel"))
 			} else if m.promptQueue.ServerQueued() {
-				cancelBinding.SetHelp("esc", "clear queue")
+				cancelBinding.SetHelp("esc", i18n.T("clear queue"))
 			}
 			binds = append(binds, []key.Binding{cancelBinding})
 		}
@@ -4803,9 +4805,9 @@ func (m *UI) FullHelp() [][]key.Binding {
 		tab := k.Tab
 		switch m.focus {
 		case uiFocusEditor:
-			tab.SetHelp("tab", "focus chat")
+			tab.SetHelp("tab", i18n.T("focus chat"))
 		default:
-			tab.SetHelp("tab", "focus editor")
+			tab.SetHelp("tab", i18n.T("focus editor"))
 		}
 
 		mainBinds = append(
@@ -4951,7 +4953,7 @@ func (m *UI) FullHelp() [][]key.Binding {
 // editor. Collapsible editors provide context-specific wording.
 func (m *UI) inlineFocusHelp() key.Binding {
 	tab := m.keyMap.Tab
-	description := "focus editor"
+	description := i18n.T("focus editor")
 	if collapsed, ok := m.activeInline.(dialog.CollapsibleInlineEditor); ok {
 		description = collapsed.CollapsedHelp()
 	}
@@ -5609,11 +5611,13 @@ func (m *UI) toggleMode(target permission.PermissionMode) (enabled bool) {
 func permissionModeName(mode permission.PermissionMode) string {
 	switch mode {
 	case permission.PermissionModeYolo:
-		return "yolo"
+		return "turbo"
 	case permission.PermissionModeSysadmin:
 		return "sysadmin"
+	case permission.PermissionModeAuto:
+		return "auto"
 	default:
-		return "normal"
+		return "review"
 	}
 }
 
@@ -5626,15 +5630,15 @@ func permissionModeName(mode permission.PermissionMode) string {
 // somewhere rather than switching something off.
 func (m *UI) toggleModeAndReport(target permission.PermissionMode) tea.Cmd {
 	if !m.toggleMode(target) {
-		return util.ReportInfo("Permission mode: " + permissionModeName(permission.PermissionModeNormal))
+		return util.ReportInfo(i18n.T("Permission mode: ") + i18n.T(permissionModeName(permission.PermissionModeNormal)))
 	}
 	switch target {
 	case permission.PermissionModeSysadmin:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeSysadmin, Msg: sysadminModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeSysadmin, Msg: i18n.T(sysadminModeBannerMsg)})
 	case permission.PermissionModeYolo:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: yoloModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: i18n.T(yoloModeBannerMsg)})
 	default:
-		return util.ReportInfo("Permission mode: " + permissionModeName(target))
+		return util.ReportInfo(i18n.T("Permission mode: ") + i18n.T(permissionModeName(target)))
 	}
 }
 
@@ -5723,14 +5727,15 @@ func (m *UI) bangPromptFunc(info textarea.PromptInfo) string {
 	return t.Editor.PromptBangDotsBlurred.Render()
 }
 
-// toggleInputMode advances the Shift+Tab cycle (code -> plan -> YOLO -> code),
+// toggleInputMode advances the Shift+Tab cycle (review -> auto -> plan ->
+// turbo -> review),
 // reading the position off the current state. Sysadmin is palette-only.
 func (m *UI) toggleInputMode() tea.Cmd {
 	if m.isAgentBusy() || m.modeSwitching {
-		return util.ReportWarn("Agent is busy, please wait before switching input mode...")
+		return util.ReportWarn(i18n.T("Agent is busy, please wait before switching input mode..."))
 	}
 	if m.mode == uiInputModePlan {
-		// Second step: plan -> YOLO coding. A permissive mode carried into
+		// Third step: plan -> turbo coding. A permissive mode carried into
 		// plan keeps its rung rather than being knocked down to plain YOLO.
 		if !m.yoloActive() {
 			m.setYolo(true)
@@ -5738,9 +5743,14 @@ func (m *UI) toggleInputMode() tea.Cmd {
 		return m.setInputMode(uiInputModeCode)
 	}
 	if m.yoloActive() {
-		// Third step: YOLO, or a palette-chosen sysadmin, back to code.
+		// Last step: turbo, or a palette-chosen sysadmin, back to code.
 		m.setYolo(false)
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeCode, Msg: codeModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeCode, Msg: i18n.T(codeModeBannerMsg)})
+	}
+	if m.permModeCached() == permission.PermissionModeNormal {
+		// First step: review -> auto, which stays with the coder.
+		m.setPermissionMode(permission.PermissionModeAuto)
+		return modeBanner(uiInputModeCode, permission.PermissionModeAuto)
 	}
 	return m.setInputMode(uiInputModePlan)
 }
@@ -5752,7 +5762,7 @@ func (m *UI) toggleInputMode() tea.Cmd {
 // either way.
 func (m *UI) switchPlanToYolo() tea.Cmd {
 	if m.isAgentBusy() || m.modeSwitching {
-		return util.ReportWarn("Agent is busy, please wait before switching input mode...")
+		return util.ReportWarn(i18n.T("Agent is busy, please wait before switching input mode..."))
 	}
 	// Idempotent by design: a sysadmin session carried into plan mode keeps
 	// its mode rather than being knocked down to plain YOLO.
@@ -5767,6 +5777,7 @@ const (
 	planModeBannerMsg     = "Plan with Kremo before generating any code."
 	yoloModeBannerMsg     = "System level commands stay blocked. The rest run unprompted."
 	sysadminModeBannerMsg = "All commands are unblocked. Use wisely."
+	autoModeBannerMsg     = "Routine work runs by itself. The rest asks first."
 	codeModeBannerMsg     = "Back to coding. Tools that need permission ask first."
 )
 
@@ -5774,13 +5785,15 @@ const (
 func modeBanner(mode uiInputMode, perm permission.PermissionMode) tea.Cmd {
 	switch {
 	case mode == uiInputModePlan:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypePlan, Msg: planModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypePlan, Msg: i18n.T(planModeBannerMsg)})
 	case perm == permission.PermissionModeSysadmin:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeSysadmin, Msg: sysadminModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeSysadmin, Msg: i18n.T(sysadminModeBannerMsg)})
 	case perm == permission.PermissionModeYolo:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: yoloModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeYolo, Msg: i18n.T(yoloModeBannerMsg)})
+	case perm == permission.PermissionModeAuto:
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeAuto, Msg: i18n.T(autoModeBannerMsg)})
 	default:
-		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeCode, Msg: codeModeBannerMsg})
+		return util.CmdHandler(util.InfoMsg{Type: util.InfoTypeCode, Msg: i18n.T(codeModeBannerMsg)})
 	}
 }
 
@@ -5931,10 +5944,10 @@ func (m *UI) insertFileCompletion(path string) tea.Cmd {
 
 	fileCmd := func() tea.Msg {
 		if !m.currentModelSupportsImages() && common.IsImagePath(path) {
-			return util.NewWarnMsg("The current model does not support image attachments")
+			return util.NewWarnMsg(i18n.T("The current model does not support image attachments"))
 		}
 		if !m.currentModelSupportsAudio() && common.IsAudioPath(path) {
-			return util.NewWarnMsg("The current model does not support audio attachments")
+			return util.NewWarnMsg(i18n.T("The current model does not support audio attachments"))
 		}
 
 		absPath, _ := filepath.Abs(path)
@@ -6010,15 +6023,15 @@ func (m *UI) attachResource(item completions.ResourceCompletionValue, name strin
 		switch {
 		case len(data) == 0:
 		case strings.HasPrefix(mimeType, "image/") && !m.currentModelSupportsImages():
-			add(util.NewWarnMsg("The current model does not support image attachments"))
+			add(util.NewWarnMsg(i18n.T("The current model does not support image attachments")))
 		case strings.HasPrefix(mimeType, "audio/") && !m.currentModelSupportsAudio():
-			add(util.NewWarnMsg("The current model does not support audio attachments"))
+			add(util.NewWarnMsg(i18n.T("The current model does not support audio attachments")))
 		default:
 			add(message.Attachment{FilePath: cmp.Or(content.URI, item.URI), FileName: name, MimeType: mimeType, Content: data})
 		}
 	}
 	if len(msgs) == 0 {
-		return util.NewWarnMsg(name + " is empty, so nothing was attached")
+		return util.NewWarnMsg(name + i18n.T(" is empty, so nothing was attached"))
 	}
 	return msgs
 }
@@ -6125,7 +6138,7 @@ func (m *UI) isAgentBusy() bool {
 // running turn.
 func (m *UI) nextMessageNote() string {
 	if m.isAgentBusy() {
-		return " (applies to your next message)"
+		return i18n.T(" (applies to your next message)")
 	}
 	return ""
 }
@@ -6163,11 +6176,24 @@ var workingPlaceholders = [...]string{
 	"Thinking...",
 }
 
+// useLanguage switches the interface to the language Kemchyk answers in, or to
+// that of the system when it is automatic, and redraws everything in it.
+func (m *UI) useLanguage(language config.Language) {
+	i18n.Use(string(language))
+	keys := DefaultKeyMap()
+	// The terminal decides these two keys once it says what it can report.
+	keys.Models.SetHelp(m.keyMap.Models.Help().Key, keys.Models.Help().Desc)
+	keys.Editor.Newline.SetHelp(m.keyMap.Editor.Newline.Help().Key, keys.Editor.Newline.Help().Desc)
+	m.keyMap = keys
+	m.randomizePlaceholders()
+	m.applyTheme(*m.com.Styles)
+}
+
 // randomizePlaceholders selects random placeholder text for the textarea's
 // ready and working states.
 func (m *UI) randomizePlaceholders() {
-	m.workingPlaceholder = workingPlaceholders[rand.Intn(len(workingPlaceholders))]
-	m.readyPlaceholder = readyPlaceholders[rand.Intn(len(readyPlaceholders))]
+	m.workingPlaceholder = i18n.T(workingPlaceholders[rand.Intn(len(workingPlaceholders))])
+	m.readyPlaceholder = i18n.T(readyPlaceholders[rand.Intn(len(readyPlaceholders))])
 }
 
 // renderEditorView renders the editor view with attachments if any.
@@ -6322,7 +6348,7 @@ func (m *UI) ensureSession() (tea.Cmd, error) {
 	if m.hasSession() {
 		return nil, nil
 	}
-	newSession, err := m.com.Workspace.CreateSession(context.Background(), "New Session")
+	newSession, err := m.com.Workspace.CreateSession(context.Background(), i18n.T("New Session"))
 	if err != nil {
 		return nil, err
 	}
@@ -6746,9 +6772,9 @@ func languageChanged(lang config.Language) string {
 	case config.LanguageUkrainian:
 		return "Кемчик відповідатиме українською"
 	case config.LanguageEnglish:
-		return "Kemchyk will answer in English"
+		return i18n.T("Kemchyk will answer in English")
 	default:
-		return "Kemchyk will answer in English or Ukrainian, like you"
+		return i18n.T("Kemchyk will answer in English or Ukrainian, like you")
 	}
 }
 
@@ -6791,7 +6817,7 @@ func (m *UI) listSessionsCmd(picker *dialog.Session) tea.Cmd {
 // openFilesDialog opens the file picker dialog.
 func (m *UI) openFilesDialog() tea.Cmd {
 	if !m.currentModelSupportsImages() {
-		return util.ReportWarn("The current model does not support image attachments")
+		return util.ReportWarn(i18n.T("The current model does not support image attachments"))
 	}
 	if m.dialog.ContainsDialog(dialog.FilePickerID) {
 		// Bring to front
@@ -7031,8 +7057,8 @@ func (m *UI) setTerminalFullscreen(fullscreen bool) {
 // fullscreen bindings for hint and help display, falling back to the
 // defaults when no uncovered terminal is showing.
 func (m *UI) terminalHelpBindings() (quit, fullscreen key.Binding) {
-	quit = key.NewBinding(key.WithKeys("ctrl+q"), key.WithHelp("ctrl+q", "quit"))
-	fullscreen = key.NewBinding(key.WithKeys("ctrl+f"), key.WithHelp("ctrl+f", "fullscreen"))
+	quit = key.NewBinding(key.WithKeys("ctrl+q"), key.WithHelp("ctrl+q", i18n.T("quit")))
+	fullscreen = key.NewBinding(key.WithKeys("ctrl+f"), key.WithHelp("ctrl+f", i18n.T("fullscreen")))
 	if terminal := m.frontTerminal(); terminal != nil {
 		quit, fullscreen = terminal.Keys()
 	}
@@ -7213,9 +7239,9 @@ func (m *UI) openTerminalsDialog() {
 		switch {
 		case chat == "":
 		case m.session != nil && m.session.ID == chat:
-			entry.Chat = "this chat"
+			entry.Chat = i18n.T("this chat")
 		default:
-			entry.Chat = "another chat"
+			entry.Chat = i18n.T("another chat")
 		}
 		entries = append(entries, entry)
 	}
@@ -7230,7 +7256,7 @@ func (m *UI) showTerminal(session *shell.InteractiveSession) tea.Cmd {
 		return nil
 	}
 	if session.Exited() {
-		return util.ReportInfo("The terminal has already exited")
+		return util.ReportInfo(i18n.T("The terminal has already exited"))
 	}
 
 	switch {
@@ -7287,12 +7313,12 @@ func (m *UI) updateTerminalControl(req terminal.Request) (tea.Cmd, bool) {
 	}
 
 	// The agent needs the user: tell them, even when they look elsewhere.
-	note := cmp.Or(req.Description, "The agent handed you the terminal")
+	note := cmp.Or(req.Description, i18n.T("The agent handed you the terminal"))
 	return tea.Batch(
 		cmd,
-		util.ReportInfo(fmt.Sprintf("Terminal handed to you: %s (%s gives it back)", note, dialog.TerminalHandKey)),
+		util.ReportInfo(fmt.Sprintf(i18n.T("Terminal handed to you: %s (%s gives it back)"), note, dialog.TerminalHandKey)),
 		m.sendNotification(notification.Notification{
-			Title:   "Interactive terminal",
+			Title:   i18n.T("Interactive terminal"),
 			Message: note,
 		}),
 	), true
@@ -7365,7 +7391,7 @@ func (m *UI) flashTerminalBell() tea.Cmd {
 		return nil
 	}
 	m.lastTerminalBell = bell
-	return util.ReportInfo("Terminal bell")
+	return util.ReportInfo(i18n.T("Terminal bell"))
 }
 
 // watchTerminalSession waits for the session to change or exit and turns
@@ -7562,8 +7588,8 @@ func (m *UI) handleAgentNotification(n notify.Notification) tea.Cmd {
 	switch n.Type {
 	case notify.TypeAgentFinished:
 		cmds = append(cmds, m.sendNotification(notification.Notification{
-			Title:   "Kremo is waiting...",
-			Message: fmt.Sprintf("Agent's turn completed in \"%s\"", n.SessionTitle),
+			Title:   i18n.T("Kremo is waiting..."),
+			Message: fmt.Sprintf(i18n.T("Agent's turn completed in \"%s\""), n.SessionTitle),
 		}))
 		// Show what the stored balance says right away, and fetch again:
 		// the refresh for the turn's last response is only kicked off once
@@ -7772,7 +7798,7 @@ func (m *UI) handlePasteMsg(msg tea.PasteMsg) tea.Cmd {
 		return func() tea.Msg {
 			content := []byte(msg.Content)
 			if int64(len(content)) > common.MaxAttachmentSize {
-				return util.NewWarnMsg("Paste is too big (>5mb)")
+				return util.NewWarnMsg(i18n.T("Paste is too big (>5mb)"))
 			}
 			name := fmt.Sprintf("paste_%d.txt", m.pasteIdx())
 			mimeBufferSize := min(512, len(content))
@@ -7811,10 +7837,10 @@ func (m *UI) handlePasteMsg(msg tea.PasteMsg) tea.Cmd {
 		return cmd
 	}
 	if !m.currentModelSupportsImages() && slices.ContainsFunc(paths, common.IsImagePath) {
-		return util.ReportWarn("The current model does not support image attachments")
+		return util.ReportWarn(i18n.T("The current model does not support image attachments"))
 	}
 	if !m.currentModelSupportsAudio() && slices.ContainsFunc(paths, common.IsAudioPath) {
-		return util.ReportWarn("The current model does not support audio attachments")
+		return util.ReportWarn(i18n.T("The current model does not support audio attachments"))
 	}
 
 	var cmds []tea.Cmd
@@ -7848,10 +7874,10 @@ func (m *UI) handleFilePathPaste(path string) tea.Cmd {
 			return util.NewErrorMsg(err)
 		}
 		if fileInfo.IsDir() {
-			return util.NewWarnMsg("Cannot attach a directory")
+			return util.NewWarnMsg(i18n.T("Cannot attach a directory"))
 		}
 		if fileInfo.Size() > common.MaxAttachmentSize {
-			return util.NewWarnMsg("File is too big (>5mb)")
+			return util.NewWarnMsg(i18n.T("File is too big (>5mb)"))
 		}
 
 		content, err := os.ReadFile(path)
@@ -7878,7 +7904,7 @@ func (m *UI) pasteTextFromClipboard() tea.Msg {
 	if err != nil || len(textData) == 0 {
 		return util.InfoMsg{
 			Type: util.InfoTypeError,
-			Msg:  "Clipboard is empty or does not contain text",
+			Msg:  i18n.T("Clipboard is empty or does not contain text"),
 		}
 	}
 	return tea.PasteMsg{Content: string(textData)}
@@ -7889,13 +7915,13 @@ func (m *UI) pasteTextFromClipboard() tea.Msg {
 // interpreting clipboard text as a file path.
 func (m *UI) pasteImageFromClipboard() tea.Msg {
 	if !m.currentModelSupportsImages() {
-		return util.NewWarnMsg("The current model does not support image attachments")
+		return util.NewWarnMsg(i18n.T("The current model does not support image attachments"))
 	}
 	imageData, err := clipboard.Read(clipboard.FormatImage)
 	if int64(len(imageData)) > common.MaxAttachmentSize {
 		return util.InfoMsg{
 			Type: util.InfoTypeError,
-			Msg:  "File too large, max 5MB",
+			Msg:  i18n.T("File too large, max 5MB"),
 		}
 	}
 	name := fmt.Sprintf("paste_%d.png", m.pasteIdx())
@@ -7920,20 +7946,20 @@ func (m *UI) pasteImageFromClipboard() tea.Msg {
 	}
 
 	if !common.IsImagePath(path) {
-		return util.NewInfoMsg("File type is not a supported image format")
+		return util.NewInfoMsg(i18n.T("File type is not a supported image format"))
 	}
 
 	fileInfo, statErr := os.Stat(path)
 	if statErr != nil {
 		return util.InfoMsg{
 			Type: util.InfoTypeError,
-			Msg:  fmt.Sprintf("Unable to read file: %v", statErr),
+			Msg:  fmt.Sprintf(i18n.T("Unable to read file: %v"), statErr),
 		}
 	}
 	if fileInfo.Size() > common.MaxAttachmentSize {
 		return util.InfoMsg{
 			Type: util.InfoTypeError,
-			Msg:  "File too large, max 5MB",
+			Msg:  i18n.T("File too large, max 5MB"),
 		}
 	}
 
@@ -7941,7 +7967,7 @@ func (m *UI) pasteImageFromClipboard() tea.Msg {
 	if readErr != nil {
 		return util.InfoMsg{
 			Type: util.InfoTypeError,
-			Msg:  fmt.Sprintf("Unable to read file: %v", readErr),
+			Msg:  fmt.Sprintf(i18n.T("Unable to read file: %v"), readErr),
 		}
 	}
 
@@ -8091,7 +8117,7 @@ func (m *UI) copyChatHighlight() tea.Cmd {
 	}
 	return common.CopyToClipboardWithCallback(
 		text,
-		"Selected text copied to clipboard",
+		i18n.T("Selected text copied to clipboard"),
 		func() tea.Msg { return chatHighlightCopiedMsg{} },
 	)
 }
@@ -8102,7 +8128,7 @@ func (m *UI) enableDockerMCP() tea.Msg {
 		return util.ReportError(err)()
 	}
 
-	return util.NewInfoMsg("Docker MCP enabled and started successfully")
+	return util.NewInfoMsg(i18n.T("Docker MCP enabled and started successfully"))
 }
 
 func (m *UI) disableDockerMCP() tea.Msg {
@@ -8110,7 +8136,7 @@ func (m *UI) disableDockerMCP() tea.Msg {
 		return util.ReportError(err)()
 	}
 
-	return util.NewInfoMsg("Docker MCP disabled successfully")
+	return util.NewInfoMsg(i18n.T("Docker MCP disabled successfully"))
 }
 
 // renderLogo renders the Kremo logo with the given styles and dimensions.

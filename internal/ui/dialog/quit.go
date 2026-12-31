@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/keyhint"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -56,28 +57,28 @@ func NewQuit(com *common.Common, runningSubAgents int) *Quit {
 	}
 	q.keyMap.LeftRight = key.NewBinding(
 		key.WithKeys("left", "right"),
-		key.WithHelp("←/→", "switch options"),
+		key.WithHelp("←/→", i18n.T("switch options")),
 	)
 	q.keyMap.EnterSpace = key.NewBinding(
 		key.WithKeys("enter", " ", "space"),
-		key.WithHelp("enter/space", "confirm"),
+		key.WithHelp("enter/space", i18n.T("confirm")),
 	)
 	q.keyMap.Yes = key.NewBinding(
 		key.WithKeys("y", "Y", "ctrl+c"),
-		key.WithHelp("y/Y/ctrl+c", "yes"),
+		key.WithHelp("y/Y/ctrl+c", i18n.T("yes")),
 	)
 	q.keyMap.No = key.NewBinding(
 		key.WithKeys("n", "N"),
-		key.WithHelp("n/N", "no"),
+		key.WithHelp("n/N", i18n.T("no")),
 	)
 	q.keyMap.Tab = key.NewBinding(
 		key.WithKeys("tab"),
-		key.WithHelp("tab", "switch options"),
+		key.WithHelp("tab", i18n.T("switch options")),
 	)
-	q.keyMap.Close = CloseKey
+	q.keyMap.Close = CloseKey()
 	q.keyMap.Quit = key.NewBinding(
 		key.WithKeys("ctrl+c"),
-		key.WithHelp("ctrl+c", "quit"),
+		key.WithHelp("ctrl+c", i18n.T("quit")),
 	)
 	return q
 }
@@ -148,8 +149,8 @@ func (q *Quit) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		warningStyle = q.com.Styles.Dialog.Quit.Warning
 	)
 	buttonOpts := []common.ButtonOpts{
-		{Text: "Yep!", Selected: !q.selectedNo, Padding: 3},
-		{Text: "Nope", Selected: q.selectedNo, Padding: 3},
+		{Text: i18n.T("Yep!"), Selected: !q.selectedNo, Padding: 3},
+		{Text: i18n.T("Nope"), Selected: q.selectedNo, Padding: 3},
 	}
 	if hovered := common.HitButtonIndex(q.compositor, q.hoverX, q.hoverY); hovered >= 0 {
 		buttonOpts[hovered].Hovered = true
@@ -164,11 +165,11 @@ func (q *Quit) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	// Quitting cuts off any subagent mid-turn, so say how many are running.
 	var warningText string
 	if q.runningSubAgents > 0 {
-		noun := "subagents are"
+		noun := i18n.T("subagents are")
 		if q.runningSubAgents == 1 {
-			noun = "subagent is"
+			noun = i18n.T("subagent is")
 		}
-		warningText = fmt.Sprintf("%d %s still running and will be cut off.", q.runningSubAgents, noun)
+		warningText = fmt.Sprintf(i18n.T("%d %s still running and will be cut off."), q.runningSubAgents, noun)
 	}
 
 	// render builds the dialog body with its text wrapped to textWidth
@@ -189,7 +190,7 @@ func (q *Quit) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		if shed < 2 {
 			blank = []string{""}
 		}
-		lines := []string{wrap(quitQuestion)}
+		lines := []string{wrap(i18n.T(quitQuestion))}
 		if warningText != "" {
 			lines = append(append(lines, blank...), warningStyle.Render(wrap(warningText)))
 		}
@@ -199,8 +200,8 @@ func (q *Quit) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		if shed < 1 {
 			lines = append(lines,
 				"",
-				hintStyle.Render(wrap(quitHintLineOne)),
-				hintStyle.Render(wrap(keyhint.Label(quitHintLineTwo))),
+				hintStyle.Render(wrap(i18n.T(quitHintLineOne))),
+				hintStyle.Render(wrap(keyhint.Label(i18n.T(quitHintLineTwo)))),
 			)
 		}
 		return baseStyle.Render(lipgloss.JoinVertical(lipgloss.Center, lines...)), buttonLine

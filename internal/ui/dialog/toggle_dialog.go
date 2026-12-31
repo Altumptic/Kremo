@@ -7,6 +7,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -60,21 +61,21 @@ func (d *toggleDialog) init(com *common.Common, src toggleSource, title, emptyMs
 	d.keyMap.UpDown = upDownKey("choose")
 	d.keyMap.Up = key.NewBinding(
 		key.WithKeys("up", "k"),
-		key.WithHelp("↑/k", "up"),
+		key.WithHelp("↑/k", i18n.T("up")),
 	)
 	d.keyMap.Down = key.NewBinding(
 		key.WithKeys("down", "j"),
-		key.WithHelp("↓/j", "down"),
+		key.WithHelp("↓/j", i18n.T("down")),
 	)
 	d.keyMap.Toggle = key.NewBinding(
 		key.WithKeys("enter", " ", "space"),
-		key.WithHelp("enter", "toggle"),
+		key.WithHelp("enter", i18n.T("toggle")),
 	)
 	d.keyMap.Scope = key.NewBinding(
 		key.WithKeys("tab"),
-		key.WithHelp("tab", "switch scope"),
+		key.WithHelp("tab", i18n.T("switch scope")),
 	)
-	d.keyMap.Close = CloseKey
+	d.keyMap.Close = CloseKey()
 	d.syncKeys()
 }
 

@@ -22,6 +22,7 @@ type writeTarget struct {
 	// project or extra session directory an ordinary file is in, else only the
 	// file itself.
 	grantPath, grantKey string
+	routine             bool // An ordinary file of the project.
 }
 
 func newWriteTarget(ctx context.Context, root fsext.Root, path string) writeTarget {
@@ -32,13 +33,16 @@ func newWriteTarget(ctx context.Context, root fsext.Root, path string) writeTarg
 	}
 	t.missing = !exists(physical)
 	rel, _ := root.Rel(physical)
+	project := root.Lexical
 	if extra := rootOf(ctx, physical); !inside && extra != "" {
-		inside, t.grantPath = true, extra
+		inside, t.grantPath, project = true, extra, extra
 		rel, _ = filepath.Rel(extra, physical)
 	}
 	// Files in .git can name programs that git later runs.
 	if !inside || inGitDir(rel) {
 		t.grantPath, t.grantKey = filepath.Dir(physical), physical
+	} else {
+		t.routine = isProject(project) && !runsOnItsOwn(rel)
 	}
 	return t
 }
@@ -46,6 +50,35 @@ func newWriteTarget(ctx context.Context, root fsext.Root, path string) writeTarg
 func exists(path string) bool {
 	_, err := os.Lstat(path)
 	return !os.IsNotExist(err)
+}
+
+// isProject reports whether dir is a folder somebody keeps a project in, and
+// not a whole drive, the home directory or a folder that holds it. Kremo can be
+// started in those too, but nothing there counts as routine work.
+func isProject(dir string) bool {
+	dir = filepath.Clean(dir)
+	if filepath.Dir(dir) == dir {
+		return false
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(dir, home)
+	return err != nil || !filepath.IsLocal(rel)
+}
+
+// runsOnItsOwn reports whether a file of the project is one that tools run
+// without being told to: the config and plugins of Kremo, hooks, and the
+// environment of a folder.
+func runsOnItsOwn(rel string) bool {
+	return slices.ContainsFunc(strings.Split(strings.ToLower(rel), string(filepath.Separator)), func(elem string) bool {
+		switch elem {
+		case ".kremo", ".husky", ".envrc", "kremo.json", ".kremo.json", "kremorc", ".kremorc":
+			return true
+		}
+		return false
+	})
 }
 
 // inGitDir ignores case because some file systems do.

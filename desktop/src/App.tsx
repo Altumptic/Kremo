@@ -17,6 +17,7 @@ import {
 import * as bridge from "./lib/bridge";
 import { isBusy } from "./lib/chatState";
 import { tr } from "./lib/i18n";
+import { say } from "./lib/ukrainian";
 import { idleFor } from "./lib/idle";
 import { settings, setPrefs, stepTextSize, THEME_INFO, useSettings } from "./lib/settings";
 import { loadState, updateState, type PanelTab, type Tab } from "./lib/storage";
@@ -208,7 +209,7 @@ export default function App() {
       title: tr("Delete this chat?", "Видалити цей чат?"),
       body: tr(
         `"${s.title || "Untitled chat"}" and its messages will be deleted for good.`,
-        `"${s.title || "Чат без назви"}" і всі повідомлення буде видалено назавжди.`,
+        `«${s.title || "Чат без назви"}» і всі повідомлення буде видалено назавжди.`,
       ),
       confirmLabel: tr("Delete chat", "Видалити чат"),
     });
@@ -223,7 +224,7 @@ export default function App() {
     : phase.status === "booting"
       ? tr("Starting core", "Ядро запускається")
       : core
-        ? tr("Reconnecting", "Відновлюю з'єднання")
+        ? tr("Reconnecting", "Відновлюю з’єднання")
         : tr("Core stopped", "Ядро зупинено");
   const shown = allChats ? sessions : sessions.slice(0, CHATS_SHOWN);
   const place =
@@ -363,7 +364,7 @@ export default function App() {
             className="icon-btn"
             title={
               daemon?.shortcut_ok === false
-                ? tr("Quick widget (Alt+Space is used by another app)", "Швидкий віджет (Alt+Space зайняла інша програма)")
+                ? tr("Quick widget (Alt+Space is used by another app)", "Швидкий віджет (Alt+Space використовує інша програма)")
                 : tr("Quick widget (Alt+Space)", "Швидкий віджет (Alt+Space)")
             }
             aria-label={tr("Quick widget", "Швидкий віджет")}
@@ -382,7 +383,7 @@ export default function App() {
         {coreDown && (
           <div className="notice notice-bad stage-notice" role="alert">
             <TriangleAlert size={16} />
-            <span>{daemon?.error ?? tr("The local core stopped answering.", "Локальне ядро перестало відповідати.")}</span>
+            <span>{daemon?.error ? say(daemon.error) : tr("The local core stopped answering.", "Локальне ядро перестало відповідати.")}</span>
             <button className="btn btn-sm" onClick={retry}>
               {tr("Restart core", "Перезапустити ядро")}
             </button>

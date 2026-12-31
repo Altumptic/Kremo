@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
@@ -91,7 +92,7 @@ type checkpointChoiceLayout struct {
 // NewCheckpointHandoffInline builds the prompt. Wire its callbacks before
 // setting it as the active inline editor.
 func NewCheckpointHandoffInline(com *common.Common) *CheckpointHandoffInline {
-	editor := newQuestionTextarea(com.Styles, checkpointHandoffEditorHint, checkpointHandoffNotesMaxLength)
+	editor := newQuestionTextarea(com.Styles, i18n.T(checkpointHandoffEditorHint), checkpointHandoffNotesMaxLength)
 	editor.MinHeight = 3
 	editor.MaxHeight = 8
 	editor.SetHeight(3)
@@ -102,29 +103,29 @@ func NewCheckpointHandoffInline(com *common.Common) *CheckpointHandoffInline {
 		editor:         editor,
 		keyLeftRight: key.NewBinding(
 			key.WithKeys("left", "right", "h", "l"),
-			key.WithHelp("←/→", "switch"),
+			key.WithHelp("←/→", i18n.T("switch")),
 		),
 		keyEnter: key.NewBinding(
 			key.WithKeys("enter"),
-			key.WithHelp("enter", "confirm"),
+			key.WithHelp("enter", i18n.T("confirm")),
 		),
 		keyNewline: key.NewBinding(
 			key.WithKeys("shift+enter", "ctrl+j"),
-			key.WithHelp("ctrl+j", "newline"),
+			key.WithHelp("ctrl+j", i18n.T("newline")),
 		),
 		keyKeep: key.NewBinding(
 			key.WithKeys("k", "K"),
-			key.WithHelp("k", "keep"),
+			key.WithHelp("k", i18n.T("keep")),
 		),
 		keyDiscard: key.NewBinding(
 			key.WithKeys("d", "D"),
-			key.WithHelp("d", "discard"),
+			key.WithHelp("d", i18n.T("discard")),
 		),
 		keyRedo: key.NewBinding(
 			key.WithKeys("r", "R"),
-			key.WithHelp("r", "redo with notes"),
+			key.WithHelp("r", i18n.T("redo with notes")),
 		),
-		keyClose: CloseKey,
+		keyClose: CloseKey(),
 	}
 }
 
@@ -258,7 +259,7 @@ func (c *CheckpointHandoffInline) Height(width int) int {
 		return c.choiceLayout(width).height
 	}
 	iconPrompt := questionIconPrompt(c.com.Styles, c.focused)
-	return len(wrapLines(checkpointHandoffNotesPrompt, width-checkpointHandoffIndent-lipgloss.Width(iconPrompt))) +
+	return len(wrapLines(i18n.T(checkpointHandoffNotesPrompt), width-checkpointHandoffIndent-lipgloss.Width(iconPrompt))) +
 		1 + c.editor.Height() + 1
 }
 
@@ -267,7 +268,7 @@ func (c *CheckpointHandoffInline) choiceLayout(width int) checkpointChoiceLayout
 	iconPrompt := questionIconPrompt(c.com.Styles, c.focused)
 	iconWidth := lipgloss.Width(iconPrompt)
 	question := iconPrompt + c.com.Styles.Editor.QuestionUnselected.Render(
-		ansi.Wrap(checkpointHandoffQuestion, max(1, width-checkpointHandoffIndent-iconWidth), ""),
+		ansi.Wrap(i18n.T(checkpointHandoffQuestion), max(1, width-checkpointHandoffIndent-iconWidth), ""),
 	)
 
 	// Outside the editor pane the choices stay legible but inactive, matching
@@ -283,7 +284,7 @@ func (c *CheckpointHandoffInline) choiceLayout(width int) checkpointChoiceLayout
 
 	buttons := []common.ButtonOpts{
 		{
-			Text:           "Keep",
+			Text:           i18n.T("Keep"),
 			Selected:       selectedChoice == choiceKeep,
 			Hovered:        hoveredBtn == choiceKeep,
 			Inactive:       inactive,
@@ -291,7 +292,7 @@ func (c *CheckpointHandoffInline) choiceLayout(width int) checkpointChoiceLayout
 			UnderlineIndex: 1,
 		},
 		{
-			Text:           "Discard",
+			Text:           i18n.T("Discard"),
 			Selected:       selectedChoice == choiceDiscard,
 			Hovered:        hoveredBtn == choiceDiscard,
 			Inactive:       inactive,
@@ -299,7 +300,7 @@ func (c *CheckpointHandoffInline) choiceLayout(width int) checkpointChoiceLayout
 			UnderlineIndex: 2,
 		},
 		{
-			Text:           "Redo with notes",
+			Text:           i18n.T("Redo with notes"),
 			Selected:       selectedChoice == choiceRedo,
 			Hovered:        hoveredBtn == choiceRedo,
 			Inactive:       inactive,
@@ -349,7 +350,7 @@ func (c *CheckpointHandoffInline) drawEditor(scr uv.Screen, area uv.Rectangle) *
 	iconWidth := lipgloss.Width(iconPrompt)
 	blockX := area.Min.X + checkpointHandoffIndent
 	questionText := c.com.Styles.Editor.QuestionUnselected.Render(
-		ansi.Wrap(checkpointHandoffNotesPrompt, max(1, area.Dx()-checkpointHandoffIndent-iconWidth), ""),
+		ansi.Wrap(i18n.T(checkpointHandoffNotesPrompt), max(1, area.Dx()-checkpointHandoffIndent-iconWidth), ""),
 	)
 	y += drawStyledText(scr, image.Rect(blockX, y, area.Max.X, area.Max.Y), iconPrompt+questionText)
 	y++

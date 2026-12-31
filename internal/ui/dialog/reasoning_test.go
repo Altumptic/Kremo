@@ -27,7 +27,7 @@ func newTestReasoning() *Reasoning {
 	r.input.Focus()
 	r.keyMap.Select = key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "confirm"))
 	r.keyMap.UpDown = upDownKey("choose")
-	r.keyMap.Close = CloseKey
+	r.keyMap.Close = CloseKey()
 	var items []list.FilterableItem
 	for _, l := range []string{"Low", "Medium", "High"} {
 		items = append(items, &ReasoningItem{pickerRow: newPickerRow(), effort: l, title: l, t: com.Styles})

@@ -95,6 +95,40 @@ fn pick_free_port() -> Result<u16, String> {
         .map_err(|e| format!("Failed to read the loopback port: {e}"))
 }
 
+/// Ties the core to this program, so that it does not stay behind when the
+/// program crashes or is ended from the task manager. What the core started,
+/// a browser for a sign-in for one, is left alone.
+#[cfg(windows)]
+fn end_with_app(child: &Child) {
+    use std::os::windows::io::AsRawHandle;
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK,
+    };
+    // Windows closes the job together with the program, which ends the core.
+    static JOB: OnceLock<usize> = OnceLock::new();
+    // SAFETY: plain system calls. The structure is valid when zeroed, and the
+    // handles outlive the calls.
+    unsafe {
+        let job = *JOB.get_or_init(|| {
+            let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+            let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+            info.BasicLimitInformation.LimitFlags =
+                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
+            SetInformationJobObject(
+                job,
+                JobObjectExtendedLimitInformation,
+                (&raw const info).cast(),
+                size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+            );
+            job as usize
+        });
+        AssignProcessToJobObject(job as _, child.as_raw_handle() as _);
+    }
+}
+
 impl SidecarHandle {
     pub fn spawn() -> Result<Self, String> {
         let bin = find_binary()
@@ -136,6 +170,8 @@ impl SidecarHandle {
         let child = cmd
             .spawn()
             .map_err(|e| format!("Failed to start the Kremo core {bin:?}: {e}"))?;
+        #[cfg(windows)]
+        end_with_app(&child);
 
         Ok(Self {
             port,

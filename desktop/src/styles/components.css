@@ -42,6 +42,24 @@
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
+/* An answer that says what it means. */
+.btn-choice {
+  flex: 1 1 220px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: auto;
+  padding: 9px 14px;
+  border-radius: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.btn-choice small {
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+
 .btn.is-on {
   background: var(--accent-soft);
   color: var(--accent);
@@ -79,9 +97,12 @@
 }
 .segmented {
   display: inline-flex;
+  /* Two rows where one doesn't fit; the corners are round for one as well. */
+  flex-wrap: wrap;
   align-self: flex-start;
+  max-width: 100%;
   padding: 3px;
-  border-radius: var(--pill);
+  border-radius: 17px;
   background: var(--raised);
 }
 .segmented button {
@@ -606,6 +627,36 @@
 }
 .menu-folders .menu-item > svg:last-child:not(:first-child) {
   margin-left: auto;
+}
+.menu-modes {
+  width: min(360px, 78vw);
+}
+.menu-modes .menu-item {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 9px 12px;
+}
+.menu-modes .menu-item > span {
+  flex: 1;
+  white-space: normal;
+}
+.menu-modes .menu-item svg {
+  margin-top: 2px;
+}
+.menu-modes strong {
+  display: block;
+  font-weight: 550;
+}
+.menu-modes small {
+  display: block;
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+.menu-modes [aria-checked="true"] strong,
+.menu-modes [aria-checked="true"] > svg,
+.chip.mode-yolo > svg:first-child,
+.chip.mode-sysadmin {
+  color: var(--accent);
 }
 .menu-row {
   display: flex;

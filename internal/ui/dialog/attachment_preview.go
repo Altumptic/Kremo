@@ -12,6 +12,7 @@ import (
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -76,9 +77,9 @@ func NewAttachmentPreview(com *common.Common, att message.Attachment, img image.
 	p.help.Styles = com.Styles.DialogHelpStyles()
 	p.keyMap.Scroll = key.NewBinding(
 		key.WithKeys("up", "down", "pgup", "pgdown"),
-		key.WithHelp("↑/↓", "scroll"),
+		key.WithHelp("↑/↓", i18n.T("scroll")),
 	)
-	p.keyMap.Close = CloseKey
+	p.keyMap.Close = CloseKey()
 	return p
 }
 
@@ -154,7 +155,7 @@ func (p *AttachmentPreview) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		view := lipgloss.NewStyle().Padding(0, previewGap).Render(p.viewport.View())
 		body = strings.Repeat("\n", previewGap) + joinScrollbar(t, view, height, total, height, p.viewport.YOffset())
 	default:
-		body = t.Dialog.SecondaryText.Render("No preview for this file.")
+		body = t.Dialog.SecondaryText.Render(i18n.T("No preview for this file."))
 	}
 
 	rc.Width = width + frame

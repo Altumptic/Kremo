@@ -13,6 +13,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/plugins"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/charmbracelet/x/exp/charmtone"
@@ -169,15 +170,15 @@ func runPluginInstall(cmd *cobra.Command, args []string) error {
 	out := stringext.PrintableStyledWriter(cmd.OutOrStdout())
 	switch {
 	case res.UpToDate:
-		fmt.Fprintf(out, "%s is already up to date at %s\n", src, plugins.ShortSHA(res.Manifest.Commit))
+		fmt.Fprintf(out, i18n.T("%s is already up to date at %s\n"), src, plugins.ShortSHA(res.Manifest.Commit))
 	case res.Previous != "":
-		fmt.Fprintf(out, "Updated %s: %s → %s\n", src, plugins.ShortSHA(res.Previous), plugins.ShortSHA(res.Manifest.Commit))
+		fmt.Fprintf(out, i18n.T("Updated %s: %s → %s\n"), src, plugins.ShortSHA(res.Previous), plugins.ShortSHA(res.Manifest.Commit))
 	default:
-		fmt.Fprintf(out, "Installed %s at %s\n", src, plugins.ShortSHA(res.Manifest.Commit))
+		fmt.Fprintf(out, i18n.T("Installed %s at %s\n"), src, plugins.ShortSHA(res.Manifest.Commit))
 	}
 	if !res.UpToDate {
 		printFileChanges(out, res)
-		fmt.Fprintf(out, "Where:  %s\n", dimStyle().Render(stringext.Printable(home.Short(res.Dir))))
+		fmt.Fprintf(out, i18n.T("Where:  %s\n"), dimStyle().Render(stringext.Printable(home.Short(res.Dir))))
 		printTrustNote(out, []string{res.Manifest.CommitURL})
 	}
 	return nil
@@ -211,7 +212,7 @@ func runPluginUpdate(cmd *cobra.Command, args []string) error {
 	} else if targets, err = plugins.Discover(roots); err != nil {
 		return err
 	} else if len(targets) == 0 {
-		fmt.Fprintln(cmd.OutOrStdout(), "No plugin repositories are installed.")
+		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("No plugin repositories are installed."))
 		return nil
 	}
 
@@ -238,14 +239,14 @@ func runPluginUpdate(cmd *cobra.Command, args []string) error {
 		})
 		if err != nil {
 			failures = append(failures, err)
-			fmt.Fprintf(out, "%s (%s): %v\n", src, target.Scope, stringext.PrintableError(err))
+			fmt.Fprintf(out, "%s (%s): %v\n", src, i18n.T(string(target.Scope)), stringext.PrintableError(err))
 			continue
 		}
 		if res.UpToDate {
-			fmt.Fprintf(out, "%s (%s) is up to date at %s\n", src, target.Scope, plugins.ShortSHA(res.Manifest.Commit))
+			fmt.Fprintf(out, i18n.T("%s (%s) is up to date at %s\n"), src, i18n.T(string(target.Scope)), plugins.ShortSHA(res.Manifest.Commit))
 			continue
 		}
-		fmt.Fprintf(out, "%s (%s): %s → %s\n", src, target.Scope, plugins.ShortSHA(res.Previous), plugins.ShortSHA(res.Manifest.Commit))
+		fmt.Fprintf(out, "%s (%s): %s → %s\n", src, i18n.T(string(target.Scope)), plugins.ShortSHA(res.Previous), plugins.ShortSHA(res.Manifest.Commit))
 		printFileChanges(out, res)
 		reviewed = append(reviewed, res.Manifest.CommitURL)
 	}
@@ -273,7 +274,7 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 		rows := make([]pluginJSON, 0, len(installs))
 		for _, install := range installs {
 			rows = append(rows, pluginJSON{
-				Scope:    string(install.Scope),
+				Scope:    i18n.T(string(install.Scope)),
 				Dir:      install.Dir,
 				Manifest: install.Manifest,
 				Modified: install.Modified,
@@ -287,8 +288,8 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 
 	out := stringext.PrintableStyledWriter(cmd.OutOrStdout())
 	if len(installs) == 0 {
-		fmt.Fprintln(out, "No plugin repositories are installed.")
-		fmt.Fprintln(out, "Try: kremo plugin install <author>/<repo>")
+		fmt.Fprintln(out, i18n.T("No plugin repositories are installed."))
+		fmt.Fprintln(out, i18n.T("Try: kremo plugin install <author>/<repo>"))
 		return nil
 	}
 
@@ -304,7 +305,7 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 			install.Manifest.Ref,
 			plugins.ShortSHA(install.Manifest.Commit),
 			humanTime(install.Manifest.UpdatedAt),
-			string(install.Scope),
+			i18n.T(string(install.Scope)),
 			"",
 		}}
 		switch {
@@ -312,11 +313,11 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 			row.bad = true
 			// A damaged record names no source or commit, so the directory is
 			// the only thing a person can act on.
-			row.cells = [6]string{filepath.Base(install.Dir), "", "", "", string(install.Scope), "unreadable"}
+			row.cells = [6]string{filepath.Base(install.Dir), "", "", "", i18n.T(string(install.Scope)), i18n.T("unreadable")}
 			unreadable = append(unreadable, fmt.Sprintf("%s: %v", stringext.Printable(home.Short(install.Dir)), stringext.PrintableError(install.Err)))
 		case install.Modified:
 			drifted++
-			row.cells[5] = fmt.Sprintf("%d (modified)", len(install.Manifest.Files))
+			row.cells[5] = fmt.Sprintf(i18n.T("%d (modified)"), len(install.Manifest.Files))
 		default:
 			row.cells[5] = fmt.Sprintf("%d", len(install.Manifest.Files))
 		}
@@ -331,11 +332,11 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 		fmt.Fprintln(out, problem)
 	}
 	if drifted > 0 {
-		fmt.Fprintf(out, "\n%d of %d installs do not match the files recorded for them: review them, or accept them with kremo plugin trust.\n",
+		fmt.Fprintf(out, i18n.T("\n%d of %d installs do not match the files recorded for them: review them, or accept them with kremo plugin trust.\n"),
 			drifted, len(installs))
 	}
 	if styled {
-		fmt.Fprintln(out, dimStyle().Render("Every plugin above runs as Bash at config load. kremo plugin update follows the ref it lists."))
+		fmt.Fprintln(out, dimStyle().Render(i18n.T("Every plugin above runs as Bash at config load. kremo plugin update follows the ref it lists.")))
 	}
 	return nil
 }
@@ -356,8 +357,8 @@ func runPluginUninstall(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(out, "Removed %s (%s) at %s from %s\n",
-			src, target.Scope, plugins.ShortSHA(m.Commit), stringext.Printable(home.Short(target.Root)))
+		fmt.Fprintf(out, i18n.T("Removed %s (%s) at %s from %s\n"),
+			src, i18n.T(string(target.Scope)), plugins.ShortSHA(m.Commit), stringext.Printable(home.Short(target.Root)))
 	}
 	return nil
 }
@@ -379,8 +380,8 @@ func runPluginTrust(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(out, "Trusted %s (%s) as it stands: %d %s at %s\n",
-			src, target.Scope, len(m.Files), plural("file", len(m.Files)), stringext.Printable(home.Short(target.Dir)))
+		fmt.Fprintf(out, i18n.T("Trusted %s (%s) as it stands: %d %s at %s\n"),
+			src, i18n.T(string(target.Scope)), len(m.Files), files(len(m.Files)), stringext.Printable(home.Short(target.Dir)))
 		for _, name := range diff.Names() {
 			fmt.Fprintf(out, "  %s\n", stringext.Printable(name))
 		}
@@ -453,7 +454,7 @@ func printFileChanges(out io.Writer, res plugins.Result) {
 // that runs with the user's shell privileges at config load, so the note points
 // at the commits to read and says nothing else.
 func printTrustNote(out io.Writer, commits []string) {
-	fmt.Fprintf(out, "\n%s\n", warnStyle().Render(plugins.TrustNote))
+	fmt.Fprintf(out, "\n%s\n", warnStyle().Render(i18n.T(plugins.TrustNote)))
 	for _, url := range commits {
 		if url == "" {
 			continue
@@ -469,29 +470,33 @@ func errorText(err error) string {
 	return err.Error()
 }
 
-func plural(word string, count int) string {
-	if count == 1 {
-		return word
+// files is the word that follows a count of files.
+func files(count int) string {
+	switch {
+	case i18n.Ukrainian():
+		return ukrainianFiles(count)
+	case count == 1:
+		return "file"
 	}
-	return word + "s"
+	return "files"
 }
 
 // humanTime keeps a list row readable: a month-old install does not need
 // seconds.
 func humanTime(t time.Time) string {
 	if t.IsZero() {
-		return "unknown"
+		return i18n.T("unknown")
 	}
 	since := time.Since(t)
 	switch {
 	case since < time.Minute:
-		return "just now"
+		return i18n.T("just now")
 	case since < time.Hour:
-		return fmt.Sprintf("%dm ago", int(since.Minutes()))
+		return fmt.Sprintf(i18n.T("%dm ago"), int(since.Minutes()))
 	case since < 24*time.Hour:
-		return fmt.Sprintf("%dh ago", int(since.Hours()))
+		return fmt.Sprintf(i18n.T("%dh ago"), int(since.Hours()))
 	case since < 30*24*time.Hour:
-		return fmt.Sprintf("%dd ago", int(since.Hours()/24))
+		return fmt.Sprintf(i18n.T("%dd ago"), int(since.Hours()/24))
 	default:
 		return t.Format("2006-01-02")
 	}
@@ -537,7 +542,11 @@ func printPluginTable(out io.Writer, rows []pluginRow, styled bool) {
 		}
 	}
 	widths := make([]int, len(pluginColumns))
-	for i, header := range pluginColumns {
+	columns := pluginColumns
+	for i, header := range columns {
+		columns[i] = i18n.T(header)
+	}
+	for i, header := range columns {
 		widths[i] = lipgloss.Width(header)
 	}
 	for _, row := range rows {
@@ -560,7 +569,7 @@ func printPluginTable(out io.Writer, rows []pluginRow, styled bool) {
 	if styled {
 		header = func(int) lipgloss.Style { return boldStyle() }
 	}
-	write(pluginColumns, header)
+	write(columns, header)
 	for _, row := range rows {
 		write(row.cells, func(i int) lipgloss.Style {
 			if !styled {

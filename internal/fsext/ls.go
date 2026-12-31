@@ -10,9 +10,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/charlievieth/fastwalk"
 	"github.com/Altumptic/Kremo/internal/csync"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/charlievieth/fastwalk"
 	gitconfig "github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing/format/gitignore"
 )
@@ -276,7 +276,6 @@ func ListDirectory(initialPath string, ignorePatterns []string, depth, limit int
 
 	conf := fastwalk.Config{
 		Follow:   true,
-		ToSlash:  fastwalk.DefaultToSlash(),
 		Sort:     fastwalk.SortDirsFirst,
 		MaxDepth: depth,
 	}

@@ -8,12 +8,12 @@ import (
 	"testing"
 
 	"charm.land/log/v2"
-	"github.com/charmbracelet/colorprofile"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/csync"
 	"github.com/Altumptic/Kremo/internal/plugins"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/stretchr/testify/require"
 )
 

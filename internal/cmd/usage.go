@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/spf13/cobra"
 )
@@ -74,8 +75,8 @@ kremo usage example-plan`,
 		}
 
 		if reported == 0 {
-			fmt.Println("No provider declares a usage endpoint.")
-			fmt.Println("Add --usage-url to a provider in a plugin or kremorc to see the quota left.")
+			fmt.Println(i18n.T("No provider declares a usage endpoint."))
+			fmt.Println(i18n.T("Add --usage-url to a provider in a plugin or kremorc to see the quota left."))
 			return nil
 		}
 		return firstErr

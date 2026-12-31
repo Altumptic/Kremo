@@ -30,6 +30,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/db"
 	"github.com/Altumptic/Kremo/internal/event"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/lock"
 	kremolog "github.com/Altumptic/Kremo/internal/log"
 	"github.com/Altumptic/Kremo/internal/permission"
@@ -77,8 +78,9 @@ func init() {
 	rootCmd.Flags().BoolP("help", "h", false, "Help")
 	rootCmd.PersistentFlags().CountP("yolo", "y", "Skip permission prompts: -y to stop being asked and block dangerous commands, -yy or --sysadmin to allow them too")
 	rootCmd.PersistentFlags().Bool("sysadmin", false, "Skip permission prompts and allow dangerous commands, same as -yy")
-	rootCmd.PersistentFlags().Bool("normal", false, "Ask before running commands that need permission, overriding a yolo or sysadmin default_mode")
-	rootCmd.MarkFlagsMutuallyExclusive("yolo", "sysadmin", "normal")
+	rootCmd.PersistentFlags().Bool("normal", false, "Ask before running commands that need permission, overriding another default_mode")
+	rootCmd.PersistentFlags().Bool("auto", false, "Do routine work in the project without asking and ask about the rest")
+	rootCmd.MarkFlagsMutuallyExclusive("yolo", "sysadmin", "normal", "auto")
 	rootCmd.PersistentFlags().Bool("clean", false, "Start without reading any config, plugins, skills, context files, custom commands, or saved sessions")
 	rootCmd.PersistentFlags().StringSlice("channels", nil, "MCP servers to enable as channels (repeatable), e.g. --channels server:webhook")
 	_ = rootCmd.PersistentFlags().MarkHidden("channels")
@@ -172,7 +174,7 @@ kremo --continue
 		// no terminal to draw on, e.g. package manager validators that run
 		// the binary with redirected streams and no console.
 		if !hasTerminal(term.IsTerminal, os.Stdin.Fd(), os.Stdout.Fd()) {
-			fmt.Fprintln(cmd.ErrOrStderr(), "Kremo needs an interactive terminal. Use `kremo run` for non-interactive use.")
+			fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Kremo needs an interactive terminal. Use `kremo run` for non-interactive use."))
 			return nil
 		}
 
@@ -195,6 +197,7 @@ kremo --continue
 
 		event.AppInitialized()
 
+		i18n.Use(string(ws.Config().Options.GetLanguage()))
 		com := common.DefaultCommon(ws)
 		model := ui.New(com, sessionID, continueLast)
 		model.SetResumeCommand(resumeCommand(cmd))
@@ -345,6 +348,11 @@ func Execute() {
 		_, _ = w.WriteString(heartbit.String())
 		rootCmd.SetVersionTemplate(b.String() + "\n" + defaultVersionTemplate)
 	}
+	i18n.Use(savedLanguage())
+	if i18n.Ukrainian() {
+		rootCmd.Version = version.Version
+		speakUkrainian(rootCmd)
+	}
 	ctx, stop := notifyContext(context.Background(), terminationSignals()...)
 	err := fang.Execute(
 		ctx,
@@ -352,7 +360,7 @@ func Execute() {
 		fang.WithVersion(version.Version),
 		fang.WithErrorHandler(func(w io.Writer, styles fang.Styles, err error) {
 			if ctx.Err() == nil {
-				fang.DefaultErrorHandler(w, styles, stringext.PrintableError(err))
+				printError(w, styles, stringext.PrintableError(err))
 			}
 		}),
 	)
@@ -503,11 +511,14 @@ func requestedPermissionMode(cmd *cobra.Command) proto.WorkspacePermissionMode {
 	yoloCount, _ := cmd.Flags().GetCount("yolo")
 	sysadmin, _ := cmd.Flags().GetBool("sysadmin")
 	normal, _ := cmd.Flags().GetBool("normal")
+	auto, _ := cmd.Flags().GetBool("auto")
 	switch {
 	case sysadmin || yoloCount > 1:
 		return proto.WorkspacePermissionModeSysadmin
 	case yoloCount == 1:
 		return proto.WorkspacePermissionModeYolo
+	case auto:
+		return proto.WorkspacePermissionModeAuto
 	case normal || cmd.Name() == "run":
 		return proto.WorkspacePermissionModeNormal
 	}
@@ -695,7 +706,7 @@ func connectToServer(cmd *cobra.Command) (*client.Client, *proto.Workspace, func
 	}
 
 	if server.IsTCP(hostURL) {
-		fmt.Fprintf(os.Stderr, "Warning: the server at %s cannot be verified over TCP, and it will be sent your environment.\n", stringext.Printable(hostURL.Host))
+		fmt.Fprintf(os.Stderr, i18n.T("Warning: the server at %s cannot be verified over TCP, and it will be sent your environment.\n"), stringext.Printable(hostURL.Host))
 	}
 
 	// When the command line names no mode it is left unset, so the server
@@ -781,7 +792,7 @@ func warnPermissionMode(w io.Writer, requested, actual proto.WorkspacePermission
 		actual = cmp.Or(requested, proto.WorkspacePermissionModeNormal)
 	}
 	if requested != "" && actual != requested {
-		fmt.Fprintf(w, "Warning: this project is already open on the server in %s mode, and it stays in that mode.\n", stringext.Printable(string(actual)))
+		fmt.Fprintf(w, i18n.T("Warning: this project is already open on the server in %s mode, and it stays in that mode.\n"), stringext.Printable(string(actual)))
 	}
 	if actual == proto.WorkspacePermissionModeSysadmin {
 		fmt.Fprintln(w, sysadminModeWarning)
@@ -1419,7 +1430,7 @@ func readAllContext(ctx context.Context, r io.Reader) ([]byte, error) {
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		case <-hint.C:
-			fmt.Fprintln(os.Stderr, "Waiting for stdin to close. Use < /dev/null to run without stdin.")
+			fmt.Fprintln(os.Stderr, i18n.T("Waiting for stdin to close. Use < /dev/null to run without stdin."))
 		}
 	}
 }

@@ -158,7 +158,7 @@ export const Browser: React.FC<{ active: boolean; target: { url: string; n: numb
       <div className="page" ref={box}>
         {!page && (
           <EmptyState title={tr("A browser next to the chat", "Браузер поруч із чатом")}>
-            {tr("Open your site from localhost, docs, anything. Kemchyk sees a page only when you mention it.", "Відкрийте свій сайт із localhost, документацію, що завгодно. Кемчик бачить сторінку, лише коли ви її згадаєте.")}
+            {tr("Open your site from localhost, docs, anything. Kemchyk sees a page only when you mention it.", "Відкрийте свій сайт на localhost, документацію чи будь-що інше. Кемчик бачить сторінку, лише коли ви її згадаєте.")}
           </EmptyState>
         )}
       </div>

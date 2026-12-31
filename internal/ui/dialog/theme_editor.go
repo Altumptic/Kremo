@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -67,11 +68,11 @@ func NewThemeEditor(com *common.Common, themeName string) *ThemeEditor {
 	ed.input.Prompt = ""
 	ed.input.Focus()
 
-	ed.keyMap.Save = key.NewBinding(key.WithKeys("enter", "ctrl+s"), key.WithHelp("enter", "save"))
-	ed.keyMap.Next = key.NewBinding(key.WithKeys("down", "ctrl+n", "tab"), key.WithHelp("↓", "next"))
-	ed.keyMap.Previous = key.NewBinding(key.WithKeys("up", "ctrl+p", "shift+tab"), key.WithHelp("↑", "previous"))
+	ed.keyMap.Save = key.NewBinding(key.WithKeys("enter", "ctrl+s"), key.WithHelp("enter", i18n.T("save")))
+	ed.keyMap.Next = key.NewBinding(key.WithKeys("down", "ctrl+n", "tab"), key.WithHelp("↓", i18n.T("next")))
+	ed.keyMap.Previous = key.NewBinding(key.WithKeys("up", "ctrl+p", "shift+tab"), key.WithHelp("↑", i18n.T("previous")))
 	// Esc reverts the palette edits, so it cancels rather than exits.
-	ed.keyMap.Close = cancelKey
+	ed.keyMap.Close = cancelKey()
 
 	ed.loadTheme()
 	ed.syncInput()
@@ -129,7 +130,7 @@ func (ed *ThemeEditor) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	height := max(0, min(themeEditorDialogMaxHeight, area.Dy()))
 	innerWidth := width - t.Dialog.View.GetHorizontalFrameSize()
 	rc := NewRenderContext(t, width)
-	rc.Title = fmt.Sprintf("Edit Theme: %s", ed.name)
+	rc.Title = fmt.Sprintf(i18n.T("Edit Theme: %s"), ed.name)
 	rc.Gap = 1
 	rc.Help = renderDialogHelp(t, &ed.help, ed, innerWidth)
 	listHeight := max(1, height-rc.ChromeHeight())

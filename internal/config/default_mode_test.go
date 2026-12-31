@@ -65,5 +65,5 @@ func TestShellConfigOptionDefaultMode(t *testing.T) {
 func TestShellConfigOptionDefaultModeRejectsInvalidValue(t *testing.T) {
 	_, err := loadKremoShErr(t, `option default-mode bogus`)
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "expects normal, yolo, sysadmin, or plan")
+	require.Contains(t, err.Error(), "expects normal, auto, yolo, sysadmin, or plan")
 }

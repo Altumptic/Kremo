@@ -109,7 +109,7 @@ export const Passcode: React.FC<{ autoLock: React.ReactNode; onLock: () => void 
       <p className="settings-note">
         {tr(
           "The passcode hides Kremo and encrypts your chats, keys and logins on this computer. Kemchyk keeps working behind the lock.",
-          "Код ховає Kremo і шифрує чати, ключі та входи на цьому комп'ютері. Кемчик працює далі, навіть коли екран заблоковано.",
+          "Код ховає Kremo і шифрує чати, ключі та входи на цьому комп’ютері. Кемчик працює далі, навіть коли екран заблоковано.",
         )}
       </p>
       {form ? (
@@ -157,13 +157,13 @@ export const Passcode: React.FC<{ autoLock: React.ReactNode; onLock: () => void 
           <strong>{tr("There is no way to recover it.", "Відновити код неможливо.")}</strong>{" "}
           {tr(
             "If you forget it, the chats and keys stay encrypted for good.",
-            "Якщо його забути, чати й ключі назавжди лишаться зашифрованими.",
+            "Якщо його забути, чати й ключі назавжди залишаться зашифрованими.",
           )}
         </p>
         <p>
           {tr(
             "Project files, skills, logs and config files you wrote yourself are not encrypted. The terminal asks for the same passcode.",
-            "Файли проєктів, навички, журнали й конфіги, які ви писали самі, не шифруються. Термінал питає той самий код.",
+            "Файли проєктів, навички, журнали та файли налаштувань, які ви писали самі, не шифруються. Термінал просить той самий код.",
           )}
         </p>
       </div>

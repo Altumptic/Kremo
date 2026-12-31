@@ -112,6 +112,7 @@ func NewWriteTool(
 					SessionID:   sessionID,
 					Path:        target.grantPath,
 					GrantKey:    target.grantKey,
+					Routine:     target.routine,
 					ToolCallID:  call.ID,
 					ToolName:    WriteToolName,
 					Action:      "write",

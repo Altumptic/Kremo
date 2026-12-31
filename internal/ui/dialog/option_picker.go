@@ -6,10 +6,12 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
+	"slices"
 )
 
 const (
@@ -62,6 +64,10 @@ var (
 // newOptionPicker creates a picker with the current option selected. pick
 // turns the chosen option into the dialog's action.
 func newOptionPicker(com *common.Common, id, title string, options []PickerOption, current string, pick func(id string) Action) *OptionPicker {
+	options = slices.Clone(options)
+	for i, o := range options {
+		options[i].Title, options[i].Description = i18n.T(o.Title), i18n.T(o.Description)
+	}
 	p := &OptionPicker{com: com, id: id, title: title, options: options, current: current, pick: pick}
 
 	h := help.New()
@@ -73,24 +79,24 @@ func newOptionPicker(com *common.Common, id, title string, options []PickerOptio
 
 	p.input = textinput.New()
 	p.input.SetVirtualCursor(false)
-	p.input.Placeholder = "Type to filter"
+	p.input.Placeholder = i18n.T("Type to filter")
 	p.input.SetStyles(com.Styles.TextInput)
 	p.input.Focus()
 
 	p.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	p.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	p.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	p.keyMap.UpDown = upDownKey("choose")
-	p.keyMap.Close = CloseKey
+	p.keyMap.Close = CloseKey()
 
 	p.setItems()
 	return p

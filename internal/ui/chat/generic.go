@@ -6,6 +6,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -62,7 +63,7 @@ func (g *GenericToolRenderContext) RenderTool(sty *styles.Styles, width int, opt
 
 	var params map[string]any
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	var toolParams []string

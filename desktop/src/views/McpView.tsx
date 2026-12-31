@@ -9,6 +9,7 @@ import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
+import { say } from "../lib/ukrainian";
 
 interface Preset {
   name: string;
@@ -150,7 +151,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
     if (servers[name]) {
       const ok = await confirm({
         title: tr("Replace MCP server?", "Замінити MCP-сервер?"),
-        body: tr(`"${name}" already exists. Saving replaces it, including its environment and headers.`, `"${name}" уже є. Збереження замінить його разом зі змінними середовища й заголовками.`),
+        body: tr(`"${name}" already exists. Saving replaces it, including its environment and headers.`, `«${name}» уже є. Збереження замінить його разом зі змінними середовища й заголовками.`),
         confirmLabel: tr("Replace", "Замінити"),
       });
       if (!ok) return;
@@ -163,23 +164,23 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
           ? { command: form.command.trim(), args: splitArgs(form.args) }
           : { url: form.url.trim() }),
       });
-      notify("success", tr(`Saved MCP server "${name}".`, `MCP-сервер "${name}" збережено.`));
+      notify("success", tr(`Saved MCP server "${name}".`, `MCP-сервер «${name}» збережено.`));
       setForm(EMPTY);
       setTest(null);
     });
   };
 
   const reconnect = (server: string) =>
-    act(server, tr(`Reconnect "${server}" failed`, `Не вдалося перепідключити "${server}"`), async () => {
+    act(server, tr(`Reconnect "${server}" failed`, `Не вдалося перепідключити «${server}»`), async () => {
       const r = await api.reconnectMcp(workspaceId, server);
       if (!r.ok) throw new Error(r.error || tr("unknown error", "невідома помилка"));
-      notify("success", tr(`"${server}" connected (${r.tool_count ?? 0} tools).`, `"${server}" підключено, інструментів: ${r.tool_count ?? 0}.`));
+      notify("success", tr(`"${server}" connected (${r.tool_count ?? 0} tools).`, `«${server}» підключено, інструментів: ${r.tool_count ?? 0}.`));
     });
 
   const remove = async (server: string) => {
     const ok = await confirm({
       title: tr("Delete MCP server?", "Видалити MCP-сервер?"),
-      body: tr(`"${server}" will be removed from your global config.`, `"${server}" буде видалено з глобальних налаштувань.`),
+      body: tr(`"${server}" will be removed from your global config.`, `«${server}» буде видалено з глобальних налаштувань.`),
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
@@ -271,7 +272,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
           )}
           <div className="flex-row">
             <button className="btn" disabled={!complete || busy !== ""} onClick={runTest}>
-              <Activity size={13} /> {busy === "test" ? tr("Checking...", "Перевіряю...") : tr("Check connection", "Перевірити з'єднання")}
+              <Activity size={13} /> {busy === "test" ? tr("Checking...", "Перевіряю...") : tr("Check connection", "Перевірити з’єднання")}
             </button>
             <button
               className="btn btn-primary"
@@ -286,7 +287,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
               <span className={`pill ${test.ok ? "pill-success" : "pill-danger"}`}>
                 {test.ok ? tr("Reachable", "Відповідає") : tr("Failed", "Не відповідає")}, {test.latency_ms ?? 0} {tr("ms", "мс")}
               </span>
-              <div className={test.ok ? "muted small" : "error-text"}>{test.detail || test.error}</div>
+              <div className={test.ok ? "muted small" : "error-text"}>{say(test.detail || test.error || "")}</div>
             </div>
           )}
         </div>
@@ -295,7 +296,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
           {states === null && !error && <Loading />}
           {states !== null && names.length === 0 && (
             <EmptyState title={tr("No MCP servers yet", "MCP-серверів ще немає")}>
-              {tr("Pick a preset, or let Kemchyk ask for one when it needs it.", "Виберіть готовий або дайте Кемчику попросити, коли він знадобиться.")}
+              {tr("Pick a preset, or let Kemchyk ask for one when it needs it.", "Виберіть готовий, або Кемчик сам попросить про сервер, коли той знадобиться.")}
             </EmptyState>
           )}
           {names.map((server) => {
@@ -333,7 +334,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
                     checked={!off}
                     disabled={busy !== ""}
                     onChange={(on) =>
-                      void act(server, tr(`Could not change "${server}"`, `Не вдалося змінити "${server}"`), () =>
+                      void act(server, tr(`Could not change "${server}"`, `Не вдалося змінити «${server}»`), () =>
                         api.setMcpDisabled(workspaceId, server, !on),
                       )
                     }

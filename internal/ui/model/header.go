@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -204,9 +205,9 @@ func renderHeaderDetails(
 	switch {
 	case !detailsToggle:
 	case detailsOpen:
-		parts = append(parts, t.Header.Keystroke.Render(keystrokeLabel)+t.Header.KeystrokeTip.Render(" close"))
+		parts = append(parts, t.Header.Keystroke.Render(keystrokeLabel)+t.Header.KeystrokeTip.Render(i18n.T(" close")))
 	default:
-		parts = append(parts, t.Header.Keystroke.Render(keystrokeLabel)+t.Header.KeystrokeTip.Render(" open "))
+		parts = append(parts, t.Header.Keystroke.Render(keystrokeLabel)+t.Header.KeystrokeTip.Render(i18n.T(" open ")))
 	}
 
 	dot := t.Header.Separator.Render(" • ")
@@ -236,7 +237,7 @@ func renderHeaderDetails(
 // backgroundJobsLabel counts background jobs, as in "1 job" or "3 jobs".
 func backgroundJobsLabel(n int) string {
 	if n == 1 {
-		return "1 job"
+		return i18n.T("1 job")
 	}
-	return fmt.Sprintf("%d jobs", n)
+	return fmt.Sprintf(i18n.T("%d jobs"), n)
 }

@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/colorprofile"
 	"github.com/Altumptic/Kremo/internal/ui/list"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/sahilm/fuzzy"
 	"github.com/stretchr/testify/require"
 )

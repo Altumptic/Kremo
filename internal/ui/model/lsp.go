@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"charm.land/x/nerdfont"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -119,11 +120,11 @@ func (m *UI) lspInfo(width, maxItems int, isSection bool) string {
 		lsps = append(lsps, LSPInfo{LSPClientInfo: state, Diagnostics: m.lspDiagnostics[state.Name]})
 	}
 
-	title := t.Resource.Heading.Render(ansi.Truncate("LSPs", width, "…"))
+	title := t.Resource.Heading.Render(ansi.Truncate(i18n.T("LSPs"), width, "…"))
 	if isSection {
 		title = common.Section(t, title, width)
 	}
-	list := t.Resource.AdditionalText.Render("None")
+	list := t.Resource.AdditionalText.Render(i18n.T("None"))
 	if len(lsps) > 0 {
 		list = lspList(t, lsps, width, maxItems)
 	}
@@ -175,11 +176,11 @@ func lspList(t *styles.Styles, lsps []LSPInfo, width, maxItems int) string {
 			icon = t.Resource.ErrorIcon.String()
 			description = t.Resource.StatusText.Render("error")
 			if l.Error != nil {
-				description = t.Resource.StatusText.Render(fmt.Sprintf("error: %s", l.Error.Error()))
+				description = t.Resource.StatusText.Render(fmt.Sprintf(i18n.T("error: %s"), l.Error.Error()))
 			}
 		case lsp.StateDisabled:
 			icon = t.Resource.DisabledIcon.String()
-			description = t.Resource.StatusText.Render("disabled")
+			description = t.Resource.StatusText.Render(i18n.T("disabled"))
 		default:
 			continue
 		}

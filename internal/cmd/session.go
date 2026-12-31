@@ -18,17 +18,18 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"charm.land/tone"
-	"github.com/charmbracelet/colorprofile"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/db"
 	"github.com/Altumptic/Kremo/internal/event"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/chat"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 	"github.com/dustin/go-humanize"
@@ -340,14 +341,14 @@ func resolveSessionID(ctx context.Context, svc sessionFinder, id string) (sessio
 
 	// Ambiguous - show matches like Git does
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "session ID '%s' is ambiguous. Matches:\n\n", id)
+	fmt.Fprintf(&sb, i18n.T("session ID '%s' is ambiguous. Matches:\n\n"), id)
 	for _, m := range matches {
 		hash := session.HashID(m.ID)
 		created := time.Unix(m.CreatedAt, 0).Format("2006-01-02")
 		// Keep title on one line by replacing newlines with spaces, and truncate.
 		title := strings.ReplaceAll(m.Title, "\n", " ")
 		title = ansi.Truncate(title, 50, "…")
-		fmt.Fprintf(&sb, "  %s... %q (created %s)\n", hash[:12], title, created)
+		fmt.Fprintf(&sb, i18n.T("  %s... %q (created %s)\n"), hash[:12], title, created)
 	}
 	sb.WriteString("\nUse more characters or the full hash")
 	return session.Session{}, errors.New(sb.String())
@@ -413,7 +414,7 @@ func runSessionDelete(cmd *cobra.Command, args []string) error {
 		})
 	}
 
-	fmt.Fprintf(out, "Deleted session %s\n", session.HashID(sess.ID)[:12])
+	fmt.Fprintf(out, i18n.T("Deleted session %s\n"), session.HashID(sess.ID)[:12])
 	return nil
 }
 
@@ -442,11 +443,11 @@ func runSessionVacuum(cmd *cobra.Command, _ []string) error {
 
 	before := dbFilesSize(dataDir)
 	errOut := cmd.ErrOrStderr()
-	fmt.Fprintf(errOut, "Compacting database (%s)...\n", humanize.IBytes(before))
+	fmt.Fprintf(errOut, i18n.T("Compacting database (%s)...\n"), humanize.IBytes(before))
 	if err := db.Compact(cmd.Context(), conn); err != nil {
 		return fmt.Errorf("failed to compact database: %w", err)
 	}
-	fmt.Fprintf(errOut, "Compacted database: %s -> %s\n", humanize.IBytes(before), humanize.IBytes(dbFilesSize(dataDir)))
+	fmt.Fprintf(errOut, i18n.T("Compacted database: %s -> %s\n"), humanize.IBytes(before), humanize.IBytes(dbFilesSize(dataDir)))
 	return nil
 }
 
@@ -495,7 +496,7 @@ func runSessionRename(cmd *cobra.Command, args []string) error {
 		})
 	}
 
-	fmt.Fprintf(out, "Renamed session %s to %q\n", session.HashID(sess.ID)[:12], newTitle)
+	fmt.Fprintf(out, i18n.T("Renamed session %s to %q\n"), session.HashID(sess.ID)[:12], newTitle)
 	return nil
 }
 
@@ -603,8 +604,8 @@ func outputSessionHuman(ctx context.Context, cfg *config.Config, sess session.Se
 
 	fmt.Fprintln(&buf, keyStyle.Render("ID:    ")+valStyle.Render(hash))
 	fmt.Fprintln(&buf, keyStyle.Render("UUID:  ")+valStyle.Render(sess.ID))
-	fmt.Fprintln(&buf, keyStyle.Render("Title: ")+valStyle.Render(stringext.Printable(sess.Title)))
-	fmt.Fprintln(&buf, keyStyle.Render("Date:  ")+valStyle.Render(created))
+	fmt.Fprintln(&buf, keyStyle.Render(i18n.T("Title: "))+valStyle.Render(stringext.Printable(sess.Title)))
+	fmt.Fprintln(&buf, keyStyle.Render(i18n.T("Date:  "))+valStyle.Render(created))
 	if len(skills) > 0 {
 		skillNames := make([]string, len(skills))
 		for i, s := range skills {
@@ -616,7 +617,7 @@ func outputSessionHuman(ctx context.Context, cfg *config.Config, sess session.Se
 			}
 			skillNames[i] = fmt.Sprintf("%s (%s)", stringext.Printable(s.Name), timestamp)
 		}
-		fmt.Fprintln(&buf, keyStyle.Render("Skills: ")+valStyle.Render(strings.Join(skillNames, ", ")))
+		fmt.Fprintln(&buf, keyStyle.Render(i18n.T("Skills: "))+valStyle.Render(strings.Join(skillNames, ", ")))
 	}
 	fmt.Fprintln(&buf)
 

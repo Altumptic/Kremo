@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"image/color"
 
+	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Kremo/internal/ui/xchroma"
 	"github.com/alecthomas/chroma/v3"
 	"github.com/alecthomas/chroma/v3/formatters"
 	"github.com/alecthomas/chroma/v3/lexers"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/xchroma"
 )
 
 // SyntaxHighlight applies syntax highlighting to the given source code based

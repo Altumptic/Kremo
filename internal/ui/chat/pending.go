@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/anim"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -164,7 +165,7 @@ func (p *PendingAssistantItem) RawRender(int) string {
 	if t == "" {
 		return ""
 	}
-	return lipgloss.NewStyle().Foreground(p.sty.WorkingTimerColor).Render("Running " + t + "...")
+	return lipgloss.NewStyle().Foreground(p.sty.WorkingTimerColor).Render(i18n.T("Running ") + t + "...")
 }
 
 func (p *PendingAssistantItem) timer() string { return common.Elapsed(p.sessionID) }

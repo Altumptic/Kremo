@@ -14,8 +14,8 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/glamour/v2/ansi"
 	"charm.land/lipgloss/v2"
-	"github.com/alecthomas/chroma/v3"
 	"github.com/Altumptic/Kremo/internal/ui/diffview"
+	"github.com/alecthomas/chroma/v3"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
@@ -630,6 +630,7 @@ type Styles struct {
 			// Accents tint the focus bar and the focused mode's name with
 			// the color of the mode's badge.
 			NormalAccent   color.Color
+			AutoAccent     color.Color
 			PlanAccent     color.Color
 			YoloAccent     color.Color
 			SysadminAccent color.Color
@@ -694,6 +695,7 @@ type Styles struct {
 		ModeBadgeNormal   lipgloss.Style
 		ModeBadgePlan     lipgloss.Style
 		ModeBadgeYolo     lipgloss.Style
+		ModeBadgeAuto     lipgloss.Style
 		ModeBadgeSysadmin lipgloss.Style
 
 		// Full-width banners shown when switching modes.

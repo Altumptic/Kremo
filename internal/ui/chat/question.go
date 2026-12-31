@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -37,16 +38,16 @@ type QuestionToolRenderContext struct{}
 func (q *QuestionToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Question", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Question"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.QuestionParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	headerText := questionSummary(params)
-	header := toolHeader(sty, opts.Status, "Question", cappedWidth, opts, headerText)
+	header := toolHeader(sty, opts.Status, i18n.T("Question"), cappedWidth, opts, headerText)
 	if opts.Compact {
 		return header
 	}
@@ -77,7 +78,7 @@ func questionSummary(params tools.QuestionParams) string {
 		return ansi.Truncate(params.Questions[0].Question, 60, "…")
 	}
 	first := ansi.Truncate(params.Questions[0].Question, 40, "…")
-	return fmt.Sprintf("%s (+%d more)", first, n-1)
+	return fmt.Sprintf(i18n.T("%s (+%d more)"), first, n-1)
 }
 
 // formatQuestionAnswers renders each question with its answer and notes
@@ -118,11 +119,11 @@ func formatQuestionAnswers(sty *styles.Styles, result *message.ToolResult, width
 func styleAnswer(sty *styles.Styles, q question.Question, a question.Answer) string {
 	switch {
 	case a.Yes != nil && *a.Yes:
-		return sty.Tool.TodoCompletedIcon.Render("Yes")
+		return sty.Tool.TodoCompletedIcon.Render(i18n.T("Yes"))
 	case a.Yes != nil:
-		return sty.Tool.StateCancelled.Render("No")
+		return sty.Tool.StateCancelled.Render(i18n.T("No"))
 	case len(a.SelectedIDs) == 0 && a.FillInText == "":
-		return sty.Tool.StateCancelled.Render("Skipped")
+		return sty.Tool.StateCancelled.Render(i18n.T("Skipped"))
 	}
 
 	parts := make([]string, 0, len(a.SelectedIDs)+1)

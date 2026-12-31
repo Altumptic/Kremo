@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/ui/chat"
@@ -58,7 +59,7 @@ func queuePill(queue int, t *styles.Styles) string {
 		triangles = triangles[:queue]
 	}
 
-	text := t.Pills.QueueLabel.Render(fmt.Sprintf("%d Queued", queue))
+	text := t.Pills.QueueLabel.Render(fmt.Sprintf(i18n.T("%d Queued"), queue))
 	content := fmt.Sprintf("%s %s", strings.Join(triangles, ""), text)
 	return t.Pills.Focused.Render(content)
 }
@@ -86,7 +87,7 @@ func todoPill(todos []session.Todo, spinnerView string, panelFocused bool, t *st
 
 	total := len(todos)
 
-	label := t.Pills.TodoLabel.Render("To-Do")
+	label := t.Pills.TodoLabel.Render(i18n.T("To-Do"))
 	progress := t.Pills.TodoProgress.Render(fmt.Sprintf("%d/%d", completed, total))
 
 	var content string
@@ -428,7 +429,7 @@ func (m *UI) renderPills() {
 		helpDesc = "close"
 	}
 	helpKey := t.Pills.HelpKey.Render(keyhint.Label("ctrl+t"))
-	helpText := t.Pills.HelpText.Render(helpDesc)
+	helpText := t.Pills.HelpText.Render(i18n.T(helpDesc))
 	helpHint := lipgloss.JoinHorizontal(lipgloss.Center, helpKey, " ", helpText)
 
 	var queue string

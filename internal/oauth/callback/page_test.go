@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/stretchr/testify/require"
 )
 
@@ -22,7 +23,7 @@ func TestWrite_Success(t *testing.T) {
 	// A successful page counts itself down and closes.
 	require.Contains(t, page, `data-delay="5"`)
 	// Everything needed to render must be inlined, so the page still
-	// works with no network beyond the optional web font.
+	// works with no network.
 	require.Contains(t, page, "<svg")
 	require.Contains(t, page, "data:image/svg")
 }
@@ -48,23 +49,29 @@ func TestWrite_FailureDoesNotAutoClose(t *testing.T) {
 	require.NotContains(t, page, `data-delay=`)
 }
 
-// TestWrite_GrumpyOnFailure proves the artwork matches the outcome: a
-// grumpy heart when authorization fails, the smiling one when it works.
-// The two are told apart by a path unique to each drawing.
-func TestWrite_GrumpyOnFailure(t *testing.T) {
-	t.Parallel()
+// TestWrite_Ukrainian proves the page follows the language of the interface.
+func TestWrite_Ukrainian(t *testing.T) {
+	i18n.Use("uk")
+	t.Cleanup(func() { i18n.Use("en") })
 
-	// The grumpy drawing carries a dark red accent (#ab2454) that the
-	// smiling heart does not.
-	const grumpy = "#ab2454"
-
-	var failed strings.Builder
-	require.NoError(t, Write(&failed, Result{ErrorCode: "access_denied"}))
-	require.Contains(t, failed.String(), grumpy)
-
-	var ok strings.Builder
-	require.NoError(t, Write(&ok, Result{Subject: "linear"}))
-	require.NotContains(t, ok.String(), grumpy)
+	for _, result := range []Result{
+		{Subject: "linear"},
+		{},
+		{ErrorCode: "access_denied"},
+		{Subject: "linear", ErrorCode: "access_denied"},
+		{Subject: "linear", ContinueURL: "https://example.com"},
+		{ContinueURL: "https://example.com"},
+	} {
+		var b strings.Builder
+		require.NoError(t, Write(&b, result))
+		page := b.String()
+		require.Contains(t, page, `<html lang="uk">`)
+		for _, english := range []string{"Kremo is", "Kremo was", "authoriz", "tab.", ">Continue<"} {
+			_, body, _ := strings.Cut(page, "<body>")
+			body, _, _ = strings.Cut(body, "<script>")
+			require.False(t, strings.Contains(body, english), english)
+		}
+	}
 }
 
 // TestWrite_TerseFailure covers providers that report an error code with no

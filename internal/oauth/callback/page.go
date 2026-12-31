@@ -7,21 +7,22 @@
 // failure in the provider's own words, and offers to close itself.
 //
 // Rendering is self-contained. Markup, styles, script, and artwork are
-// embedded in the binary, so the page works with no network access beyond
-// an optional web font.
+// embedded in the binary, so the page works with no network access.
 package callback
 
 import (
 	"embed"
-	"encoding/base64"
 	"fmt"
 	"html/template"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/Altumptic/Kremo/internal/brand"
+	"github.com/Altumptic/Kremo/internal/i18n"
 )
 
-//go:embed page.html page.css page.js heartbit.svg heartbit-grumpy.svg charm.svg
+//go:embed page.html page.css page.js
 var assets embed.FS
 
 // closeDelay is how long the page counts down before asking the browser to
@@ -32,7 +33,7 @@ const closeDelay = 5 * time.Second
 // tmpl is parsed once at startup. A parse failure means the embedded
 // template is broken, which is a build-time mistake rather than anything a
 // user can cause, so panicking here fails fast and loudly.
-var tmpl = template.Must(template.ParseFS(assets, "page.html"))
+var tmpl = template.Must(template.New("page.html").Funcs(template.FuncMap{"t": i18n.T}).ParseFS(assets, "page.html"))
 
 // Result describes the outcome of an authorization attempt, or the
 // handoff page that precedes one.
@@ -74,18 +75,6 @@ func Write(w io.Writer, r Result) error {
 	if err != nil {
 		return fmt.Errorf("read callback script: %w", err)
 	}
-	mark, err := assets.ReadFile("heartbit.svg")
-	if err != nil {
-		return fmt.Errorf("read callback artwork: %w", err)
-	}
-	grumpy, err := assets.ReadFile("heartbit-grumpy.svg")
-	if err != nil {
-		return fmt.Errorf("read callback grumpy artwork: %w", err)
-	}
-	logo, err := assets.ReadFile("charm.svg")
-	if err != nil {
-		return fmt.Errorf("read callback logo: %w", err)
-	}
 
 	data := struct {
 		Title            string
@@ -100,8 +89,9 @@ func Write(w io.Writer, r Result) error {
 		CloseDelay       int
 		CSS              template.CSS
 		JS               template.JS
-		Heartbit         template.HTML
-		Charm            template.HTML
+		Mascot           template.HTML
+		Border           template.HTML
+		Lang             string
 		Favicon          template.URL
 	}{
 		Subject:          r.Subject,
@@ -110,50 +100,47 @@ func Write(w io.Writer, r Result) error {
 		ErrorDescription: r.ErrorDescription,
 		CSS:              template.CSS(css),
 		JS:               template.JS(js),
-		Charm:            template.HTML(logo),
+		Mascot:           brand.Mascot,
+		Border:           brand.Border,
+		Favicon:          brand.Favicon(),
+		Lang:             "en",
 	}
 
-	// The artwork reflects the outcome: a smiling heart on success, a
-	// grumpy one when the authorization did not go through. The favicon
-	// matches so the tab itself carries the state.
-	art := mark
-	if r.Failed() {
-		art = grumpy
+	if i18n.Ukrainian() {
+		data.Lang = "uk"
 	}
-	data.Heartbit = template.HTML(art)
-	data.Favicon = template.URL("data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString(art))
 
 	if r.ContinueURL != "" {
-		data.Title = "Authorize — Kremo"
+		data.Title = i18n.T("Authorize: Kremo")
 		data.Kind = "continue"
-		data.Heading = "One more click"
-		data.Detail = "Continue to the authorization page for"
+		data.Heading = i18n.T("One more click")
+		data.Detail = i18n.T("Continue to the authorization page for")
 		if r.Subject == "" {
-			data.Detail = "Continue to the authorization page."
+			data.Detail = i18n.T("Continue to the authorization page.")
 		}
-		data.Status = "The authorization page will close itself when you’re done."
+		data.Status = i18n.T("The authorization page will close itself when you’re done.")
 	} else if r.Failed() {
-		data.Title = "Authorization failed — Kremo"
+		data.Title = i18n.T("Authorization failed: Kremo")
 		data.Kind = "failed"
-		data.Heading = "Authorization failed"
-		data.Detail = "Kremo was not granted access to"
+		data.Heading = i18n.T("Authorization failed")
+		data.Detail = i18n.T("Kremo was not granted access to")
 		if r.Subject == "" {
-			data.Detail = "Kremo was not granted access."
+			data.Detail = i18n.T("Kremo was not granted access.")
 		}
 		// A failed page keeps itself open: the reader needs the reason,
 		// and closing the tab out from under them would take it away.
-		data.Status = "Close this tab and try again from Kremo."
+		data.Status = i18n.T("Close this tab and try again from Kremo.")
 	} else {
-		data.Title = "Authorized — Kremo"
+		data.Title = i18n.T("Authorized: Kremo")
 		data.Kind = "ok"
-		data.Heading = "You’re all set"
-		data.Detail = "Kremo is now connected to"
+		data.Heading = i18n.T("You’re all set")
+		data.Detail = i18n.T("Kremo is now connected to")
 		if r.Subject == "" {
-			data.Detail = "Kremo is now connected."
+			data.Detail = i18n.T("Kremo is now connected.")
 		}
 		// Replaced by the countdown as soon as the script runs, so this
 		// text is what a reader without JavaScript is left with.
-		data.Status = "You can close this tab."
+		data.Status = i18n.T("You can close this tab.")
 		data.CloseDelay = int(closeDelay.Seconds())
 	}
 

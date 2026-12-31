@@ -11,6 +11,7 @@ import (
 	"charm.land/lipgloss/v2"
 	mcp "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/logo"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -37,13 +38,13 @@ func (m *UI) modelInfo(width int) string {
 			if model.CatwalkCfg.CanReason() {
 				if len(model.CatwalkCfg.Reasoning.EffortLevels) == 0 {
 					if model.ModelCfg.Think {
-						reasoningInfo = "Thinking On"
+						reasoningInfo = i18n.T("Thinking On")
 					} else {
-						reasoningInfo = "Thinking Off"
+						reasoningInfo = i18n.T("Thinking Off")
 					}
 				} else {
 					reasoningEffort := cmp.Or(model.ModelCfg.ReasoningEffort, model.CatwalkCfg.Reasoning.DefaultEffortLevel)
-					reasoningInfo = fmt.Sprintf("Reasoning %s", common.FormatReasoningEffort(reasoningEffort))
+					reasoningInfo = fmt.Sprintf(i18n.T("Reasoning %s"), common.FormatReasoningEffort(reasoningEffort))
 				}
 			}
 		}
@@ -185,7 +186,7 @@ func (m *UI) updateSidebarScrollState() {
 		sections = append(sections, subAgentSection, "")
 	}
 	if m.backgroundJobs > 0 {
-		sections = append(sections, t.Resource.AdditionalText.Render(backgroundJobsLabel(m.backgroundJobs)+" running in background"), "")
+		sections = append(sections, t.Resource.AdditionalText.Render(backgroundJobsLabel(m.backgroundJobs)+i18n.T(" running in background")), "")
 	}
 	sections = append(sections,
 		filesSection,

@@ -1026,3 +1026,22 @@ func TestSetAllowedTools(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, granted)
 }
+
+func TestAutoModeApprovesOnlyRoutine(t *testing.T) {
+	t.Parallel()
+	service := NewPermissionService(t.TempDir(), nil, nil)
+	service.SetPermissionMode(PermissionModeAuto)
+
+	for name, tc := range map[string]struct {
+		request CreatePermissionRequest
+		want    bool
+	}{
+		"routine":     {CreatePermissionRequest{Routine: true}, true},
+		"not routine": {CreatePermissionRequest{}, false},
+		"blocked":     {CreatePermissionRequest{Routine: true, Blocked: true}, false},
+		"dangerous":   {CreatePermissionRequest{Routine: true, Danger: "wipes the disk"}, false},
+	} {
+		require.Equal(t, tc.want, service.(*permissionService).modeApproves(tc.request), name)
+	}
+	require.False(t, PermissionModeAuto.SkipsPrompts())
+}

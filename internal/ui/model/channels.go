@@ -5,6 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
@@ -16,13 +17,13 @@ import (
 func (m *UI) channelsInfo(items []channelStatusItem, width, maxItems int, isSection bool) string {
 	t := m.com.Styles
 
-	title := t.Resource.Heading.Render(ansi.Truncate("Channels", width, "…"))
+	title := t.Resource.Heading.Render(ansi.Truncate(i18n.T("Channels"), width, "…"))
 	if isSection {
 		title = common.Section(t, title, width)
 	}
 
 	if len(items) == 0 {
-		list := t.Resource.AdditionalText.Render("None")
+		list := t.Resource.AdditionalText.Render(i18n.T("None"))
 		return lipgloss.NewStyle().Width(width).Render(fmt.Sprintf("%s\n\n%s", title, list))
 	}
 
@@ -66,17 +67,17 @@ func (m *UI) channelStatusItems() []channelStatusItem {
 				// Opted in, but the server never declared claude/channel,
 				// so its pushes are ignored.
 				icon = t.Resource.ErrorIcon.String()
-				description = t.Resource.StatusText.Render("no channel capability")
+				description = t.Resource.StatusText.Render(i18n.T("no channel capability"))
 			}
 		case mcp.StateError:
 			icon = t.Resource.ErrorIcon.String()
 			description = t.Resource.StatusText.Render("error")
 			if state.Error != nil {
-				description = t.Resource.StatusText.Render(fmt.Sprintf("error: %s", state.Error.Error()))
+				description = t.Resource.StatusText.Render(fmt.Sprintf(i18n.T("error: %s"), state.Error.Error()))
 			}
 		case mcp.StateNeedsAuth:
 			icon = t.Resource.NeedsAuthIcon.String()
-			description = t.Resource.StatusText.Render("needs authentication")
+			description = t.Resource.StatusText.Render(i18n.T("needs authentication"))
 		default:
 			icon = t.Resource.OfflineIcon.String()
 			description = t.Resource.StatusText.Render("offline")

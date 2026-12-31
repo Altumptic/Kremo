@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -33,14 +34,14 @@ type ReplaceSymbolToolRenderContext struct{}
 func (r *ReplaceSymbolToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	// Replace symbol uses full width for diffs, like edit.
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Replace Symbol", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Replace Symbol"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.ReplaceSymbolParams
 	_ = json.Unmarshal([]byte(opts.ToolCall.Input), &params)
 
 	file := fsext.PrettyPathIn(params.FilePath, opts.WorkingDir)
-	header := toolHeader(sty, opts.Status, "Replace Symbol", width, opts, params.Symbol, file)
+	header := toolHeader(sty, opts.Status, i18n.T("Replace Symbol"), width, opts, params.Symbol, file)
 	if opts.Compact {
 		return header
 	}

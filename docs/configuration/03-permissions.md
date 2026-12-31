@@ -97,8 +97,34 @@ permissions unblock curl
 
 Adding the same value twice has no effect.
 
-### You only live once
+## Modes
 
-You can also skip all permission prompts completely by running Kremo with the
-`--yolo` flag. Be very, very careful with this feature.
+A mode decides how much Kemchyk does without asking. Pick one next to the
+message field in the desktop app, with `alt+m` or by cycling with `shift+tab`
+in the terminal, or with a flag at launch.
+
+| Mode | Flag | What it does |
+| ---- | ---- | ------------ |
+| Request review | `--normal` | Asks before every edit and command that changes something. |
+| Auto | `--auto` | Does routine work inside the project and asks about the rest. |
+| Turbo | `-y`, `--yolo` | Never asks for permission. Dangerous commands are refused. |
+| Full access | `-yy`, `--sysadmin` | Never asks and refuses nothing. |
+
+In every mode Kemchyk can still ask a question when something is unclear.
+
+Routine work in Auto is editing the project's files, reading web pages, looking
+around, building, testing, formatting, installing what the lock file lists, and
+git steps that lose nothing, such as `git add` and `git commit`. These still
+ask:
+
+- deleting, `git push`, `git reset`, publishing and deploying
+- adding a new package, or running code given on the command line
+- a program Kremo does not know, and anything that is only known at run time
+- files in `.git`, `.kremo` and `.husky`, and anything outside the project
+- MCP tools that are not allowed yet
+- everything, when Kremo runs in the home directory or on a whole drive
+
+Like the rest of the permission checks this is best effort: a project's own
+scripts and tests run as they are. Turbo runs whatever is not on the list of
+dangerous commands, deletions included, so use it on work you can restore.
 

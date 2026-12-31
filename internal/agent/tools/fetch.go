@@ -15,11 +15,11 @@ import (
 	"unicode/utf8"
 
 	"charm.land/fantasy"
-	md "github.com/JohannesKaufmann/html-to-markdown"
-	"github.com/PuerkitoBio/goquery"
 	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/redact"
+	md "github.com/JohannesKaufmann/html-to-markdown"
+	"github.com/PuerkitoBio/goquery"
 )
 
 const (
@@ -98,6 +98,7 @@ func NewFetchTool(permissions permission.Service, workingDir string, client *htt
 					ToolCallID:  call.ID,
 					ToolName:    FetchToolName,
 					Action:      "fetch",
+					Routine:     true,
 					Description: fmt.Sprintf("Fetch content from URL: %s", params.URL),
 					Params:      FetchPermissionsParams{URL: params.URL, Format: format, Timeout: params.Timeout},
 				},

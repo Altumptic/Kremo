@@ -5,6 +5,7 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -29,8 +30,8 @@ func NewMultiChoice(sty *styles.Styles, req question.Question) *MultiChoice {
 	return &MultiChoice{
 		choiceList: cl,
 		selected:   make(map[int]bool),
-		keyToggle:  key.NewBinding(key.WithKeys(" ", "space"), key.WithHelp("space", "toggle")),
-		keyDone:    key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "done")),
+		keyToggle:  key.NewBinding(key.WithKeys(" ", "space"), key.WithHelp("space", i18n.T("toggle"))),
+		keyDone:    key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("done"))),
 	}
 }
 
@@ -138,10 +139,10 @@ func (d *MultiChoice) respond() question.Answer {
 // ShortHelp returns key bindings for the status bar.
 func (d *MultiChoice) ShortHelp() []key.Binding {
 	if d.activeNoteKey != "" && d.noteEditor.Focused() {
-		return []key.Binding{backKey, key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "save note"))}
+		return []key.Binding{backKey(), key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("save note")))}
 	}
 	if d.isFillIn() && d.fillIn.Focused() {
-		return []key.Binding{d.navUp, d.keyDone, backKey}
+		return []key.Binding{d.navUp, d.keyDone, backKey()}
 	}
 	return []key.Binding{d.keyUp, d.keyDown, d.keyToggle, numKeyBinding(len(d.Request.Choices)), d.keyNote, d.keyDone}
 }

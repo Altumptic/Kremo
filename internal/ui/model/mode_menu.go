@@ -6,6 +6,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
 	"github.com/Altumptic/Kremo/internal/ui/util"
@@ -51,6 +52,7 @@ func (m *UI) openModeMenu(pressed bool) {
 // Kremo in it.
 var defaultModes = map[dialog.Mode]config.DefaultMode{
 	dialog.ModeNormal:   config.DefaultModeNormal,
+	dialog.ModeAuto:     config.DefaultModeAuto,
 	dialog.ModePlan:     config.DefaultModePlan,
 	dialog.ModeYolo:     config.DefaultModeYolo,
 	dialog.ModeSysadmin: config.DefaultModeSysadmin,
@@ -80,9 +82,9 @@ func (m *UI) setDefaultMode(mode dialog.Mode) tea.Cmd {
 		menu.SetDefaultMode(effective)
 	}
 	if effective != mode {
-		return util.ReportWarn("Saved, but this project's config starts Kremo in " + effective.String() + " mode")
+		return util.ReportWarn(i18n.T("Saved, but this project's config starts Kremo in ") + effective.String() + i18n.T(" mode"))
 	}
-	return util.ReportInfo("Kremo now starts in " + mode.String() + " mode")
+	return util.ReportInfo(i18n.T("Kremo now starts in ") + mode.String() + i18n.T(" mode"))
 }
 
 // handleModeMenuKey handles the keys the mode menu leaves to the UI while it
@@ -114,6 +116,8 @@ func (m *UI) currentMode() dialog.Mode {
 		return dialog.ModeSysadmin
 	case permission.PermissionModeYolo:
 		return dialog.ModeYolo
+	case permission.PermissionModeAuto:
+		return dialog.ModeAuto
 	}
 	return dialog.ModeNormal
 }
@@ -127,11 +131,11 @@ func (m *UI) selectMode(target dialog.Mode) tea.Cmd {
 		return nil
 	}
 	if m.modeSwitching {
-		return util.ReportInfo("Switching input mode, one moment...")
+		return util.ReportInfo(i18n.T("Switching input mode, one moment..."))
 	}
 	planning := m.mode == uiInputModePlan
 	if (target == dialog.ModePlan) != planning && m.isAgentBusy() {
-		return util.ReportWarn("Agent is busy, please wait before switching input mode...")
+		return util.ReportWarn(i18n.T("Agent is busy, please wait before switching input mode..."))
 	}
 	if target == dialog.ModePlan {
 		return m.setInputMode(uiInputModePlan)
@@ -146,6 +150,8 @@ func (m *UI) selectMode(target dialog.Mode) tea.Cmd {
 // modePermission is the permission mode a coding mode runs with.
 func modePermission(mode dialog.Mode) permission.PermissionMode {
 	switch mode {
+	case dialog.ModeAuto:
+		return permission.PermissionModeAuto
 	case dialog.ModeYolo:
 		return permission.PermissionModeYolo
 	case dialog.ModeSysadmin:

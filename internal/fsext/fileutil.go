@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bmatcuk/doublestar/v4"
-	"github.com/charlievieth/fastwalk"
 	"github.com/Altumptic/Kremo/internal/csync"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/bmatcuk/doublestar/v4"
+	"github.com/charlievieth/fastwalk"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -114,9 +114,8 @@ func globWithDoubleStar(ctx context.Context, pattern, searchPath string, limit i
 		// search root (into module caches, the nix store, $HOME, etc.) and
 		// chase cycles, which is slow and can hang. Mirrors the rg path,
 		// which no longer passes -L.
-		Follow:  false,
-		ToSlash: fastwalk.DefaultToSlash(),
-		Sort:    fastwalk.SortFilesFirst,
+		Follow: false,
+		Sort:   fastwalk.SortFilesFirst,
 	}
 	err := fastwalk.Walk(&conf, searchPath, func(path string, d os.DirEntry, err error) error {
 		if ctx.Err() != nil {

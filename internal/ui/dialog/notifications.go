@@ -3,6 +3,7 @@ package dialog
 import (
 	"slices"
 
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/notification"
 )
@@ -31,7 +32,7 @@ func NewNotifications(com *common.Common) *OptionPicker {
 	options := slices.DeleteFunc(slices.Clone(AllNotificationStyles), func(o PickerOption) bool {
 		return o.ID == "native" && !notification.NativeSupported
 	})
-	return newOptionPicker(com, NotificationsID, "Notification Style", options, current, func(id string) Action {
+	return newOptionPicker(com, NotificationsID, i18n.T("Notification Style"), options, current, func(id string) Action {
 		return ActionSelectNotificationStyle{Style: id}
 	})
 }

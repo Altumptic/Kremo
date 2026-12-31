@@ -1681,6 +1681,13 @@ func shellConfigSibling(jsonPath string) string {
 	return filepath.Join(filepath.Dir(jsonPath), appName+"rc")
 }
 
+// GlobalShellConfigs returns where the user's own kremorc can be, the one that
+// wins first.
+func GlobalShellConfigs() []string {
+	dir := filepath.Dir(GlobalConfig())
+	return []string{filepath.Join(dir, "."+appName+"rc"), filepath.Join(dir, appName+"rc")}
+}
+
 // GlobalCacheDir returns the path to the global cache directory for the
 // application.
 func GlobalCacheDir() string {
@@ -1691,10 +1698,7 @@ func GlobalCacheDir() string {
 		return filepath.Join(xdgCacheHome, appName)
 	}
 	if runtime.GOOS == "windows" {
-		localAppData := cmp.Or(
-			os.Getenv("LOCALAPPDATA"),
-			filepath.Join(os.Getenv("USERPROFILE"), "AppData", "Local"),
-		)
+		localAppData := home.LocalAppData()
 		return filepath.Join(localAppData, appName, "cache")
 	}
 	return filepath.Join(home.Dir(), ".cache", appName)
@@ -1719,10 +1723,7 @@ func GlobalConfigData() string {
 	// for windows, it should be in `%LOCALAPPDATA%/kremo/`
 	// for linux and macOS, it should be in `$HOME/.local/share/kremo/`
 	if runtime.GOOS == "windows" {
-		localAppData := cmp.Or(
-			os.Getenv("LOCALAPPDATA"),
-			filepath.Join(os.Getenv("USERPROFILE"), "AppData", "Local"),
-		)
+		localAppData := home.LocalAppData()
 		return filepath.Join(localAppData, appName, fmt.Sprintf("%s.json", appName))
 	}
 
@@ -1832,10 +1833,7 @@ func GlobalSkillsDirs(configured []string) []string {
 	// On Windows, also load from app data on top of `$HOME/.config/kremo`.
 	// This is here mostly for backwards compatibility.
 	if runtime.GOOS == "windows" {
-		appData := cmp.Or(
-			os.Getenv("LOCALAPPDATA"),
-			filepath.Join(os.Getenv("USERPROFILE"), "AppData", "Local"),
-		)
+		appData := home.LocalAppData()
 		paths = append(
 			paths,
 			filepath.Join(appData, appName, "skills"),
@@ -1920,10 +1918,10 @@ func (c *Config) ValidateDefaultMode() error {
 		return nil
 	}
 	switch c.Options.DefaultMode {
-	case "", DefaultModeNormal, DefaultModeYolo, DefaultModeSysadmin, DefaultModePlan:
+	case "", DefaultModeNormal, DefaultModeAuto, DefaultModeYolo, DefaultModeSysadmin, DefaultModePlan:
 		return nil
 	default:
-		return fmt.Errorf("unknown default mode %q, expected normal, yolo, sysadmin, or plan", string(c.Options.DefaultMode))
+		return fmt.Errorf("unknown default mode %q, expected normal, auto, yolo, sysadmin, or plan", string(c.Options.DefaultMode))
 	}
 }
 

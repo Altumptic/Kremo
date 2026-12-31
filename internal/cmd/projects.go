@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/projects"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/charmbracelet/x/term"
@@ -46,7 +47,7 @@ kremo projects --json
 		}
 
 		if len(projectList) == 0 {
-			fmt.Fprintln(cmd.OutOrStdout(), "No projects tracked yet.")
+			fmt.Fprintln(cmd.OutOrStdout(), i18n.T("No projects tracked yet."))
 			return nil
 		}
 
@@ -57,7 +58,7 @@ kremo projects --json
 				StyleFunc(func(row, col int) lipgloss.Style {
 					return lipgloss.NewStyle().Padding(0, 2)
 				}).
-				Headers("Path", "Data Dir", "Last Accessed")
+				Headers(i18n.T("Path"), i18n.T("Data Dir"), i18n.T("Last Accessed"))
 
 			for _, p := range projectList {
 				t.Row(stringext.Printable(p.Path), stringext.Printable(p.DataDir), p.LastAccessed.Local().Format("2006-01-02 15:04"))

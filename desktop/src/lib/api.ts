@@ -63,7 +63,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
         ? String((data as { message: unknown }).message)
         : typeof data === "string" && data
           ? data
-          : `${tr("Request failed", "Запит не вдався")} (HTTP ${resp.status})`;
+          : `${tr("Request failed", "Не вдалося виконати запит")} (HTTP ${resp.status})`;
     throw new ApiError(msg, resp.status);
   }
   return resp.data;

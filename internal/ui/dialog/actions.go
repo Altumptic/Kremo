@@ -12,6 +12,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/commands"
 	"github.com/Altumptic/Kremo/internal/compaction"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/permission"
@@ -338,13 +339,13 @@ func (a ActionFilePickerSelected) Cmd() tea.Cmd {
 		if err != nil {
 			return util.InfoMsg{
 				Type: util.InfoTypeError,
-				Msg:  fmt.Sprintf("unable to read the image: %v", err),
+				Msg:  fmt.Sprintf(i18n.T("unable to read the image: %v"), err),
 			}
 		}
 		if isFileLarge {
 			return util.InfoMsg{
 				Type: util.InfoTypeError,
-				Msg:  "file too large, max 5MB",
+				Msg:  i18n.T("file too large, max 5MB"),
 			}
 		}
 
@@ -352,7 +353,7 @@ func (a ActionFilePickerSelected) Cmd() tea.Cmd {
 		if err != nil {
 			return util.InfoMsg{
 				Type: util.InfoTypeError,
-				Msg:  fmt.Sprintf("unable to read the image: %v", err),
+				Msg:  fmt.Sprintf(i18n.T("unable to read the image: %v"), err),
 			}
 		}
 

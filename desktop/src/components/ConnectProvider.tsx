@@ -5,6 +5,7 @@ import { openInBrowser } from "../lib/bridge";
 import { errorMessage } from "../lib/errors";
 import { fillAddress, mergeModels, NAME_PATTERN, parseModelLines } from "../lib/forms";
 import { tr } from "../lib/i18n";
+import { say } from "../lib/ukrainian";
 import type { PingResult, ProviderConfig } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
@@ -43,15 +44,15 @@ const signInHelp = (kind: string) =>
   ({
     aws: tr(
       "Amazon Bedrock takes your AWS sign-in, not a key. Run aws configure, or set AWS_REGION and AWS_ACCESS_KEY_ID with AWS_SECRET_ACCESS_KEY, and restart Kremo.",
-      "Amazon Bedrock бере вхід AWS, а не ключ. Виконайте aws configure або задайте AWS_REGION, AWS_ACCESS_KEY_ID і AWS_SECRET_ACCESS_KEY та перезапустіть Kremo.",
+      "Для Amazon Bedrock потрібен вхід в AWS, а не ключ. Виконайте aws configure або задайте AWS_REGION, AWS_ACCESS_KEY_ID і AWS_SECRET_ACCESS_KEY та перезапустіть Kremo.",
     ),
     google: tr(
       "Vertex AI takes your Google Cloud sign-in, not a key. Run gcloud auth application-default login, set VERTEXAI_PROJECT and VERTEXAI_LOCATION, and restart Kremo.",
-      "Vertex AI бере вхід Google Cloud, а не ключ. Виконайте gcloud auth application-default login, задайте VERTEXAI_PROJECT і VERTEXAI_LOCATION та перезапустіть Kremo.",
+      "Для Vertex AI потрібен вхід у Google Cloud, а не ключ. Виконайте gcloud auth application-default login, задайте VERTEXAI_PROJECT і VERTEXAI_LOCATION та перезапустіть Kremo.",
     ),
     copilot: tr(
-      "GitHub Copilot signs in through your GitHub account. Run kremo login copilot in a terminal and come back here.",
-      "GitHub Copilot входить через ваш обліковий запис GitHub. Виконайте в терміналі kremo login copilot і поверніться сюди.",
+      "GitHub Copilot signs in through your GitHub account. Run kremo in a terminal, choose a GitHub Copilot model there and sign in.",
+      "GitHub Copilot працює через ваш обліковий запис GitHub. Запустіть kremo в терміналі, виберіть там модель GitHub Copilot і ввійдіть.",
     ),
   })[kind] ?? "";
 
@@ -209,7 +210,7 @@ export const ConnectProvider: React.FC<{
                 </div>
                 {!existing && !form.local && (
                   <label className="field">
-                    <span>{tr("Short ID, used in commands", "Коротка назва для команд")}</span>
+                    <span>{tr("Short ID, used in commands", "Короткий ID для команд")}</span>
                     <input className="input" spellCheck={false} value={form.id} aria-invalid={Boolean(id) && !validId} placeholder="my-server" onChange={(e) => set({ id: e.target.value })} />
                   </label>
                 )}
@@ -233,9 +234,9 @@ export const ConnectProvider: React.FC<{
                 value={apiKey}
                 placeholder={
                   storedKey
-                    ? tr("Stored. Leave empty to keep it", "Збережено. Лишіть порожнім, щоб не міняти")
+                    ? tr("Stored. Leave empty to keep it", "Збережено. Залиште порожнім, щоб не змінювати")
                     : form.env_set
-                      ? tr(`Taken from ${form.env}`, `Візьметься з ${form.env}`)
+                      ? tr(`Taken from ${form.env}`, `Береться з ${form.env}`)
                       : ""
                 }
                 onChange={(e) => setApiKey(e.target.value)}
@@ -243,7 +244,7 @@ export const ConnectProvider: React.FC<{
             </label>
             {!form.listed && (
               <label className="field">
-                <span>{tr("Models, one per line. Leave empty to ask the server", "Моделі, по одній у рядку. Порожньо: спитати сервер")}</span>
+                <span>{tr("Models, one per line. Leave empty to ask the server", "Моделі, по одній у рядку. Залиште порожнім, щоб узяти список із сервера")}</span>
                 <textarea className="textarea" spellCheck={false} value={form.models} placeholder={"qwen3-coder:30b\ndolphin3:8b"} onChange={(e) => set({ models: e.target.value })} />
               </label>
             )}
@@ -251,7 +252,7 @@ export const ConnectProvider: React.FC<{
               <p className="muted small">
                 {tr(
                   "Ollama gives a model little memory by default. Start it with OLLAMA_CONTEXT_LENGTH=32768, or Kemchyk forgets the start of the task.",
-                  "Ollama дає моделі мало пам'яті. Запустіть її з OLLAMA_CONTEXT_LENGTH=32768, інакше Кемчик забуватиме початок завдання.",
+                  "Зазвичай Ollama дає моделі мало пам’яті. Запустіть її з OLLAMA_CONTEXT_LENGTH=32768, інакше Кемчик забуватиме початок завдання.",
                 )}
               </p>
             )}
@@ -262,7 +263,7 @@ export const ConnectProvider: React.FC<{
             <span>
               {ping.ok ? tr("It answers", "Відповідає") : tr("No answer", "Не відповідає")}, {ping.latency_ms} {tr("ms", "мс")}
               {ping.models?.length ? `, ${tr("models", "моделей")}: ${ping.models.length}` : ""}
-              {ping.error && `. ${ping.error}`}
+              {ping.error && `. ${say(ping.error)}`}
             </span>
           </div>
         )}

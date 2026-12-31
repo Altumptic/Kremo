@@ -20,15 +20,13 @@ Type a prompt and hit <kbd>enter</kbd>. At the bottom of the screen is your
 prompt box — and if you'd rather write a longer message in your editor of
 choice, <kbd>ctrl+o</kbd> opens it in `$EDITOR`.
 
-![Kremo doing its thing](/img/kremo/main-page.png)
+![Kremo in a terminal](img/terminal.png)
 
-Let's have Kremo build something. A small CLI that uses
-[Lip Gloss](http://github.com/charmbracelet/lipgloss) and gives you random
-facts about pigeons:
+Give Kemchyk, the agent of Kremo, something to do. Here it is the cart of a
+coffee shop:
 
 ```md
-Let's design a small CLI in Go with lipgloss that has some neat facts
-on pigeons and then renders a random one whenever the CLI is ran
+The tests fail. Find the cause and fix it.
 ```
 
 ### The permission popup
@@ -51,7 +49,7 @@ This check is best effort. It's there to stop the agent from breaking something
 by accident, not to contain malicious code. If you don't trust a repository, run
 Kremo in a container or VM.
 
-![Permission popup](/img/kremo/permissions.png)
+![Permission popup with the change to a file](img/terminal-permission.png)
 
 ### Queue it up
 
@@ -59,35 +57,34 @@ Kremo busy? No problem — write out your message and hit <kbd>enter</kbd> and
 it goes into a queue, sent to Kremo whenever it becomes free next:
 
 ```md
-Can you make sure you use some gorgeous #0BC161 in the CLI?
-It matches the plumage of some pigeons :)
+Add free delivery over 40
 ```
 
-![Queued messages](/img/kremo/queued.png)
+![Queued messages](img/terminal-queue.png)
 
 ## Bring your own provider
 
-Not a Hyper person? No problem. You can also use Kremo with many other
-providers such as Anthropic, OpenAI, Gemini, OpenRouter and so on:
+Kremo works with over 300 providers, such as Anthropic, OpenAI, Gemini and
+OpenRouter:
 
 1. Press <kbd>alt+p</kbd> to open the model picker.
 2. Choose the provider of your choice.
 3. Paste your API key.
 
 Kremo also automatically detects [provider API keys](/providers) from your
-environment, so you have something like for your fav provider you won't be
+environment, so with something like this you won't be
 asked to paste it:
 
 <code-group>
 
 ```bash title="kremorc"
-export HYPER_API_KEY="sk-hyper-xxxxxxxxxxxxxxxxxxxxxxxx"
+export OPENROUTER_API_KEY="sk-or-xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 ```json title="kremo.json"
 {
   "env": {
-    "HYPER_API_KEY": "sk-hyper-xxxxxxxxxxxxxxxxxxxxxxxx"
+    "OPENROUTER_API_KEY": "sk-or-xxxxxxxxxxxxxxxxxxxxxxxx"
   }
 }
 ```

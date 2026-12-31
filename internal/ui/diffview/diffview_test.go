@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alecthomas/chroma/v3/styles"
 	"github.com/Altumptic/Kremo/internal/ui/diffview"
+	"github.com/alecthomas/chroma/v3/styles"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/exp/golden"
 )

@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -33,7 +34,7 @@ type ReferencesToolRenderContext struct{}
 func (r *ReferencesToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Find References", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Find References"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.ReferencesParams
@@ -44,7 +45,7 @@ func (r *ReferencesToolRenderContext) RenderTool(sty *styles.Styles, width int, 
 		toolParams = append(toolParams, "path", fsext.PrettyPathIn(params.Path, opts.WorkingDir))
 	}
 
-	header := toolHeader(sty, opts.Status, "Find References", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Find References"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}

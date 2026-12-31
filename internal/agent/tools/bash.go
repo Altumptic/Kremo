@@ -9,7 +9,6 @@ import (
 	"io"
 	"log/slog"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"text/template"
@@ -20,7 +19,6 @@ import (
 
 	"charm.land/fantasy"
 	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/pubsub"
 	"github.com/Altumptic/Kremo/internal/redact"
@@ -339,6 +337,7 @@ func NewBashTool(permissions permission.Service, workingDir, spillDir string, at
 						Params:      permParams,
 						Danger:      cmp.Or(check.Reason, gitReason),
 						Blocked:     check.Matched,
+						Routine:     routineIn(ctx, workingDir, execWorkingDir, params.Command),
 						GrantKey:    grantKey,
 					},
 				)
@@ -436,7 +435,7 @@ func yoloBlockedMessage(check shell.CommandCheck, blocked []string) string {
 	if hides || (check.Hidden && len(check.Wrappers) == 0) {
 		fix += ", or run the command without the wrapper"
 	}
-	return fmt.Sprintf("blocked: %s, and yolo mode blocks dangerous commands without asking. Tell the user: they can switch to normal mode to be asked about it or use sysadmin mode to allow it%s.", check.Blocked(), fix)
+	return fmt.Sprintf("blocked: %s, and yolo mode (Turbo) blocks dangerous commands without asking. Tell the user: they can switch to normal mode (Request review) to be asked about it or use sysadmin mode to allow it%s.", check.Blocked(), fix)
 }
 
 func executeBashCommand(ctx context.Context, params BashParams, shellOpts *shell.Options, spillDir string, maxBackgroundJobs int, jobs BackgroundJobs, scope shell.JobScope, progress *progressReporter) (fantasy.ToolResponse, error) {
@@ -688,8 +687,7 @@ func BashDisplayOutput(content string, meta BashResponseMetadata) string {
 }
 
 func normalizeWorkingDir(path string) string {
-	if runtime.GOOS == "windows" {
-		path = strings.ReplaceAll(path, fsext.WindowsWorkingDirDrive(), "")
-	}
+	// The drive stays: without it the model takes D:/work for a folder of
+	// whichever drive is current.
 	return filepath.ToSlash(path)
 }

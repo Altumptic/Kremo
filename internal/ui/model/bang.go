@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/chat"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
@@ -104,7 +105,7 @@ func (m *UI) startWaitingBang() tea.Cmd {
 	case waiting == nil:
 		return nil
 	case waiting.sessionID != m.currentSessionID():
-		return util.ReportWarn("Not run, its session was closed: !" + waiting.command)
+		return util.ReportWarn(i18n.T("Not run, its session was closed: !") + waiting.command)
 	}
 	return m.startShellCommand(waiting.command, true)
 }

@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
+use tauri::menu::MenuItem;
 use tauri::{AppHandle, Manager, State, Url};
 
 /// A browser on this computer.
@@ -38,6 +39,39 @@ pub struct ShellState {
     /// Closing the window ends the app instead of hiding it to the tray.
     pub quit_on_close: AtomicBool,
     awake: Mutex<Awake>,
+}
+
+/// The items of the tray menu, which speak the language of the interface.
+pub struct TrayMenu {
+    pub open: MenuItem<tauri::Wry>,
+    pub widget: MenuItem<tauri::Wry>,
+    pub quit: MenuItem<tauri::Wry>,
+}
+
+#[tauri::command]
+pub fn set_language(app: AppHandle, ukrainian: bool) {
+    let Some(menu) = app.try_state::<TrayMenu>() else {
+        return;
+    };
+    let (open, widget, quit) = if ukrainian {
+        (
+            "Відкрити Kremo",
+            "Швидкий віджет (Alt+Space)",
+            "Завершити Kremo",
+        )
+    } else {
+        ("Open Kremo", "Quick widget (Alt+Space)", "Quit Kremo")
+    };
+    let _ = menu.open.set_text(open);
+    let _ = menu.widget.set_text(widget);
+    let _ = menu.quit.set_text(quit);
+    if let Some(window) = app.get_webview_window("widget") {
+        let _ = window.set_title(if ukrainian {
+            "Швидкий віджет Kremo"
+        } else {
+            "Kremo quick widget"
+        });
+    }
 }
 
 /// Asks for folders. Nothing is chosen when the dialog is cancelled.

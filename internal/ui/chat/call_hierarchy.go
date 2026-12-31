@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -32,7 +33,7 @@ type CallHierarchyToolRenderContext struct{}
 func (r *CallHierarchyToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Call Hierarchy", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Call Hierarchy"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.CallHierarchyParams
@@ -42,7 +43,7 @@ func (r *CallHierarchyToolRenderContext) RenderTool(sty *styles.Styles, width in
 	if params.Direction == "outgoing" {
 		direction = "outgoing"
 	}
-	header := toolHeader(sty, opts.Status, "Call Hierarchy", cappedWidth, opts, params.Symbol, direction)
+	header := toolHeader(sty, opts.Status, i18n.T("Call Hierarchy"), cappedWidth, opts, params.Symbol, direction)
 	if opts.Compact {
 		return header
 	}

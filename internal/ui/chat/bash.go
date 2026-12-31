@@ -10,6 +10,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -48,7 +49,7 @@ type BashToolRenderContext struct {
 func (b *BashToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return truncateToWidth(pendingTool(sty, "Bash", opts.Anim, opts.Compact), cappedWidth)
+		return truncateToWidth(pendingTool(sty, i18n.T("Bash"), opts.Anim, opts.Compact), cappedWidth)
 	}
 
 	var params tools.BashParams
@@ -66,8 +67,8 @@ func (b *BashToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *
 
 	if meta.Background {
 		description := withCwd(cmp.Or(meta.Description, params.Command), cwd)
-		content := "Command: " + params.Command + "\n" + opts.Result.Content
-		return renderJobTool(sty, opts, cappedWidth, "Start", meta.ShellID, description, content)
+		content := i18n.T("Command: ") + params.Command + "\n" + opts.Result.Content
+		return renderJobTool(sty, opts, cappedWidth, i18n.T("Start"), meta.ShellID, description, content)
 	}
 
 	cmd := params.Command
@@ -131,7 +132,7 @@ func bashHeader(sty *styles.Styles, opts *ToolRenderOpts, width int, description
 		lead, leadOpts = sty.Tool.Description.Render(description), opts
 	}
 
-	header := toolHeader(sty, opts.Status, "Bash", width, leadOpts, append([]string{lead}, options...)...)
+	header := toolHeader(sty, opts.Status, i18n.T("Bash"), width, leadOpts, append([]string{lead}, options...)...)
 	if !showDescription {
 		return header
 	}
@@ -210,12 +211,12 @@ type JobOutputToolRenderContext struct {
 func (j *JobOutputToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return truncateToWidth(pendingTool(sty, "Job", opts.Anim, opts.Compact), cappedWidth)
+		return truncateToWidth(pendingTool(sty, i18n.T("Job"), opts.Anim, opts.Compact), cappedWidth)
 	}
 
 	var params tools.JobOutputParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	var description string
@@ -231,7 +232,7 @@ func (j *JobOutputToolRenderContext) RenderTool(sty *styles.Styles, width int, o
 	if opts.HasResult() {
 		content = opts.Result.Content
 	}
-	return renderJobTool(sty, opts, cappedWidth, "Output", params.ShellID, description, content)
+	return renderJobTool(sty, opts, cappedWidth, i18n.T("Output"), params.ShellID, description, content)
 }
 
 // -----------------------------------------------------------------------------
@@ -262,12 +263,12 @@ type JobKillToolRenderContext struct{}
 func (j *JobKillToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return truncateToWidth(pendingTool(sty, "Job", opts.Anim, opts.Compact), cappedWidth)
+		return truncateToWidth(pendingTool(sty, i18n.T("Job"), opts.Anim, opts.Compact), cappedWidth)
 	}
 
 	var params tools.JobKillParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	var description string
@@ -282,7 +283,7 @@ func (j *JobKillToolRenderContext) RenderTool(sty *styles.Styles, width int, opt
 	if opts.HasResult() {
 		content = opts.Result.Content
 	}
-	return renderJobTool(sty, opts, cappedWidth, "Kill", params.ShellID, description, content)
+	return renderJobTool(sty, opts, cappedWidth, i18n.T("Kill"), params.ShellID, description, content)
 }
 
 // -----------------------------------------------------------------------------
@@ -313,7 +314,7 @@ type JobListToolRenderContext struct{}
 func (j *JobListToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Job", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Job"), opts.Anim, opts.Compact)
 	}
 
 	var description, content string
@@ -324,7 +325,7 @@ func (j *JobListToolRenderContext) RenderTool(sty *styles.Styles, width int, opt
 			description = jobListSummary(meta.Jobs)
 		}
 	}
-	return renderJobTool(sty, opts, cappedWidth, "List", "", description, content)
+	return renderJobTool(sty, opts, cappedWidth, i18n.T("List"), "", description, content)
 }
 
 // jobListSummary counts the running and finished jobs in a job_list result.
@@ -335,7 +336,7 @@ func jobListSummary(jobs []tools.JobListEntry) string {
 			running++
 		}
 	}
-	return fmt.Sprintf("%d running, %d finished", running, len(jobs)-running)
+	return fmt.Sprintf(i18n.T("%d running, %d finished"), running, len(jobs)-running)
 }
 
 // renderJobTool renders a job-related tool with the common pattern:
@@ -393,7 +394,7 @@ func renderTerminalTool(sty *styles.Styles, opts *ToolRenderOpts, width int, act
 // what the agent did to the session.
 func terminalHeader(sty *styles.Styles, status ToolStatus, action, sessionID, description string, width int) string {
 	icon := toolIcon(sty, status)
-	label := sty.Tool.JobToolName.Render("Terminal")
+	label := sty.Tool.JobToolName.Render(i18n.T("Terminal"))
 	actionPart := terminalActionStyle(sty, action).Render(terminalActionLabel(action))
 	prefix := fmt.Sprintf("%s %s %s %s", icon, label, actionPart, sty.Tool.JobPID.Render("ID "+sessionID))
 
@@ -440,7 +441,7 @@ const minJobPrefixWidth = 8
 // "description... (took=3s)".
 func jobHeader(sty *styles.Styles, opts *ToolRenderOpts, action, shellID, description string, width int) string {
 	icon := toolIcon(sty, opts.Status)
-	jobPart := sty.Tool.JobToolName.Render("Job")
+	jobPart := sty.Tool.JobToolName.Render(i18n.T("Job"))
 	actionPart := sty.Tool.JobAction.Render("(" + action + ")")
 	prefix := fmt.Sprintf("%s %s %s", icon, jobPart, actionPart)
 	if shellID != "" {

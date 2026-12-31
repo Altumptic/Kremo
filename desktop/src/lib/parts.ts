@@ -1,10 +1,13 @@
 // Pure helpers for rendering message parts.
 import { tr } from "./i18n";
+import { say } from "./ukrainian";
 import type { Message, MessagePart } from "./types";
 
 export interface ToolResultData {
   content: string;
   isError: boolean;
+  /** JSON with what the tool did, such as the diff of an edit. */
+  metadata: string;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -25,9 +28,16 @@ export function messageText(m: Message): string {
 /** Error text of a finished-with-error message, or "". */
 export function finishError(m: Message): string {
   const finish = partsOf(m).find((p) => p.type === "finish");
-  if (!finish || str(finish.data?.reason) !== "error") return "";
-  const msg = str(finish.data?.message);
-  const details = str(finish.data?.details);
+  const reason = str(finish?.data?.reason);
+  if (reason === "max_tokens") {
+    return tr("The answer reached the model's length limit and stops here. Ask to go on.", "Відповідь дійшла до межі довжини моделі й обривається тут. Попросіть продовжити.");
+  }
+  if (reason === "content_filter") {
+    return tr("The provider's safety filter stopped the answer. Rephrase the task or choose another model.", "Відповідь зупинив фільтр безпеки провайдера. Перефразуйте завдання або виберіть іншу модель.");
+  }
+  if (!finish || reason !== "error") return "";
+  const msg = say(str(finish.data?.message));
+  const details = say(str(finish.data?.details));
   return [msg, details].filter(Boolean).join(": ") || tr("The model returned an error.", "Модель повернула помилку.");
 }
 
@@ -38,7 +48,7 @@ export function indexToolResults(messages: Message[]): Map<string, ToolResultDat
       if (p.type !== "tool_result") continue;
       const id = str(p.data?.tool_call_id);
       if (id) {
-        out.set(id, { content: str(p.data?.content), isError: p.data?.is_error === true });
+        out.set(id, { content: str(p.data?.content), isError: p.data?.is_error === true, metadata: str(p.data?.metadata) });
       }
     }
   }

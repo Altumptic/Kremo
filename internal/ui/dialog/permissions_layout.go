@@ -8,6 +8,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/mcpname"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -176,7 +177,7 @@ func (p *Permissions) renderHeader(contentWidth int) string {
 	// The dialog frame already pads the content, so drop the title's
 	// own horizontal padding to line it up with the body and help.
 	titleStyle := t.Dialog.Title.PaddingLeft(0).PaddingRight(0)
-	title := common.DialogTitle(t, "Permission Required", contentWidth-titleStyle.GetHorizontalFrameSize(), t.Dialog.TitleGradFromColor, t.Dialog.TitleGradToColor)
+	title := common.DialogTitle(t, i18n.T("Permission Required"), contentWidth-titleStyle.GetHorizontalFrameSize(), t.Dialog.TitleGradFromColor, t.Dialog.TitleGradToColor)
 	title = titleStyle.Render(title)
 
 	lines := []string{title}
@@ -190,7 +191,7 @@ func (p *Permissions) renderHeader(contentWidth int) string {
 		warning := lipgloss.NewStyle().
 			Foreground(t.Status.WarnIndicator.GetBackground()).
 			Width(contentWidth).
-			Render(ansi.Wordwrap("⚠ Potentially dangerous: "+p.permission.Danger, contentWidth, ""))
+			Render(ansi.Wordwrap(i18n.T("⚠ Potentially dangerous: ")+i18n.Say(p.permission.Danger), contentWidth, ""))
 		lines = append(lines, "", warning)
 	}
 
@@ -207,31 +208,31 @@ func (p *Permissions) renderHeader(contentWidth int) string {
 		tools.DownloadToolName, tools.LSToolName:
 		// These tools show their own File/Directory line below.
 	default:
-		lines = append(lines, p.renderKeyValue("Path", fsext.PrettyPathIn(p.permission.Path, p.workingDir()), contentWidth))
+		lines = append(lines, p.renderKeyValue(i18n.T("Path"), fsext.PrettyPathIn(p.permission.Path, p.workingDir()), contentWidth))
 	}
 
 	// Add tool-specific header info.
 	switch p.permission.ToolName {
 	case tools.BashToolName:
 		if params, ok := p.permission.Params.(tools.BashPermissionsParams); ok {
-			lines = append(lines, p.renderKeyValue("Desc", params.Description, contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("Desc"), params.Description, contentWidth))
 		}
 	case tools.TerminalToolName:
 		if params, ok := p.permission.Params.(tools.TerminalPermissionsParams); ok {
-			mode := "interactive terminal (you will drive the command)"
+			mode := i18n.T("interactive terminal (you will drive the command)")
 			switch p.permission.Action {
 			case "write":
-				mode = "typing into a running interactive terminal"
+				mode = i18n.T("typing into a running interactive terminal")
 			case "take":
-				mode = "handing your terminal to the agent: it gets the keyboard, you watch (" + TerminalHandKey + " takes it back)"
+				mode = i18n.T("handing your terminal to the agent: it gets the keyboard, you watch (") + TerminalHandKey + i18n.T(" takes it back)")
 			}
-			lines = append(lines, p.renderKeyValue("Desc", params.Description, contentWidth))
-			lines = append(lines, p.renderKeyValue("Mode", mode, contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("Desc"), params.Description, contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("Mode"), mode, contentWidth))
 		}
 	case tools.DownloadToolName:
 		if params, ok := p.permission.Params.(tools.DownloadPermissionsParams); ok {
-			lines = append(lines, p.renderKeyValue("URL", params.URL, contentWidth))
-			lines = append(lines, p.renderKeyValue("File", fsext.PrettyPathIn(params.FilePath, p.workingDir()), contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("URL"), params.URL, contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("File"), fsext.PrettyPathIn(params.FilePath, p.workingDir()), contentWidth))
 		}
 	case tools.EditToolName, tools.WriteToolName, tools.ViewToolName, tools.ReplaceSymbolToolName:
 		var filePath string
@@ -246,11 +247,11 @@ func (p *Permissions) renderHeader(contentWidth int) string {
 			filePath = params.FilePath
 		}
 		if filePath != "" {
-			lines = append(lines, p.renderKeyValue("File", fsext.PrettyPathIn(filePath, p.workingDir()), contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("File"), fsext.PrettyPathIn(filePath, p.workingDir()), contentWidth))
 		}
 	case tools.LSToolName:
 		if params, ok := p.permission.Params.(tools.LSPermissionsParams); ok {
-			lines = append(lines, p.renderKeyValue("Directory", fsext.PrettyPathIn(params.Path, p.workingDir()), contentWidth))
+			lines = append(lines, p.renderKeyValue(i18n.T("Directory"), fsext.PrettyPathIn(params.Path, p.workingDir()), contentWidth))
 		}
 	}
 
@@ -275,7 +276,7 @@ func (p *Permissions) renderToolName(width int) string {
 		toolName = fmt.Sprintf("%s %s %s", prettyName(parts.Server), styles.ArrowRightIcon, prettyName(parts.Tool))
 	}
 
-	return p.renderKeyValue("Tool", toolName, width)
+	return p.renderKeyValue(i18n.T("Tool"), toolName, width)
 }
 
 // prettyName converts snake_case or kebab-case to Title Case.
@@ -305,7 +306,7 @@ func (p *Permissions) renderButtonGroup(spacing string, padding int) string {
 		if o.action != PermissionDeny {
 			st = approveStyles
 		}
-		text, underline := o.text, o.underlineIndex
+		text, underline := o.label()
 		if o.action == PermissionAllowForSession {
 			text, underline = p.sessionButtonLabel(o)
 		}
@@ -334,9 +335,12 @@ func (p *Permissions) sessionButtonLabel(o permissionOption) (string, int) {
 		covers = siteOf(params.URL)
 	}
 	if covers == "" {
-		return o.text, o.underlineIndex
+		return o.label()
 	}
-	prefix := "Allow " + covers + " for "
+	prefix := i18n.T("Allow ") + covers + i18n.T(" for ")
+	if i18n.Ukrainian() {
+		return prefix + i18n.T("Session"), -1
+	}
 	return prefix + "Session", ansi.StringWidth(prefix)
 }
 

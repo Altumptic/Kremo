@@ -58,7 +58,7 @@ func TestLeavingAPermissionModeIsOrdinaryNews(t *testing.T) {
 		info := infoMsgFrom(t, newBusyUI(ws), mode)
 
 		require.Equal(t, util.InfoTypeInfo, info.Type, "leaving %v is not a banner", mode)
-		require.Contains(t, info.Msg, "normal", "the message names where the toggle landed")
+		require.Contains(t, info.Msg, "review", "the message names where the toggle landed")
 	}
 }
 

@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -25,6 +26,7 @@ type Mode int
 // ever picked on purpose. A mode's number key is its position.
 const (
 	ModeNormal Mode = iota
+	ModeAuto
 	ModePlan
 	ModeYolo
 	ModeSysadmin
@@ -32,20 +34,25 @@ const (
 
 // modeOptions names each mode and says what it does, indexed by [Mode].
 var modeOptions = [...]struct{ name, desc string }{
-	ModeNormal:   {"Normal", "Prompts before making edits and running commands."},
+	ModeNormal:   {"Review", "Asks before every edit and command."},
+	ModeAuto:     {"Auto", "Does routine work in the project, asks about the rest."},
 	ModePlan:     {"Plan", "Plans work with you before writing code."},
-	ModeYolo:     {"YOLO", "Never asks for permission, but blocks dangerous commands."},
+	ModeYolo:     {"Turbo", "Never asks for permission, but blocks dangerous commands."},
 	ModeSysadmin: {"Sysadmin", "Never asks for permission. Blocks nothing. Use carefully."},
 }
 
 // String returns the mode's name.
 func (m Mode) String() string {
-	return modeOptions[m].name
+	return i18n.T(modeOptions[m].name)
 }
 
-// title returns the mode's name as the menu lists it, as in "YOLO MODE".
+// title returns the mode's name as the menu lists it, as in "TURBO MODE".
 func (m Mode) title() string {
-	return strings.ToUpper(modeOptions[m].name) + " MODE"
+	name := strings.ToUpper(m.String())
+	if i18n.Ukrainian() {
+		return name
+	}
+	return name + " MODE"
 }
 
 const (
@@ -126,19 +133,19 @@ func NewModeMenu(com *common.Common, current, def Mode, anchor image.Point, pres
 	d.keyMap.Next = key.NewBinding(key.WithKeys("down", "j", "ctrl+n"))
 	d.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "space", " "),
-		key.WithHelp("enter", "switch"),
+		key.WithHelp("enter", i18n.T("switch")),
 	)
 	d.keyMap.SetDefault = key.NewBinding(
 		key.WithKeys("shift+enter"),
-		key.WithHelp("shift+enter", "set default"),
+		key.WithHelp("shift+enter", i18n.T("set default")),
 	)
 	d.keyMap.DefaultKey = key.NewBinding(
 		key.WithKeys("d"),
-		key.WithHelp("d", "set default"),
+		key.WithHelp("d", i18n.T("set default")),
 	)
 	d.keyMap.Pick = key.NewBinding(
 		key.WithKeys("1", "2", "3", "4"),
-		key.WithHelp("1-4", "pick"),
+		key.WithHelp("1-5", i18n.T("pick")),
 	)
 	d.keyMap.Close = escKey("close")
 	return d
@@ -177,8 +184,8 @@ func (d *ModeMenu) SetAnchor(p image.Point) {
 func (d *ModeMenu) ShortHelp() []key.Binding {
 	if d.settingDefault {
 		return dialogHelp(
-			key.NewBinding(key.WithKeys("1"), key.WithHelp("1-4/enter", "set default")),
-			key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "cancel")),
+			key.NewBinding(key.WithKeys("1"), key.WithHelp("1-5/enter", i18n.T("set default"))),
+			key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", i18n.T("cancel"))),
 		)
 	}
 	// Where the terminal reports shift with every key, shift and a number
@@ -255,7 +262,7 @@ func (d *ModeMenu) confirm(a Action) Action {
 		return a
 	}
 	d.confirmSysadmin = true
-	return ActionCmd{Cmd: util.ReportWarn("Sysadmin never asks and blocks nothing. Do that again to start every session in it.")}
+	return ActionCmd{Cmd: util.ReportWarn(i18n.T("Sysadmin never asks and blocks nothing. Do that again to start every session in it."))}
 }
 
 // pick switches to m, or makes it the default when shift is held.
@@ -301,7 +308,7 @@ func numberKey(msg tea.KeyPressMsg, noPositions bool) (mode Mode, setDefault, ok
 	case len(msg.Text) == 1 && inRange(rune(msg.Text[0])):
 		return Mode(msg.Text[0] - '1'), false, true
 	case noPositions && len(msg.Text) == 1:
-		if i := strings.Index("!@#$"[:len(modeOptions)], msg.Text); i >= 0 {
+		if i := strings.Index("!@#$%"[:len(modeOptions)], msg.Text); i >= 0 {
 			return Mode(i), true, true
 		}
 	}
@@ -372,6 +379,8 @@ func (d *ModeMenu) modeAt(x, y int) (Mode, bool) {
 func (d *ModeMenu) accent(m Mode) color.Color {
 	t := d.com.Styles.Dialog.ModeMenu
 	switch m {
+	case ModeAuto:
+		return t.AutoAccent
 	case ModePlan:
 		return t.PlanAccent
 	case ModeYolo:
@@ -394,7 +403,7 @@ func (d *ModeMenu) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	for m, o := range modeOptions {
 		natural = max(natural,
 			lipgloss.Width(Mode(m).title())+modeMenuCheckWidth+1+tag+modeMenuKeyWidth,
-			lipgloss.Width(o.desc)+1)
+			lipgloss.Width(i18n.T(o.desc))+1)
 	}
 	w := max(modeMenuGutter+modeMenuKeyWidth+1, min(modeMenuGutter+natural, area.Dx()-modeMenuChrome))
 
@@ -404,13 +413,17 @@ func (d *ModeMenu) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		// the names.
 		rows, spans = d.optionRows(w, false)
 	}
-	lines := d.frameLines(rows, w)
+	padY := modeMenuPadY
+	if len(rows)+2+2*padY > area.Dy() {
+		padY = 0
+	}
+	lines := d.frameLines(rows, w, padY)
 	fw, fh := w+modeMenuChrome, len(lines)
 
 	x := max(area.Min.X, min(d.anchor.X, area.Max.X-fw))
 	y := max(area.Min.Y, d.anchor.Y-fh)
 	d.frame = image.Rect(x, y, x+fw, y+fh)
-	top := y + 1 + modeMenuPadY
+	top := y + 1 + padY
 	for i, s := range spans {
 		// A mode spans the whole inside of the frame, so the padding
 		// beside it counts as a hit too.
@@ -461,7 +474,7 @@ func (d *ModeMenu) optionLines(m Mode, w int, withDesc bool) []string {
 	note := t.DefaultTag
 	show := m == d.def && m != ModeNormal
 	if m == ModeSysadmin && d.confirmSysadmin {
-		note = note.UnsetString().Foreground(d.accent(m)).SetString("(again to confirm)")
+		note = note.UnsetString().Foreground(d.accent(m)).SetString(i18n.T("(again to confirm)"))
 		show = true
 	}
 	title := m.title()
@@ -477,25 +490,31 @@ func (d *ModeMenu) optionLines(m Mode, w int, withDesc bool) []string {
 	if !withDesc {
 		return lines
 	}
-	for l := range strings.SplitSeq(ansi.Wrap(modeOptions[m].desc, max(1, w-modeMenuGutter-1), ""), "\n") {
+	for l := range strings.SplitSeq(ansi.Wrap(i18n.T(modeOptions[m].desc), max(1, w-modeMenuGutter-1), ""), "\n") {
 		lines = append(lines, gutter+t.Desc.Render(l)+space(w-modeMenuGutter-lipgloss.Width(l)))
 	}
 	return lines
 }
 
+// defaultTag marks the mode Kremo starts in.
+func (d *ModeMenu) defaultTag() string {
+	tag := d.com.Styles.Dialog.ModeMenu.DefaultTag
+	return tag.SetString(i18n.T(tag.Value())).String()
+}
+
 // tagWidth is the width of the default note and the space before it.
 func (d *ModeMenu) tagWidth() int {
-	return lipgloss.Width(d.com.Styles.Dialog.ModeMenu.DefaultTag.String()) + 1
+	return lipgloss.Width(d.defaultTag()) + 1
 }
 
 // frameLines wraps rows w cells wide in a rounded frame with the title set
-// into its top border, padded with blank rows above and below.
-func (d *ModeMenu) frameLines(rows []string, w int) []string {
+// into its top border, padded with padY blank rows above and below.
+func (d *ModeMenu) frameLines(rows []string, w, padY int) []string {
 	b := lipgloss.RoundedBorder()
 	border := d.com.Styles.Dialog.ModeMenu.Border
-	title := " " + modeMenuTitle + " "
+	title := " " + i18n.T(modeMenuTitle) + " "
 	if d.settingDefault {
-		title = " " + modeMenuDefaultTitle + " "
+		title = " " + i18n.T(modeMenuDefaultTitle) + " "
 	}
 
 	top := border.Render(b.TopLeft + strings.Repeat(b.Top, w+2) + b.TopRight)
@@ -506,7 +525,7 @@ func (d *ModeMenu) frameLines(rows []string, w int) []string {
 	}
 
 	blank := strings.Repeat(" ", w)
-	pad := make([]string, modeMenuPadY)
+	pad := make([]string, padY)
 	for i := range pad {
 		pad[i] = blank
 	}

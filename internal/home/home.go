@@ -44,6 +44,17 @@ func init() {
 	}
 }
 
+// LocalAppData returns %LOCALAPPDATA%, where Kremo keeps its files on Windows.
+// Under go test it lies in the scratch home: the real one holds the settings,
+// keys and project list of whoever runs the tests.
+func LocalAppData() string {
+	local := filepath.Join(homedir, "AppData", "Local")
+	if testing.Testing() {
+		return local
+	}
+	return cmp.Or(os.Getenv("LOCALAPPDATA"), local)
+}
+
 // Dir returns the user home directory.
 func Dir() string {
 	return homedir

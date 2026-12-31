@@ -158,15 +158,15 @@ func TestModeBadgeOpensModeMenu(t *testing.T) {
 	require.True(t, u.dialog.ContainsDialog(dialog.ModeMenuID))
 	v := u.View()
 	require.Equal(t, tea.MouseModeAllMotion, v.MouseMode, "the menu follows the pointer")
-	require.Contains(t, ansi.Strip(v.Content), "▲ NORMAL", "the badge points at its open menu")
-	require.Contains(t, ansi.Strip(v.Content), "1-4 pick", "the status bar shows the menu's keys")
+	require.Contains(t, ansi.Strip(v.Content), "▲ REVIEW", "the badge points at its open menu")
+	require.Contains(t, ansi.Strip(v.Content), "1-5 pick", "the status bar shows the menu's keys")
 
 	u.Update(tea.MouseReleaseMsg(tea.Mouse{X: badge.Min.X, Y: badge.Min.Y, Button: tea.MouseLeft}))
 	require.True(t, u.dialog.ContainsDialog(dialog.ModeMenuID), "a click on the badge leaves the menu open")
 
 	u.Update(tea.MouseClickMsg(tea.Mouse{X: badge.Min.X, Y: badge.Min.Y, Button: tea.MouseLeft}))
 	require.False(t, u.dialog.ContainsDialog(dialog.ModeMenuID), "clicking the badge again closes the menu")
-	require.Contains(t, ansi.Strip(u.View().Content), "▼ NORMAL")
+	require.Contains(t, ansi.Strip(u.View().Content), "▼ REVIEW")
 }
 
 // Pressing the badge, dragging onto a mode and letting go picks the mode,
@@ -177,7 +177,7 @@ func TestModeMenuDragToPickThroughUpdate(t *testing.T) {
 	badge := u.status.badgeArea
 
 	u.Update(tea.MouseClickMsg(tea.Mouse{X: badge.Min.X, Y: badge.Min.Y, Button: tea.MouseLeft}))
-	x, y := screenPos(t, u.View(), "YOLO MODE")
+	x, y := screenPos(t, u.View(), "TURBO MODE")
 	u.Update(tea.MouseMotionMsg(tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}))
 	u.Update(tea.MouseReleaseMsg(tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}))
 
@@ -208,7 +208,7 @@ func TestModeMenuKeysThroughUpdate(t *testing.T) {
 	require.Equal(t, permission.PermissionModeNormal, ws.permMode, "shift+tab still cycles YOLO back to code")
 
 	u.Update(altM)
-	u.Update(tea.KeyPressMsg{Code: '2', Text: "2"})
+	u.Update(tea.KeyPressMsg{Code: '3', Text: "3"})
 	require.False(t, u.dialog.ContainsDialog(dialog.ModeMenuID))
 	require.True(t, u.modeSwitching, "picking plan switches agents")
 }
@@ -265,14 +265,14 @@ func TestSetDefaultModeThroughUpdate(t *testing.T) {
 	u, ws := newDefaultModeTestUI(t, "")
 	u.Update(tea.KeyPressMsg{Code: 'm', Mod: tea.ModAlt})
 
-	_, cmd := u.Update(tea.KeyPressMsg{Code: '3', Text: "#", Mod: tea.ModShift})
+	_, cmd := u.Update(tea.KeyPressMsg{Code: '4', Text: "$", Mod: tea.ModShift})
 	require.Equal(t, []string{fmt.Sprintf("%v options.default_mode=yolo", config.ScopeGlobal)}, ws.writes)
 	require.True(t, u.dialog.ContainsDialog(dialog.ModeMenuID), "the menu stays open")
 	require.Equal(t, dialog.ModeNormal, u.currentMode(), "setting the default does not switch modes")
 	_, y := screenPos(t, u.View(), "(default)")
-	_, yoloY := screenPos(t, u.View(), "YOLO MODE")
+	_, yoloY := screenPos(t, u.View(), "TURBO MODE")
 	require.Equal(t, yoloY, y, "the tag moves to the new default")
-	require.Contains(t, findInfo(t, cmd).Msg, "starts in YOLO mode")
+	require.Contains(t, findInfo(t, cmd).Msg, "starts in Turbo mode")
 }
 
 func TestSetDefaultModeOverriddenByProject(t *testing.T) {
@@ -377,10 +377,10 @@ func TestModeMenuShiftNumberWithoutKeyPositions(t *testing.T) {
 	t.Parallel()
 	u, ws := newDefaultModeTestUI(t, "")
 	u.Update(tea.KeyPressMsg{Code: 'm', Mod: tea.ModAlt})
-	u.Update(tea.KeyPressMsg{Code: '@', Text: "@"})
+	u.Update(tea.KeyPressMsg{Code: '#', Text: "#"})
 	require.Equal(t, config.DefaultModePlan, ws.cfg.Options.DefaultMode)
 
 	u.Update(tea.KeyboardEnhancementsMsg{Flags: 1})
-	u.Update(tea.KeyPressMsg{Code: '#', Text: "#"})
-	require.Equal(t, config.DefaultModePlan, ws.cfg.Options.DefaultMode, "a terminal that reports positions types # with AltGr on some layouts")
+	u.Update(tea.KeyPressMsg{Code: '$', Text: "$"})
+	require.Equal(t, config.DefaultModePlan, ws.cfg.Options.DefaultMode, "a terminal that reports positions types $ with AltGr on some layouts")
 }

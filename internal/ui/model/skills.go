@@ -12,6 +12,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/skills"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
@@ -45,14 +46,14 @@ func cachedBuiltinSkills() []*skills.Skill {
 func (m *UI) skillsInfo(width, maxItems int, isSection bool) string {
 	t := m.com.Styles
 
-	title := t.Resource.Heading.Render(ansi.Truncate("Skills", width, "…"))
+	title := t.Resource.Heading.Render(ansi.Truncate(i18n.T("Skills"), width, "…"))
 	if isSection {
 		title = common.Section(t, title, width)
 	}
 
 	items := m.skillStatusItems()
 	if len(items) == 0 {
-		list := t.Resource.AdditionalText.Render("None")
+		list := t.Resource.AdditionalText.Render(i18n.T("None"))
 		return lipgloss.NewStyle().Width(width).Render(fmt.Sprintf("%s\n\n%s", title, list))
 	}
 
@@ -298,12 +299,12 @@ func (m *UI) applySkillToggle(msg dialog.ActionToggleSkill) tea.Cmd {
 			if err := m.com.Workspace.SkillSetConfigDisabled(context.TODO(), name, disable); err != nil {
 				return util.NewErrorMsg(err)
 			}
-			return util.NewInfoMsg(fmt.Sprintf("Skill %q %s globally from the next message", name, status))
+			return util.NewInfoMsg(fmt.Sprintf(i18n.T("Skill %q %s globally from the next message"), name, i18n.T(status)))
 		}
 		if err := m.com.Workspace.SkillSetDisabled(context.TODO(), name, disable); err != nil {
 			return util.NewErrorMsg(err)
 		}
-		return util.NewInfoMsg(fmt.Sprintf("Skill %q %s for this repository from the next message", name, status))
+		return util.NewInfoMsg(fmt.Sprintf(i18n.T("Skill %q %s for this repository from the next message"), name, i18n.T(status)))
 	}
 	return tea.Sequence(toggle, m.loadCustomCommands())
 }

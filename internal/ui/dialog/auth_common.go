@@ -10,6 +10,7 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -294,9 +295,9 @@ func authDraw(scr uv.Screen, area uv.Rectangle, view string, cur *tea.Cursor, on
 // started) there is nothing left to cancel, so it just exits.
 func authEscKey(done bool) key.Binding {
 	if done {
-		return CloseKey
+		return CloseKey()
 	}
-	return cancelKey
+	return cancelKey()
 }
 
 // finishKey acknowledges a finished sign-in. Enter and esc both do it,
@@ -323,7 +324,7 @@ func authSpinnerLine(t *styles.Styles, sp spinner.Model, width int, msg string) 
 func authSuccessParts(t *styles.Styles, width int) []authPart {
 	return []authPart{
 		authGapPart(),
-		authTextPart(t.Dialog.OAuth.Success.Width(width).Padding(0, 1).Render("Authentication successful!")),
+		authTextPart(t.Dialog.OAuth.Success.Width(width).Padding(0, 1).Render(i18n.T("Authentication successful!"))),
 		authGapPart(),
 	}
 }
@@ -336,7 +337,7 @@ func authErrorParts(t *styles.Styles, width int, reason string) []authPart {
 	header := t.Dialog.OAuth.ErrorText.
 		Width(width).
 		Padding(0, 1).
-		Render("Authentication failed.")
+		Render(i18n.T("Authentication failed."))
 	reason = strings.Join(strings.Fields(reason), " ")
 	if reason == "" {
 		return []authPart{authGapPart(), authTextPart(header), authGapPart()}

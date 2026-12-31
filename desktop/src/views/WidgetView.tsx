@@ -78,7 +78,7 @@ export const WidgetView: React.FC = () => {
     try {
       await api.setMcpDisabled(workspaceId, name, disabled);
     } catch (e) {
-      notify("error", `${tr("Could not change", "Не вдалося змінити")} "${name}": ${errorMessage(e)}`);
+      notify("error", `${tr("Could not change", "Не вдалося змінити")} ${name}: ${errorMessage(e)}`);
     }
     await loadMcp();
   };
@@ -96,7 +96,7 @@ export const WidgetView: React.FC = () => {
         <button className="icon-btn" title={tr("New chat", "Новий чат")} aria-label={tr("New chat", "Новий чат")} onClick={() => selectSession("")}>
           <Plus size={15} />
         </button>
-        <button className="icon-btn" title={tr("Open full window", "Відкрити велике вікно")} aria-label={tr("Open full window", "Відкрити велике вікно")} onClick={openMain}>
+        <button className="icon-btn" title={tr("Open full window", "Відкрити головне вікно")} aria-label={tr("Open full window", "Відкрити головне вікно")} onClick={openMain}>
           <Maximize2 size={14} />
         </button>
         <button className="icon-btn" title={tr("Hide (Esc)", "Сховати (Esc)")} aria-label={tr("Hide", "Сховати")} onClick={() => void bridge.hideWidget()}>
@@ -114,7 +114,7 @@ export const WidgetView: React.FC = () => {
             {!reply && !busy && (
               <div className="widget-idle">
                 <StitchGhost size={132} />
-                <span>{tr("Ask something quick. The answer stays here and in your chats.", "Запитайте щось швидке. Відповідь лишиться тут і в чатах.")}</span>
+                <span>{tr("Ask something quick. The answer stays here and in your chats.", "Запитайте щось коротке. Відповідь залишиться тут і в чатах.")}</span>
               </div>
             )}
           </div>

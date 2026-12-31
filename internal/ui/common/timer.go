@@ -2,6 +2,7 @@ package common
 
 import (
 	"fmt"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"sync"
 	"time"
 )
@@ -86,10 +87,10 @@ func FormatDuration(elapsed time.Duration) string {
 
 	switch {
 	case hours >= 1:
-		return fmt.Sprintf("%dh %dm", hours, minutes%60)
+		return fmt.Sprintf(i18n.T("%dh %dm"), hours, minutes%60)
 	case minutes >= 1:
-		return fmt.Sprintf("%dm %ds", minutes, totalSeconds%60)
+		return fmt.Sprintf(i18n.T("%dm %ds"), minutes, totalSeconds%60)
 	default:
-		return fmt.Sprintf("%ds", totalSeconds)
+		return fmt.Sprintf(i18n.T("%ds"), totalSeconds)
 	}
 }

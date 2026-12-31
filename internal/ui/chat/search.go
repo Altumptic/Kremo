@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -37,12 +38,12 @@ type GlobToolRenderContext struct{}
 func (g *GlobToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Glob", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Glob"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.GlobParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	toolParams := []string{params.Pattern}
@@ -50,7 +51,7 @@ func (g *GlobToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *
 		toolParams = append(toolParams, "path", fsext.PrettyPathIn(params.Path, opts.WorkingDir))
 	}
 
-	header := toolHeader(sty, opts.Status, "Glob", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Glob"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}
@@ -110,14 +111,14 @@ func (g *GrepToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *
 	var params tools.GrepParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
 		if !opts.IsStreamingInput() {
-			return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+			return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 		}
 		// While the tool call input is still streaming it is incomplete
 		// and not valid JSON yet. Show whatever fields already arrived,
 		// or the plain spinner until the pattern is complete.
 		params = partialGrepParams(opts.ToolCall.Input)
 		if params.Pattern == "" {
-			return pendingTool(sty, "Grep", opts.Anim, opts.Compact)
+			return pendingTool(sty, i18n.T("Grep"), opts.Anim, opts.Compact)
 		}
 	}
 
@@ -133,7 +134,7 @@ func (g *GrepToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *
 	}
 
 	if opts.IsStreamingInput() {
-		header := toolHeader(sty, opts.Status, "Grep", cappedWidth, opts, toolParams...)
+		header := toolHeader(sty, opts.Status, i18n.T("Grep"), cappedWidth, opts, toolParams...)
 		var animView string
 		if opts.Anim != nil {
 			animView = opts.Anim.Render()
@@ -141,7 +142,7 @@ func (g *GrepToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *
 		return header + " " + animView
 	}
 
-	header := toolHeader(sty, opts.Status, "Grep", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Grep"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}
@@ -187,12 +188,12 @@ type LSToolRenderContext struct{}
 func (l *LSToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "List", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("List"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.LSParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	path := params.Path
@@ -201,7 +202,7 @@ func (l *LSToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *To
 	}
 	path = fsext.PrettyPathIn(path, opts.WorkingDir)
 
-	header := toolHeader(sty, opts.Status, "List", cappedWidth, opts, path)
+	header := toolHeader(sty, opts.Status, i18n.T("List"), cappedWidth, opts, path)
 	if opts.Compact {
 		return header
 	}
@@ -247,12 +248,12 @@ type SourcegraphToolRenderContext struct{}
 func (s *SourcegraphToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Sourcegraph", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Sourcegraph"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.SourcegraphParams
 	if err := json.Unmarshal([]byte(opts.ToolCall.Input), &params); err != nil {
-		return toolErrorContent(sty, &message.ToolResult{Content: "Invalid parameters"}, cappedWidth)
+		return toolErrorContent(sty, &message.ToolResult{Content: i18n.T("Invalid parameters")}, cappedWidth)
 	}
 
 	toolParams := []string{params.Query}
@@ -263,7 +264,7 @@ func (s *SourcegraphToolRenderContext) RenderTool(sty *styles.Styles, width int,
 		toolParams = append(toolParams, "context", formatNonZero(params.ContextWindow))
 	}
 
-	header := toolHeader(sty, opts.Status, "Sourcegraph", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Sourcegraph"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}

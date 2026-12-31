@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/hyper"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/Altumptic/Kremo/internal/usage"
 	"github.com/charmbracelet/x/ansi"
@@ -71,13 +72,15 @@ func ModelInfo(t *styles.Styles, modelName, providerName, reasoningInfo string, 
 
 	// Build first line with model name and optionally provider on the same line
 	var firstLine string
+	var providerShown bool
 	if providerName != "" {
-		providerInfo := t.ModelInfo.Provider.Render(fmt.Sprintf("via %s", providerName))
+		providerInfo := t.ModelInfo.Provider.Render(fmt.Sprintf(i18n.T("via %s"), providerName))
 		modelWithProvider := fmt.Sprintf("%s %s %s", modelIcon, modelName, providerInfo)
 
 		// Check if it fits on one line
 		if lipgloss.Width(modelWithProvider) <= width {
 			firstLine = modelWithProvider
+			providerShown = true
 		} else {
 			// If it doesn't fit, put provider on next line
 			firstLine = fmt.Sprintf("%s %s", modelIcon, modelName)
@@ -89,8 +92,8 @@ func ModelInfo(t *styles.Styles, modelName, providerName, reasoningInfo string, 
 	parts := []string{firstLine}
 
 	// If provider didn't fit on first line, add it as second line
-	if providerName != "" && !strings.Contains(firstLine, "via") {
-		providerInfo := fmt.Sprintf("via %s", providerName)
+	if providerName != "" && !providerShown {
+		providerInfo := fmt.Sprintf(i18n.T("via %s"), providerName)
 		parts = append(parts, t.ModelInfo.ProviderFallback.Render(providerInfo))
 	}
 
@@ -115,7 +118,7 @@ func ModelInfo(t *styles.Styles, modelName, providerName, reasoningInfo string, 
 	for _, meter := range usageMeters {
 		info := t.ModelInfo.HypercreditIcon.Render(styles.HypercreditIcon)
 		info += " "
-		info += t.ModelInfo.HypercreditText.Render(meter.Summary())
+		info += t.ModelInfo.HypercreditText.Render(i18n.Say(meter.Summary()))
 		parts = append(parts, "", info)
 	}
 

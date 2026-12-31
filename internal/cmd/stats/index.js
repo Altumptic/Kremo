@@ -1,18 +1,18 @@
-// Get all charmtone colors once from computed styles
+// Texts come from the core in the language of the interface.
+function t(text) {
+  return texts[text] || text;
+}
+
+// Get all colors once from computed styles
 const rootStyles = getComputedStyle(document.documentElement);
 const colors = {
-  charple: rootStyles.getPropertyValue("--charple").trim(),
-  cherry: rootStyles.getPropertyValue("--cherry").trim(),
-  julep: rootStyles.getPropertyValue("--julep").trim(),
-  urchin: rootStyles.getPropertyValue("--urchin").trim(),
-  butter: rootStyles.getPropertyValue("--butter").trim(),
-  squid: rootStyles.getPropertyValue("--squid").trim(),
-  pepper: rootStyles.getPropertyValue("--pepper").trim(),
-  tuna: rootStyles.getPropertyValue("--tuna").trim(),
-  uni: rootStyles.getPropertyValue("--uni").trim(),
+  red: rootStyles.getPropertyValue("--red").trim(),
   coral: rootStyles.getPropertyValue("--coral").trim(),
-  violet: rootStyles.getPropertyValue("--violet").trim(),
-  malibu: rootStyles.getPropertyValue("--malibu").trim(),
+  clay: rootStyles.getPropertyValue("--clay").trim(),
+  blush: rootStyles.getPropertyValue("--blush").trim(),
+  linen: rootStyles.getPropertyValue("--linen").trim(),
+  ash: rootStyles.getPropertyValue("--ash").trim(),
+  muted: rootStyles.getPropertyValue("--muted").trim(),
 };
 
 const easeDuration = 500;
@@ -20,18 +20,21 @@ const easeType = "easeOutQuart";
 
 // Helper functions
 function formatNumber(n) {
-  return new Intl.NumberFormat().format(Math.round(n));
+  return new Intl.NumberFormat(document.documentElement.lang).format(
+    Math.round(n),
+  );
 }
 
 function formatCompact(n) {
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "k";
-  return Math.round(n).toString();
+  return new Intl.NumberFormat(document.documentElement.lang, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(n);
 }
 
 function formatCost(n) {
   if (n >= 1000) {
-    return "$" + Math.round(n).toLocaleString();
+    return "$" + Math.round(n).toLocaleString(document.documentElement.lang);
   }
   return "$" + n.toFixed(2);
 }
@@ -39,7 +42,7 @@ function formatCost(n) {
 function formatDate(dateStr) {
   // SQL returns UTC dates (YYYY-MM-DD); convert to local date.
   const utc = new Date(dateStr + "T00:00:00Z");
-  return utc.toLocaleDateString(undefined, {
+  return utc.toLocaleDateString(document.documentElement.lang, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -47,17 +50,23 @@ function formatDate(dateStr) {
 }
 
 function formatTime(ms) {
-  if (ms < 1000) return Math.round(ms) + "ms";
-  return (ms / 1000).toFixed(1) + "s";
+  if (ms < 1000) return Math.round(ms) + " " + t("ms");
+  return (
+    (ms / 1000).toLocaleString(document.documentElement.lang, {
+      maximumFractionDigits: 1,
+    }) +
+    " " +
+    t("s")
+  );
 }
 
-const charpleColor = { r: 107, g: 80, b: 255 };
-const tunaColor = { r: 255, g: 109, b: 170 };
+const quiet = { r: 122, g: 40, b: 46 };
+const busy = { r: 230, g: 57, b: 70 };
 
 function interpolateColor(ratio, alpha = 1) {
-  const r = Math.round(charpleColor.r + (tunaColor.r - charpleColor.r) * ratio);
-  const g = Math.round(charpleColor.g + (tunaColor.g - charpleColor.g) * ratio);
-  const b = Math.round(charpleColor.b + (tunaColor.b - charpleColor.b) * ratio);
+  const r = Math.round(quiet.r + (busy.r - quiet.r) * ratio);
+  const g = Math.round(quiet.g + (busy.g - quiet.g) * ratio);
+  const b = Math.round(quiet.b + (busy.b - quiet.b) * ratio);
   if (alpha < 1) {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
@@ -70,7 +79,7 @@ function getTopItemsWithOthers(items, countKey, labelKey, topN = 10) {
   const otherCount = otherItems.reduce((sum, item) => sum + item[countKey], 0);
   const displayItems = [...topItems];
   if (otherItems.length > 0) {
-    const otherItem = { [countKey]: otherCount, [labelKey]: "others" };
+    const otherItem = { [countKey]: otherCount, [labelKey]: t("others") };
     displayItems.push(otherItem);
   }
   return displayItems;
@@ -90,14 +99,19 @@ document.getElementById("total-cost").textContent = formatCost(
   stats.total.total_cost,
 );
 document.getElementById("avg-tokens").innerHTML =
-  '<span title="Average">x̅</span> ' +
+  '<span title="' +
+  t("Average") +
+  '">x̅</span> ' +
   formatCompact(stats.total.avg_tokens_per_session);
 document.getElementById("avg-response").innerHTML =
-  '<span title="Average">x̅</span> ' + formatTime(stats.avg_response_time_ms);
+  '<span title="' +
+  t("Average") +
+  '">x̅</span> ' +
+  formatTime(stats.avg_response_time_ms);
 
 // Chart defaults
-Chart.defaults.color = colors.squid;
-Chart.defaults.borderColor = colors.squid;
+Chart.defaults.color = colors.muted;
+Chart.defaults.borderColor = rootStyles.getPropertyValue("--line").trim();
 
 if (stats.recent_activity?.length > 0) {
   new Chart(document.getElementById("recentActivityChart"), {
@@ -106,16 +120,16 @@ if (stats.recent_activity?.length > 0) {
       labels: stats.recent_activity.map((d) => formatDate(d.day)),
       datasets: [
         {
-          label: "Sessions",
+          label: t("Sessions"),
           data: stats.recent_activity.map((d) => d.session_count),
-          backgroundColor: colors.charple,
+          backgroundColor: colors.red,
           borderRadius: 4,
           yAxisID: "y",
         },
         {
-          label: "Tokens (K)",
+          label: t("Tokens (K)"),
           data: stats.recent_activity.map((d) => d.total_tokens / 1000),
-          backgroundColor: colors.julep,
+          backgroundColor: colors.linen,
           borderRadius: 4,
           yAxisID: "y1",
         },
@@ -127,10 +141,10 @@ if (stats.recent_activity?.length > 0) {
       animation: { duration: 800, easing: easeType },
       interaction: { mode: "index", intersect: false },
       scales: {
-        y: { position: "left", title: { display: true, text: "Sessions" } },
+        y: { position: "left", title: { display: true, text: t("Sessions") } },
         y1: {
           position: "right",
-          title: { display: true, text: "Tokens (K)" },
+          title: { display: true, text: t("Tokens (K)") },
           grid: { drawOnChartArea: false },
         },
       },
@@ -139,7 +153,7 @@ if (stats.recent_activity?.length > 0) {
 }
 
 // Heatmap (Hour × Day of Week) - Bubble Chart
-const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(t);
 
 // Convert UTC hour/day to local hour/day using a reference date.
 const utcOffsetHours = new Date().getTimezoneOffset() / -60;
@@ -157,7 +171,7 @@ if (stats.hour_day_heatmap?.length > 0) {
     data: {
       datasets: [
         {
-          label: "Sessions",
+          label: t("Sessions"),
           data: stats.hour_day_heatmap
             .filter((h) => h.session_count > 0)
             .map((h) => {
@@ -191,21 +205,28 @@ if (stats.hour_day_heatmap?.length > 0) {
       animation: false,
       scales: {
         x: {
-          min: 0,
-          max: 23,
+          min: -0.5,
+          max: 23.5,
+          afterBuildTicks: (axis) => {
+            axis.ticks = Array.from({ length: 24 }, (_, value) => ({ value }));
+          },
           grid: { display: false },
-          title: { display: true, text: "Hour of Day" },
+          title: { display: true, text: t("Hour of Day") },
           ticks: {
             stepSize: 1,
             callback: (v) => (Number.isInteger(v) ? v : ""),
           },
         },
         y: {
-          min: 0,
-          max: 6,
+          // Half a day more on each side, for the circles of the edges.
+          min: -0.5,
+          max: 6.5,
+          afterBuildTicks: (axis) => {
+            axis.ticks = dayLabels.map((_, value) => ({ value }));
+          },
           reverse: true,
           grid: { display: false },
-          title: { display: true, text: "Day of Week" },
+          title: { display: true, text: t("Day of Week") },
           ticks: { stepSize: 1, callback: (v) => dayLabels[v] || "" },
         },
       },
@@ -214,12 +235,7 @@ if (stats.hour_day_heatmap?.length > 0) {
         tooltip: {
           callbacks: {
             label: (ctx) =>
-              dayLabels[ctx.raw.y] +
-              " " +
-              ctx.raw.x +
-              ":00 - " +
-              ctx.raw.count +
-              " sessions",
+              `${dayLabels[ctx.raw.y]} ${ctx.raw.x}:00, ${t("Sessions").toLowerCase()}: ${ctx.raw.count}`,
           },
         },
       },
@@ -240,7 +256,7 @@ if (stats.tool_usage?.length > 0) {
       labels: displayTools.map((t) => t.tool_name),
       datasets: [
         {
-          label: "Calls",
+          label: t("Calls"),
           data: displayTools.map((t) => t.call_count),
           backgroundColor: (ctx) => {
             const value = ctx.raw;
@@ -265,14 +281,14 @@ if (stats.tool_usage?.length > 0) {
 new Chart(document.getElementById("tokenPieChart"), {
   type: "doughnut",
   data: {
-    labels: ["Prompt Tokens", "Completion Tokens"],
+    labels: [t("Prompt Tokens"), t("Completion Tokens")],
     datasets: [
       {
         data: [
           stats.total.total_prompt_tokens,
           stats.total.total_completion_tokens,
         ],
-        backgroundColor: [colors.charple, colors.julep],
+        backgroundColor: [colors.red, colors.linen],
         borderWidth: 0,
       },
     ],
@@ -303,7 +319,7 @@ if (stats.usage_by_model?.length > 0) {
       ),
       datasets: [
         {
-          label: "Messages",
+          label: t("Messages"),
           data: displayModels.map((m) => m.message_count),
           backgroundColor: (ctx) => {
             const value = ctx.raw;
@@ -330,12 +346,12 @@ if (stats.usage_by_model?.length > 0) {
     return acc;
   }, {});
   const providerColors = [
-    colors.malibu,
-    colors.charple,
-    colors.violet,
-    colors.tuna,
+    colors.red,
+    colors.linen,
     colors.coral,
-    colors.uni,
+    colors.ash,
+    colors.clay,
+    colors.blush,
   ];
   new Chart(document.getElementById("providerPieChart"), {
     type: "doughnut",
@@ -385,16 +401,16 @@ if (projectStats && projectStats.length > 1) {
   const projectSection = document.createElement("div");
   projectSection.className = "chart-card full-width";
   projectSection.innerHTML = `
-    <h2>Per-Project Breakdown</h2>
+    <h2>${t("Per-Project Breakdown")}</h2>
     <div style="overflow-x: auto">
       <table id="project-table">
         <thead>
           <tr>
-            <th>Project</th>
-            <th>Sessions</th>
-            <th>Messages</th>
-            <th>Tokens</th>
-            <th>Cost</th>
+            <th>${t("Project")}</th>
+            <th>${t("Sessions")}</th>
+            <th>${t("Messages")}</th>
+            <th>${t("Tokens")}</th>
+            <th>${t("Cost")}</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -416,9 +432,11 @@ if (projectStats && projectStats.length > 1) {
 
     sortedProjects.forEach((p) => {
       const row = document.createElement("tr");
-      const displayPath = p.project_path || "unknown";
-      const projectName = displayPath.split("/").pop() || displayPath;
-      const dirPath = displayPath.substring(0, displayPath.length - projectName.length) || "/";
+      const displayPath = p.project_path || t("unknown");
+      const projectName = displayPath.split(/[\\/]/).pop() || displayPath;
+      const dirPath =
+        displayPath.substring(0, displayPath.length - projectName.length) ||
+        "/";
       row.innerHTML = `
         <td>
           <div class="project-name">${projectName}</div>

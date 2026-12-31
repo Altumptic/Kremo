@@ -485,17 +485,18 @@ func TestToggleInputMode(t *testing.T) {
 	t.Parallel()
 	ui, ws := newPlanUI(t, "sess-1")
 	ui.mode = uiInputModeCode
-	// The Shift+Tab cycle: code -> plan -> YOLO -> code. Only the input-mode
+	// The Shift+Tab cycle: review -> auto -> plan -> turbo -> review. Only the input-mode
 	// changes switch agents, which is what the update count tracks.
 	for _, want := range []struct {
 		mode    uiInputMode
 		perm    permission.PermissionMode
 		updates int
 	}{
-		{uiInputModePlan, permission.PermissionModeNormal, 1},
+		{uiInputModeCode, permission.PermissionModeAuto, 0},
+		{uiInputModePlan, permission.PermissionModeAuto, 1},
 		{uiInputModeCode, permission.PermissionModeYolo, 2},
 		{uiInputModeCode, permission.PermissionModeNormal, 2},
-		{uiInputModePlan, permission.PermissionModeNormal, 3},
+		{uiInputModeCode, permission.PermissionModeAuto, 2},
 	} {
 		applyModeSwitchMsg(ui, ui.toggleInputMode())
 		require.Equal(t, want.mode, ui.mode)
@@ -1196,7 +1197,8 @@ func TestToggleInputModeCycleCompletesFromExplicitMode(t *testing.T) {
 			perm permission.PermissionMode
 		}{
 			{uiInputModeCode, permission.PermissionModeNormal},
-			{uiInputModePlan, permission.PermissionModeNormal},
+			{uiInputModeCode, permission.PermissionModeAuto},
+			{uiInputModePlan, permission.PermissionModeAuto},
 			{uiInputModeCode, permission.PermissionModeYolo},
 		} {
 			applyModeSwitchMsg(u, u.toggleInputMode())
@@ -1242,7 +1244,8 @@ func TestStatusModeBadge(t *testing.T) {
 		badge string
 	}{
 		{"code", uiInputModeCode, permission.PermissionModeNormal, ""},
-		{"yolo", uiInputModeCode, permission.PermissionModeYolo, "YOLO"},
+		{"yolo", uiInputModeCode, permission.PermissionModeYolo, "TURBO"},
+		{"auto", uiInputModeCode, permission.PermissionModeAuto, "AUTO"},
 		{"sysadmin", uiInputModeCode, permission.PermissionModeSysadmin, "SYSADMIN"},
 		{"plan wins", uiInputModePlan, permission.PermissionModeSysadmin, "PLAN"},
 	} {
@@ -1254,10 +1257,10 @@ func TestStatusModeBadge(t *testing.T) {
 	// by a caret that points down, or up at the menu while it is open.
 	s.SetMode(uiInputModeCode, permission.PermissionModeNormal)
 	s.SetModeMenu(true, false)
-	require.Equal(t, "▼ NORMAL", strings.TrimSpace(ansi.Strip(s.modeBadge())))
+	require.Equal(t, "▼ REVIEW", strings.TrimSpace(ansi.Strip(s.modeBadge())))
 	s.SetMode(uiInputModeCode, permission.PermissionModeYolo)
 	s.SetModeMenu(true, true)
-	require.Equal(t, "▲ YOLO", strings.TrimSpace(ansi.Strip(s.modeBadge())))
+	require.Equal(t, "▲ TURBO", strings.TrimSpace(ansi.Strip(s.modeBadge())))
 }
 
 // The mode badge is clickable only where it opens the menu, and a message

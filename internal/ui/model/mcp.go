@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -175,11 +176,11 @@ func (m *UI) mcpInfo(width, maxItems int, isSection bool) string {
 		}
 	}
 
-	title := t.Resource.Heading.Render(ansi.Truncate("MCPs", width, "…"))
+	title := t.Resource.Heading.Render(ansi.Truncate(i18n.T("MCPs"), width, "…"))
 	if isSection {
 		title = common.Section(t, title, width)
 	}
-	list := t.Resource.AdditionalText.Render("None")
+	list := t.Resource.AdditionalText.Render(i18n.T("None"))
 	if len(mcps) > 0 {
 		list = mcpList(t, mcps, width, maxItems)
 	}
@@ -191,13 +192,13 @@ func (m *UI) mcpInfo(width, maxItems int, isSection bool) string {
 func mcpCounts(t *styles.Styles, counts mcp.Counts) string {
 	var parts []string
 	if counts.Tools > 0 {
-		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf("%d tools", counts.Tools)))
+		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf(i18n.T("%d tools"), counts.Tools)))
 	}
 	if counts.Prompts > 0 {
-		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf("%d prompts", counts.Prompts)))
+		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf(i18n.T("%d prompts"), counts.Prompts)))
 	}
 	if counts.Resources > 0 {
-		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf("%d resources", counts.Resources)))
+		parts = append(parts, t.Resource.CapabilityCount.Render(fmt.Sprintf(i18n.T("%d resources"), counts.Resources)))
 	}
 	return strings.Join(parts, " ")
 }
@@ -237,14 +238,14 @@ func mcpList(t *styles.Styles, mcps []mcp.ClientInfo, width, maxItems int) strin
 			icon = t.Resource.ErrorIcon.String()
 			description = t.Resource.StatusText.Render("error")
 			if m.Error != nil {
-				description = t.Resource.StatusText.Render(fmt.Sprintf("error: %s", m.Error.Error()))
+				description = t.Resource.StatusText.Render(fmt.Sprintf(i18n.T("error: %s"), m.Error.Error()))
 			}
 		case mcp.StateNeedsAuth:
 			icon = t.Resource.NeedsAuthIcon.String()
-			description = t.Resource.StatusText.Render("needs authentication")
+			description = t.Resource.StatusText.Render(i18n.T("needs authentication"))
 		case mcp.StateDisabled:
 			icon = t.Resource.DisabledIcon.String()
-			description = t.Resource.StatusText.Render("disabled")
+			description = t.Resource.StatusText.Render(i18n.T("disabled"))
 		default:
 			icon = t.Resource.OfflineIcon.String()
 		}
@@ -328,16 +329,17 @@ func (m *UI) applyMCPToggle(msg dialog.ActionToggleMCP) tea.Cmd {
 			if err := m.com.Workspace.MCPSetServerConfigDisabled(context.TODO(), name, disable); err != nil {
 				return util.NewErrorMsg(err)
 			}
-			return util.NewInfoMsg(fmt.Sprintf("MCP %q %s globally", name, status))
+			return util.NewInfoMsg(fmt.Sprintf(i18n.T("MCP %q %s globally"), name, i18n.T(status)))
 		}
 		if err := m.com.Workspace.MCPSetServerDisabled(context.TODO(), name, disable); err != nil {
 			return util.NewErrorMsg(err)
 		}
-		return util.NewInfoMsg(fmt.Sprintf("MCP %q %s for this repository", name, status))
+		return util.NewInfoMsg(fmt.Sprintf(i18n.T("MCP %q %s for this repository"), name, i18n.T(status)))
 	}
 }
 
-// mcpStatusText renders a connection state as plain dialog text.
+// mcpStatusText renders a connection state as plain text for the dialog, which
+// styles it by what it says and then translates it.
 func mcpStatusText(info mcp.ClientInfo) string {
 	switch info.State {
 	case mcp.StateStarting:
@@ -348,7 +350,7 @@ func mcpStatusText(info mcp.ClientInfo) string {
 		return "connected"
 	case mcp.StateError:
 		if info.Error != nil {
-			return fmt.Sprintf("error: %s", info.Error.Error())
+			return "error: " + info.Error.Error()
 		}
 		return "error"
 	case mcp.StateNeedsAuth:

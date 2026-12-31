@@ -15,6 +15,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -32,11 +33,11 @@ const (
 func (mt ModelType) String() string {
 	switch mt {
 	case ModelTypeLarge:
-		return "Large Task"
+		return i18n.T("Large Task")
 	case ModelTypeSmall:
-		return "Small Task"
+		return i18n.T("Small Task")
 	default:
-		return "Unknown"
+		return i18n.T("Unknown")
 	}
 }
 
@@ -56,9 +57,9 @@ func (mt ModelType) Config() config.SelectedModelType {
 func (mt ModelType) Placeholder() string {
 	switch mt {
 	case ModelTypeLarge:
-		return largeModelInputPlaceholder
+		return i18n.T(largeModelInputPlaceholder)
 	case ModelTypeSmall:
-		return smallModelInputPlaceholder
+		return i18n.T(smallModelInputPlaceholder)
 	default:
 		return ""
 	}
@@ -136,32 +137,32 @@ func NewModels(com *common.Common, isOnboarding bool) (*Models, error) {
 
 	m.input = textinput.New()
 	m.input.SetVirtualCursor(false)
-	m.input.Placeholder = onboardingModelInputPlaceholder
+	m.input.Placeholder = i18n.T(onboardingModelInputPlaceholder)
 	m.input.SetStyles(com.Styles.TextInput)
 	m.input.Focus()
 
 	m.keyMap.Tab = key.NewBinding(
 		key.WithKeys("tab", "shift+tab"),
-		key.WithHelp("tab", "toggle type"),
+		key.WithHelp("tab", i18n.T("toggle type")),
 	)
 	m.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	m.keyMap.Edit = key.NewBinding(
 		key.WithKeys("ctrl+e"),
-		key.WithHelp("ctrl+e", "edit"),
+		key.WithHelp("ctrl+e", i18n.T("edit")),
 	)
 	m.keyMap.UpDown = upDownKey("choose")
 	m.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	m.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
-	m.keyMap.Close = CloseKey
+	m.keyMap.Close = CloseKey()
 	// Onboarding cannot be left before a model is chosen.
 	m.keyMap.Close.SetEnabled(!isOnboarding)
 
@@ -331,7 +332,7 @@ func (m *Models) modelTypeRadioView(width int) string {
 	if lipgloss.Width(full) <= width {
 		return full
 	}
-	return m.renderModelTypeRadio("Large", "Small")
+	return m.renderModelTypeRadio(i18n.T("Large"), i18n.T("Small"))
 }
 
 func (m *Models) renderModelTypeRadio(largeLabel, smallLabel string) string {
@@ -362,18 +363,18 @@ func (m *Models) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		f.IsOnboarding = true
 		f.height = max(0, area.Dy()-t.Dialog.View.GetVerticalBorderSize()-
 			onboardingLogoHeight-onboardingTopGap(area.Dy()))
-		f.AddPart(t.Dialog.PrimaryText.Render("To start, let's choose a provider and model."))
+		f.AddPart(t.Dialog.PrimaryText.Render(i18n.T("To start, let's choose a provider and model.")))
 	} else {
-		f.Title = "Switch Model"
+		f.Title = i18n.T("Switch Model")
 		const titleGap = 1
 		f.TitleInfo = m.modelTypeRadioView(f.innerWidth - t.Dialog.Title.GetHorizontalFrameSize() -
 			lipgloss.Width(f.Title) - titleGap)
 	}
 	f.addInput()
 
-	msg := emptyNoMatches
+	msg := i18n.T(emptyNoMatches)
 	if !m.list.HasModels() {
-		msg = "No models available."
+		msg = i18n.T("No models available.")
 	}
 	f.addList(m.list, m.list.VisibleCount() == 0, msg, nil)
 
@@ -494,7 +495,7 @@ func (m *Models) setProviderItems() error {
 				// The catalog sits behind the login, which may also be
 				// stale or have failed to list models. The empty model ID
 				// marks the sign-in hand-off, as for ChatGPT and Grok.
-				group.AppendItems(NewModelItem(t, provider, catwalk.Model{Name: "Sign in to view the models"}, m.modelType, false))
+				group.AppendItems(NewModelItem(t, provider, catwalk.Model{Name: i18n.T("Sign in to view the models")}, m.modelType, false))
 			}
 			for _, model := range models {
 				item := NewModelItem(t, provider, model, m.modelType, false)
@@ -579,7 +580,7 @@ func (m *Models) setProviderItems() error {
 	}
 
 	if len(recentItems) > 0 {
-		recentGroup := NewModelGroup(t, "Recently used", false)
+		recentGroup := NewModelGroup(t, i18n.T("Recently used"), false)
 
 		// Unlisted models are skipped, not pruned, so one whose provider is
 		// only briefly missing returns with it.

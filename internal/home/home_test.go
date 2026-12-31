@@ -56,6 +56,7 @@ func TestDirIsScratchUnderTest(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEqual(t, real, Dir())
 	require.Equal(t, filepath.Join(Dir(), ".config"), Config())
+	require.Equal(t, filepath.Join(Dir(), "AppData", "Local"), LocalAppData())
 	for _, key := range testIgnoredEnv {
 		require.Emptyf(t, os.Getenv(key), "%s is inherited by tests", key)
 	}

@@ -16,6 +16,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/diff"
 	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/history"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/pubsub"
 	"github.com/Altumptic/Kremo/internal/session"
@@ -503,11 +504,11 @@ func (m *UI) handleFileEvent(file history.File) tea.Cmd {
 func (m *UI) filesInfo(cwd string, width, maxItems int, isSection bool) string {
 	t := m.com.Styles
 
-	title := t.Files.SectionTitle.Render(ansi.Truncate("Modified Files", width, "…"))
+	title := t.Files.SectionTitle.Render(ansi.Truncate(i18n.T("Modified Files"), width, "…"))
 	if isSection {
-		title = common.Section(t, "Modified Files", width)
+		title = common.Section(t, i18n.T("Modified Files"), width)
 	}
-	list := t.Files.EmptyMessage.Render("None")
+	list := t.Files.EmptyMessage.Render(i18n.T("None"))
 	var filesWithChanges []SessionFile
 	for _, f := range m.sessionFiles {
 		if f.Additions == 0 && f.Deletions == 0 {

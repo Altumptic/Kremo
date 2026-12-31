@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/logout"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/keyhint"
@@ -117,12 +118,12 @@ kremo logout grok
 		// Picking a platform from the list is an explicit choice already,
 		// so only ask for confirmation when no choice was made.
 		if !force && !chose {
-			ok, err := logout.Confirm(fmt.Sprintf("Are you sure you want to log out of %s?", logoutDisplayName(cfg, provider)))
+			ok, err := logout.Confirm(fmt.Sprintf(i18n.T("Are you sure you want to log out of %s?"), logoutDisplayName(cfg, provider)))
 			if err != nil {
 				return err
 			}
 			if !ok {
-				fmt.Println("Logout cancelled.")
+				fmt.Println(i18n.T("Logout cancelled."))
 				return nil
 			}
 		}
@@ -162,7 +163,7 @@ func logoutConfiguredProvider(ws workspace.Workspace, provider string) error {
 		return err
 	}
 
-	fmt.Printf("Successfully logged out of %s.\n", logoutDisplayName(ws.Config(), provider))
+	fmt.Printf(i18n.T("Successfully logged out of %s.\n"), logoutDisplayName(ws.Config(), provider))
 	return nil
 }
 
@@ -180,7 +181,7 @@ func logoutHyper(ws workspace.Workspace) error {
 		return err
 	}
 
-	fmt.Printf("Successfully logged out of %s.\n", providerDisplayNames["hyper"])
+	fmt.Printf(i18n.T("Successfully logged out of %s.\n"), providerDisplayNames["hyper"])
 	return nil
 }
 
@@ -189,7 +190,7 @@ func logoutCopilot(ws workspace.Workspace) error {
 		return err
 	}
 
-	fmt.Printf("Successfully logged out of %s.\n", providerDisplayNames["copilot"])
+	fmt.Printf(i18n.T("Successfully logged out of %s.\n"), providerDisplayNames["copilot"])
 	return nil
 }
 
@@ -198,7 +199,7 @@ func logoutOpenAI(ws workspace.Workspace) error {
 		return err
 	}
 
-	fmt.Printf("Successfully logged out of %s.\n", providerDisplayNames["openai"])
+	fmt.Printf(i18n.T("Successfully logged out of %s.\n"), providerDisplayNames["openai"])
 	return nil
 }
 
@@ -207,7 +208,7 @@ func logoutXAI(ws workspace.Workspace) error {
 		return err
 	}
 
-	fmt.Printf("Successfully logged out of %s.\n", providerDisplayNames["xai"])
+	fmt.Printf(i18n.T("Successfully logged out of %s.\n"), providerDisplayNames["xai"])
 	return nil
 }
 
@@ -237,7 +238,7 @@ func pickLoggedInProvider(cfg *config.Config) (string, bool, error) {
 	})
 
 	if len(loggedIn) == 0 {
-		fmt.Println("You are not logged in to any platform.")
+		fmt.Println(i18n.T("You are not logged in to any platform."))
 		return "", false, nil
 	}
 
@@ -249,12 +250,12 @@ func pickLoggedInProvider(cfg *config.Config) (string, bool, error) {
 	for i, p := range loggedIn {
 		names[i] = p.name
 	}
-	choice, err := logout.Choose("Which platform do you want to log out of?", names)
+	choice, err := logout.Choose(i18n.T("Which platform do you want to log out of?"), names)
 	if err != nil {
 		return "", false, err
 	}
 	if choice < 0 {
-		fmt.Println("Logout cancelled.")
+		fmt.Println(i18n.T("Logout cancelled."))
 		return "", false, nil
 	}
 

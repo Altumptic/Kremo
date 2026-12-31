@@ -12,6 +12,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
@@ -390,7 +391,7 @@ func (a *AssistantInfoItem) modelDisplayName() string {
 	if a.message.Model != "" {
 		return a.message.Model
 	}
-	return "Unknown Model"
+	return i18n.T("Unknown Model")
 }
 
 func (a *AssistantInfoItem) renderContent(width int) string {
@@ -435,12 +436,12 @@ func (a *AssistantInfoItem) renderContent(width int) string {
 	if providerConfig, ok := a.cfg.Providers.Get(a.message.Provider); ok {
 		providerName = providerConfig.Name
 	}
-	provider := a.sty.Messages.AssistantInfoProvider.Render(fmt.Sprintf("via %s", providerName))
+	provider := a.sty.Messages.AssistantInfoProvider.Render(fmt.Sprintf(i18n.T("via %s"), providerName))
 	assistant := fmt.Sprintf("%s %s %s", icon, modelFormatted, provider)
 	if finishData.Time > 0 {
 		completedAt := time.Unix(finishData.Time, 0)
 		if duration := completedAt.Sub(a.lastUserMessageTime); duration >= 0 {
-			assistant += " " + a.sty.Messages.AssistantInfoDuration.Render(fmt.Sprintf("in %s", duration))
+			assistant += " " + a.sty.Messages.AssistantInfoDuration.Render(fmt.Sprintf(i18n.T("in %s"), duration))
 		}
 		if stamp := a.cfg.TimestampFormat().Format(completedAt, time.Now()); stamp != "" {
 			assistant += " " + a.sty.Messages.AssistantInfoDuration.Render("• "+stamp)
@@ -526,10 +527,10 @@ func (c *ChannelInfoItem) renderContent(width int) string {
 		parts = append(parts, c.sty.Messages.ChannelInfoSender.Render(info.sender))
 	}
 	if info.source != "" {
-		parts = append(parts, c.sty.Messages.ChannelInfoProvider.Render(fmt.Sprintf("via %s", info.source)))
+		parts = append(parts, c.sty.Messages.ChannelInfoProvider.Render(fmt.Sprintf(i18n.T("via %s"), info.source)))
 	}
 	if info.time != "" {
-		parts = append(parts, c.sty.Messages.ChannelInfoTimestamp.Render(fmt.Sprintf("at %s", info.time)))
+		parts = append(parts, c.sty.Messages.ChannelInfoTimestamp.Render(fmt.Sprintf(i18n.T("at %s"), info.time)))
 	}
 
 	icon := c.sty.Messages.ChannelInfoIcon.Render(styles.ChannelIcon)

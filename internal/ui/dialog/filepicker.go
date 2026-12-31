@@ -14,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	fimage "github.com/Altumptic/Kremo/internal/ui/image"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -75,29 +76,29 @@ func NewFilePicker(com *common.Common) (*FilePicker, tea.Cmd) {
 
 	f.km.Select = key.NewBinding(
 		key.WithKeys("enter"),
-		key.WithHelp("enter", "accept"),
+		key.WithHelp("enter", i18n.T("accept")),
 	)
 	f.km.Down = key.NewBinding(
 		key.WithKeys("down", "j"),
-		key.WithHelp("↓/j", "move down"),
+		key.WithHelp("↓/j", i18n.T("move down")),
 	)
 	f.km.Up = key.NewBinding(
 		key.WithKeys("up", "k"),
-		key.WithHelp("↑/k", "move up"),
+		key.WithHelp("↑/k", i18n.T("move up")),
 	)
 	f.km.Forward = key.NewBinding(
 		key.WithKeys("right", "l"),
-		key.WithHelp("→/l", "move forward"),
+		key.WithHelp("→/l", i18n.T("move forward")),
 	)
 	f.km.Backward = key.NewBinding(
 		key.WithKeys("left", "h"),
-		key.WithHelp("←/h", "move backward"),
+		key.WithHelp("←/h", i18n.T("move backward")),
 	)
 	f.km.Navigate = key.NewBinding(
 		key.WithKeys("right", "l", "left", "h", "up", "k", "down", "j"),
-		key.WithHelp("↑/↓/←/→", "navigate"),
+		key.WithHelp("↑/↓/←/→", i18n.T("navigate")),
 	)
-	f.km.Close = CloseKey
+	f.km.Close = CloseKey()
 
 	fp := filepicker.New()
 	fp.AllowedTypes = common.AllowedImageTypes
@@ -226,7 +227,7 @@ func (f *FilePicker) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	const gap = 1
 	rc := NewRenderContext(t, width)
 	rc.Gap = gap
-	rc.Title = "Add Image"
+	rc.Title = i18n.T("Add Image")
 	rc.Help = renderDialogHelp(t, &f.help, f, innerWidth)
 	// Give the file list its rows first so it is never pushed off-screen.
 	avail := max(0, area.Dy()-rc.ChromeHeight())
@@ -297,7 +298,7 @@ func (f *FilePicker) imagePreview(imgPrevWidth, imgPrevHeight int) string {
 		// Until an image is ready, show a quiet hint centered in the
 		// preview area instead of a solid block.
 		hint := f.com.Styles.Dialog.ImagePreview.UnsetPadding().Render(
-			ansi.Truncate("No preview", imgPrevWidth, "…"))
+			ansi.Truncate(i18n.T("No preview"), imgPrevWidth, "…"))
 		return lipgloss.Place(imgPrevWidth, imgPrevHeight, lipgloss.Center, lipgloss.Center, hint)
 	}
 

@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -63,10 +64,10 @@ func (c *ChannelItem) infoText() string {
 	case c.info.Channel:
 	case !c.info.ChannelOptIn:
 		// Declares claude/channel but was never opted in.
-		status = "not enabled"
+		status = i18n.T("not enabled")
 	case c.info.State == mcp.StateConnected:
 		// Opted in, but the server never declared claude/channel.
-		status = "no channel capability"
+		status = i18n.T("no channel capability")
 	}
 	if c.info.State != mcp.StateConnected {
 		return status
@@ -115,7 +116,7 @@ func NewChannels(com *common.Common, states map[string]mcp.ClientInfo) *Channels
 
 	d.input = textinput.New()
 	d.input.SetVirtualCursor(false)
-	d.input.Placeholder = "Type to filter"
+	d.input.Placeholder = i18n.T("Type to filter")
 	d.input.SetStyles(com.Styles.TextInput)
 	d.input.Focus()
 
@@ -124,13 +125,13 @@ func NewChannels(com *common.Common, states map[string]mcp.ClientInfo) *Channels
 	d.keyMap.UpDown = upDownKey("browse")
 	d.keyMap.Next = key.NewBinding(
 		key.WithKeys("down"),
-		key.WithHelp("↓", "next"),
+		key.WithHelp("↓", i18n.T("next")),
 	)
 	d.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up"),
-		key.WithHelp("↑", "previous"),
+		key.WithHelp("↑", i18n.T("previous")),
 	)
-	d.keyMap.Close = CloseKey
+	d.keyMap.Close = CloseKey()
 
 	return d
 }
@@ -239,11 +240,11 @@ func (d *Channels) Cursor() *tea.Cursor {
 // Draw implements Dialog.
 func (d *Channels) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	f := newPickerFrame(d.com.Styles, area, defaultDialogMaxWidth, defaultDialogHeight, &d.input, &d.help, d)
-	f.Title = "Channels"
+	f.Title = i18n.T("Channels")
 	f.addInput()
-	msg := emptyNoMatches
+	msg := i18n.T(emptyNoMatches)
 	if len(d.list.Items()) == 0 {
-		msg = "No channels."
+		msg = i18n.T("No channels.")
 	}
 	f.addList(d.list, len(d.list.FilteredItems()) == 0, msg, nil)
 	view := f.Render()

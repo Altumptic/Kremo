@@ -12,6 +12,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/client"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/passcode"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/server"
@@ -55,9 +56,9 @@ KREMO_PASSCODE=... kremo run "Summarize this repository"
 			return err
 		}
 		if on {
-			cmd.Println("The passcode is on. Change it with `kremo passcode set`, turn it off with `kremo passcode off`.")
+			cmd.Println(i18n.T("The passcode is on. Change it with `kremo passcode set`, turn it off with `kremo passcode off`."))
 		} else {
-			cmd.Println("The passcode is off. Set one with `kremo passcode set`.")
+			cmd.Println(i18n.T("The passcode is off. Set one with `kremo passcode set`."))
 		}
 		return nil
 	},
@@ -80,11 +81,11 @@ func init() {
 						return err
 					}
 				}
-				next, err := readPasscode("New passcode: ")
+				next, err := readPasscode(i18n.T("New passcode: "))
 				if err != nil {
 					return err
 				}
-				repeated, err := readPasscode("Repeat it: ")
+				repeated, err := readPasscode(i18n.T("Repeat it: "))
 				if err != nil {
 					return err
 				}
@@ -96,9 +97,9 @@ func init() {
 					return err
 				}
 				if on {
-					cmd.Println("Passcode changed.")
+					cmd.Println(i18n.T("Passcode changed."))
 				} else {
-					cmd.Println("Passcode set, your data is encrypted. A forgotten passcode cannot be recovered.")
+					cmd.Println(i18n.T("Passcode set, your data is encrypted. A forgotten passcode cannot be recovered."))
 				}
 				printSkipped(cmd, skipped)
 				return nil
@@ -111,7 +112,7 @@ func init() {
 			RunE: func(cmd *cobra.Command, _ []string) error {
 				if on, err := passcode.Enabled(); err != nil || !on {
 					if err == nil {
-						cmd.Println("The passcode is already off.")
+						cmd.Println(i18n.T("The passcode is already off."))
 					}
 					return err
 				}
@@ -123,7 +124,7 @@ func init() {
 				if err != nil {
 					return err
 				}
-				cmd.Println("Passcode turned off, your data is decrypted.")
+				cmd.Println(i18n.T("Passcode turned off, your data is decrypted."))
 				printSkipped(cmd, skipped)
 				return nil
 			},
@@ -134,13 +135,13 @@ func init() {
 
 func printSkipped(cmd *cobra.Command, skipped []string) {
 	for _, dir := range skipped {
-		cmd.Printf("Still open in another Kremo, and follows when opened next: %s\n", dir)
+		cmd.Printf(i18n.T("Still open in another Kremo, and follows when opened next: %s\n"), dir)
 	}
 }
 
 func askCurrent() (string, error) {
 	for {
-		current, err := readPasscode("Current passcode: ")
+		current, err := readPasscode(i18n.T("Current passcode: "))
 		if err != nil {
 			return "", err
 		}
@@ -188,9 +189,9 @@ func setupPasscode() {
 			return fromEnv, nil
 		}
 		if again {
-			fmt.Fprintln(os.Stderr, "Wrong passcode, try again.")
+			fmt.Fprintln(os.Stderr, i18n.T("Wrong passcode, try again."))
 		}
-		return readPasscode("Kremo passcode: ")
+		return readPasscode(i18n.T("Kremo passcode: "))
 	}
 }
 

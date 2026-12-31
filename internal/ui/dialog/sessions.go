@@ -11,6 +11,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
@@ -84,45 +85,45 @@ func NewSessionsLoading(com *common.Common) *Session {
 
 	s.input = textinput.New()
 	s.input.SetVirtualCursor(false)
-	s.input.Placeholder = "Enter session name"
+	s.input.Placeholder = i18n.T("Enter session name")
 	s.input.SetStyles(com.Styles.TextInput)
 	s.input.Focus()
 
 	s.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "tab", "ctrl+y"),
-		key.WithHelp("enter", "open"),
+		key.WithHelp("enter", i18n.T("open")),
 	)
 	s.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	s.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	s.keyMap.UpDown = upDownKey("choose")
 	s.keyMap.Delete = key.NewBinding(
 		key.WithKeys("ctrl+x"),
-		key.WithHelp("ctrl+x", "delete"),
+		key.WithHelp("ctrl+x", i18n.T("delete")),
 	)
 	s.keyMap.Rename = key.NewBinding(
 		key.WithKeys("ctrl+r"),
-		key.WithHelp("ctrl+r", "rename"),
+		key.WithHelp("ctrl+r", i18n.T("rename")),
 	)
 	s.keyMap.ConfirmRename = key.NewBinding(
 		key.WithKeys("enter"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
-	s.keyMap.CancelRename = cancelKey
+	s.keyMap.CancelRename = cancelKey()
 	s.keyMap.ConfirmDelete = key.NewBinding(
 		key.WithKeys("y", "enter"),
-		key.WithHelp("y", "delete"),
+		key.WithHelp("y", i18n.T("delete")),
 	)
 	s.keyMap.CancelDelete = key.NewBinding(
 		key.WithKeys("n", "esc"),
-		key.WithHelp("n", "cancel"),
+		key.WithHelp("n", i18n.T("cancel")),
 	)
-	s.keyMap.Close = CloseKey
+	s.keyMap.Close = CloseKey()
 
 	return s
 }
@@ -206,7 +207,7 @@ func (s *Session) HandleMsg(msg tea.Msg) Action {
 					break
 				}
 				if s.isCurrentSessionBusy() {
-					return ActionCmd{util.ReportWarn("Agent is busy, please wait...")}
+					return ActionCmd{util.ReportWarn(i18n.T("Agent is busy, please wait..."))}
 				}
 				s.sessionsMode = sessionsModeDeleting
 				s.list.SetItems(sessionItems(s.com.Styles, sessionsModeDeleting, s.sessions...)...)
@@ -310,7 +311,7 @@ func (s *Session) Cursor() *tea.Cursor {
 func (s *Session) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := s.com.Styles
 	f := newPickerFrame(t, area, defaultDialogMaxWidth, defaultDialogHeight, &s.input, &s.help, s)
-	f.Title = "Sessions"
+	f.Title = i18n.T("Sessions")
 	var cur *tea.Cursor
 	var renaming *SessionItem
 	messageHeight := 0
@@ -320,13 +321,13 @@ func (s *Session) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		f.TitleGradientFromColor = t.Dialog.Sessions.DeletingTitleGradientFromColor
 		f.TitleGradientToColor = t.Dialog.Sessions.DeletingTitleGradientToColor
 		f.ViewStyle = t.Dialog.Sessions.DeletingView
-		f.AddPart(t.Dialog.Sessions.DeletingMessage.Render("Delete this session?"))
+		f.AddPart(t.Dialog.Sessions.DeletingMessage.Render(i18n.T("Delete this session?")))
 	case sessionsModeUpdating:
 		f.TitleStyle = t.Dialog.Sessions.RenamingingTitle
 		f.TitleGradientFromColor = t.Dialog.Sessions.RenamingTitleGradientFromColor
 		f.TitleGradientToColor = t.Dialog.Sessions.RenamingTitleGradientToColor
 		f.ViewStyle = t.Dialog.Sessions.RenamingView
-		message := t.Dialog.Sessions.RenamingingMessage.Render("Rename this session?")
+		message := t.Dialog.Sessions.RenamingingMessage.Render(i18n.T("Rename this session?"))
 		f.AddPart(message)
 		renaming = s.selectedSessionItem()
 		if renaming == nil {
@@ -339,12 +340,12 @@ func (s *Session) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		f.addInput()
 		cur = s.Cursor()
 	}
-	msg := emptyNoMatches
+	msg := i18n.T(emptyNoMatches)
 	switch {
 	case s.loading:
-		msg = "Loading sessions…"
+		msg = i18n.T("Loading sessions…")
 	case len(s.sessions) == 0:
-		msg = "No sessions yet."
+		msg = i18n.T("No sessions yet.")
 	}
 	f.addList(s.list, len(s.list.FilteredItems()) == 0, msg, func(listWidth int) {
 		applyInfoColumnVisibility(s.list.FilteredItems(), listWidth, sessionInfoMaxPercent)

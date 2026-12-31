@@ -59,7 +59,7 @@ const (
 	DefaultSessionName = "Untitled Session"
 )
 
-var userAgent = fmt.Sprintf("Altumptic-Kremo/%s (https://charm.land/kremo)", version.Version)
+var userAgent = fmt.Sprintf("Altumptic-Kremo/%s (https://github.com/Altumptic/Kremo)", version.Version)
 
 // providerStoppedTurnMessage is the banner title recorded when a provider
 // ends the response on its own terms (fantasy's error/other finish

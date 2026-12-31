@@ -5,7 +5,6 @@ import (
 	"context"
 	"database/sql"
 	_ "embed"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -17,9 +16,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/db"
 	"github.com/Altumptic/Kremo/internal/event"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/projects"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/pkg/browser"
@@ -34,15 +35,6 @@ var statsCSS string
 
 //go:embed stats/index.js
 var statsJS string
-
-//go:embed stats/header.svg
-var headerSVG string
-
-//go:embed stats/heartbit.svg
-var heartbitSVG string
-
-//go:embed stats/footer.svg
-var footerSVG string
 
 var statsCmd = &cobra.Command{
 	Use:   "stats",
@@ -210,7 +202,7 @@ func runStats(cmd *cobra.Command, _ []string) error {
 	case crawlDir != "":
 		projName = crawlDir
 	case useAll:
-		projName = "all projects"
+		projName = i18n.T("all projects")
 	default:
 		project, err := os.Getwd()
 		if err != nil {
@@ -235,11 +227,11 @@ func runStats(cmd *cobra.Command, _ []string) error {
 		return fmt.Errorf("failed to generate HTML: %w", err)
 	}
 
-	fmt.Printf("Stats generated: %s\n", stringext.Printable(htmlPath))
+	fmt.Printf(i18n.T("Stats generated: %s\n"), stringext.Printable(htmlPath))
 
 	if err := browser.OpenFile(htmlPath); err != nil {
-		fmt.Printf("Could not open browser: %v\n", stringext.PrintableError(err))
-		fmt.Println("Please open the file manually.")
+		fmt.Printf(i18n.T("Could not open browser: %v\n"), stringext.PrintableError(err))
+		fmt.Println(i18n.T("Please open the file manually."))
 	}
 
 	return nil
@@ -364,14 +356,14 @@ func gatherStatsFromDBPaths(ctx context.Context, dbPaths []struct {
 
 			conn, err := db.ConnectReadOnly(ctx, dbPath)
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "warn: skipping %s: %v\n", stringext.Printable(dbPath), stringext.PrintableError(err))
+				fmt.Fprintf(os.Stderr, i18n.T("warn: skipping %s: %v\n"), stringext.Printable(dbPath), stringext.PrintableError(err))
 				return
 			}
 			defer conn.Close()
 
 			stats, err := gatherStats(ctx, conn)
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "warn: failed to gather stats from %s: %v\n", stringext.Printable(dbPath), stringext.PrintableError(err))
+				fmt.Fprintf(os.Stderr, i18n.T("warn: failed to gather stats from %s: %v\n"), stringext.Printable(dbPath), stringext.PrintableError(err))
 				return
 			}
 
@@ -704,6 +696,14 @@ func nullFloat64ToInt64(n sql.NullFloat64) int64 {
 	return 0
 }
 
+// statsTexts are the texts index.js shows.
+var statsTexts = []string{
+	"Average", "Calls", "Completion Tokens", "Cost", "Day of Week", "Hour of Day", "Messages",
+	"Per-Project Breakdown", "Project", "Prompt Tokens", "Sessions", "Tokens", "Tokens (K)",
+	"ms", "others", "s", "unknown",
+	"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
+}
+
 func generateHTML(stats *Stats, projectStats []ProjectStats, projName, username, path string) error {
 	statsJSON, err := json.Marshal(stats)
 	if err != nil {
@@ -715,7 +715,20 @@ func generateHTML(stats *Stats, projectStats []ProjectStats, projName, username,
 		return err
 	}
 
-	tmpl, err := template.New("stats").Parse(statsTemplate)
+	lang := "en"
+	texts := map[string]string{}
+	if i18n.Ukrainian() {
+		lang = "uk"
+		for _, text := range statsTexts {
+			texts[text] = i18n.T(text)
+		}
+	}
+	textsJSON, err := json.Marshal(texts)
+	if err != nil {
+		return err
+	}
+
+	tmpl, err := template.New("stats").Funcs(template.FuncMap{"t": i18n.T}).Parse(statsTemplate)
 	if err != nil {
 		return fmt.Errorf("parse template: %w", err)
 	}
@@ -725,9 +738,10 @@ func generateHTML(stats *Stats, projectStats []ProjectStats, projName, username,
 		ProjectStatsJSON template.JS
 		CSS              template.CSS
 		JS               template.JS
-		Header           template.HTML
-		Heartbit         template.HTML
-		Footer           template.HTML
+		TextsJSON        template.JS
+		Lang             string
+		Mascot           template.HTML
+		Border           template.HTML
 		Favicon          template.URL
 		GeneratedAt      string
 		ProjectName      string
@@ -737,10 +751,11 @@ func generateHTML(stats *Stats, projectStats []ProjectStats, projName, username,
 		ProjectStatsJSON: template.JS(projectStatsJSON),
 		CSS:              template.CSS(statsCSS),
 		JS:               template.JS(statsJS),
-		Header:           template.HTML(headerSVG),
-		Heartbit:         template.HTML(heartbitSVG),
-		Footer:           template.HTML(footerSVG),
-		Favicon:          template.URL("data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(heartbitSVG))),
+		TextsJSON:        template.JS(textsJSON),
+		Lang:             lang,
+		Mascot:           brand.Mascot,
+		Border:           brand.Border,
+		Favicon:          brand.Favicon(),
 		GeneratedAt:      stats.GeneratedAt.Format("2006-01-02"),
 		ProjectName:      projName,
 		Username:         username,

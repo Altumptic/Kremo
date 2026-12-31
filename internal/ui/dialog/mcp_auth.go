@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/pkg/browser"
@@ -59,15 +60,15 @@ func NewMCPAuth(com *common.Common, pending []mcptools.PendingAuthServer, authUR
 
 	m.keyMap.Submit = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "open browser"),
+		key.WithHelp("enter", i18n.T("open browser")),
 	)
 	m.keyMap.Copy = key.NewBinding(
 		key.WithKeys("c", "u"),
-		key.WithHelp("c", "copy url"),
+		key.WithHelp("c", i18n.T("copy url")),
 	)
 	m.keyMap.Skip = key.NewBinding(
 		key.WithKeys("s"),
-		key.WithHelp("s", "skip"),
+		key.WithHelp("s", i18n.T("skip")),
 	)
 
 	// The prompt draws no spinner, so it does not tick until startAuth
@@ -116,10 +117,10 @@ func (m *MCPAuth) HandleMsg(msg tea.Msg) Action {
 			// prompt we fall back to the server URL. Starting the flow
 			// (and opening the browser) is enter's job, not c's.
 			if u := m.authURL(); u != "" {
-				return ActionCmd{common.CopyToClipboard(u, "URL copied to clipboard")}
+				return ActionCmd{common.CopyToClipboard(u, i18n.T("URL copied to clipboard"))}
 			}
 			if u := m.currentServer().URL; u != "" {
-				return ActionCmd{common.CopyToClipboard(u, "URL copied to clipboard")}
+				return ActionCmd{common.CopyToClipboard(u, i18n.T("URL copied to clipboard"))}
 			}
 		case key.Matches(msg, m.keyMap.Skip):
 			switch {
@@ -127,7 +128,7 @@ func (m *MCPAuth) HandleMsg(msg tea.Msg) Action {
 				m.state == MCPAuthStateError && m.hasNext():
 				return m.advance()
 			}
-		case key.Matches(msg, CloseKey):
+		case key.Matches(msg, CloseKey()):
 			m.CancelAuth()
 			return ActionClose{}
 		}
@@ -224,7 +225,7 @@ func (m *MCPAuth) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 // title names the server being signed in to and, with more than one
 // queued, how far through the queue it is.
 func (m *MCPAuth) title() string {
-	title := fmt.Sprintf("Authenticate with %s", m.currentServer().Name)
+	title := fmt.Sprintf(i18n.T("Authenticate with %s"), m.currentServer().Name)
 	if len(m.pending) > 1 {
 		title += fmt.Sprintf(" (%d/%d)", m.current+1, len(m.pending))
 	}
@@ -248,7 +249,7 @@ func (m *MCPAuth) body(innerWidth int) []authPart {
 		return []authPart{gap, urlText(server.URL), gap}
 
 	case MCPAuthStateAuthenticating:
-		waiting := authSpinnerLine(t, m.spinner, innerWidth, "Waiting for authorization...")
+		waiting := authSpinnerLine(t, m.spinner, innerWidth, i18n.T("Waiting for authorization..."))
 		parts := []authPart{gap, authTextPart(waiting), gap}
 		if u := m.authURL(); u != "" {
 			parts = append(parts, urlText(u), gap)
@@ -293,7 +294,7 @@ func (m *MCPAuth) ShortHelp() []key.Binding {
 		return []key.Binding{
 			key.NewBinding(
 				key.WithKeys("enter", "ctrl+y"),
-				key.WithHelp("enter", "next"),
+				key.WithHelp("enter", i18n.T("next")),
 			),
 			authEscKey(true),
 		}

@@ -7,6 +7,10 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 
 <p align="center"><b>NO-TELEMETRY · LOCAL-FIRST · FAIL-CLOSED</b></p>
 
+![The desktop app: Kemchyk has fixed two bugs and shows the changes](docs/img/desktop.png)
+
+![The terminal: Kemchyk asks before it changes a file](docs/img/terminal-permission.png)
+
 ## What it does
 
 - **Bring your own key.** Over 300 providers in the catalog, Qwen, Mistral,
@@ -25,13 +29,16 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   (<kbd>Ctrl+J</kbd>) with the changes, files, a terminal and a browser.
 - **Your browser.** Links open in the one you pick, Tor Browser too. Kemchyk can
   drive Chrome, Edge, Firefox or Zen when you switch that on (needs Node.js).
-- **You set the limits.** Choose what Kemchyk may do without asking, and whether
-  the computer may sleep while it works.
+- **You set the limits.** Three modes: *Request review* asks before every
+  change, *Auto* does the routine work in the project and asks about the rest,
+  *Turbo* asks only when the task itself is unclear. Dangerous commands always
+  ask, and *Turbo* refuses them
+  ([permissions](docs/configuration/03-permissions.md)).
 - **Lock it.** With an optional passcode, <kbd>Ctrl+L</kbd> hides the screen and
   your chats and keys are [encrypted on disk](docs/advanced/09-passcode.md).
   Kemchyk keeps working behind the lock.
 - **Yours to set up.** Themes in both, colour-blind ones included, and in the
-  desktop app interface language, text size, chat width, sounds and more.
+  desktop app interface language, text size, chat width, sounds, sleep and more.
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,
   authorized bug bounty work and more.

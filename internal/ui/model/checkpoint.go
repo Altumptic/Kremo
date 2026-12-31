@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/Altumptic/Kremo/internal/compaction"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 )
@@ -44,13 +45,13 @@ func (m *UI) showCheckpointPreview(msg previewCheckpointMsg) tea.Cmd {
 	if msg.sessionID != m.currentSessionID() {
 		return tea.Batch(
 			m.dropCheckpoint(msg.sessionID, msg.preview.CheckpointID),
-			util.ReportInfo("Checkpoint preview discarded because you left its session."),
+			util.ReportInfo(i18n.T("Checkpoint preview discarded because you left its session.")),
 		)
 	}
 	m.pendingPreview = &msg.preview
 	m.openCheckpointHandoff()
 	return util.ReportInfo(fmt.Sprintf(
-		"Checkpoint previewed: %d messages would be replaced, %d kept verbatim.",
+		i18n.T("Checkpoint previewed: %d messages would be replaced, %d kept verbatim."),
 		msg.preview.Replaced, msg.preview.Kept,
 	))
 }

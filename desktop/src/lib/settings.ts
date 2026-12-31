@@ -17,7 +17,7 @@ type Scheme = "light" | "dark";
 export const THEME_INFO: { id: ThemeId; scheme: Scheme; label: () => string; hint: () => string }[] = [
   { id: "altumptic", scheme: "dark", label: () => "Altumptic", hint: () => tr("Black, ivory, crimson", "Чорне, біле, червоне") },
   { id: "graphite", scheme: "dark", label: () => tr("Graphite", "Графіт"), hint: () => tr("Warm sand and amber", "Теплий пісок і бурштин") },
-  { id: "midnight", scheme: "dark", label: () => tr("Midnight", "Північ"), hint: () => tr("Deep navy", "Глибокий синій") },
+  { id: "midnight", scheme: "dark", label: () => tr("Midnight", "Опівніч"), hint: () => tr("Deep navy", "Глибокий синій") },
   { id: "polissia", scheme: "dark", label: () => tr("Polissia", "Полісся"), hint: () => tr("Forest and honey", "Ліс і мед") },
   { id: "linen", scheme: "light", label: () => tr("Linen", "Льон"), hint: () => tr("Red thread on linen", "Червона нитка на льоні") },
   { id: "frost", scheme: "light", label: () => tr("Frost", "Іній"), hint: () => tr("Cool and bright", "Прохолодна і світла") },

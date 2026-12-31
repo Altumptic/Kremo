@@ -1156,11 +1156,12 @@
           "type": "string",
           "enum": [
             "normal",
+            "auto",
             "yolo",
             "sysadmin",
             "plan"
           ],
-          "description": "Mode Kremo starts in. yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands), plan starts the planning agent. The -y and -yy flags, --sysadmin, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.",
+          "description": "Mode Kremo starts in. auto does routine work inside the project and asks about the rest, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands), plan starts the planning agent. The -y and -yy flags, --sysadmin, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.",
           "default": "normal"
         }
       },

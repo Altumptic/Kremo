@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/keyhint"
@@ -76,68 +77,68 @@ func defaultPermissionsKeyMap() permissionsKeyMap {
 	return permissionsKeyMap{
 		Left: key.NewBinding(
 			key.WithKeys("left", "h"),
-			key.WithHelp("←", "previous"),
+			key.WithHelp("←", i18n.T("previous")),
 		),
 		Right: key.NewBinding(
 			key.WithKeys("right", "l"),
-			key.WithHelp("→", "next"),
+			key.WithHelp("→", i18n.T("next")),
 		),
 		Tab: key.NewBinding(
 			key.WithKeys("tab"),
-			key.WithHelp("tab", "next option"),
+			key.WithHelp("tab", i18n.T("next option")),
 		),
 		Select: key.NewBinding(
 			// ctrl+y is deliberately absent: it is the global yolo-mode
 			// toggle, and dialogs see keys first, so accepting it here
 			// turns "stop asking me" into "approve this one".
 			key.WithKeys("enter"),
-			key.WithHelp("enter", "confirm"),
+			key.WithHelp("enter", i18n.T("confirm")),
 		),
 		Allow: key.NewBinding(
 			key.WithKeys("a", "A", "ctrl+a"),
-			key.WithHelp("a", "allow"),
+			key.WithHelp("a", i18n.T("allow")),
 		),
 		AllowSession: key.NewBinding(
 			key.WithKeys("s", "S", "ctrl+s"),
-			key.WithHelp("s", "allow session"),
+			key.WithHelp("s", i18n.T("allow session")),
 		),
 		Deny: key.NewBinding(
 			key.WithKeys("d", "D"),
-			key.WithHelp("d", "deny"),
+			key.WithHelp("d", i18n.T("deny")),
 		),
 		// Esc refuses the request, so say so rather than "exit".
 		Close: escKey("deny"),
 		ToggleDiffMode: key.NewBinding(
 			key.WithKeys("t"),
-			key.WithHelp("t", "toggle diff view"),
+			key.WithHelp("t", i18n.T("toggle diff view")),
 		),
 		ToggleFullscreen: key.NewBinding(
 			key.WithKeys("f"),
-			key.WithHelp("f", "toggle fullscreen"),
+			key.WithHelp("f", i18n.T("toggle fullscreen")),
 		),
 		ScrollUp: key.NewBinding(
 			key.WithKeys("shift+up", "K"),
-			key.WithHelp("shift+↑", "scroll up"),
+			key.WithHelp("shift+↑", i18n.T("scroll up")),
 		),
 		ScrollDown: key.NewBinding(
 			key.WithKeys("shift+down", "J"),
-			key.WithHelp("shift+↓", "scroll down"),
+			key.WithHelp("shift+↓", i18n.T("scroll down")),
 		),
 		ScrollLeft: key.NewBinding(
 			key.WithKeys("shift+left", "H"),
-			key.WithHelp("shift+←", "scroll left"),
+			key.WithHelp("shift+←", i18n.T("scroll left")),
 		),
 		ScrollRight: key.NewBinding(
 			key.WithKeys("shift+right", "L"),
-			key.WithHelp("shift+→", "scroll right"),
+			key.WithHelp("shift+→", i18n.T("scroll right")),
 		),
 		Choose: key.NewBinding(
 			key.WithKeys("left", "right"),
-			key.WithHelp("←/→", "choose"),
+			key.WithHelp("←/→", i18n.T("choose")),
 		),
 		Scroll: key.NewBinding(
 			key.WithKeys("shift+left", "shift+down", "shift+up", "shift+right"),
-			key.WithHelp("shift+←↓↑→", "scroll"),
+			key.WithHelp("shift+←↓↑→", i18n.T("scroll")),
 		),
 	}
 }
@@ -149,6 +150,15 @@ type permissionOption struct {
 	text           string
 	underlineIndex int
 	action         PermissionAction
+}
+
+// label is the text of the button and which of its letters is the key for it.
+// The keys are Latin, so a Ukrainian button leaves them to the help line.
+func (o permissionOption) label() (string, int) {
+	if i18n.Ukrainian() {
+		return i18n.T(o.text), -1
+	}
+	return o.text, o.underlineIndex
 }
 
 // permissionOptions are the dialog's buttons in display order.

@@ -6,6 +6,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/anim"
 	"github.com/Altumptic/Kremo/internal/ui/chat"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -118,7 +119,7 @@ func (m *UI) subAgentsInfo(statuses []chat.DispatchStatus, width, maxItems int, 
 	}
 
 	t := m.com.Styles
-	title := t.Resource.Heading.Render(ansi.Truncate("Subagents", width, "…"))
+	title := t.Resource.Heading.Render(ansi.Truncate(i18n.T("Subagents"), width, "…"))
 	if isSection {
 		title = common.Section(t, title, width)
 	}

@@ -7,6 +7,7 @@ import {
   FileSearch,
   Globe,
   HelpCircle,
+  ListChecks,
   LoaderCircle,
   Plug,
   Terminal,
@@ -22,11 +23,14 @@ import {
   partsOf,
   partText,
   prettyJson,
-  toolSummary,
   visibleMessages,
   type ToolResultData,
 } from "../lib/parts";
+import { useKremo } from "../state/KremoStore";
+import { modelName } from "../lib/models";
+import { describeStep, fieldsOf, todosOf, type Fields } from "../lib/tools";
 import type { Message, MessagePart } from "../lib/types";
+import { Counts, Diff } from "./Diff";
 import { CopyButton, Markdown } from "./Markdown";
 import { agentName, tr } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
@@ -53,13 +57,13 @@ const Disclosure: React.FC<{
   );
 };
 
-const Output: React.FC<{ text: string }> = ({ text }) => {
+const Output: React.FC<{ text: string; diff?: boolean }> = ({ text, diff = true }) => {
   const [all, setAll] = useState(false);
   const { lines, hidden } = headLines(text, all ? Infinity : OUTPUT_LINES);
   return (
     <div className="tool-output">
       {lines.map((l, i) => (
-        <div key={i} className={diffClass(l)}>
+        <div key={i} className={diff ? diffClass(l) : ""}>
           {l || "\u00a0"}
         </div>
       ))}
@@ -74,15 +78,53 @@ const Output: React.FC<{ text: string }> = ({ text }) => {
 
 const TOOL_ICONS: [RegExp, React.ReactNode][] = [
   [/^(write|edit|multiedit|patch)/, <FilePen size={14} />],
-  [/^(bash|shell|job|run)/, <Terminal size={14} />],
+  [/^(bash|shell|job|run|terminal)/, <Terminal size={14} />],
   [/^(view|read|grep|glob|ls|search|lsp)/, <FileSearch size={14} />],
   [/^(fetch|web|download|agentic_fetch|sourcegraph)/, <Globe size={14} />],
   [/^mcp/, <Plug size={14} />],
+  [/^todos/, <ListChecks size={14} />],
   [/^question/, <HelpCircle size={14} />],
   [/^(agent|task)/, <Bot size={14} />],
 ];
 const toolIcon = (name: string) =>
   TOOL_ICONS.find(([re]) => re.test(name))?.[1] ?? <Wrench size={14} />;
+
+/** What the core adds after the output of a command for the model alone. */
+const CWD_NOTE = /\n*<cwd>[^<]*<\/cwd>\s*$/;
+
+/** The inside of a step: what it did, in the form that reads best. */
+const StepBody: React.FC<{ name: string; input: string; fields: Fields; result?: ToolResultData; diff: string }> = ({
+  name,
+  input,
+  fields,
+  result,
+  diff,
+}) => {
+  if (name === "todos") {
+    const todos = todosOf(fields);
+    if (todos.length) {
+      return (
+        <ul className="todos">
+          {todos.map((t, i) => (
+            <li key={i} className={`is-${t.status}`}>
+              {t.status === "completed" ? <Check size={13} /> : <i />}
+              {t.content}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+  }
+  if (diff && !result?.isError) return <Diff text={diff} />;
+  const command = name === "bash" && typeof fields.command === "string" ? fields.command : "";
+  const output = result?.content.replace(CWD_NOTE, "") ?? "";
+  return (
+    <>
+      {command ? <pre className="command">{command}</pre> : input && <pre>{prettyJson(input)}</pre>}
+      {output && <Output text={output} diff={!command && name !== "view"} />}
+    </>
+  );
+};
 
 const Part: React.FC<{
   part: MessagePart;
@@ -113,6 +155,9 @@ const Part: React.FC<{
       const input = partText(part, "input");
       const result = results.get(partText(part, "id"));
       const name = partText(part, "name") || "tool";
+      const { title, detail } = describeStep(name, input);
+      const done = fieldsOf(result?.metadata);
+      const diff = typeof done.diff === "string" ? done.diff : "";
       return (
         <Disclosure
           initially={steps === "open"}
@@ -120,8 +165,9 @@ const Part: React.FC<{
           label={
             <>
               <span className="tool-icon">{toolIcon(name)}</span>
-              <span className="tool-name">{name}</span>
-              <span className="tool-summary">{toolSummary(input)}</span>
+              <span className="tool-name">{title}</span>
+              <span className="tool-summary">{detail}</span>
+              {diff && <Counts added={Number(done.additions) || 0} removed={Number(done.removals) || 0} />}
               <span className="tool-state">
                 {!result ? (
                   <LoaderCircle size={14} className="spin" aria-label={tr("working", "працює")} />
@@ -134,8 +180,7 @@ const Part: React.FC<{
             </>
           }
         >
-          {input && <pre>{prettyJson(input)}</pre>}
-          {result && <Output text={result.content} />}
+          <StepBody name={name} input={input} fields={fieldsOf(input)} result={result} diff={diff} />
         </Disclosure>
       );
     }
@@ -180,11 +225,14 @@ const MessageCard = memo(
   ({
     message,
     results,
+    model,
     opens,
     closes,
   }: {
     message: Message;
     results: Map<string, ToolResultData>;
+    /** The name of the model that answered. */
+    model?: string;
     /** First and last message of one side's turn. */
     opens: boolean;
     closes: boolean;
@@ -202,7 +250,7 @@ const MessageCard = memo(
           <div className="msg-meta">
             <img src="/kremo-ghost.png" alt="" />
             <strong>{agentName()}</strong>
-            {message.model && <span>{message.model}</span>}
+            {model && <span>{model}</span>}
           </div>
         )}
         {partsOf(message).map((p, i) => (
@@ -224,6 +272,7 @@ export const MessageList: React.FC<{
   footer?: React.ReactNode;
   empty: React.ReactNode;
 }> = ({ messages, footer, empty }) => {
+  const { config } = useKremo();
   const box = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   const results = useMemo(() => indexToolResults(messages), [messages]);
@@ -262,6 +311,7 @@ export const MessageList: React.FC<{
                   key={m.id}
                   message={m}
                   results={results}
+                  model={m.model && modelName(config, m.provider, m.model)}
                   opens={side(shown[i - 1]) !== side(m)}
                   closes={!footer && side(shown[i + 1]) !== side(m)}
                 />

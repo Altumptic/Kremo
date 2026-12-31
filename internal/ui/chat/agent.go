@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2/tree"
 	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
@@ -327,14 +328,14 @@ func (r *AgentToolRenderContext) RenderTool(sty *styles.Styles, width int, opts 
 	if r.agent.dispatchLabel != "" {
 		header = subagentHeader(sty, opts.Status, prettifyToolName(opts.ToolCall.Name), r.agent.dispatchLabel, dispatchRunModel(opts), cappedWidth, opts)
 	} else {
-		header = toolHeader(sty, opts.Status, "Agent", cappedWidth, opts)
+		header = toolHeader(sty, opts.Status, i18n.T("Agent"), cappedWidth, opts)
 	}
 	if opts.Compact {
 		return header
 	}
 
 	// Build the task tag and prompt.
-	taskTag := sty.Tool.AgentTaskTag.Render("Task")
+	taskTag := sty.Tool.AgentTaskTag.Render(i18n.T("Task"))
 	taskTagWidth := lipgloss.Width(taskTag)
 
 	// Calculate remaining width for prompt.
@@ -494,7 +495,7 @@ type agenticFetchParams struct {
 func (r *AgenticFetchToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if !opts.ToolCall.Finished && !opts.IsCanceled() && len(r.fetch.nestedTools) == 0 {
-		return pendingTool(sty, "Agentic Fetch", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Agentic Fetch"), opts.Anim, opts.Compact)
 	}
 
 	var params agenticFetchParams
@@ -514,13 +515,13 @@ func (r *AgenticFetchToolRenderContext) RenderTool(sty *styles.Styles, width int
 	if name := backgroundedName(opts); name != "" {
 		toolParams = []string{subagentTarget(sty, name)}
 	}
-	header := toolHeader(sty, opts.Status, "Agentic Fetch", cappedWidth, opts, toolParams...)
+	header := toolHeader(sty, opts.Status, i18n.T("Agentic Fetch"), cappedWidth, opts, toolParams...)
 	if opts.Compact {
 		return header
 	}
 
 	// Build the prompt tag.
-	promptTag := sty.Tool.AgenticFetchPromptTag.Render("Prompt")
+	promptTag := sty.Tool.AgenticFetchPromptTag.Render(i18n.T("Prompt"))
 	promptTagWidth := lipgloss.Width(promptTag)
 
 	// Calculate remaining width for prompt text.
@@ -574,7 +575,7 @@ const collapsedNestedTools = 10
 // ones unless the item is expanded.
 func addNestedTools(sty *styles.Styles, root *tree.Tree, nested []ToolMessageItem, width int, expanded bool) {
 	if hidden := len(nested) - collapsedNestedTools; hidden > 0 && !expanded {
-		root.Child(sty.Tool.ParamMain.Render(fmt.Sprintf("… %d earlier tool calls", hidden)))
+		root.Child(sty.Tool.ParamMain.Render(fmt.Sprintf(i18n.T("… %d earlier tool calls"), hidden)))
 		nested = nested[hidden:]
 	}
 	for _, tool := range nested {
@@ -601,9 +602,9 @@ const jobReportName = "Job Report"
 // show a report without its status icon.
 func ReportTitle(sty *styles.Styles, report message.SubAgentReport) string {
 	if report.IsJob() {
-		return sty.Tool.NameNormal.Render(jobReportName) + " " + jobTarget(sty, report.Label)
+		return sty.Tool.NameNormal.Render(i18n.T(jobReportName)) + " " + jobTarget(sty, report.Label)
 	}
-	return sty.Tool.NameNormal.Render("Subagent Report") + " " + subagentTarget(sty, report.Label)
+	return sty.Tool.NameNormal.Render(i18n.T("Subagent Report")) + " " + subagentTarget(sty, report.Label)
 }
 
 // jobTarget renders "→ label" for a background job, whose label is a

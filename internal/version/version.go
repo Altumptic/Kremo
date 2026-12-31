@@ -26,7 +26,8 @@ func init() {
 	info, ok := debug.ReadBuildInfo()
 	if ok {
 		mainVersion := info.Main.Version
-		if mainVersion != "" && mainVersion != "(devel)" {
+		// A version given with -ldflags wins: go build stamps one of its own.
+		if Version == "devel" && mainVersion != "" && mainVersion != "(devel)" {
 			Version = mainVersion
 		}
 	}

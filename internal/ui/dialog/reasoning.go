@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -66,24 +67,24 @@ func NewReasoning(com *common.Common) (*Reasoning, error) {
 
 	r.input = textinput.New()
 	r.input.SetVirtualCursor(false)
-	r.input.Placeholder = "Type to filter"
+	r.input.Placeholder = i18n.T("Type to filter")
 	r.input.SetStyles(com.Styles.TextInput)
 	r.input.Focus()
 
 	r.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	r.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	r.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	r.keyMap.UpDown = upDownKey("choose")
-	r.keyMap.Close = CloseKey
+	r.keyMap.Close = CloseKey()
 
 	if err := r.setReasoningItems(); err != nil {
 		return nil, err
@@ -157,7 +158,7 @@ func (r *Reasoning) Cursor() *tea.Cursor {
 func (r *Reasoning) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := r.com.Styles
 	f := newPickerFrame(t, area, reasoningDialogMaxWidth, 0, &r.input, &r.help, r)
-	f.Title = "Select Reasoning Effort"
+	f.Title = i18n.T("Select Reasoning Effort")
 	f.addInput()
 	// Fit the dialog to the list content, within the min/max bounds, and
 	// then to the area: the minimum must not push the border off-screen.
@@ -166,7 +167,7 @@ func (r *Reasoning) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	f.height = max(0, min(max(reasoningDialogMinHeight, min(reasoningDialogMaxHeight, desired)), area.Dy()-border)) + border
 
 	visibleCount := len(r.list.FilteredItems())
-	f.addList(r.list, visibleCount == 0, emptyNoMatches, func(int) {
+	f.addList(r.list, visibleCount == 0, i18n.T(emptyNoMatches), func(int) {
 		if r.list.Height() >= visibleCount {
 			r.list.ScrollToTop()
 		} else {

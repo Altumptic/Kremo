@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/aymanbagabas/go-udiff"
 	"github.com/Altumptic/Kremo/internal/filepathext"
 	"github.com/Altumptic/Kremo/internal/filetracker"
 	"github.com/Altumptic/Kremo/internal/fsext"
 	"github.com/Altumptic/Kremo/internal/history"
+	"github.com/aymanbagabas/go-udiff"
 
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/permission"

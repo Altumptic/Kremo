@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/agent"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/Altumptic/Kremo/internal/message"
@@ -104,7 +105,7 @@ func agentMessageContent(sty *styles.Styles, text string, width int, expanded bo
 	// The hint takes the prose's own style rather than the tool-output
 	// truncation bar, whose background stood out under unshaded text.
 	hidden := sty.Tool.AgentMessage.
-		Render(fmt.Sprintf(assistantMessageTruncateFormat, len(lines)-maxLines))
+		Render(fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), len(lines)-maxLines))
 	return strings.Join(append(lines[:maxLines], hidden), "\n")
 }
 
@@ -132,7 +133,7 @@ func agentStatusRows(sty *styles.Styles, result *message.ToolResult, width int) 
 		}
 		facts := []string{state, toolCallCount(a.ToolCalls)}
 		if a.Access == "write" {
-			facts = append(facts, "can write")
+			facts = append(facts, i18n.T("can write"))
 		}
 		if a.Cost > 0 {
 			facts = append(facts, fmt.Sprintf("$%.2f", a.Cost))
@@ -149,9 +150,9 @@ func agentStatusRows(sty *styles.Styles, result *message.ToolResult, width int) 
 
 func toolCallCount(n int) string {
 	if n == 1 {
-		return "1 tool call"
+		return i18n.T("1 tool call")
 	}
-	return fmt.Sprintf("%d tool calls", n)
+	return fmt.Sprintf(i18n.T("%d tool calls"), n)
 }
 
 func agentStateIcon(sty *styles.Styles, state agent.SubagentState) string {

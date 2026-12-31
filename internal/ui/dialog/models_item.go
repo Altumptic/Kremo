@@ -4,6 +4,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -40,7 +41,7 @@ func (m *ModelGroup) Render(width int) string {
 	var configured string
 	if m.configured {
 		configuredIcon := m.t.ToolCallSuccess.Render()
-		configuredText := m.t.Dialog.Models.ConfiguredText.Render("Configured")
+		configuredText := m.t.Dialog.Models.ConfiguredText.Render(i18n.T("Configured"))
 		configured = configuredIcon + " " + configuredText
 	}
 

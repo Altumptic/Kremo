@@ -7,12 +7,12 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/alecthomas/chroma/v3"
-	"github.com/alecthomas/chroma/v3/lexers"
-	"github.com/aymanbagabas/go-udiff"
 	"github.com/Altumptic/Kremo/internal/ansiext"
 	"github.com/Altumptic/Kremo/internal/diff"
 	"github.com/Altumptic/Kremo/internal/ui/xchroma"
+	"github.com/alecthomas/chroma/v3"
+	"github.com/alecthomas/chroma/v3/lexers"
+	"github.com/aymanbagabas/go-udiff"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/zeebo/xxh3"
 )

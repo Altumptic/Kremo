@@ -13,7 +13,7 @@ Open the command palette with `ctrl+p`, select **Themes**, and browse the
 list. The UI previews each theme as you navigate, and pressing `enter`
 confirms the selection. Press `esc` to cancel and revert.
 
-![The command palette](/img/kremo/themes-modal.png)
+![The list of themes](../img/terminal-themes.png)
 
 #### Editing Themes
 
@@ -51,18 +51,24 @@ dialog.
 
 And you can create a new theme directly from the **Themes** dialog too!
 
-![New theme](/img/kremo/custom-theme-ui.png)
+![Colors of a new theme](../img/terminal-new-theme.png)
 
 #### Built-In Themes
 
-| Theme             | Name                          |
-| ----------------- | ----------------------------- |
-| Charmtone Pantera | `charmtone-panther` (default) |
-| Gruvbox Dark      | `gruvbox-dark`                |
-| Keanu             | `keanu`                       |
-| Rosé Pine         | `rose-pine`                   |
-| Rosé Pine Moon    | `rose-pine-moon`              |
-| Rosé Pine Dawn    | `rose-pine-dawn`              |
-| KITT              | `kitt`                        |
-| Cyberpunk         | `cyberpunk`                   |
+| Theme                         | Name                         |
+| ----------------------------- | ---------------------------- |
+| Altumptic                     | `altumptic` (default)        |
+| Altumptic Light               | `altumptic-light`            |
+| Altumptic Amber               | `altumptic-amber`            |
+| Altumptic Midnight            | `altumptic-midnight`         |
+| Altumptic, colour-blind       | `altumptic-daltonized`       |
+| Altumptic Light, colour-blind | `altumptic-light-daltonized` |
+| Charmtone Pantera             | `charmtone-panther`          |
+| Gruvbox Dark                  | `gruvbox-dark`               |
+| Keanu                         | `keanu`                      |
+| Rosé Pine                     | `rose-pine`                  |
+| Rosé Pine Moon                | `rose-pine-moon`             |
+| Rosé Pine Dawn                | `rose-pine-dawn`             |
+| KITT                          | `kitt`                       |
+| Cyberpunk                     | `cyberpunk`                  |
 

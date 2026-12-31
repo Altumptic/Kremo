@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
@@ -348,7 +349,7 @@ func (r *Renderer) track(startX, endX, removeW, width int) {
 }
 
 func (r *Renderer) more(n int) string {
-	return r.styles.More.Render(fmt.Sprintf("%d more…", n))
+	return r.styles.More.Render(fmt.Sprintf(i18n.T("%d more…"), n))
 }
 
 // HitTest returns the index of the chip at the given x coordinate, or -1

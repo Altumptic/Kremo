@@ -579,12 +579,17 @@ func decodeCursor(cursor string) (sess.Session, error) {
 var sessionModes = []acp.SessionMode{
 	{
 		Id:          acp.SessionModeId(proto.WorkspacePermissionModeNormal),
-		Name:        "Ask",
+		Name:        "Request review",
 		Description: new("Ask before running tools that change things"),
 	},
 	{
+		Id:          acp.SessionModeId(proto.WorkspacePermissionModeAuto),
+		Name:        "Auto",
+		Description: new("Do routine work in the project, ask about the rest"),
+	},
+	{
 		Id:          acp.SessionModeId(proto.WorkspacePermissionModeYolo),
-		Name:        "Yolo",
+		Name:        "Turbo",
 		Description: new("Run tools without asking; dangerous commands are refused"),
 	},
 	{

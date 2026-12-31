@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/help"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/permission"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/keyhint"
@@ -148,6 +149,8 @@ func (s *Status) modeBadge() string {
 		return s.renderBadge(t.Status.ModeBadgeSysadmin)
 	case s.permMode == permission.PermissionModeYolo:
 		return s.renderBadge(t.Status.ModeBadgeYolo)
+	case s.permMode == permission.PermissionModeAuto:
+		return s.renderBadge(t.Status.ModeBadgeAuto)
 	case s.modeMenu:
 		return s.renderBadge(t.Status.ModeBadgeNormal)
 	}
@@ -159,11 +162,11 @@ func (s *Status) modeBadge() string {
 func (s *Status) renderBadge(badge lipgloss.Style) string {
 	switch {
 	case !s.modeMenu:
-		return badge.String()
+		return badge.SetString(i18n.T(badge.Value())).String()
 	case s.modeMenuOpen:
-		return badge.SetString("▲", badge.Value()).String()
+		return badge.SetString("▲", i18n.T(badge.Value())).String()
 	default:
-		return badge.SetString("▼", badge.Value()).String()
+		return badge.SetString("▼", i18n.T(badge.Value())).String()
 	}
 }
 
@@ -235,6 +238,8 @@ func (s *Status) Draw(scr uv.Screen, area uv.Rectangle) {
 		indStyle, msgStyle, modeBanner = t.Status.ModeBannerPlanBadge, t.Status.ModeBannerPlan, true
 	case util.InfoTypeYolo:
 		indStyle, msgStyle, modeBanner = t.Status.ModeBannerYoloBadge, t.Status.ModeBannerYolo, true
+	case util.InfoTypeAuto:
+		indStyle, msgStyle, modeBanner = t.Status.ModeBadgeAuto, t.Status.ModeBannerCode, true
 	case util.InfoTypeSysadmin:
 		indStyle, msgStyle, modeBanner = t.Status.ModeBannerSysadminBadge, t.Status.ModeBannerSysadmin, true
 	case util.InfoTypeCode:
@@ -251,7 +256,7 @@ func (s *Status) Draw(scr uv.Screen, area uv.Rectangle) {
 		indStyle, msgStyle = t.Status.SuccessIndicator, t.Status.SuccessMessage
 	}
 
-	ind := indStyle.String()
+	ind := indStyle.SetString(i18n.T(indStyle.Value())).String()
 	indInset := 0
 	// The message covers the badge next to the help hints; a mode banner
 	// brings its own, which opens the menu the same way.
@@ -266,7 +271,7 @@ func (s *Status) Draw(scr uv.Screen, area uv.Rectangle) {
 	indWidth := lipgloss.Width(ind)
 	msgPad := msgStyle.GetPaddingLeft() + msgStyle.GetPaddingRight()
 	avail := max(0, area.Dx()-indWidth-msgPad-indInset)
-	msg := strings.Join(strings.Split(s.msg.Msg, "\n"), " ")
+	msg := strings.Join(strings.Split(i18n.Say(s.msg.Msg), "\n"), " ")
 	msg = ansi.Truncate(msg, avail, "…")
 	if w := lipgloss.Width(msg); w < avail {
 		msg += strings.Repeat(" ", avail-w)

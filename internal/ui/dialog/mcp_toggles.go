@@ -1,9 +1,11 @@
 package dialog
 
 import (
+	"fmt"
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -58,9 +60,9 @@ const (
 // String returns the radio label for the scope.
 func (s MCPToggleScope) String() string {
 	if s == MCPToggleScopeGlobal {
-		return "Global"
+		return i18n.T("Global")
 	}
-	return "Local"
+	return i18n.T("Local")
 }
 
 // MCPToggles lets the user enable and disable MCP servers, either for
@@ -75,7 +77,7 @@ var _ Dialog = (*MCPToggles)(nil)
 // NewMCPToggles creates a new MCP toggles dialog.
 func NewMCPToggles(com *common.Common, items []MCPToggleItem) *MCPToggles {
 	m := &MCPToggles{items: items}
-	m.init(com, m, "Toggle MCPs", "No MCP servers configured.")
+	m.init(com, m, i18n.T("Toggle MCPs"), i18n.T("No MCP servers configured."))
 	return m
 }
 
@@ -99,7 +101,7 @@ func (m *MCPToggles) toggleRows(scope MCPToggleScope) []toggleRow {
 			mark:        statusDot(t, status).Render(),
 			plainMark:   "●",
 			name:        item.Name,
-			status:      status,
+			status:      statusLabel(status),
 			statusStyle: statusTextStyle(t, status),
 		}
 	}
@@ -146,6 +148,14 @@ func statusDot(t *styles.Styles, status string) lipgloss.Style {
 		// disabled, offline
 		return t.Resource.DisabledIcon
 	}
+}
+
+// statusLabel says a status in the language of the interface.
+func statusLabel(status string) string {
+	if reason, ok := strings.CutPrefix(status, "error: "); ok {
+		return fmt.Sprintf(i18n.T("error: %s"), reason)
+	}
+	return i18n.T(status)
 }
 
 // statusTextStyle colors a status label to match its dot, so an error

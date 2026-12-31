@@ -4,6 +4,7 @@ import (
 	"log/slog"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/pinentry"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
 	"github.com/Altumptic/Kremo/internal/ui/notification"
@@ -32,8 +33,8 @@ func (m *UI) handlePinentryEvent(ev pinentry.Event) tea.Cmd {
 				cmds = append(cmds, cmd)
 			}
 			if cmd := m.sendNotification(notification.Notification{
-				Title:   "Kremo is waiting...",
-				Message: "GPG is asking for your passphrase (pinentry)",
+				Title:   i18n.T("Kremo is waiting..."),
+				Message: i18n.T("GPG is asking for your passphrase (pinentry)"),
 			}); cmd != nil {
 				cmds = append(cmds, cmd)
 			}
@@ -47,7 +48,7 @@ func (m *UI) handlePinentryEvent(ev pinentry.Event) tea.Cmd {
 		if ev.TouchPending {
 			cmds = append(cmds, m.status.ShowKeyed(pinentryTouchKey, util.InfoMsg{
 				Type: util.InfoTypeWarn,
-				Msg:  pinentryTouchMessage,
+				Msg:  i18n.T(pinentryTouchMessage),
 			}))
 		} else {
 			m.status.Dismiss(pinentryTouchKey)
@@ -110,7 +111,7 @@ func (m *UI) handlePinentryPrompt(req pinentry.PromptRequest) tea.Cmd {
 	}
 	return m.status.ShowKeyed(key, util.InfoMsg{
 		Type: util.InfoTypeWarn,
-		Msg:  pinentryTouchMessage,
+		Msg:  i18n.T(pinentryTouchMessage),
 	})
 }
 
@@ -126,13 +127,13 @@ func (m *UI) openPinentryDialog(req pinentry.PromptRequest) tea.Cmd {
 	m.dialog.CloseDialog(dialog.PinentryID)
 	m.dialog.OpenDialogWithGrace(dialog.NewPinentry(m.com, req))
 
-	what := "passphrase"
+	what := i18n.T("passphrase")
 	if req.Kind == pinentry.KindPIN {
-		what = "security key PIN"
+		what = i18n.T("security key PIN")
 	}
 	cmds := []tea.Cmd{m.sendNotification(notification.Notification{
-		Title:   "Kremo is waiting...",
-		Message: "GPG needs your " + what + " to continue",
+		Title:   i18n.T("Kremo is waiting..."),
+		Message: i18n.T("GPG needs your ") + what + i18n.T(" to continue"),
 	})}
 	// A retry carries why GPG rejected the previous attempt; surface it
 	// as a caution-level status message rather than inside the dialog.

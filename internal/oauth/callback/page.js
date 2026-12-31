@@ -23,7 +23,7 @@
       // Hand the tab to the authorization page first; closing this one
       // does not disturb it.
       window.setTimeout(() => {
-        status.textContent = "You can close this tab.";
+        status.textContent = status.dataset.stay;
         window.close();
       }, 250);
     });
@@ -39,10 +39,11 @@
 
   const render = () => {
     status.innerHTML =
-      'Closing in <span class="count">' +
+      status.dataset.closing +
+      ' <span class="count">' +
       left +
       "</span> " +
-      (left === 1 ? "second" : "seconds") +
+      status.dataset.seconds +
       "…";
   };
 
@@ -57,7 +58,7 @@
     // Still running, so the browser refused. Say so rather than leaving a
     // countdown frozen at zero.
     setTimeout(() => {
-      status.textContent = "You can close this tab.";
+      status.textContent = status.dataset.stay;
     }, 250);
   };
 

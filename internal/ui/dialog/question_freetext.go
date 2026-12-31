@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -44,7 +45,7 @@ const (
 
 // NewFreeText creates a new free-text question component.
 func NewFreeText(sty *styles.Styles, req question.Question) *FreeText {
-	ta := newQuestionTextarea(sty, "Type your answer...", 1000)
+	ta := newQuestionTextarea(sty, i18n.T("Type your answer..."), 1000)
 	ta.DynamicHeight = false
 	ta.MinHeight = freeTextMinEditorHeight
 	ta.MaxHeight = freeTextMaxEditorHeight
@@ -54,12 +55,12 @@ func NewFreeText(sty *styles.Styles, req question.Question) *FreeText {
 		Styles:   sty,
 		Request:  req,
 		editor:   ta,
-		keyEnter: key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "submit")),
+		keyEnter: key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("submit"))),
 		// Hint ctrl+j like the main editor and plan feedback: it works
 		// in every terminal, where shift+enter needs extended key reports.
-		keyNewline: key.NewBinding(key.WithKeys("shift+enter", "alt+enter", "ctrl+j"), key.WithHelp("ctrl+j", "newline")),
-		keyClose:   CloseKey,
-		keyEdit:    key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "edit")),
+		keyNewline: key.NewBinding(key.WithKeys("shift+enter", "alt+enter", "ctrl+j"), key.WithHelp("ctrl+j", i18n.T("newline"))),
+		keyClose:   CloseKey(),
+		keyEdit:    key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("edit"))),
 	}
 }
 
@@ -128,7 +129,7 @@ func (d *FreeText) ShortHelp() []key.Binding {
 	if !d.editor.Focused() {
 		return []key.Binding{d.keyEdit}
 	}
-	return []key.Binding{d.keyEnter, d.keyNewline, backKey}
+	return []key.Binding{d.keyEnter, d.keyNewline, backKey()}
 }
 
 // Height returns the visual height at the default max width.

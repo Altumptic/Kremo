@@ -1,24 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{.Lang}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>{{.Title}}</title>
     <link rel="icon" type="image/svg+xml" href="{{.Favicon}}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
       {{.CSS}}
     </style>
   </head>
   <body>
     <main class="card {{.Kind}}">
-      <div class="mark">{{.Heartbit}}</div>
+      <div class="mark">{{.Mascot}}</div>
 
       <h1>{{.Heading}}</h1>
 
@@ -28,13 +22,12 @@
 
       {{if .ContinueURL}}
       <p class="continue">
-        <a id="continue" href="{{.ContinueURL}}" target="_blank">Continue</a>
+        <a id="continue" href="{{.ContinueURL}}" target="_blank">{{t "Continue"}}</a>
       </p>
       {{end}} {{if .ErrorCode}}
       <div class="reason">
         <span class="code">{{.ErrorCode}}</span>
-        {{with .ErrorDescription}}{{.}}{{else}}The authorization server did not
-        say why.{{end}}
+        {{with .ErrorDescription}}{{.}}{{else}}{{t "The authorization server did not say why."}}{{end}}
       </div>
       {{end}} {{if .CloseDelay}}
       <div class="rail" id="rail" data-delay="{{.CloseDelay}}">
@@ -42,15 +35,11 @@
       </div>
       {{end}}
 
-      <p class="status" id="status">{{.Status}}</p>
+      <p class="status" id="status" data-closing="{{t "Closing in"}}" data-seconds="{{t "s"}}" data-stay="{{t "You can close this tab."}}">{{.Status}}</p>
 
+      <div class="border">{{.Border}}</div>
       <p class="brand">
-        <a
-          href="https://charm.land"
-          aria-label="Charm"
-          title="Visit Charm's Website"
-          >{{.Charm}}</a
-        >
+        <a href="https://github.com/Altumptic/Kremo">Kremo, Altumptic</a>
       </p>
     </main>
 

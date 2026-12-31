@@ -8,6 +8,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -47,7 +48,7 @@ func TestLandingViewShrinksInOrder(t *testing.T) {
 	require.NotContains(t, strings.Join(render(4), "\n"), "LSPs", "status columns go before the model info")
 }
 
-// A roomy landing page introduces the agent in the language it answers in; a
+// A roomy landing page introduces the agent; a
 // smaller one spends the space on the working directory and status.
 func TestLandingViewIntroducesAgent(t *testing.T) {
 	t.Parallel()
@@ -75,9 +76,27 @@ func TestLandingViewIntroducesAgent(t *testing.T) {
 	}
 	require.NotContains(t, render(welcomeMinWidth-1, 40), "Kemchyk")
 	require.NotContains(t, render(120, welcomeMinHeight-1), "Kemchyk")
+}
 
-	cfg.Options.Language = config.LanguageUkrainian
-	require.Contains(t, render(120, 40), "Привіт, я Кемчик")
+// The whole interface follows the language, down to the keys in the help line.
+// It is one setting for the program, so this test doesn't run beside others.
+func TestUseLanguage(t *testing.T) {
+	t.Cleanup(func() { i18n.Use("en") })
+
+	u := newHostThemeTestUI(t, &config.Config{
+		Options:   &config.Options{TUI: &config.TUIOptions{}},
+		Providers: csync.NewMap[string, config.ProviderConfig](),
+	})
+	u.state = uiLanding
+	u.layout.main = image.Rect(0, 0, 120, 40)
+
+	u.useLanguage(config.LanguageUkrainian)
+	require.Contains(t, ansi.Strip(u.landingView()), "Привіт, я Кемчик")
+	require.Equal(t, "вийти", u.keyMap.Quit.Help().Desc)
+
+	u.useLanguage(config.LanguageEnglish)
+	require.Contains(t, ansi.Strip(u.landingView()), "I'm Kemchyk")
+	require.Equal(t, "quit", u.keyMap.Quit.Help().Desc)
 }
 
 // The landing page gives up the blank row above its header only when

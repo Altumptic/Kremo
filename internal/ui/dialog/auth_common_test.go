@@ -42,11 +42,11 @@ func TestWrappedLinkBreaksAtFixedWidths(t *testing.T) {
 func TestAuthEscKey(t *testing.T) {
 	t.Parallel()
 
-	require.Equal(t, cancelKey.Help(), authEscKey(false).Help())
-	require.Equal(t, CloseKey.Help(), authEscKey(true).Help())
+	require.Equal(t, cancelKey().Help(), authEscKey(false).Help())
+	require.Equal(t, CloseKey().Help(), authEscKey(true).Help())
 	finish := finishKey("finish")
 	require.Equal(t, "finish", finish.Help().Desc)
-	require.ElementsMatch(t, append([]string{"enter", "ctrl+y"}, CloseKey.Keys()...), finish.Keys())
+	require.ElementsMatch(t, append([]string{"enter", "ctrl+y"}, CloseKey().Keys()...), finish.Keys())
 }
 
 // TestAuthErrorBlockFlattensReason verifies a multi-line reason is shown

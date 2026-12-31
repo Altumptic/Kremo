@@ -131,7 +131,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [place, setPlace] = useState<OpenPlace>({ path: "", whole: false, roots: [] });
   /** Workspaces the user left while the agent worked there. */
   const [away, setAway] = useState<string[]>([]);
-  const { awake, awakeScreen, quitOnClose } = useSettings();
+  const { awake, awakeScreen, quitOnClose, ui } = useSettings();
   const [config, setConfig] = useState<KremoConfig | null>(null);
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [storedModel] = useState(() => loadState().activeModel);
@@ -359,7 +359,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             dispatch({ type: "event", event });
             if (role === "main" && (event.kind === "permission" || event.kind === "question")) signal();
             if (event.kind === "run_complete") {
-              if (event.error && !event.cancelled) notify("error", event.error);
+              if (event.error && !event.cancelled) notify("error", errorMessage(event.error));
               if (role === "main" && !event.cancelled) signal();
               // A queued prompt may already be running.
               setTimeout(() => {
@@ -557,6 +557,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     if (role === "main") void bridge.quitOnClose(quitOnClose).catch(() => undefined);
   }, [role, quitOnClose]);
 
+  useEffect(() => {
+    if (role === "main") void bridge.setLanguage(ui === "uk").catch(() => undefined);
+  }, [role, ui]);
+
   const createSession = useCallback(
     async (title = tr("New chat", "Новий чат")) => {
       if (!workspaceId) return "";
@@ -636,7 +640,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     try {
       await api.cancel(workspaceId, sid);
     } catch (e) {
-      report(tr("Could not stop the run", "Не вдалося зупинити"), e);
+      report(tr("Could not stop the run", "Не вдалося зупинити роботу"), e);
     }
   }, [workspaceId, report]);
 
@@ -647,7 +651,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.resolvePermission(workspaceId, request, action);
         dispatch({ type: "permission_done", id: request.id });
       } catch (e) {
-        report(tr("The permission answer was not delivered", "Відповідь на запит дозволу не дійшла"), e);
+        report(tr("The permission answer was not delivered", "Не вдалося надіслати відповідь на запит дозволу"), e);
       }
     },
     [workspaceId, report],
@@ -660,7 +664,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.answerQuestion(workspaceId, request.id, responses);
         dispatch({ type: "question_done", id: request.id });
       } catch (e) {
-        report(tr("The answer was not delivered", "Відповідь не дійшла"), e);
+        report(tr("The answer was not delivered", "Не вдалося надіслати відповідь"), e);
       }
     },
     [workspaceId, report],
@@ -673,7 +677,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.cancelQuestion(workspaceId, request.id);
         dispatch({ type: "question_done", id: request.id });
       } catch (e) {
-        report(tr("Could not dismiss the question", "Не вдалося пропустити питання"), e);
+        report(tr("Could not dismiss the question", "Не вдалося пропустити запитання"), e);
       }
     },
     [workspaceId, report],

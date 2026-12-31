@@ -12,6 +12,7 @@ import (
 	"charm.land/tone"
 	"charm.land/x/nerdfont"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/Altumptic/Kremo/internal/ui/util"
@@ -68,13 +69,13 @@ func NewAPIKeyInput(
 
 	m.input = textinput.New()
 	m.input.SetVirtualCursor(false)
-	m.input.Placeholder = "Paste your key..."
+	m.input.Placeholder = i18n.T("Paste your key...")
 	m.input.SetStyles(com.Styles.TextInput)
 	m.input.Focus()
 
 	m.keyMap.Submit = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "submit"),
+		key.WithHelp("enter", i18n.T("submit")),
 	)
 
 	return &m, nil
@@ -104,7 +105,7 @@ func (m *APIKeyInput) HandleMsg(msg tea.Msg) Action {
 		switch {
 		case m.state == APIKeyInputStateVerifying:
 			// do nothing
-		case key.Matches(msg, CloseKey):
+		case key.Matches(msg, CloseKey()):
 			switch m.state {
 			case APIKeyInputStateVerified:
 				return m.saveKeyAndContinue()
@@ -149,7 +150,7 @@ func (m *APIKeyInput) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	// the key is saved gives way first on a short screen.
 	parts := authInputParts(t, common.TextInputView(m.input), m.input.Cursor())
 	parts = append(parts,
-		authClipPart(textStyle.Width(contentWidth).Render("This will be written in your global configuration:")),
+		authClipPart(textStyle.Width(contentWidth).Render(i18n.T("This will be written in your global configuration:"))),
 		// Break the path at any character: it has no spaces to wrap at,
 		// and continuation lines must keep the padding.
 		authClipPart(textStyle.Width(contentWidth).Render(ansi.Hardwrap(config.GlobalConfigData(),
@@ -171,13 +172,13 @@ func (m *APIKeyInput) dialogTitle() string {
 	)
 	switch m.state {
 	case APIKeyInputStateInitial:
-		return textStyle.Render("Enter your ") + accentStyle.Render(fmt.Sprintf("%s Key", m.provider.Name)) + textStyle.Render(".")
+		return textStyle.Render(i18n.T("Enter your ")) + accentStyle.Render(fmt.Sprintf(i18n.T("%s Key"), m.provider.Name)) + textStyle.Render(".")
 	case APIKeyInputStateVerifying:
-		return textStyle.Render("Verifying your ") + accentStyle.Render(fmt.Sprintf("%s Key", m.provider.Name)) + textStyle.Render("...")
+		return textStyle.Render(i18n.T("Verifying your ")) + accentStyle.Render(fmt.Sprintf(i18n.T("%s Key"), m.provider.Name)) + textStyle.Render("...")
 	case APIKeyInputStateVerified:
-		return accentStyle.Render(fmt.Sprintf("%s Key", m.provider.Name)) + textStyle.Render(" validated.")
+		return accentStyle.Render(fmt.Sprintf(i18n.T("%s Key"), m.provider.Name)) + textStyle.Render(i18n.T(" validated."))
 	case APIKeyInputStateError:
-		return errorStyle.Render("Invalid ") + accentStyle.Render(fmt.Sprintf("%s Key", m.provider.Name)) + errorStyle.Render(". Try again?")
+		return errorStyle.Render(i18n.T("Invalid ")) + accentStyle.Render(fmt.Sprintf(i18n.T("%s Key"), m.provider.Name)) + errorStyle.Render(i18n.T(". Try again?"))
 	}
 	return ""
 }
@@ -228,7 +229,7 @@ func (m *APIKeyInput) ShortHelp() []key.Binding {
 		// Keys are ignored until verification finishes.
 		return nil
 	case APIKeyInputStateVerified:
-		return []key.Binding{finishKey("save & continue")}
+		return []key.Binding{finishKey(i18n.T("save & continue"))}
 	default:
 		// No sign-in is running yet, so esc has nothing to cancel.
 		return []key.Binding{m.keyMap.Submit, authEscKey(true)}

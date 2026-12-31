@@ -7,6 +7,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -55,10 +56,10 @@ func NewThemeNew(com *common.Common, base string) *ThemeNew {
 
 	d.keyMap.Confirm = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "create"),
+		key.WithHelp("enter", i18n.T("create")),
 	)
 	// Esc abandons creating the theme and the typed name.
-	d.keyMap.Close = cancelKey
+	d.keyMap.Close = cancelKey()
 
 	return d
 }
@@ -103,13 +104,13 @@ func (d *ThemeNew) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	d.help.SetWidth(innerWidth)
 
 	rc := NewRenderContext(t, width)
-	rc.Title = "New Theme"
+	rc.Title = i18n.T("New Theme")
 	rc.AddPart(t.Dialog.InputPrompt.Render(common.TextInputView(d.input)))
 	// Show the validation error only when there is one, wrapped to fit
 	// and followed by a blank line before the help.
 	if d.err != "" {
 		errStyle := t.Dialog.TitleError.Margin(0, 1).MarginBottom(1)
-		rc.AddPart(errStyle.Width(innerWidth).Render(d.err))
+		rc.AddPart(errStyle.Width(innerWidth).Render(i18n.Say(d.err)))
 	}
 	rc.Help = renderDialogHelp(t, &d.help, d, innerWidth)
 

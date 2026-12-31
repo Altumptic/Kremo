@@ -5,6 +5,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/pinentry"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -41,9 +42,9 @@ func NewPinentry(com *common.Common, req pinentry.PromptRequest) *Pinentry {
 	m.input = textinput.New()
 	m.input.SetVirtualCursor(false)
 	m.input.Prompt = "> "
-	m.input.Placeholder = "Type your passphrase..."
+	m.input.Placeholder = i18n.T("Type your passphrase...")
 	if req.Kind == pinentry.KindPIN {
-		m.input.Placeholder = "Type your PIN..."
+		m.input.Placeholder = i18n.T("Type your PIN...")
 	}
 	m.input.EchoMode = textinput.EchoPassword
 	m.input.EchoCharacter = '•'
@@ -55,9 +56,9 @@ func NewPinentry(com *common.Common, req pinentry.PromptRequest) *Pinentry {
 
 	m.keyMap.Submit = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "submit"),
+		key.WithHelp("enter", i18n.T("submit")),
 	)
-	m.keyMap.Close = cancelKey
+	m.keyMap.Close = cancelKey()
 
 	return &m
 }
@@ -141,7 +142,7 @@ func (m *Pinentry) headerView() string {
 		accentStyle = t.Dialog.TitleAccent
 	)
 	headerOffset := titleStyle.GetHorizontalFrameSize() + t.Dialog.View.GetHorizontalFrameSize()
-	title := textStyle.Render("Enter your ") + accentStyle.Render(m.noun()) + textStyle.Render(".")
+	title := textStyle.Render(i18n.T("Enter your ")) + accentStyle.Render(m.noun()) + textStyle.Render(".")
 	return common.DialogTitle(t, titleStyle.Render(title), m.width-headerOffset, t.Dialog.TitleGradFromColor, t.Dialog.TitleGradToColor)
 }
 
@@ -159,9 +160,9 @@ func (m *Pinentry) keyRows(width int) []string {
 // noun returns the credential noun for titles.
 func (m *Pinentry) noun() string {
 	if m.req.Kind == pinentry.KindPIN {
-		return "Security Key PIN"
+		return i18n.T("Security Key PIN")
 	}
-	return "GPG Passphrase"
+	return i18n.T("GPG Passphrase")
 }
 
 // FullHelp returns the full help view.

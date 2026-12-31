@@ -12,6 +12,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/compaction"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/plan"
 	"github.com/Altumptic/Kremo/internal/ui/anim"
@@ -501,7 +502,7 @@ func (a *AssistantMessageItem) renderMessageContent(width int) (string, int) {
 			if len(a.message.ToolCalls()) > 0 {
 				break
 			}
-			banner = a.sty.Messages.AssistantCanceled.Render("Canceled")
+			banner = a.sty.Messages.AssistantCanceled.Render(i18n.T("Canceled"))
 		case a.message.IsErrorLike(), a.message.IsTruncated() && !a.message.IsSummaryMessage:
 			// ERROR, REFUSED and TRUNCATED all render through the same
 			// banner section: a tag, a one-line title, and the details
@@ -942,7 +943,7 @@ func (a *AssistantMessageItem) renderThinking(thinking string, width int) string
 		if totalLines > maxCollapsedThinkingHeight+1 {
 			tail, hidden := tailLines(rendered, maxCollapsedThinkingHeight, totalLines)
 			hint := a.sty.Messages.ThinkingTruncationHint.Render(
-				fmt.Sprintf(assistantMessageTruncateFormat, hidden),
+				fmt.Sprintf(i18n.T(assistantMessageTruncateFormat), hidden),
 			)
 			lines = append([]string{hint, ""}, strings.Split(tail, "\n")...)
 		} else {
@@ -953,7 +954,7 @@ func (a *AssistantMessageItem) renderThinking(thinking string, width int) string
 		if totalLines > maxExpandedThinkingTailLines+1 {
 			tail, hidden := tailLines(rendered, maxExpandedThinkingTailLines, totalLines)
 			hint := a.sty.Messages.ThinkingTruncationHint.Render(
-				fmt.Sprintf(assistantMessageTailWindowFormat, hidden),
+				fmt.Sprintf(i18n.T(assistantMessageTailWindowFormat), hidden),
 			)
 			lines = append([]string{hint, ""}, strings.Split(tail, "\n")...)
 		} else {
@@ -972,7 +973,7 @@ func (a *AssistantMessageItem) renderThinking(thinking string, width int) string
 	if !a.message.HasReasoningAwaitingAnswer() || len(a.message.ToolCalls()) > 0 {
 		duration := a.message.ThinkingDuration()
 		if duration.String() != "0s" {
-			footer = a.sty.Messages.ThinkingFooterTitle.Render("Thought for ") +
+			footer = a.sty.Messages.ThinkingFooterTitle.Render(i18n.T("Thought for ")) +
 				a.sty.Messages.ThinkingFooterDuration.Render(duration.String())
 		}
 	}
@@ -1006,11 +1007,11 @@ func (a *AssistantMessageItem) renderCompactionCard(width int) string {
 	text := a.message.Content().Text
 	streaming := !a.message.IsFinished()
 
-	title := "Session Summary"
+	title := i18n.T("Session Summary")
 	if streaming {
 		// The footer lands last, so there is nothing to report about what was
 		// replaced until the checkpoint is finished.
-		title = "Summarizing\u2026"
+		title = i18n.T("Summarizing\u2026")
 	}
 	parts := []string{
 		a.sty.Messages.CompactionScissors.Render(scissorsLine(width)),
@@ -1064,25 +1065,25 @@ func (a *AssistantMessageItem) compactionNote(text string, streaming bool, width
 	// where saying nothing is merely quiet.
 	var lines []string
 	if a.message.IsTruncated() {
-		lines = append(lines, "Cut off at the length limit")
+		lines = append(lines, i18n.T("Cut off at the length limit"))
 	}
 	if info.ReplacedMessages > 0 {
 		lines = append(lines, fmt.Sprintf(
-			"Replaced %d earlier messages \u2022 ~%s tokens",
+			i18n.T("Replaced %d earlier messages \u2022 ~%s tokens"),
 			info.ReplacedMessages, formatTokenCount(info.ReplacedTokens)))
 	}
 	if info.KeptMessages > 0 {
 		lines = append(lines, fmt.Sprintf(
-			"Kept the %d most recent verbatim \u2022 ~%s tokens",
+			i18n.T("Kept the %d most recent verbatim \u2022 ~%s tokens"),
 			info.KeptMessages, formatTokenCount(info.KeptTokens)))
 	}
 	if info.Observed > 0 {
 		lines = append(lines, fmt.Sprintf(
-			"Keeps %d recorded memories verbatim across compactions",
+			i18n.T("Keeps %d recorded memories verbatim across compactions"),
 			info.Observed))
 	}
 	if info.TranscriptPath != "" {
-		lines = append(lines, "Full transcript: "+home.Short(info.TranscriptPath))
+		lines = append(lines, i18n.T("Full transcript: ")+home.Short(info.TranscriptPath))
 	}
 	// Wrapped rather than cut, so the whole transcript path stays there to
 	// open, breaking at the separators of either kind of path.
@@ -1124,9 +1125,9 @@ func (a *AssistantMessageItem) renderSpinning() string {
 	var label string
 	switch {
 	case a.message.IsSummaryMessage:
-		label = "Summarizing"
+		label = i18n.T("Summarizing")
 	case a.message.IsStreamingReasoning():
-		label = "Thinking"
+		label = i18n.T("Thinking")
 	}
 	if a.anim.Label() != label {
 		a.anim.SetLabel(label)
@@ -1137,18 +1138,18 @@ func (a *AssistantMessageItem) renderSpinning() string {
 // renderError renders an error, provider-refusal, or truncation banner.
 func (a *AssistantMessageItem) renderError(width int) string {
 	finishPart := a.message.FinishPart()
-	tagLabel := "ERROR"
-	titleText := finishPart.Message
-	detailsText := finishPart.Details
+	tagLabel := i18n.T("ERROR")
+	titleText := i18n.Say(finishPart.Message)
+	detailsText := i18n.Say(finishPart.Details)
 	switch finishPart.Reason {
 	case message.FinishReasonContentFilter:
-		tagLabel = refusalTagLabel
-		titleText = cmp.Or(titleText, refusalTitle)
-		detailsText = cmp.Or(detailsText, refusalDetails)
+		tagLabel = i18n.T(refusalTagLabel)
+		titleText = cmp.Or(titleText, i18n.T(refusalTitle))
+		detailsText = cmp.Or(detailsText, i18n.T(refusalDetails))
 	case message.FinishReasonMaxTokens:
-		tagLabel = truncatedTagLabel
-		titleText = cmp.Or(titleText, truncatedTitle)
-		detailsText = cmp.Or(detailsText, truncatedDetails)
+		tagLabel = i18n.T(truncatedTagLabel)
+		titleText = cmp.Or(titleText, i18n.T(truncatedTitle))
+		detailsText = cmp.Or(detailsText, i18n.T(truncatedDetails))
 	}
 	errTag := a.sty.Messages.ErrorTag.Render(tagLabel)
 	truncated := ansi.Truncate(titleText, width-2-lipgloss.Width(errTag), "...")
@@ -1302,7 +1303,7 @@ func (a *AssistantMessageItem) HandleMouseClickCmd(btn ansi.MouseButton, x, y in
 func (a *AssistantMessageItem) HandleKeyEvent(key tea.KeyMsg) (bool, tea.Cmd) {
 	if k := key.String(); k == "c" || k == "y" {
 		text := a.message.Content().Text
-		return true, common.CopyToClipboard(text, "Message copied to clipboard")
+		return true, common.CopyToClipboard(text, i18n.T("Message copied to clipboard"))
 	}
 	return false, nil
 }

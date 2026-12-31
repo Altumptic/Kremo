@@ -282,7 +282,7 @@ func TestPlanHandoffBlurredViewKeepsChoiceLayout(t *testing.T) {
 	plain := ansi.Strip(blurred.Render())
 	require.Contains(t, plain, planHandoffQuestion)
 	require.Contains(t, plain, "Start coding")
-	require.Contains(t, plain, "Code with YOLO")
+	require.Contains(t, plain, "Code with Turbo")
 	require.Contains(t, plain, "Revise plan")
 
 	sty := styles.CharmtonePantera()

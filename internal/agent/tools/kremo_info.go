@@ -390,8 +390,7 @@ func writePermissions(b *strings.Builder, cfg *config.ConfigStore) {
 	overrides := cfg.Overrides()
 
 	hasAllowedTools := c.Permissions != nil && len(c.Permissions.AllowedTools) > 0
-	isNonNormalMode := overrides.PermissionMode == permission.PermissionModeYolo ||
-		overrides.PermissionMode == permission.PermissionModeSysadmin
+	isNonNormalMode := overrides.PermissionMode != permission.PermissionModeNormal
 
 	if !isNonNormalMode && !hasAllowedTools {
 		return
@@ -403,6 +402,8 @@ func writePermissions(b *strings.Builder, cfg *config.ConfigStore) {
 		b.WriteString("mode = sysadmin\n")
 	case permission.PermissionModeYolo:
 		b.WriteString("mode = yolo\n")
+	case permission.PermissionModeAuto:
+		b.WriteString("mode = auto\n")
 	default:
 		b.WriteString("mode = normal\n")
 	}

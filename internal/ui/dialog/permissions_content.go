@@ -7,6 +7,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 )
 
@@ -134,9 +135,9 @@ func (p *Permissions) renderDownloadContent(width int) string {
 		return ""
 	}
 
-	content := fmt.Sprintf("URL: %s\nFile: %s", params.URL, fsext.PrettyPathIn(params.FilePath, p.workingDir()))
+	content := fmt.Sprintf(i18n.T("URL: %s\nFile: %s"), params.URL, fsext.PrettyPathIn(params.FilePath, p.workingDir()))
 	if params.Timeout > 0 {
-		content += fmt.Sprintf("\nTimeout: %ds", params.Timeout)
+		content += fmt.Sprintf(i18n.T("\nTimeout: %ds"), params.Timeout)
 	}
 
 	return p.renderContentPanel(content, width)
@@ -159,9 +160,9 @@ func (p *Permissions) renderAgenticFetchContent(width int) string {
 
 	var content string
 	if params.URL != "" {
-		content = fmt.Sprintf("URL: %s\n\nPrompt: %s", params.URL, params.Prompt)
+		content = fmt.Sprintf(i18n.T("URL: %s\n\nPrompt: %s"), params.URL, params.Prompt)
 	} else {
-		content = fmt.Sprintf("Prompt: %s", params.Prompt)
+		content = fmt.Sprintf(i18n.T("Prompt: %s"), params.Prompt)
 	}
 
 	return p.renderContentPanel(content, width)
@@ -173,12 +174,12 @@ func (p *Permissions) renderViewContent(width int) string {
 		return ""
 	}
 
-	content := fmt.Sprintf("File: %s", fsext.PrettyPathIn(params.FilePath, p.workingDir()))
+	content := fmt.Sprintf(i18n.T("File: %s"), fsext.PrettyPathIn(params.FilePath, p.workingDir()))
 	if params.Offset > 0 {
-		content += fmt.Sprintf("\nStarting from line: %d", params.Offset+1)
+		content += fmt.Sprintf(i18n.T("\nStarting from line: %d"), params.Offset+1)
 	}
 	if params.Limit > 0 && params.Limit != 2000 {
-		content += fmt.Sprintf("\nLines to read: %d", params.Limit)
+		content += fmt.Sprintf(i18n.T("\nLines to read: %d"), params.Limit)
 	}
 
 	return p.renderContentPanel(content, width)
@@ -190,9 +191,9 @@ func (p *Permissions) renderLSContent(width int) string {
 		return ""
 	}
 
-	content := fmt.Sprintf("Directory: %s", fsext.PrettyPathIn(params.Path, p.workingDir()))
+	content := fmt.Sprintf(i18n.T("Directory: %s"), fsext.PrettyPathIn(params.Path, p.workingDir()))
 	if len(params.Ignore) > 0 {
-		content += fmt.Sprintf("\nIgnore patterns: %s", strings.Join(params.Ignore, ", "))
+		content += fmt.Sprintf(i18n.T("\nIgnore patterns: %s"), strings.Join(params.Ignore, ", "))
 	}
 
 	return p.renderContentPanel(content, width)

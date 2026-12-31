@@ -1,34 +1,26 @@
+/* The colors of the Altumptic theme. */
 :root {
-  /* Dark mode colors - charmtone dark palette */
-  --bg: #201f26;
-  --bg-secondary: #2d2c35;
-  --text: #fffaf1;
-  --text-muted: #858392;
-
-  /* Charmtone colors (global - same in both light and dark modes) */
-  --charple: #6b50ff;
-  --cherry: #ff388b;
-  --julep: #00ffb2;
-  --urchin: #c337e0;
-  --butter: #fffaf1;
-  --squid: #858392;
-  --pepper: #201f26;
-  --iron: #4d4c57;
-  --tuna: #ff6daa;
-  --uni: #ff937d;
-  --coral: #ff577d;
-  --violet: #c259ff;
-  --malibu: #00a4ff;
-  --hazy: #8b75ff;
+  --bg: #0d0f10;
+  --card: #16181a;
+  --line: #2a2d30;
+  --text: #f4efe9;
+  --muted: #96918b;
+  --red: #d63642;
+  --coral: #ee7a72;
+  --clay: #a8433f;
+  --blush: #f3bcb2;
+  --linen: #e9dfd2;
+  --ash: #7d7770;
 }
 
-/* Light mode colors - charmtone light palette */
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f0f0f0;
-    --bg-secondary: #fbfbfb;
-    --text: #201f26;
-    --text-muted: #4d4c57;
+    --bg: #f5f2ee;
+    --card: #ffffff;
+    --line: #e2dcd4;
+    --text: #1b1a19;
+    --muted: #6b655e;
+    --linen: #b9a78f;
   }
 }
 
@@ -53,58 +45,32 @@ body {
   margin: 0 auto;
 }
 
-.header-wrapper {
-  max-width: 1200px;
-  margin: 0 auto 2rem;
-}
-
-.header-wrapper a {
-  display: block;
-  text-decoration: none;
-}
-
-.header-content {
+.header {
   display: flex;
   align-items: center;
-  width: 100%;
+  gap: 1.25rem;
 }
 
-.header-svg {
-  flex-grow: 1;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  height: 70px;
-  display: flex;
-  align-items: center;
+.header h1 {
+  font-size: 2.25rem;
+  line-height: 1.1;
 }
 
-.header-svg svg {
-  height: 70px;
-  width: auto;
-  min-width: 1300px;
-  display: block;
-  pointer-events: none;
+.header p {
+  color: var(--muted);
 }
 
-.heartbit-svg {
-  flex-shrink: 0;
-  width: 70px;
-  flex-basis: 70px;
-  margin-left: 1rem;
-}
-
-.heartbit-svg svg {
-  width: 100%;
-  height: auto;
+.mascot svg {
+  width: 72px;
+  height: 72px;
   display: block;
 }
 
-.header-info {
-  margin-bottom: 2rem;
-  font-size: 0.875rem;
-  color: var(--hazy);
-  font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+.border svg {
+  width: 100%;
+  height: 24px;
+  display: block;
+  margin: 1.5rem 0 2rem;
 }
 
 .stats-grid {
@@ -116,17 +82,11 @@ body {
 }
 
 .stat-card {
-  background: var(--bg-secondary);
+  background: var(--card);
   border-radius: 12px;
   padding: 1.5rem;
   flex: 1 1 150px;
   max-width: calc((100% - 5rem) / 6);
-}
-
-@media (prefers-color-scheme: light) {
-  .stat-card {
-    background: var(--butter);
-  }
 }
 
 @media (max-width: 1024px) {
@@ -142,26 +102,19 @@ body {
 }
 
 .stat-card h3 {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
   margin-bottom: 0.5rem;
 }
 
 .stat-card .value {
-  font-size: 2rem;
+  font-size: 1.625rem;
   font-weight: 700;
-  color: var(--butter);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-@media (prefers-color-scheme: light) {
-  .stat-card .value {
-    color: var(--pepper);
-  }
 }
 
 .charts-grid {
@@ -173,17 +126,11 @@ body {
 }
 
 .chart-card {
-  background: var(--bg-secondary);
+  background: var(--card);
   border-radius: 12px;
   padding: 1.5rem;
   width: 100%;
   box-sizing: border-box;
-}
-
-@media (prefers-color-scheme: light) {
-  .chart-card {
-    background: var(--butter);
-  }
 }
 
 .chart-card.full-width {
@@ -227,11 +174,11 @@ th,
 td {
   text-align: left;
   padding: 0.75rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 th {
-  color: var(--text-muted);
+  color: var(--muted);
   font-weight: 500;
   font-size: 0.875rem;
 }
@@ -247,7 +194,7 @@ td {
 
 .project-path {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--muted);
   max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -261,26 +208,12 @@ td {
   font-size: 0.875rem;
 }
 
-.footer-container {
+.footer {
   max-width: 1200px;
   margin: 2rem auto 0;
+  text-align: center;
 }
 
-.footer-container svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* Override charm brand colors in footer */
-.footer-container .st2 {
-  fill: #fffaf1 !important;
-}
-
-@media (prefers-color-scheme: light) {
-
-  /* Override charm brand colors in footer */
-  .footer-container .st2 {
-    fill: #644ced !important;
-  }
+.footer a {
+  color: var(--muted);
 }

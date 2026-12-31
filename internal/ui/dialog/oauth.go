@@ -11,6 +11,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/util"
@@ -108,25 +109,25 @@ func newOAuth(
 
 	m.keyMap.Copy = key.NewBinding(
 		key.WithKeys("c"),
-		key.WithHelp("c", "copy code"),
+		key.WithHelp("c", i18n.T("copy code")),
 	)
 	m.keyMap.CopyURL = key.NewBinding(
 		key.WithKeys("u"),
-		key.WithHelp("u", "copy url"),
+		key.WithHelp("u", i18n.T("copy url")),
 	)
 	m.keyMap.Submit = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
 	)
 	m.keyMap.FocusCode = key.NewBinding(
 		key.WithKeys("tab"),
-		key.WithHelp("tab", "enter code"),
+		key.WithHelp("tab", i18n.T("enter code")),
 	)
 
 	if m.oAuthProvider.supportsCodeEntry() {
 		m.codeInput = textinput.New()
 		m.codeInput.SetVirtualCursor(false)
 		m.codeInput.Prompt = "> "
-		m.codeInput.Placeholder = "Paste the code from the browser..."
+		m.codeInput.Placeholder = i18n.T("Paste the code from the browser...")
 		m.codeInput.SetStyles(t.TextInput)
 		m.codeInput.Blur()
 	}
@@ -195,7 +196,7 @@ func (m *OAuth) HandleMsg(msg tea.Msg) Action {
 				cmd := m.copyCodeAndOpenURL()
 				return ActionCmd{cmd}
 
-			case key.Matches(msg, CloseKey):
+			case key.Matches(msg, CloseKey()):
 				m.codeInput.Blur()
 				return nil
 
@@ -222,7 +223,7 @@ func (m *OAuth) HandleMsg(msg tea.Msg) Action {
 			cmd := m.copyURL()
 			return ActionCmd{cmd}
 
-		case key.Matches(msg, m.keyMap.Submit), key.Matches(msg, CloseKey):
+		case key.Matches(msg, m.keyMap.Submit), key.Matches(msg, CloseKey()):
 			switch m.State {
 			case OAuthStateSuccess:
 				return m.confirmAndSelectModel()
@@ -231,7 +232,7 @@ func (m *OAuth) HandleMsg(msg tea.Msg) Action {
 				// Save in progress; ignore enter and esc until it finishes.
 				return nil
 			}
-			if key.Matches(msg, CloseKey) {
+			if key.Matches(msg, CloseKey()) {
 				// Cancel the in-flight authorization so a dismissed dialog
 				// does not leave a poller or loopback listener behind.
 				m.cancel()
@@ -316,7 +317,7 @@ type oauthSaveErrMsg struct {
 func (m *OAuth) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := m.com.Styles
 	width, innerWidth := authWidths(t, area, authDialogMaxWidth)
-	title := fmt.Sprintf("Authenticate with %s", m.oAuthProvider.name())
+	title := fmt.Sprintf(i18n.T("Authenticate with %s"), m.oAuthProvider.name())
 	help := renderDialogHelp(t, &m.help, m, innerWidth)
 	view, cur := authFrame(t, width, area.Dy(), title, m.body(innerWidth), help, m.isOnboarding)
 	authDraw(scr, area, view, cur, m.isOnboarding)
@@ -334,7 +335,7 @@ func (m *OAuth) body(innerWidth int) []authPart {
 
 	switch m.State {
 	case OAuthStateInitializing:
-		status := authSpinnerLine(t, m.spinner, innerWidth, "Initializing...")
+		status := authSpinnerLine(t, m.spinner, innerWidth, i18n.T("Initializing..."))
 		return []authPart{gap, authTextPart(status), gap}
 
 	case OAuthStateDisplay:
@@ -345,9 +346,9 @@ func (m *OAuth) body(innerWidth int) []authPart {
 		instructions := lipgloss.NewStyle().
 			Width(innerWidth).
 			Padding(0, 1).
-			Render(t.Dialog.OAuth.Instructions.Render("Press ") +
+			Render(t.Dialog.OAuth.Instructions.Render(i18n.T("Press ")) +
 				t.Dialog.OAuth.Enter.Render("enter") +
-				t.Dialog.OAuth.Instructions.Render(" to "+flow.enterHint+"."))
+				t.Dialog.OAuth.Instructions.Render(i18n.T(" to ")+i18n.T(flow.enterHint)+"."))
 
 		parts := []authPart{gap, authTextPart(instructions), gap}
 		if m.deviceFlow() {
@@ -368,8 +369,8 @@ func (m *OAuth) body(innerWidth int) []authPart {
 			parts = append(parts, codeBox, gap)
 		}
 
-		url := authLinkBlock(t, innerWidth, m.verificationURL, "oauth-verify", "Browser not opening? Pay a visit to:")
-		waiting := authSpinnerLine(t, m.spinner, innerWidth, flow.waiting)
+		url := authLinkBlock(t, innerWidth, m.verificationURL, "oauth-verify", i18n.T("Browser not opening? Pay a visit to:"))
+		waiting := authSpinnerLine(t, m.spinner, innerWidth, i18n.T(flow.waiting))
 		parts = append(parts, authClipPart(url), gap, authTextPart(waiting), gap)
 
 		if m.codeEntryActive() {
@@ -379,7 +380,7 @@ func (m *OAuth) body(innerWidth int) []authPart {
 			parts = append(parts, authClipPart(statusTextStyle.
 				Width(innerWidth).
 				Padding(0, 1).
-				Render("Declined or browser didn't connect? Enter the code from the page:")))
+				Render(i18n.T("Declined or browser didn't connect? Enter the code from the page:"))))
 			var cur *tea.Cursor
 			if m.codeInput.Focused() {
 				cur = m.codeInput.Cursor()
@@ -392,7 +393,7 @@ func (m *OAuth) body(innerWidth int) []authPart {
 		return authSuccessParts(t, innerWidth)
 
 	case OAuthStateSaving:
-		status := authSpinnerLine(t, m.spinner, innerWidth, "Fetching models...")
+		status := authSpinnerLine(t, m.spinner, innerWidth, i18n.T("Fetching models..."))
 		// No keys work while saving, so the empty help row below
 		// stands in for the trailing blank line.
 		return []authPart{gap, authTextPart(status)}
@@ -435,13 +436,13 @@ func (m *OAuth) ShortHelp() []key.Binding {
 			return []key.Binding{
 				key.NewBinding(
 					key.WithKeys("enter", "ctrl+y"),
-					key.WithHelp("enter", "submit code"),
+					key.WithHelp("enter", i18n.T("submit code")),
 				),
-				backKey,
+				backKey(),
 			}
 		}
 		submit := m.keyMap.Submit
-		submit.SetHelp("enter", m.flowCopy().enterHelp)
+		submit.SetHelp("enter", i18n.T(m.flowCopy().enterHelp))
 		// The main action and esc come first so a narrow help bar
 		// truncates the optional hints rather than the way out.
 		h := []key.Binding{submit, authEscKey(false)}
@@ -506,14 +507,14 @@ func (m *OAuth) copyCode() tea.Cmd {
 	if m.State != OAuthStateDisplay || !m.deviceFlow() {
 		return nil
 	}
-	return common.CopyToClipboard(m.userCode, "Code copied to clipboard")
+	return common.CopyToClipboard(m.userCode, i18n.T("Code copied to clipboard"))
 }
 
 func (m *OAuth) copyURL() tea.Cmd {
 	if m.State != OAuthStateDisplay {
 		return nil
 	}
-	return common.CopyToClipboard(m.verificationURL, "URL copied to clipboard")
+	return common.CopyToClipboard(m.verificationURL, i18n.T("URL copied to clipboard"))
 }
 
 func (m *OAuth) copyCodeAndOpenURL() tea.Cmd {
@@ -531,7 +532,7 @@ func (m *OAuth) copyCodeAndOpenURL() tea.Cmd {
 		// Browser flows have no code to copy; just open the URL.
 		return openURL
 	}
-	return common.CopyToClipboardWithCallback(m.userCode, "Code copied and URL opened", openURL)
+	return common.CopyToClipboardWithCallback(m.userCode, i18n.T("Code copied and URL opened"), openURL)
 }
 
 // saveCredential returns a command that persists the OAuth token and

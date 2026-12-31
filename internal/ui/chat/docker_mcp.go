@@ -9,6 +9,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/mcpname"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/stringext"
@@ -177,7 +178,7 @@ func (d *DockerMCPToolRenderContext) renderMCPServers(sty *styles.Styles, opts *
 	}
 
 	if len(result.Servers) == 0 {
-		return sty.Tool.ResultEmpty.Render("No MCP servers found.")
+		return sty.Tool.ResultEmpty.Render(i18n.T("No MCP servers found."))
 	}
 
 	bodyWidth := min(120, width) - toolBodyLeftPaddingTotal
@@ -185,7 +186,7 @@ func (d *DockerMCPToolRenderContext) renderMCPServers(sty *styles.Styles, opts *
 	moreServers := ""
 	for i, server := range result.Servers {
 		if i > 9 {
-			moreServers = sty.Tool.ResultTruncation.Render(fmt.Sprintf("... and %d more", len(result.Servers)-10))
+			moreServers = sty.Tool.ResultTruncation.Render(fmt.Sprintf(i18n.T("... and %d more"), len(result.Servers)-10))
 			break
 		}
 		rows = append(rows, []string{sty.Tool.ResultItemName.Render(server.Name), sty.Tool.ResultItemDesc.Render(server.Description)})
@@ -233,19 +234,19 @@ func (d *DockerMCPToolRenderContext) formatToolName(sty *styles.Styles, tool str
 	actionStyle := sty.Tool.MCPToolName
 	switch tool {
 	case "mcp-exec":
-		action = "Exec"
+		action = i18n.T("Exec")
 	case "mcp-config-set":
-		action = "Config Set"
+		action = i18n.T("Config Set")
 	case "mcp-find":
-		action = "Find"
+		action = i18n.T("Find")
 	case "mcp-add":
-		action = "Add"
+		action = i18n.T("Add")
 		actionStyle = sty.Tool.ActionCreate
 	case "mcp-remove":
-		action = "Remove"
+		action = i18n.T("Remove")
 		actionStyle = sty.Tool.ActionDestroy
 	case "code-mode":
-		action = "Code Mode"
+		action = i18n.T("Code Mode")
 	default:
 		action = strings.ReplaceAll(tool, "-", " ")
 		action = strings.ReplaceAll(action, "_", " ")

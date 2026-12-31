@@ -15,6 +15,7 @@ import (
 	"golang.org/x/text/language"
 
 	"github.com/Altumptic/Kremo/internal/commands"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -81,17 +82,17 @@ func NewArguments(com *common.Common, title, description string, arguments []com
 
 	a.keyMap.Confirm = key.NewBinding(
 		key.WithKeys("enter"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	a.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "tab"),
-		key.WithHelp("↓/tab", "next"),
+		key.WithHelp("↓/tab", i18n.T("next")),
 	)
 	a.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "shift+tab"),
-		key.WithHelp("↑/shift+tab", "previous"),
+		key.WithHelp("↑/shift+tab", i18n.T("previous")),
 	)
-	a.keyMap.Close = CloseKey
+	a.keyMap.Close = CloseKey()
 
 	// Create input fields for each argument.
 	a.inputs = make([]textinput.Model, len(arguments))
@@ -222,7 +223,7 @@ func (a *Arguments) HandleMsg(msg tea.Msg) Action {
 				for i, arg := range a.arguments {
 					args[arg.ID] = a.inputs[i].Value()
 					if arg.Required && strings.TrimSpace(a.inputs[i].Value()) == "" {
-						warning = util.ReportWarn("Required argument '" + arg.Title + "' is missing.")
+						warning = util.ReportWarn(i18n.T("Required argument '") + arg.Title + i18n.T("' is missing."))
 						break
 					}
 				}
@@ -354,13 +355,13 @@ func (a *Arguments) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	// Use standard header
 	titleStyle := s.Dialog.Title
 
-	titleText := cmp.Or(a.title, "Arguments")
+	titleText := cmp.Or(a.title, i18n.T("Arguments"))
 
 	header := common.DialogTitle(s, titleText, width, s.Dialog.TitleGradFromColor, s.Dialog.TitleGradToColor)
 
 	helpView := renderDialogHelp(s, &a.help, a, width)
 	if a.loading {
-		helpView = s.Dialog.HelpView.Width(width).Render(a.spinner.View() + "Generating prompt...")
+		helpView = s.Dialog.HelpView.Width(width).Render(a.spinner.View() + i18n.T("Generating prompt..."))
 	}
 
 	// room is the rows the frame, header, help and two rows of spacing

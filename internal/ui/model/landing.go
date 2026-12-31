@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/logo"
 	"github.com/Altumptic/Kremo/internal/workspace"
@@ -31,18 +31,18 @@ const (
 	welcomeMinHeight = 1 + logo.KemchykHeight + 1 + landingSectionsMinHeight + 1
 )
 
-// welcome says who the agent is, in the language it is set to answer in, with
-// the keys worth knowing first.
+// welcome says who the agent is, with the keys worth knowing first.
 type welcome struct {
 	greeting, text string
 	hints          [][2]string
 }
 
-func welcomeText(lang config.Language) welcome {
-	if lang == config.LanguageUkrainian {
-		return welcome{"Привіт, я Кемчик", "Кажи, що зробити в цій теці.", [][2]string{{"ctrl+p", "команди"}, {"@", "файли"}, {"!", "термінал"}}}
+func welcomeText() welcome {
+	return welcome{
+		i18n.T("Hi, I'm Kemchyk"),
+		i18n.T("Tell me what needs doing in this folder."),
+		[][2]string{{"ctrl+p", i18n.T("commands")}, {"@", i18n.T("files")}, {"!", i18n.T("shell")}},
 	}
-	return welcome{"Hi, I'm Kemchyk", "Tell me what needs doing in this folder.", [][2]string{{"ctrl+p", "commands"}, {"@", "files"}, {"!", "shell"}}}
 }
 
 // welcomeView draws the mascot with the greeting, the working directory and
@@ -52,11 +52,7 @@ func (m *UI) welcomeView(width int) string {
 	const gap = 4
 	textWidth := width - logo.KemchykWidth - gap
 
-	var lang config.Language
-	if cfg := m.com.Config(); cfg != nil {
-		lang = cfg.Options.GetLanguage()
-	}
-	w := welcomeText(lang)
+	w := welcomeText()
 	hints := make([]string, 0, len(w.hints))
 	for _, h := range w.hints {
 		hints = append(hints, t.Welcome.Key.Render(h[0])+" "+t.Welcome.Hint.Render(h[1]))

@@ -85,6 +85,7 @@ func (c *coordinator) agenticFetchTool(_ context.Context, client *http.Client, a
 					ToolCallID:  call.ID,
 					ToolName:    tools.AgenticFetchToolName,
 					Action:      "fetch",
+					Routine:     true,
 					Description: description,
 					Params:      tools.AgenticFetchPermissionsParams(params),
 				},

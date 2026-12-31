@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -37,7 +38,7 @@ type DiagnosticsToolRenderContext struct{}
 func (d *DiagnosticsToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Diagnostics", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Diagnostics"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.DiagnosticsParams
@@ -49,7 +50,7 @@ func (d *DiagnosticsToolRenderContext) RenderTool(sty *styles.Styles, width int,
 		mainParam = fsext.PrettyPathIn(params.FilePath, opts.WorkingDir)
 	}
 
-	header := toolHeader(sty, opts.Status, "Diagnostics", cappedWidth, opts, mainParam)
+	header := toolHeader(sty, opts.Status, i18n.T("Diagnostics"), cappedWidth, opts, mainParam)
 	if opts.Compact {
 		return header
 	}

@@ -12,6 +12,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/commands"
 	"github.com/Altumptic/Kremo/internal/compaction"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -28,7 +29,7 @@ const CommandsID = "commands"
 type CommandType uint
 
 // String returns the string representation of the CommandType.
-func (c CommandType) String() string { return []string{"System", "User", "MCP"}[c] }
+func (c CommandType) String() string { return []string{i18n.T("System"), i18n.T("User"), "MCP"}[c] }
 
 const (
 	sidebarCompactModeBreakpoint = 120
@@ -115,32 +116,32 @@ func NewCommands(com *common.Common, sessionID string, hasSession, hasTodos, has
 
 	c.input = textinput.New()
 	c.input.SetVirtualCursor(false)
-	c.input.Placeholder = "Type to filter"
+	c.input.Placeholder = i18n.T("Type to filter")
 	c.input.SetStyles(com.Styles.TextInput)
 	c.input.Focus()
 
 	c.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "confirm"),
+		key.WithHelp("enter", i18n.T("confirm")),
 	)
 	c.keyMap.UpDown = upDownKey("choose")
 	c.keyMap.Next = key.NewBinding(
 		key.WithKeys("down"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	c.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	c.keyMap.Tab = key.NewBinding(
 		key.WithKeys("tab"),
-		key.WithHelp("tab", "switch selection"),
+		key.WithHelp("tab", i18n.T("switch selection")),
 	)
 	c.keyMap.ShiftTab = key.NewBinding(
 		key.WithKeys("shift+tab"),
-		key.WithHelp("shift+tab", "switch selection prev"),
+		key.WithHelp("shift+tab", i18n.T("switch selection prev")),
 	)
-	c.keyMap.Close = CloseKey
+	c.keyMap.Close = CloseKey()
 	c.syncTabKeys()
 
 	if available, known := config.DockerMCPAvailabilityCached(); known {
@@ -290,13 +291,13 @@ func (c *Commands) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	}
 
 	f := newPickerFrame(t, area, defaultDialogMaxWidth, defaultDialogHeight, &c.input, &c.help, c)
-	f.Title = "Commands"
+	f.Title = i18n.T("Commands")
 	f.TitleInfo = commandsRadioView(t, c.selected, len(c.customCommands) > 0, len(c.mcpPrompts) > 0)
 	if c.loading {
-		f.Help = t.Dialog.HelpView.Width(f.innerWidth).Render(c.spinner.View() + " Generating Prompt...")
+		f.Help = t.Dialog.HelpView.Width(f.innerWidth).Render(c.spinner.View() + i18n.T(" Generating Prompt..."))
 	}
 	f.addInput()
-	f.addList(c.list, len(c.list.FilteredItems()) == 0, emptyNoMatches, func(listWidth int) {
+	f.addList(c.list, len(c.list.FilteredItems()) == 0, i18n.T(emptyNoMatches), func(listWidth int) {
 		applyInfoColumnVisibility(c.list.FilteredItems(), listWidth, commandInfoMaxPercent)
 	})
 	view := f.Render()
@@ -453,15 +454,15 @@ func (c *Commands) rebuildCommandItems() {
 // defaultCommands returns the list of default system commands.
 func (c *Commands) defaultCommands() []*CommandItem {
 	commands := []*CommandItem{
-		NewCommandItem(c.com.Styles, "new_session", "New Session", "ctrl+n", ActionNewSession{}).WithAliases("clear"),
-		NewCommandItem(c.com.Styles, "switch_session", "Sessions", "ctrl+s", ActionOpenDialog{SessionsID}),
-		NewCommandItem(c.com.Styles, "switch_model", "Switch Model", "alt+p", ActionOpenDialog{ModelsID}),
+		NewCommandItem(c.com.Styles, "new_session", i18n.T("New Session"), "ctrl+n", ActionNewSession{}).WithAliases("clear"),
+		NewCommandItem(c.com.Styles, "switch_session", i18n.T("Sessions"), "ctrl+s", ActionOpenDialog{SessionsID}),
+		NewCommandItem(c.com.Styles, "switch_model", i18n.T("Switch Model"), "alt+p", ActionOpenDialog{ModelsID}),
 	}
 
 	// Only show compact command if there's an active session
 	if c.hasSession {
 		commands = append(commands, NewCommandItem(
-			c.com.Styles, "compact", "Compact Session", "",
+			c.com.Styles, "compact", i18n.T("Compact Session"), "",
 			ActionSummarize{
 				SessionID: c.sessionID,
 				Arguments: compactArguments(),
@@ -472,7 +473,7 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	// sometimes a checkpoint should just happen.
 	if c.hasSession && c.pendingPreview == nil {
 		commands = append(commands, NewCommandItem(
-			c.com.Styles, "compact-preview", "Compact (Preview First)", "",
+			c.com.Styles, "compact-preview", i18n.T("Compact (Preview First)"), "",
 			ActionPreviewSummarize{
 				SessionID: c.sessionID,
 				Arguments: compactArguments(),
@@ -481,14 +482,14 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	}
 	if c.pendingPreview != nil {
 		commands = append(commands, NewCommandItem(
-			c.com.Styles, "keep-checkpoint", "Keep Checkpoint", "",
+			c.com.Styles, "keep-checkpoint", i18n.T("Keep Checkpoint"), "",
 			ActionAcceptPreview{
 				SessionID: c.sessionID,
 				Preview:   *c.pendingPreview,
 			},
 		))
 		commands = append(commands, NewCommandItem(
-			c.com.Styles, "discard-checkpoint", "Discard Checkpoint", "",
+			c.com.Styles, "discard-checkpoint", i18n.T("Discard Checkpoint"), "",
 			ActionDiscardPreview{
 				SessionID:    c.sessionID,
 				CheckpointID: c.pendingPreview.CheckpointID,
@@ -499,7 +500,7 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	// whenever a checkpoint exists rather than only just after one.
 	if c.hasSession && c.hasCheckpoint {
 		commands = append(commands, NewCommandItem(
-			c.com.Styles, "restore", "Restore Checkpoint", "",
+			c.com.Styles, "restore", i18n.T("Restore Checkpoint"), "",
 			ActionRestoreSummarize{
 				SessionID: c.sessionID,
 			},
@@ -521,12 +522,12 @@ func (c *Commands) defaultCommands() []*CommandItem {
 				if selectedModel.Think {
 					status = "Disable"
 				}
-				commands = append(commands, NewCommandItem(c.com.Styles, "toggle_thinking", status+" Thinking Mode", "", ActionToggleThinking{}))
+				commands = append(commands, NewCommandItem(c.com.Styles, "toggle_thinking", i18n.T(status+" Thinking Mode"), "", ActionToggleThinking{}))
 			}
 
 			// OpenAI models: reasoning effort dialog
 			if len(effortLevels) > 0 {
-				commands = append(commands, NewCommandItem(c.com.Styles, "select_reasoning_effort", "Select Reasoning Effort", "", ActionOpenDialog{
+				commands = append(commands, NewCommandItem(c.com.Styles, "select_reasoning_effort", i18n.T("Select Reasoning Effort"), "", ActionOpenDialog{
 					DialogID: ReasoningID,
 				}))
 			}
@@ -534,14 +535,14 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	}
 	// Only show toggle compact mode command if window width is larger than compact breakpoint (120)
 	if c.windowWidth >= sidebarCompactModeBreakpoint && c.hasSession {
-		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_sidebar", "Toggle Sidebar", "ctrl+b", ActionToggleCompactMode{}))
+		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_sidebar", i18n.T("Toggle Sidebar"), "ctrl+b", ActionToggleCompactMode{}))
 	}
 	if c.hasSession {
 		cfgPrime := c.com.Config()
 		agentCfg := cfgPrime.Agents[config.AgentCoder]
 		model := cfgPrime.GetModelByType(agentCfg.Model)
 		if model != nil && model.Capabilities.Vision {
-			commands = append(commands, NewCommandItem(c.com.Styles, "file_picker", "Open File Picker", "ctrl+f", ActionOpenDialog{
+			commands = append(commands, NewCommandItem(c.com.Styles, "file_picker", i18n.T("Open File Picker"), "ctrl+f", ActionOpenDialog{
 				DialogID: FilePickerID,
 			}))
 		}
@@ -553,29 +554,29 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	// because os.Getenv does IO is breaks the TEA paradigm and is generally an
 	// antipattern.
 	if os.Getenv("EDITOR") != "" {
-		commands = append(commands, NewCommandItem(c.com.Styles, "open_external_editor", "Open External Editor", "ctrl+o", ActionExternalEditor{}))
+		commands = append(commands, NewCommandItem(c.com.Styles, "open_external_editor", i18n.T("Open External Editor"), "ctrl+o", ActionExternalEditor{}))
 	}
 
 	// Add Docker MCP command if available and not already enabled.
 	if !cfg.IsDockerMCPEnabled() && c.dockerMCPAvailable != nil && *c.dockerMCPAvailable {
-		commands = append(commands, NewCommandItem(c.com.Styles, "enable_docker_mcp", "Enable Docker MCP Catalog", "", ActionEnableDockerMCP{}))
+		commands = append(commands, NewCommandItem(c.com.Styles, "enable_docker_mcp", i18n.T("Enable Docker MCP Catalog"), "", ActionEnableDockerMCP{}))
 	}
 
 	// Add disable Docker MCP command if it's currently enabled
 	if cfg.IsDockerMCPEnabled() {
-		commands = append(commands, NewCommandItem(c.com.Styles, "disable_docker_mcp", "Disable Docker MCP Catalog", "", ActionDisableDockerMCP{}))
+		commands = append(commands, NewCommandItem(c.com.Styles, "disable_docker_mcp", i18n.T("Disable Docker MCP Catalog"), "", ActionDisableDockerMCP{}))
 	}
 
 	// Toggle MCP servers for this repository when any are configured.
 	if len(cfg.MCP) > 0 {
-		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_mcps", "Toggle MCPs", "", ActionOpenDialog{
+		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_mcps", i18n.T("Toggle MCPs"), "", ActionOpenDialog{
 			DialogID: MCPTogglesID,
 		}))
 	}
 
 	// Toggle skills for this repository when any are configured.
 	if len(cfg.Options.SkillsPaths) > 0 {
-		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_skills", "Toggle Skills", "", ActionOpenDialog{
+		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_skills", i18n.T("Toggle Skills"), "", ActionOpenDialog{
 			DialogID: SkillsTogglesID,
 		}))
 	}
@@ -584,56 +585,56 @@ func (c *Commands) defaultCommands() []*CommandItem {
 		var label string
 		switch {
 		case c.hasTodos && c.hasQueue:
-			label = "Toggle To-Dos/Queue"
+			label = i18n.T("Toggle To-Dos/Queue")
 		case c.hasQueue:
-			label = "Toggle Queue"
+			label = i18n.T("Toggle Queue")
 		default:
-			label = "Toggle To-Dos"
+			label = i18n.T("Toggle To-Dos")
 		}
 		commands = append(commands, NewCommandItem(c.com.Styles, "toggle_pills", label, "ctrl+t", ActionTogglePills{}))
 	}
 
-	commands = append(commands, NewCommandItem(c.com.Styles, "terminals", "Terminals", "", ActionOpenDialog{DialogID: TerminalsID}))
+	commands = append(commands, NewCommandItem(c.com.Styles, "terminals", i18n.T("Terminals"), "", ActionOpenDialog{DialogID: TerminalsID}))
 
 	// Add a command for selecting notification style via picker dialog.
-	notificationLabel := "Notification Style"
+	notificationLabel := i18n.T("Notification Style")
 	commands = append(commands, NewCommandItem(c.com.Styles, "select_notifications", notificationLabel, "", ActionOpenDialog{DialogID: NotificationsID}))
 
 	commands = append(
 		commands,
-		NewCommandItem(c.com.Styles, "switch_mode", "Switch Mode", "alt+m", ActionOpenDialog{DialogID: ModeMenuID}),
-		NewCommandItem(c.com.Styles, "toggle_yolo", "Toggle Yolo Mode", "ctrl+y", ActionToggleYoloMode{}),
-		NewCommandItem(c.com.Styles, "toggle_sysadmin", "Toggle Sysadmin Mode", "", ActionToggleSysadminMode{}),
-		NewCommandItem(c.com.Styles, "lock_screen", "Lock Screen", "ctrl+l", ActionLockScreen{}).WithAliases("passcode", "код", "заблокувати"),
-		NewCommandItem(c.com.Styles, "toggle_help", "Toggle Help", "ctrl+g", ActionToggleHelp{}),
-		NewCommandItem(c.com.Styles, "init", "Initialize Project", "", ActionInitializeProject{}),
+		NewCommandItem(c.com.Styles, "switch_mode", i18n.T("Switch Mode"), "alt+m", ActionOpenDialog{DialogID: ModeMenuID}),
+		NewCommandItem(c.com.Styles, "toggle_yolo", i18n.T("Toggle Turbo Mode"), "ctrl+y", ActionToggleYoloMode{}),
+		NewCommandItem(c.com.Styles, "toggle_sysadmin", i18n.T("Toggle Sysadmin Mode"), "", ActionToggleSysadminMode{}),
+		NewCommandItem(c.com.Styles, "lock_screen", i18n.T("Lock Screen"), "ctrl+l", ActionLockScreen{}).WithAliases("passcode", "код", "заблокувати"),
+		NewCommandItem(c.com.Styles, "toggle_help", i18n.T("Toggle Help"), "ctrl+g", ActionToggleHelp{}),
+		NewCommandItem(c.com.Styles, "init", i18n.T("Initialize Project"), "", ActionInitializeProject{}),
 	)
 
 	// Add transparent background toggle. The label follows what is on
 	// screen, which the toggle flips.
-	transparentLabel := "Disable Background Color"
+	transparentLabel := i18n.T("Disable Background Color")
 	if c.transparent {
-		transparentLabel = "Enable Background Color"
+		transparentLabel = i18n.T("Enable Background Color")
 	}
 	commands = append(commands, NewCommandItem(c.com.Styles, "toggle_transparent", transparentLabel, "", ActionToggleTransparentBackground{}))
 
-	commands = append(commands, NewCommandItem(c.com.Styles, "select_language", "Kemchyk's Language", "", ActionOpenDialog{DialogID: LanguageID}).WithAliases("language", "мова", "українська"))
+	commands = append(commands, NewCommandItem(c.com.Styles, "select_language", i18n.T("Kemchyk's Language"), "", ActionOpenDialog{DialogID: LanguageID}).WithAliases("language", "мова", "українська"))
 
-	commands = append(commands, NewCommandItem(c.com.Styles, "switch_theme", "Themes", "", ActionOpenDialog{ThemeID}))
+	commands = append(commands, NewCommandItem(c.com.Styles, "switch_theme", i18n.T("Themes"), "", ActionOpenDialog{ThemeID}))
 
 	// Add mouse support toggle.
-	mouseLabel := "Disable Mouse"
+	mouseLabel := i18n.T("Disable Mouse")
 	if cfg != nil && cfg.Options != nil && cfg.Options.TUI.Mouse != nil && !*cfg.Options.TUI.Mouse {
-		mouseLabel = "Enable Mouse"
+		mouseLabel = i18n.T("Enable Mouse")
 	}
 	commands = append(commands, NewCommandItem(c.com.Styles, "toggle_mouse", mouseLabel, "", ActionToggleMouseSupport{}))
 
 	// Add Channels command — opens the channels management dialog.
-	commands = append(commands, NewCommandItem(c.com.Styles, "channels", "Channels", "", ActionOpenDialog{DialogID: ChannelsID}))
+	commands = append(commands, NewCommandItem(c.com.Styles, "channels", i18n.T("Channels"), "", ActionOpenDialog{DialogID: ChannelsID}))
 
 	commands = append(
 		commands,
-		NewCommandItem(c.com.Styles, "quit", "Quit", "ctrl+c", tea.QuitMsg{}).WithAliases("exit"),
+		NewCommandItem(c.com.Styles, "quit", i18n.T("Quit"), "ctrl+c", tea.QuitMsg{}).WithAliases("exit"),
 	)
 
 	return commands
@@ -690,7 +691,7 @@ func (c *Commands) SetHasCheckpoint(has bool) {
 func compactArguments() []commands.Argument {
 	return []commands.Argument{{
 		ID:          CompactInstructionsArg,
-		Title:       "Instructions",
-		Description: `e.g. "focus on the failing tests"`,
+		Title:       i18n.T("Instructions"),
+		Description: i18n.T(`e.g. "focus on the failing tests"`),
 	}}
 }

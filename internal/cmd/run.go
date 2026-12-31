@@ -16,6 +16,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/event"
 	"github.com/Altumptic/Kremo/internal/format"
 	"github.com/Altumptic/Kremo/internal/herdr"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
 	"github.com/Altumptic/Kremo/internal/session"
@@ -120,7 +121,7 @@ kremo run --continue "Follow up on your last response"
 			defer cleanup()
 
 			if warn := workspace.ServerVersionWarning(ws.Version, ws.ProtocolVersion); warn != "" {
-				fmt.Fprintf(os.Stderr, "warn: %s\n", stringext.Printable(warn))
+				fmt.Fprintf(os.Stderr, i18n.T("warn: %s\n"), stringext.Printable(warn))
 			}
 
 			event.AppInitialized()

@@ -12,6 +12,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/cvt"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -89,20 +90,20 @@ func NewTerminalPanel(com *common.Common, session *shell.InteractiveSession, opt
 	t.grace.start(t.now())
 	t.closeKey = key.NewBinding(
 		key.WithKeys("ctrl+q"),
-		key.WithHelp("ctrl+q", "quit"),
+		key.WithHelp("ctrl+q", i18n.T("quit")),
 	)
 	// A user-owned terminal only toggles fullscreen; an agent-driven one
 	// does too, it is just read-only for typing.
 	t.fullKey = key.NewBinding(
 		key.WithKeys("ctrl+f"),
-		key.WithHelp("ctrl+f", "fullscreen"),
+		key.WithHelp("ctrl+f", i18n.T("fullscreen")),
 	)
 	// Moves the keyboard of a terminal the agent owns between the user and
 	// the agent. The user's own terminals keep the key for their programs:
 	// the agent asks for those through a permission prompt instead.
 	t.handKey = key.NewBinding(
 		key.WithKeys(TerminalHandKey),
-		key.WithHelp(TerminalHandKey, "give to agent"),
+		key.WithHelp(TerminalHandKey, i18n.T("give to agent")),
 	)
 	t.applyTheme()
 	return t
@@ -151,7 +152,7 @@ func (t *TerminalPanel) HandKey() (binding key.Binding, ok bool) {
 	}
 	binding = t.handKey
 	if t.agentDriven {
-		binding.SetHelp(TerminalHandKey, "take over")
+		binding.SetHelp(TerminalHandKey, i18n.T("take over"))
 	}
 	return binding, true
 }
@@ -309,7 +310,7 @@ func (t *TerminalPanel) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	sty := t.com.Styles
 
 	if area.Dx() < terminalMinCols || area.Dy() < terminalMinRows {
-		view := sty.Terminal.TooSmall.Render("terminal too small")
+		view := sty.Terminal.TooSmall.Render(i18n.T("terminal too small"))
 		DrawCenter(scr, area, view)
 		return nil
 	}
@@ -495,7 +496,7 @@ func (t *TerminalPanel) renderStatus() string {
 
 	state := sty.Terminal.Running.Render("●") + " " + sty.Terminal.RunningLabel.Render("running")
 	if t.session.Exited() {
-		state = sty.Terminal.Exited.Render(fmt.Sprintf("exited %d", t.session.ExitCode()))
+		state = sty.Terminal.Exited.Render(fmt.Sprintf(i18n.T("exited %d"), t.session.ExitCode()))
 	}
 
 	// A full-screen program is drawing; say so, since the panel then shows

@@ -53,7 +53,7 @@ const Viewer: React.FC<{ dir: string; path: string; onClose: () => void }> = ({ 
             {Array.from({ length: lines }, (_, i) => i + 1).join("\n")}
           </pre>
           <pre>{file.content}</pre>
-          {file.truncated && <p className="muted small">{tr("The file goes on. This is its first megabyte.", "Файл довший. Тут перший мегабайт.")}</p>}
+          {file.truncated && <p className="muted small">{tr("The file goes on. This is its first megabyte.", "Це лише перший мегабайт файлу.")}</p>}
         </div>
       )}
     </>
@@ -116,7 +116,7 @@ export const Files: React.FC<{
         />
       </div>
       {error ? (
-        <EmptyState title={tr("Could not list the files", "Не вдалося прочитати файли")}>{error}</EmptyState>
+        <EmptyState title={tr("Could not list the files", "Не вдалося отримати список файлів")}>{error}</EmptyState>
       ) : !found ? (
         <Loading />
       ) : found.length === 0 ? (

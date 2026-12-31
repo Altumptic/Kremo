@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/Altumptic/Kremo/internal/clipboard"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/Altumptic/Kremo/internal/ui/util"
 	"github.com/Altumptic/Kremo/internal/workspace"
@@ -186,7 +187,7 @@ func CopyToClipboardWithCallback(text, successMessage string, callback tea.Cmd) 
 		// does not hold the text is a real failure.
 		osc52 := tea.SetClipboard(text)
 		if errors.Is(err, clipboard.ErrWriteFailed) {
-			return tea.Sequence(osc52, util.ReportWarn("Failed to copy to clipboard"))()
+			return tea.Sequence(osc52, util.ReportWarn(i18n.T("Failed to copy to clipboard")))()
 		}
 		return tea.Sequence(osc52, callback, util.ReportInfo(successMessage))()
 	}

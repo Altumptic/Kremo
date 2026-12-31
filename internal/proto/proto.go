@@ -17,6 +17,9 @@ type WorkspacePermissionMode string
 const (
 	// WorkspacePermissionModeNormal prompts for all non-safe commands.
 	WorkspacePermissionModeNormal WorkspacePermissionMode = "normal"
+	// WorkspacePermissionModeAuto does routine work inside the project and
+	// prompts for the rest.
+	WorkspacePermissionModeAuto WorkspacePermissionMode = "auto"
 	// WorkspacePermissionModeYolo never prompts: it approves ordinary
 	// requests and blocks dangerous commands without asking.
 	WorkspacePermissionModeYolo WorkspacePermissionMode = "yolo"

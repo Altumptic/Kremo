@@ -5,28 +5,57 @@ import { HelpCircle, Plug, ShieldAlert } from "lucide-react";
 import { emptyAnswer, isAnswered, toggleChoice, toResponse, type AnswerDraft } from "../lib/questions";
 import type { PermissionRequest, QuestionItem, QuestionRequest } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
+import { compareTexts } from "../lib/diff";
 import { agentName, tr } from "../lib/i18n";
+import { say } from "../lib/ukrainian";
+import { askTitle, fieldsOf } from "../lib/tools";
+import { DiffLines } from "./Diff";
 
 const sessionLabel = (sessions: { id: string; title: string }[], id: string, current: string) =>
   id === current ? "" : `${tr("in", "у чаті")} ${sessions.find((s) => s.id === id)?.title || tr("subagent", "помічника")}`;
 
-function paramsText(params: unknown): string {
-  if (params === null || params === undefined || params === "") return "";
-  if (typeof params === "string") return params;
-  // A lone shell command reads better unquoted. Anything more is shown whole.
-  const entries = Object.entries(params);
-  if (entries.length === 1 && entries[0][0] === "command") return String(entries[0][1]);
-  return JSON.stringify(params, null, 2);
-}
+/** What is about to happen, with nothing left out. */
+const Subject: React.FC<{ request: PermissionRequest }> = ({ request }) => {
+  const f = fieldsOf(request.params);
+  const text = (key: string) => (typeof f[key] === "string" ? (f[key] as string) : "");
+  const folder = text("working_dir") || request.path;
+  if (request.tool_name === "bash" && text("command")) {
+    return (
+      <>
+        {text("description") && <div>{text("description")}</div>}
+        <pre className="prompt-details command">{text("command")}</pre>
+        <div className="prompt-facts">
+          {folder && <code>{folder}</code>}
+          {f.run_in_background === true && <span>{tr("Keeps running in the background", "Працюватиме у фоні")}</span>}
+        </div>
+      </>
+    );
+  }
+  if ("old_content" in f || "new_content" in f) {
+    return (
+      <>
+        <div className="prompt-facts">
+          <code>{text("file_path")}</code>
+        </div>
+        <DiffLines lines={compareTexts(text("old_content"), text("new_content"))} />
+      </>
+    );
+  }
+  const details = typeof request.params === "string" ? request.params : Object.keys(f).length ? JSON.stringify(f, null, 2) : "";
+  return (
+    <>
+      {request.description && <div>{request.description}</div>}
+      <div className="prompt-facts">{request.path && <code>{request.path}</code>}</div>
+      {details && <pre className="prompt-details">{details}</pre>}
+    </>
+  );
+};
 
 const PermissionCard: React.FC<{ request: PermissionRequest }> = ({ request }) => {
   const { resolvePermission, chat, sessionId } = useKremo();
   const [busy, setBusy] = useState(false);
   const mcp = request.tool_name === "mcp_connect";
-  const params = (typeof request.params === "object" && request.params) as
-    | { name?: string; warning?: string }
-    | false;
-  const details = paramsText(request.params);
+  const params = fieldsOf(request.params) as { name?: string; warning?: string; session_program?: string };
 
   const answer = async (action: "allow" | "allow_session" | "deny") => {
     setBusy(true);
@@ -40,27 +69,27 @@ const PermissionCard: React.FC<{ request: PermissionRequest }> = ({ request }) =
         <strong className="flex-row">
           {mcp ? <Plug size={16} /> : <ShieldAlert size={16} />}
           {mcp
-            ? `${agentName()} ${tr("wants to connect", "хоче підключити")} ${(params && params.name) || tr("an MCP server", "MCP-сервер")}`
-            : `${tr("Allow", "Дозволити")} ${request.tool_name}?`}
+            ? `${agentName()} ${tr("wants to connect", "хоче підключити")} ${params.name || tr("an MCP server", "MCP-сервер")}`
+            : askTitle(request.tool_name, fieldsOf(request.params))}
           <span className="muted">{sessionLabel(chat.sessions, request.session_id, sessionId)}</span>
         </strong>
         <div className="flex-row">
           <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => answer("allow")}>
-            {mcp ? tr("Approve and connect", "Дозволити й підключити") : tr("Allow once", "Дозволити раз")}
+            {mcp ? tr("Approve and connect", "Дозволити й підключити") : tr("Allow once", "Дозволити один раз")}
           </button>
           <button className="btn btn-sm" disabled={busy} onClick={() => answer("allow_session")}>
-            {tr("Allow for this chat", "Дозволити в цьому чаті")}
+            {params.session_program
+              ? tr(`Allow ${params.session_program} for this chat`, `Дозволити ${params.session_program} в цьому чаті`)
+              : tr("Allow for this chat", "Дозволити в цьому чаті")}
           </button>
           <button className="btn btn-sm" disabled={busy} onClick={() => answer("deny")}>
             {tr("Deny", "Відмовити")}
           </button>
         </div>
       </div>
-      {request.description && <div>{request.description}</div>}
-      {request.path && <code className="muted">{request.path}</code>}
-      {details && <pre className="prompt-details">{details}</pre>}
-      {request.danger && <div className="notice notice-bad">{tr("Danger:", "Небезпечно:")} {request.danger}</div>}
-      {params && params.warning && <div className="notice notice-bad">{params.warning}</div>}
+      <Subject request={request} />
+      {request.danger && <div className="notice notice-bad">{tr("Danger:", "Небезпечно:")} {say(request.danger)}</div>}
+      {params.warning && <div className="notice notice-bad">{say(params.warning)}</div>}
     </section>
   );
 };
@@ -96,12 +125,12 @@ const Question: React.FC<{
             return (
               <button
                 key={c.id}
-                title={c.description}
-                className={`btn btn-sm ${on ? "is-on" : ""}`}
+                className={`btn btn-sm ${c.description ? "btn-choice" : ""} ${on ? "is-on" : ""}`}
                 aria-pressed={on}
                 onClick={() => onChange(toggleChoice(q, answer, c.id))}
               >
                 {c.label}
+                {c.description && <small>{c.description}</small>}
               </button>
             );
           })}
@@ -142,11 +171,11 @@ const QuestionCard: React.FC<{ request: QuestionRequest }> = ({ request }) => {
   };
 
   return (
-    <section className="prompt-card prompt-question" aria-label={tr("Question from Kemchyk", "Питання від Кемчика")}>
+    <section className="prompt-card prompt-question" aria-label={tr("Question from Kemchyk", "Запитання від Кемчика")}>
       <div className="flex-between">
         <strong className="flex-row">
           <HelpCircle size={15} />
-          {request.confirm_title || tr("Kemchyk has a question", "Кемчик має питання")}
+          {request.confirm_title || tr("Kemchyk has a question", "Кемчик має запитання")}
           <span className="muted">{sessionLabel(chat.sessions, request.session_id, sessionId)}</span>
         </strong>
         <div className="flex-row">

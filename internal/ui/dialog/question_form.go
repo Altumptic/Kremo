@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -122,7 +123,7 @@ func NewQuestionForm(sty *styles.Styles, batch question.Request) *QuestionForm {
 	if hasConfirm {
 		confirmTitle := batch.ConfirmTitle
 		if confirmTitle == "" {
-			confirmTitle = "Confirm"
+			confirmTitle = i18n.T("Confirm")
 		}
 		confirmComp = NewConfirmComponent(
 			sty,
@@ -134,7 +135,7 @@ func NewQuestionForm(sty *styles.Styles, batch question.Request) *QuestionForm {
 		)
 		allLabels = make([]string, len(labels)+1)
 		copy(allLabels, labels)
-		allLabels[len(labels)] = "Confirm"
+		allLabels[len(labels)] = i18n.T("Confirm")
 	}
 	showTabs := numQuestions > 1
 
@@ -151,13 +152,13 @@ func NewQuestionForm(sty *styles.Styles, batch question.Request) *QuestionForm {
 		confirmComp:  confirmComp,
 		keyPrevTab: key.NewBinding(
 			key.WithKeys("[", "ctrl+left"),
-			key.WithHelp("[", "prev tab"),
+			key.WithHelp("[", i18n.T("prev tab")),
 		),
 		keyNextTab: key.NewBinding(
 			key.WithKeys("]", "ctrl+right"),
-			key.WithHelp("]", "next tab"),
+			key.WithHelp("]", i18n.T("next tab")),
 		),
-		keyClose: CloseKey,
+		keyClose: CloseKey(),
 	}
 
 	// Wire confirm callbacks.
@@ -373,8 +374,8 @@ func (f *QuestionForm) ShortHelp() []key.Binding {
 	}
 	// A question only lists esc while it keeps esc for a text field;
 	// otherwise esc cancels the batch.
-	if !slices.ContainsFunc(bindings, func(b key.Binding) bool { return b.Help().Key == cancelKey.Help().Key }) {
-		bindings = append(bindings, cancelKey)
+	if !slices.ContainsFunc(bindings, func(b key.Binding) bool { return b.Help().Key == cancelKey().Help().Key }) {
+		bindings = append(bindings, cancelKey())
 	}
 	return bindings
 }
@@ -412,7 +413,7 @@ func (f *QuestionForm) ShouldCollapse(width, terminalHeight int) bool {
 }
 
 // CollapsedHelp returns the help description for restoring the form.
-func (f *QuestionForm) CollapsedHelp() string { return "answer questions" }
+func (f *QuestionForm) CollapsedHelp() string { return i18n.T("answer questions") }
 
 // DrawCollapsed renders a compact one-line summary of the form
 // when the user has tabbed away to the chat. For multi-question
@@ -440,7 +441,7 @@ func (f *QuestionForm) DrawCollapsed(scr uv.Screen, area uv.Rectangle) {
 		} else if f.activeIdx < len(f.questions) {
 			plainText = f.getQuestionText(f.activeIdx)
 		}
-		count := fmt.Sprintf("(%d/%d answered)", answered, f.numQuestions)
+		count := fmt.Sprintf(i18n.T("(%d/%d answered)"), answered, f.numQuestions)
 		plainLabel := plainText + " " + count
 		textWidth := iconWidth + 1 + lipgloss.Width(plainLabel)
 		remaining := area.Dx() - textWidth - 1

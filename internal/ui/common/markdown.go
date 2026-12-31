@@ -12,11 +12,11 @@ import (
 
 	"charm.land/glamour/v2"
 	"charm.land/glamour/v2/ansi"
+	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Kremo/internal/ui/xchroma"
 	"github.com/alecthomas/chroma/v3"
 	"github.com/alecthomas/chroma/v3/formatters"
 	chromastyles "github.com/alecthomas/chroma/v3/styles"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/xchroma"
 )
 
 const formatterName = "kremo"

@@ -18,7 +18,8 @@ import { baseName } from "../lib/time";
 import { useKremo } from "../state/KremoStore";
 import { Browser } from "./Browser";
 import { Files } from "./Files";
-import { Counts, Review, useChanges } from "./Review";
+import { Counts } from "../components/Diff";
+import { Review, useChanges } from "./Review";
 import { Terminal } from "./Terminal";
 
 const TABS = (): { id: PanelTab; label: string; icon: React.ReactNode }[] => [
@@ -126,7 +127,7 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
             </button>
           ))}
           <button className="side-btn" onClick={onWidget}>
-            <MessageCircleQuestion size={15} /> <span>{tr("Side question", "Побічне питання")}</span> <kbd>Alt Space</kbd>
+            <MessageCircleQuestion size={15} /> <span>{tr("Side question", "Побічне запитання")}</span> <kbd>Alt Space</kbd>
           </button>
         </nav>
         <h2>{tr("Working now", "Зараз у роботі")}</h2>

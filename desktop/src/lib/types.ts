@@ -208,7 +208,7 @@ export interface Permissions {
   web: boolean;
 }
 
-export type PermissionMode = "normal" | "yolo" | "sysadmin";
+export type PermissionMode = "normal" | "auto" | "yolo" | "sysadmin";
 
 /** A folder Kremo was used in. */
 export interface Project {

@@ -58,6 +58,10 @@ type PermissionMode int
 const (
 	// PermissionModeNormal prompts for all non-safe commands.
 	PermissionModeNormal PermissionMode = iota
+	// PermissionModeAuto runs what the tools call routine and prompts for the
+	// rest: deletions, dangerous or unknown commands, anything outside the
+	// project.
+	PermissionModeAuto
 	// PermissionModeYolo runs everything but dangerous commands, which it
 	// refuses. It only asks about one that waited since before the switch.
 	PermissionModeYolo
@@ -86,6 +90,9 @@ type CreatePermissionRequest struct {
 	Danger      string `json:"danger,omitempty"`
 	// Blocked marks a dangerous command that yolo mode refuses to run.
 	Blocked bool `json:"blocked,omitempty"`
+	// Routine marks everyday work inside the project, which auto mode does
+	// without asking. A tool that leaves it unset is always asked about.
+	Routine bool `json:"routine,omitempty"`
 	// GrantKey narrows what "allow for this session" covers. Leave it empty
 	// when Path already says what is being acted on; set it when it does
 	// not, as for a shell command, where Path is only the directory.
@@ -416,6 +423,9 @@ func (s *permissionService) Request(ctx context.Context, opts CreatePermissionRe
 // the mode changed since, and must then be asked about.
 func (s *permissionService) modeApproves(opts CreatePermissionRequest) bool {
 	mode := s.PermissionMode()
+	if mode == PermissionModeAuto {
+		return opts.Routine && !opts.Blocked && opts.Danger == ""
+	}
 	return mode.SkipsPrompts() && (!opts.Blocked || !mode.RefusesDangerous())
 }
 

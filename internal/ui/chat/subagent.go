@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
@@ -122,7 +123,7 @@ var _ MessageItem = (*SubAgentReportItem)(nil)
 // NewSubAgentReportItem creates a [SubAgentReportItem].
 func NewSubAgentReportItem(sty *styles.Styles, report message.SubAgentReport) MessageItem {
 	return &SubAgentReportItem{
-		reportItem: newReportItem(sty, "subagent", report, "Subagent report copied to clipboard"),
+		reportItem: newReportItem(sty, "subagent", report, i18n.T("Subagent report copied to clipboard")),
 		model:      report.Model,
 	}
 }
@@ -137,7 +138,7 @@ func (s *SubAgentReportItem) RawRender(width int) string {
 		return cached
 	}
 	cappedWidth := cappedMessageWidth(width)
-	header := subagentHeader(s.sty, s.status(), "Subagent Report", s.label, s.model, cappedWidth, nil)
+	header := subagentHeader(s.sty, s.status(), i18n.T("Subagent Report"), s.label, s.model, cappedWidth, nil)
 	bodyWidth := cappedWidth - toolBodyLeftPaddingTotal
 	// Already padded to sit under the header text.
 	body := toolOutputMarkdownContent(s.sty, s.output, bodyWidth, s.expandedContent)
@@ -155,14 +156,14 @@ var _ MessageItem = (*JobReportItem)(nil)
 
 // NewJobReportItem creates a [JobReportItem].
 func NewJobReportItem(sty *styles.Styles, report message.SubAgentReport) MessageItem {
-	return &JobReportItem{newReportItem(sty, "job", report, "Job report copied to clipboard")}
+	return &JobReportItem{newReportItem(sty, "job", report, i18n.T("Job report copied to clipboard"))}
 }
 
 func (j *JobReportItem) Render(width int) string { return j.render(j.RawRender, width) }
 
 func (j *JobReportItem) RawRender(width int) string {
 	cappedWidth := cappedMessageWidth(width)
-	header := toolHeader(j.sty, j.status(), jobReportName, cappedWidth, nil, jobTarget(j.sty, j.label))
+	header := toolHeader(j.sty, j.status(), i18n.T(jobReportName), cappedWidth, nil, jobTarget(j.sty, j.label))
 	// Shell output, which markdown would mangle.
 	body := toolOutputPlainContent(j.sty, j.output, cappedWidth-toolBodyLeftPaddingTotal, j.expandedContent)
 	return joinToolParts(header, body)

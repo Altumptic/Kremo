@@ -3,6 +3,7 @@ package model
 import (
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/sshaskpass"
 	"github.com/Altumptic/Kremo/internal/ui/dialog"
 	"github.com/Altumptic/Kremo/internal/ui/notification"
@@ -80,9 +81,9 @@ func sshWaitingMessage(req sshaskpass.PromptRequest) string {
 	}
 	switch req.Kind {
 	case sshaskpass.KindConfirm:
-		return "SSH is waiting for you to confirm the security key or host"
+		return i18n.T("SSH is waiting for you to confirm the security key or host")
 	default:
-		return "SSH needs your password to continue"
+		return i18n.T("SSH needs your password to continue")
 	}
 }
 
@@ -90,7 +91,7 @@ func sshWaitingMessage(req sshaskpass.PromptRequest) string {
 // the SSH prompt dialog.
 func sshWaitingNotification(req sshaskpass.PromptRequest) notification.Notification {
 	return notification.Notification{
-		Title:   "Kremo is waiting...",
+		Title:   i18n.T("Kremo is waiting..."),
 		Message: sshWaitingMessage(req),
 	}
 }

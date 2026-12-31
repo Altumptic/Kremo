@@ -5,6 +5,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -33,13 +34,13 @@ type SymbolsToolRenderContext struct{}
 func (r *SymbolsToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "List Symbols", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("List Symbols"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.SymbolsParams
 	_ = json.Unmarshal([]byte(opts.ToolCall.Input), &params)
 
-	header := toolHeader(sty, opts.Status, "List Symbols", cappedWidth, opts, fsext.PrettyPathIn(params.FilePath, opts.WorkingDir))
+	header := toolHeader(sty, opts.Status, i18n.T("List Symbols"), cappedWidth, opts, fsext.PrettyPathIn(params.FilePath, opts.WorkingDir))
 	if opts.Compact {
 		return header
 	}

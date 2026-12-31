@@ -57,7 +57,7 @@ func TestPromptEndTurn(t *testing.T) {
 
 	sess := h.newSession()
 	require.Equal(t, acp.SessionModeId("normal"), sess.Modes.CurrentModeId)
-	require.Len(t, sess.Modes.AvailableModes, 3)
+	require.Len(t, sess.Modes.AvailableModes, 4)
 	require.Equal(t, "mock/mock-model", current(sess.ConfigOptions, configModel))
 	require.Equal(t, "low", current(sess.ConfigOptions, configReasoning))
 

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
@@ -40,7 +41,7 @@ type TerminalToolRenderContext struct{}
 func (t *TerminalToolRenderContext) RenderTool(sty *styles.Styles, width int, opts *ToolRenderOpts) string {
 	cappedWidth := cappedMessageWidth(width)
 	if opts.IsStreamingInput() {
-		return pendingTool(sty, "Terminal", opts.Anim, opts.Compact)
+		return pendingTool(sty, i18n.T("Terminal"), opts.Anim, opts.Compact)
 	}
 
 	var params tools.TerminalParams
@@ -90,7 +91,7 @@ func terminalShowsBody(action string) bool {
 // terminalActionLabel renders an action name for a header.
 func terminalActionLabel(action string) string {
 	if action == "" {
-		return "Terminal"
+		return i18n.T("Terminal")
 	}
 	return strings.ToUpper(action[:1]) + action[1:]
 }
@@ -101,30 +102,30 @@ func terminalActionLabel(action string) string {
 func terminalActionDetail(sty *styles.Styles, meta tools.TerminalResponseMetadata, params tools.TerminalParams) string {
 	switch meta.Action {
 	case "start":
-		return fmt.Sprintf("run %s", params.Command)
+		return fmt.Sprintf(i18n.T("run %s"), params.Command)
 	case "read":
 		if meta.Exited {
 			if meta.ExitCode != 0 {
-				return fmt.Sprintf("exited with code %d", meta.ExitCode)
+				return fmt.Sprintf(i18n.T("exited with code %d"), meta.ExitCode)
 			}
 			return "exited"
 		}
-		return "read screen"
+		return i18n.T("read screen")
 	case "write", "paste":
 		keys := quoteKeystrokes(params.Text)
 		if len(params.Keys) > 0 {
 			keys = strings.Join(params.Keys, ", ")
 		}
-		return "send " + sty.Tool.TerminalKeys.Render(keys)
+		return i18n.T("send ") + sty.Tool.TerminalKeys.Render(keys)
 	case "kill":
-		return "terminate session"
+		return i18n.T("terminate session")
 	case "handover":
 		if params.Description != "" {
-			return "hand to user: " + params.Description
+			return i18n.T("hand to user: ") + params.Description
 		}
-		return "hand to user"
+		return i18n.T("hand to user")
 	case "take":
-		return "take the keyboard"
+		return i18n.T("take the keyboard")
 	default:
 		return ""
 	}
@@ -149,7 +150,7 @@ func quoteKeystrokes(text string) string {
 	)
 	quoted := replacer.Replace(text)
 	if quoted == "" {
-		quoted = "(empty)"
+		quoted = i18n.T("(empty)")
 	}
 	return fmt.Sprintf("%q", quoted)
 }

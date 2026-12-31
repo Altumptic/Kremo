@@ -9,6 +9,7 @@ import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
+import { skillText } from "../lib/ukrainian";
 
 const blank = (): SkillDraft => ({
   name: "",
@@ -44,7 +45,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
       setSessionOff(off ?? []);
       setError("");
     } catch (e) {
-      setError(`${tr("Could not list skills", "Не вдалося прочитати навички")}: ${errorMessage(e)}`);
+      setError(`${tr("Could not list skills", "Не вдалося отримати список навичок")}: ${errorMessage(e)}`);
     }
   }, [workspaceId]);
 
@@ -82,7 +83,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
     if (byName.has(name)) {
       const ok = await confirm({
         title: tr("Overwrite skill?", "Перезаписати навичку?"),
-        body: tr(`A skill named "${name}" already exists. Saving writes SKILL.md in the ${draft.scope} scope.`, `Навичка "${name}" уже є. Збереження перезапише її файл SKILL.md.`),
+        body: tr(`A skill named "${name}" already exists. Saving writes SKILL.md in the ${draft.scope} scope.`, `Навичка «${name}» уже є. Збереження перезапише її файл SKILL.md.`),
         confirmLabel: tr("Save", "Зберегти"),
       });
       if (!ok) return;
@@ -90,7 +91,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
     setBusy(true);
     try {
       await api.saveSkill(workspaceId, { ...draft, name });
-      notify("success", tr(`Saved skill "${name}".`, `Навичку "${name}" збережено.`));
+      notify("success", tr(`Saved skill "${name}".`, `Навичку «${name}» збережено.`));
       setDraft(blank());
       updateState(() => ({ skillDraft: null }));
       await load();
@@ -108,7 +109,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
       if (draft.name.trim() && draft.name.trim() !== info.name) {
         const ok = await confirm({
           title: tr("Replace your draft?", "Замінити чернетку?"),
-          body: tr(`The unsaved draft "${draft.name}" will be replaced.`, `Незбережену чернетку "${draft.name}" буде замінено.`),
+          body: tr(`The unsaved draft "${draft.name}" will be replaced.`, `Незбережену чернетку «${draft.name}» буде замінено.`),
           confirmLabel: tr("Replace", "Замінити"),
         });
         if (!ok) return;
@@ -133,7 +134,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
         await api.setSkillDisabled(workspaceId, skill, !on);
       }
     } catch (e) {
-      notify("error", `${tr("Could not change", "Не вдалося змінити")} "${skill}": ${errorMessage(e)}`);
+      notify("error", `${tr("Could not change", "Не вдалося змінити")} ${skill}: ${errorMessage(e)}`);
     }
     await Promise.all([refreshConfig(), load()]);
   };
@@ -141,7 +142,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
   const remove = async (skill: string) => {
     const ok = await confirm({
       title: tr("Delete skill?", "Видалити навичку?"),
-      body: tr(`The folder of "${skill}", with everything in it, will be permanently deleted.`, `Теку "${skill}" з усім умістом буде видалено назавжди.`),
+      body: tr(`The folder of "${skill}", with everything in it, will be permanently deleted.`, `Теку «${skill}» з усім умістом буде видалено назавжди.`),
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
@@ -151,9 +152,9 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
         // A switched off skill would stay in the list by its name.
         if (sessionOff.includes(skill)) await api.setSessionSkillDisabled(workspaceId, skill, false);
         if (configOff.includes(skill)) await api.setSkillDisabled(workspaceId, skill, false);
-        notify("success", tr(`Deleted "${skill}".`, `"${skill}" видалено.`));
+        notify("success", tr(`Deleted "${skill}".`, `«${skill}» видалено.`));
       } catch (e) {
-        notify("error", `${tr("Could not delete", "Не вдалося видалити")} "${skill}": ${errorMessage(e)}`);
+        notify("error", `${tr("Could not delete", "Не вдалося видалити")} ${skill}: ${errorMessage(e)}`);
       }
       await Promise.all([refreshConfig(), load()]);
     });
@@ -163,7 +164,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
     <>
       <ViewHeader
         title={tr("Skills", "Навички")}
-        subtitle={tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик бере, коли вони потрібні для завдання. Кожна це файл SKILL.md.")}
+        subtitle={tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик застосовує, коли цього потребує завдання. Кожна навичка — це файл SKILL.md.")}
       />
       {error && <ErrorNotice message={error} onRetry={() => void load()} />}
       <div className="split-2">
@@ -196,7 +197,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
             <input
               className="input"
               value={draft.description}
-              placeholder={tr("When Kemchyk should use this skill", "Коли Кемчику брати цю навичку")}
+              placeholder={tr("When Kemchyk should use this skill", "Коли Кемчику застосовувати цю навичку")}
               onChange={(e) => change({ description: e.target.value })}
             />
           </label>
@@ -229,7 +230,7 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
                         <strong>{skill}</strong>
                         {info?.author && <span className="pill">{`${tr("by", "від")} ${info.author}`}</span>}
                       </div>
-                      <div className="muted small">{isOff ? tr("Disabled", "Вимкнено") : info?.description || tr("Local skill", "Локальна навичка")}</div>
+                      <div className="muted small">{isOff ? tr("Disabled", "Вимкнено") : (info && skillText(skill, info.description)) || tr("Local skill", "Локальна навичка")}</div>
                     </div>
                     <div className="item-actions">
                       {info && (

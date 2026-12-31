@@ -51,6 +51,8 @@ export const openInBrowser = (url: string) => invoke<void>("open_link", { url })
 
 export const keepAwake = (system: boolean, screen: boolean) =>
   invoke<void>("keep_awake", { system, screen });
+/** The tray menu speaks the language of the interface. */
+export const setLanguage = (ukrainian: boolean) => invoke<void>("set_language", { ukrainian });
 export const quitOnClose = (quit: boolean) => invoke<void>("quit_on_close", { quit });
 
 export const minimizeWindow = () => getCurrentWindow().minimize();

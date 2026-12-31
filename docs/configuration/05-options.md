@@ -51,8 +51,8 @@ String Keys:
   coreutils string                 core utilities used by shell commands:
                                    turtle, system, auto, or off (default
                                    turtle)
-  default-mode string              mode Kremo starts in: normal, yolo,
-                                   sysadmin, or plan (default normal)
+  default-mode string              mode Kremo starts in: normal, auto,
+                                   yolo, sysadmin, or plan (default normal)
   language string                  language the agent answers in: auto, en, or
                                    uk (default auto)
   attribution-trailer-style string attribution trailer: none, co-authored-by,
@@ -236,7 +236,9 @@ being read.
 #### `option language`
 
 Kemchyk, Kremo's agent, speaks two languages: English and Ukrainian. This sets
-which one it answers in, both in the terminal and in the desktop app.
+which one it answers in, both in the terminal and in the desktop app. The
+terminal interface, `kremo --help` and the messages of the commands follow it
+too; with `auto` they are in the language of your system.
 
 - `auto` (default): Ukrainian when you write in Ukrainian, English otherwise.
 - `en`: always English.
@@ -264,8 +266,12 @@ language the task needs.
 
 Select the mode Kremo starts in.
 
-- `normal` (default): ask before running anything that needs permission.
-- `yolo`: skip permission prompts; dangerous commands stay blocked. Same as
+- `normal` (default, shown as Request review): ask before running anything
+  that needs permission.
+- `auto` (Auto): do routine work inside the project and ask about the rest.
+  Same as `--auto`. See
+  [Permissions](/configuration/permissions#modes) for what counts as routine.
+- `yolo` (Turbo): skip permission prompts; dangerous commands stay blocked. Same as
   `-y`.
 - `sysadmin`: skip permission prompts and allow dangerous commands too.
   Same as `-yy` or `--sysadmin`.
@@ -288,7 +294,7 @@ option default-mode plan
 
 The `-y`, `-yy`, and `--sysadmin` flags take precedence over the configured
 mode, and `--normal` brings back permission prompts for one launch when the
-configured mode is `yolo` or `sysadmin`. The configured mode only shapes
+configured mode is `auto`, `yolo` or `sysadmin`. The configured mode only shapes
 interactive sessions: `kremo run` always codes, and skips the dangerous
 command block list only when `-yy` or `--sysadmin` is given. In client/server
 mode a project the server already has open keeps the mode it is running in.

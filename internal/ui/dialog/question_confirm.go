@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
@@ -56,7 +57,7 @@ type ConfirmComponent struct {
 // NewConfirmComponent creates a new confirmation component.
 func NewConfirmComponent(sty *styles.Styles, title, description string, labels []string, requests []question.Question, answers []*question.Answer) *ConfirmComponent {
 	if title == "" || title == "Confirm" {
-		title = "Ready to go?"
+		title = i18n.T("Ready to go?")
 	}
 	return &ConfirmComponent{
 		Styles:           sty,
@@ -66,14 +67,14 @@ func NewConfirmComponent(sty *styles.Styles, title, description string, labels [
 		QuestionRequests: requests,
 		Answers:          answers,
 		confirmYes:       true,
-		keyLeft:          key.NewBinding(key.WithKeys("left"), key.WithHelp("←/→", "switch")),
-		keyRight:         key.NewBinding(key.WithKeys("right"), key.WithHelp("←/→", "switch")),
-		keyYes:           key.NewBinding(key.WithKeys("y"), key.WithHelp("y", "yes")),
-		keyNo:            key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "no")),
-		keyEnter:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "confirm")),
-		keyClose:         backKey, // esc returns to the questions
-		keyUp:            key.NewBinding(key.WithKeys("up", "k"), key.WithHelp("↑", "scroll")),
-		keyDown:          key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("↓", "scroll")),
+		keyLeft:          key.NewBinding(key.WithKeys("left"), key.WithHelp("←/→", i18n.T("switch"))),
+		keyRight:         key.NewBinding(key.WithKeys("right"), key.WithHelp("←/→", i18n.T("switch"))),
+		keyYes:           key.NewBinding(key.WithKeys("y"), key.WithHelp("y", i18n.T("yes"))),
+		keyNo:            key.NewBinding(key.WithKeys("n"), key.WithHelp("n", i18n.T("no"))),
+		keyEnter:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", i18n.T("confirm"))),
+		keyClose:         backKey(), // esc returns to the questions
+		keyUp:            key.NewBinding(key.WithKeys("up", "k"), key.WithHelp("↑", i18n.T("scroll"))),
+		keyDown:          key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("↓", i18n.T("scroll"))),
 	}
 }
 
@@ -251,8 +252,8 @@ func (c *ConfirmComponent) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		if missed > 1 {
 			word = "questions"
 		}
-		warn = c.Styles.Tool.WarnTag.Render("WARN") + " " +
-			c.Styles.Tool.WarnMessage.Render(fmt.Sprintf("%d %s unanswered", missed, word))
+		warn = c.Styles.Tool.WarnTag.Render(i18n.T("WARN")) + " " +
+			c.Styles.Tool.WarnMessage.Render(fmt.Sprintf(i18n.T("%d %s unanswered"), missed, word))
 	}
 
 	fit := fitConfirm(viewport, len(title), len(region), warn != "")
@@ -302,8 +303,8 @@ func (c *ConfirmComponent) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	}
 	if fit.buttons {
 		confirmButtonOpts := []common.ButtonOpts{
-			{Text: "Yup!", Selected: c.confirmYes, Padding: 3, UnderlineIndex: 0},
-			{Text: "Not yet", Selected: !c.confirmYes, Padding: 3, UnderlineIndex: 0},
+			{Text: i18n.T("Yup!"), Selected: c.confirmYes, Padding: 3, UnderlineIndex: 0},
+			{Text: i18n.T("Not yet"), Selected: !c.confirmYes, Padding: 3, UnderlineIndex: 0},
 		}
 		// Build compositor for button hit detection.
 		c.compositor = common.ButtonHitCompositor(c.Styles, confirmButtonOpts, " ", area.Min.X, y)
@@ -379,7 +380,7 @@ func (c *ConfirmComponent) summaryLines(width int) []string {
 // Choice IDs are resolved to display labels when possible.
 func (c *ConfirmComponent) answerSummary(idx int) string {
 	if idx >= len(c.Answers) || c.Answers[idx] == nil {
-		return "(not answered)"
+		return i18n.T("(not answered)")
 	}
 	resp := c.Answers[idx]
 	var parts []string
@@ -398,11 +399,11 @@ func (c *ConfirmComponent) answerSummary(idx int) string {
 	}
 	if resp.Yes != nil {
 		if *resp.Yes {
-			return "Yes"
+			return i18n.T("Yes")
 		}
-		return "No"
+		return i18n.T("No")
 	}
-	return "(not answered)"
+	return i18n.T("(not answered)")
 }
 
 // choiceLabel resolves a choice ID to its display label.

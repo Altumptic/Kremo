@@ -12,10 +12,11 @@ import (
 	"time"
 
 	"charm.land/log/v2"
-	"github.com/charmbracelet/colorprofile"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/server"
 	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/term"
 	"github.com/nxadm/tail"
 	"github.com/spf13/cobra"
@@ -101,8 +102,8 @@ func followLogs(ctx context.Context, logsFiles []string, tailLines int) error {
 	}
 
 	if len(lines) == tailLines {
-		fmt.Fprintf(os.Stderr, "\nShowing last %d lines. Full logs available at: %s\n", tailLines, stringext.Printable(strings.Join(logsFiles, ", ")))
-		fmt.Fprintf(os.Stderr, "Following new log entries...\n\n")
+		fmt.Fprintf(os.Stderr, i18n.T("\nShowing last %d lines. Full logs available at: %s\n"), tailLines, stringext.Printable(strings.Join(logsFiles, ", ")))
+		fmt.Fprint(os.Stderr, i18n.T("Following new log entries...\n\n"))
 	}
 
 	newLines := make(chan string)
@@ -152,7 +153,7 @@ func showLogs(logsFiles []string, tailLines int) error {
 	}
 
 	if len(lines) == tailLines {
-		fmt.Fprintf(os.Stderr, "\nShowing last %d lines. Full logs available at: %s\n", tailLines, stringext.Printable(strings.Join(logsFiles, ", ")))
+		fmt.Fprintf(os.Stderr, i18n.T("\nShowing last %d lines. Full logs available at: %s\n"), tailLines, stringext.Printable(strings.Join(logsFiles, ", ")))
 	}
 
 	return nil

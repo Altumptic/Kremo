@@ -9,6 +9,7 @@ import (
 
 	"charm.land/lipgloss/v2/tree"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
@@ -142,7 +143,7 @@ kremo models gpt5`,
 			entry := entries[providerID]
 			label := stringext.Printable(providerID)
 			if !entry.configured {
-				label += " (not configured)"
+				label += i18n.T(" (not configured)")
 			}
 			providerNode := tree.Root(label)
 			for _, modelID := range entry.models {

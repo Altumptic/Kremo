@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/oauth/generic"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -45,7 +46,7 @@ func (m *OAuthGeneric) name() string {
 	if m.display != "" {
 		return m.display
 	}
-	return "the provider"
+	return i18n.T("the provider")
 }
 
 // initiateAuth starts the grant the spec selects; generic owns the fallback.

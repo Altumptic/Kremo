@@ -10,6 +10,7 @@ import { Loading, type ViewProps } from "../components/common";
 import { FolderPicker } from "../components/FolderPicker";
 import { MessageList } from "../components/MessageList";
 import { ModelPicker } from "../components/ModelPicker";
+import { ModePicker } from "../components/ModePicker";
 import { PromptStack } from "../components/Prompts";
 import { StitchBand, StitchGhost } from "../components/StitchCanvas";
 import { StitchLoader } from "../components/Vyshyvanka";
@@ -92,7 +93,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
               <div className="hero">
                 <h1>
                   {place.whole
-                    ? tr("What needs doing on this computer?", "Що зробити на цьому комп'ютері?")
+                    ? tr("What needs doing on this computer?", "Що зробити на цьому комп’ютері?")
                     : folder
                     ? tr(`What needs doing in ${folder}?`, `Що зробити в ${folder}?`)
                     : tr("What needs doing?", "Що зробити?")}
@@ -114,7 +115,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             aria-label={tr("Message", "Повідомлення")}
             placeholder={
               busy
-                ? tr("Kemchyk is working. Write the next message", "Кемчик працює. Пишіть наступне повідомлення")
+                ? tr("Kemchyk is working. Write the next message", "Кемчик працює. Можна писати наступне повідомлення")
                 : tr("Ask Kemchyk to build, fix or explain", "Попросіть Кемчика зробити, виправити чи пояснити")
             }
             value={prompt}
@@ -132,6 +133,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
           <div className="composer-bar" onClick={(e) => e.stopPropagation()}>
             <div className="composer-picks">
               <FolderPicker />
+              <ModePicker />
               <ModelPicker go={go} />
             </div>
             {busy ? (

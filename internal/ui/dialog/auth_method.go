@@ -12,6 +12,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/lipgloss/v2"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 )
@@ -89,13 +90,13 @@ func NewAuthMethod(
 	// Vim-style h/l work too, but stay out of the help bar.
 	m.keyMap.Choose = key.NewBinding(
 		key.WithKeys("left", "right", "up", "down", "tab", "shift+tab", "h", "l"),
-		key.WithHelp("←/→", "choose"),
+		key.WithHelp("←/→", i18n.T("choose")),
 	)
 	m.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "accept"),
+		key.WithHelp("enter", i18n.T("accept")),
 	)
-	m.keyMap.Close = backKey
+	m.keyMap.Close = backKey()
 
 	return m
 }
@@ -198,14 +199,14 @@ func (m *AuthMethod) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	t := m.com.Styles
 	width, innerWidth := authWidths(t, area, defaultAuthMethodDialogMaxWidth)
 
-	promptText := t.Dialog.AuthMethod.Prompt.Width(innerWidth).Render("How would you like to authenticate?")
+	promptText := t.Dialog.AuthMethod.Prompt.Width(innerWidth).Render(i18n.T("How would you like to authenticate?"))
 	help := renderDialogHelp(t, &m.help, m, innerWidth)
 
 	// The OAuth card names the account the sign-in uses, which is
 	// provider-specific: ChatGPT for OpenAI, Grok for xAI.
-	oauthCardLabel := "ChatGPT Account\nwith Subscription"
+	oauthCardLabel := i18n.T("ChatGPT Account\nwith Subscription")
 	if m.provider.ID == catwalk.InferenceProviderXAI {
-		oauthCardLabel = "Grok Account\nwith Subscription"
+		oauthCardLabel = i18n.T("Grok Account\nwith Subscription")
 	}
 
 	// gaps are the blank rows around the prompt and above the help:
@@ -225,7 +226,7 @@ func (m *AuthMethod) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		rc := NewRenderContext(t, width)
 		rc.IsOnboarding = m.isOnboarding
 		if !m.isOnboarding {
-			rc.Title = "Authenticate with " + cmp.Or(m.provider.Name, string(m.provider.ID))
+			rc.Title = i18n.T("Authenticate with ") + cmp.Or(m.provider.Name, string(m.provider.ID))
 		}
 		rc.AddPart(prompt)
 		rc.Help = help
@@ -239,7 +240,7 @@ func (m *AuthMethod) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	render := func(l cardLayout) string {
 		rc := frame()
 		oauthCard := m.renderCard(oauthCardLabel, m.selected == 0, l.w, l.h)
-		apiKeyCard := m.renderCard("API Key", m.selected == 1, l.w, l.h)
+		apiKeyCard := m.renderCard(i18n.T("API Key"), m.selected == 1, l.w, l.h)
 		cards := lipgloss.JoinVertical(lipgloss.Left, oauthCard, apiKeyCard)
 		if !l.stacked {
 			cards = lipgloss.JoinHorizontal(lipgloss.Top, oauthCard, strings.Repeat(" ", l.gap), apiKeyCard)

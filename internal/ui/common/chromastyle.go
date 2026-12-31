@@ -4,9 +4,9 @@ import (
 	"image/color"
 	"sync"
 
+	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/alecthomas/chroma/v3"
 	chromastyles "github.com/alecthomas/chroma/v3/styles"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
 )
 
 // Building a chroma style from a theme (chroma.MustNewStyle) parses every

@@ -9,6 +9,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"charm.land/tone"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
@@ -67,27 +68,27 @@ func printDirs(cmd *cobra.Command, dirs []string) {
 	for i := range dirs {
 		l := dirLabel(i)
 		labels[i] = l + ":"
-		if len(labels[i]) > longest {
-			longest = len(labels[i])
+		if lipgloss.Width(labels[i]) > longest {
+			longest = lipgloss.Width(labels[i])
 		}
 	}
 
 	for i, d := range dirs {
 		lipgloss.Println(labelStyle.Render(labels[i]) +
-			strings.Repeat(" ", longest-len(labels[i])) +
+			strings.Repeat(" ", longest-lipgloss.Width(labels[i])) +
 			" " + stringext.Printable(d))
 	}
 
-	lipgloss.Println(lipgloss.NewStyle().Foreground(tone.Squid).Render("Configs merge from top to bottom"))
+	lipgloss.Println(lipgloss.NewStyle().Foreground(tone.Squid).Render(i18n.T("Configs merge from top to bottom")))
 }
 
 func dirLabel(i int) string {
 	switch i {
 	case 0:
-		return "Config"
+		return i18n.T("Config")
 	case 1:
-		return "Data"
+		return i18n.T("Data")
 	default:
-		return "Project"
+		return i18n.T("Project")
 	}
 }

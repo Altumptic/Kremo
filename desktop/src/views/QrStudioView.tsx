@@ -88,7 +88,7 @@ export const QrStudioView: React.FC<ViewProps> = () => {
       return fail(tr("This looks like it contains a key or token, so it is not put in a code.", "Схоже, тут є ключ або токен, тому в код це не потрапить."));
     }
     if (utf8Length(payload) > QR_MAX_BYTES) {
-      return fail(tr(`Too long for a QR code: ${utf8Length(payload)} of ${QR_MAX_BYTES} bytes.`, `Задовго для QR-коду: ${utf8Length(payload)} з ${QR_MAX_BYTES} байтів.`));
+      return fail(tr(`Too long for a QR code: ${utf8Length(payload)} of ${QR_MAX_BYTES} bytes.`, `Забагато для QR-коду: ${utf8Length(payload)} з ${QR_MAX_BYTES} байтів.`));
     }
     crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload)).then(
       (digest) => {
@@ -175,7 +175,7 @@ export const QrStudioView: React.FC<ViewProps> = () => {
     <>
       <ViewHeader
         title={tr("QR cards", "QR-картки")}
-        subtitle={tr("Share a link, an MCP setup or a provider as an embroidered card. Keys never go into it.", "Поділіться посиланням, MCP або провайдером як вишитою карткою. Ключі в неї ніколи не потрапляють.")}
+        subtitle={tr("Share a link, an MCP setup or a provider as an embroidered card. Keys never go into it.", "Перетворіть посилання, налаштування MCP або провайдера на вишиту картку. Ключі до неї ніколи не потрапляють.")}
       />
       <div className="split-2 split-qr">
         <div className="card gap-3">
@@ -265,7 +265,7 @@ export const QrStudioView: React.FC<ViewProps> = () => {
           </figure>
         ) : (
           <EmptyState title={tr("No card yet", "Картки ще немає")}>
-            {tr("It is sewn as soon as there is something to put in it.", "Вона вишиється, щойно буде що в неї покласти.")}
+            {tr("It is sewn as soon as there is something to put in it.", "Вона з’явиться, щойно буде що вишивати.")}
           </EmptyState>
         )}
       </div>

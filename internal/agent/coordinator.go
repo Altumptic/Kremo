@@ -1653,7 +1653,7 @@ func (c *coordinator) buildOpenrouterProvider(_, apiKey string, headers map[stri
 		headers = make(map[string]string)
 	}
 	if _, ok := headers["HTTP-Referer"]; !ok {
-		headers["HTTP-Referer"] = "https://charm.land/kremo"
+		headers["HTTP-Referer"] = "https://github.com/Altumptic/Kremo"
 	}
 	if _, ok := headers["X-Title"]; !ok {
 		headers["X-Title"] = "Kremo"

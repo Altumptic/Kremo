@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
@@ -76,31 +77,31 @@ func NewTerminals(com *common.Common, entries []TerminalEntry) *Terminals {
 
 	d.input = textinput.New()
 	d.input.SetVirtualCursor(false)
-	d.input.Placeholder = "Type to filter"
+	d.input.Placeholder = i18n.T("Type to filter")
 	d.input.SetStyles(com.Styles.TextInput)
 	d.input.Focus()
 
 	d.keyMap.Select = key.NewBinding(
 		key.WithKeys("enter", "ctrl+y"),
-		key.WithHelp("enter", "open"),
+		key.WithHelp("enter", i18n.T("open")),
 	)
 	d.keyMap.Kill = key.NewBinding(
 		key.WithKeys("ctrl+x"),
-		key.WithHelp("ctrl+x", "kill"),
+		key.WithHelp("ctrl+x", i18n.T("kill")),
 	)
 	d.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
-		key.WithHelp("↓", "next item"),
+		key.WithHelp("↓", i18n.T("next item")),
 	)
 	d.keyMap.Previous = key.NewBinding(
 		key.WithKeys("up", "ctrl+p"),
-		key.WithHelp("↑", "previous item"),
+		key.WithHelp("↑", i18n.T("previous item")),
 	)
 	d.keyMap.UpDown = key.NewBinding(
 		key.WithKeys("up", "down"),
-		key.WithHelp("↑/↓", "choose"),
+		key.WithHelp("↑/↓", i18n.T("choose")),
 	)
-	d.keyMap.Close = CloseKey
+	d.keyMap.Close = CloseKey()
 
 	items := make([]list.FilterableItem, 0, len(entries))
 	for _, entry := range entries {
@@ -180,13 +181,13 @@ func (d *Terminals) Cursor() *tea.Cursor {
 // Draw implements [Dialog].
 func (d *Terminals) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	f := newPickerFrame(d.com.Styles, area, terminalsDialogMaxWidth, terminalsDialogMaxHeight, &d.input, &d.help, d)
-	f.Title = "Terminals"
+	f.Title = i18n.T("Terminals")
 	f.addInput()
 
 	visibleCount := len(d.list.FilteredItems())
-	emptyMsg := emptyNoMatches
+	emptyMsg := i18n.T(emptyNoMatches)
 	if len(d.list.Items()) == 0 {
-		emptyMsg = "No running terminals."
+		emptyMsg = i18n.T("No running terminals.")
 	}
 	f.addList(d.list, visibleCount == 0, emptyMsg, func(int) {
 		if d.list.Height() >= visibleCount {
@@ -236,9 +237,9 @@ func (i *TerminalItem) Render(width int) string {
 		info = append(info, i.entry.Chat)
 	}
 	if i.entry.Session.AgentDriven() {
-		info = append(info, "agent drives")
+		info = append(info, i18n.T("agent drives"))
 	} else {
-		info = append(info, "you drive")
+		info = append(info, i18n.T("you drive"))
 	}
 	return i.render(defaultListItemStyles(i.t), i.title(), strings.Join(info, " · "), width)
 }
