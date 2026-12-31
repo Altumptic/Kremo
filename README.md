@@ -42,8 +42,11 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,
   authorized bug bounty work and more.
-- **MCP, LSP, skills, hooks and plugins.** When the agent wants to connect an
-  MCP server it asks you first.
+- **MCP servers in one click.** A [catalog](docs/integrations/01-mcps.md) of
+  recommended ones, search in the official MCP registry, sign-in in your browser
+  and import from Claude, Cursor, VS Code or OpenCode. In the terminal it is
+  `kremo mcp`. When the agent wants to connect a server it asks you first.
+- **LSP, skills, hooks and plugins.**
 - **No telemetry.** The provider catalog is embedded; nothing is fetched unless
   you ask for it.
 

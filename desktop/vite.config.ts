@@ -12,5 +12,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: false,
+    // Content rules allow fonts only as files, never inside the styles.
+    assetsInlineLimit: 0,
   },
 });

@@ -93,6 +93,31 @@ describe("prompts", () => {
   });
 });
 
+describe("a run", () => {
+  const event = (e: Extract<ChatAction, { type: "event" }>["event"]): ChatAction => ({ type: "event", event: e });
+  const answer = (parts: { type: string }[]) =>
+    event({ kind: "message", change: "updated", message: { id: "m", role: "assistant", session_id: "s", parts } });
+  const start: ChatAction[] = [
+    { type: "load_start", sessionId: "s" },
+    { type: "load_done", sessionId: "s", messages: [] },
+  ];
+
+  it("says why it is trying again until an answer comes", () => {
+    const retry = event({ kind: "retry", sessionId: "s", reason: "Overloaded" });
+    expect(run(...start, retry, answer([])).retrying.s).toBe("Overloaded");
+    expect(run(...start, retry, answer([{ type: "text" }])).retrying.s).toBeUndefined();
+    expect(run(...start, retry, event({ kind: "run_complete", sessionId: "s", runId: "r", error: "", cancelled: false })).retrying.s).toBeUndefined();
+  });
+
+  it("stays busy while a queued message has not been answered", () => {
+    const done = event({ kind: "run_complete", sessionId: "s", runId: "1", error: "", cancelled: false });
+    const both: ChatAction[] = [{ type: "run_started", sessionId: "s", runId: "1" }, { type: "run_started", sessionId: "s", runId: "2" }];
+    const state = run(...both, event({ kind: "queue", sessionId: "s", prompts: ["next"] }), done);
+    expect(isBusy(state, "s")).toBe(true);
+    expect(state.queued.s).toEqual(["next"]);
+  });
+});
+
 describe("deleting a chat", () => {
   const updated = (id: string): ChatAction => ({
     type: "event",

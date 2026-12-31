@@ -311,6 +311,28 @@ Kremo в проєкті, який відкрито в редакторі, з і�
 	},
 	"kremo passcode set": {"Встановити або змінити код", ""},
 	"kremo passcode off": {"Вимкнути код і розшифрувати дані", ""},
+	"kremo mcp": {
+		"Підключати MCP-сервери",
+		`Підключати MCP-сервери, які дають Кемчику додаткові інструменти.
+
+Сервер можна взяти зі списку рекомендованих, з офіційного реєстру MCP або задати
+своєю командою чи адресою. Сервер, що працює на цьому комп’ютері, має ті самі
+права, що й ви, тож підключайте лише ті, яким довіряєте.`,
+	},
+	"kremo mcp list": {"Показати підключені MCP-сервери", ""},
+	"kremo mcp search": {
+		"Знайти MCP-сервер",
+		`Шукати за назвою серед рекомендованих серверів і в офіційному реєстрі MCP.
+Без назви показує рекомендовані сервери.`,
+	},
+	"kremo mcp add": {
+		"Підключити MCP-сервер",
+		`Підключити MCP-сервер для всіх проєктів.
+
+Сама назва означає рекомендований сервер або повну назву сервера з реєстру. Адреса
+чи команда підключає під цією назвою ваш власний сервер.`,
+	},
+	"kremo mcp remove": {"Відключити MCP-сервер", ""},
 	"kremo plugin": {
 		"Керувати плагінами (провайдери та інструменти)",
 		`Встановити плагіни з GitHub.
@@ -468,14 +490,16 @@ Kremo не торкається. Після @ можна вказати гілк
 
 // ukFlags holds the Ukrainian descriptions of the flags by the English ones.
 var ukFlags = map[string]string{
+	"address of a hosted server":                                                                           "адреса сервера в мережі",
+	"value the server asks for, as NAME=value":                                                             "значення, якого потребує сервер, у вигляді НАЗВА=значення",
 	"Do routine work in the project without asking and ask about the rest":                                 "Звичну роботу в проєкті робити без запитань, про решту питати",
 	"Start without reading any config, plugins, skills, context files, custom commands, or saved sessions": "Почати з чистого аркуша: без налаштувань, плагінів, навичок, файлів контексту, власних команд і збережених чатів",
-	"Continue the most recent session": "Продовжити останній чат",
-	"Current working directory":        "Тека, у якій працювати",
-	"Custom kremo data directory":      "Інша тека для даних Kremo",
-	"Debug":                            "Докладний журнал для пошуку помилок",
-	"Help":                             "Довідка",
-	"Connect to a specific kremo server host (for advanced users)":                                                      "Підключитися до вказаного сервера Kremo (для досвідчених)",
+	"Continue the most recent session":                                                                     "Продовжити останній чат",
+	"Current working directory":                                                                            "Тека, у якій працювати",
+	"Custom kremo data directory":                                                                          "Інша тека для даних Kremo",
+	"Debug":                                                                                                "Докладний журнал для пошуку помилок",
+	"Help":                                                                                                 "Довідка",
+	"Connect to a specific kremo server host (for advanced users)":                                         "Підключитися до вказаного сервера Kremo (для досвідчених)",
 	"Ask before running commands that need permission, overriding another default_mode":                                 "Питати перед діями, які потребують дозволу, хоч би який режим задано в default_mode",
 	"Replace a built-in prompt for this run (repeatable), e.g. --prompt coder=./coder.md.tpl":                           "Замінити вбудований промпт на цей запуск (можна кілька разів), наприклад --prompt coder=./coder.md.tpl",
 	"Continue a previous session by ID":                                                                                 "Продовжити чат за його ID",
@@ -505,6 +529,11 @@ var ukFlags = map[string]string{
 
 // ukComments holds the Ukrainian comments of the examples.
 var ukComments = map[string]string{
+	"# See what is connected": "# Показати, що підключено",
+	"# Find a server":         "# Знайти сервер",
+	"# Connect a recommended one, or one from the registry by its full name":  "# Підключити рекомендований або сервер з реєстру за повною назвою",
+	"# Connect a server of your own":                                          "# Підключити власний сервер",
+	"# Disconnect a server":                                                   "# Відключити сервер",
 	"# Run in interactive mode":                                               "# Відкрити інтерфейс у терміналі",
 	"# Run non-interactively":                                                 "# Виконати один запит без інтерфейсу",
 	"# Run non-interactively with pipes and redirection":                      "# Передати файл на вхід і зберегти відповідь у файл",

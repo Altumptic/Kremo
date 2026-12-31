@@ -10,7 +10,10 @@ export interface ChatState {
   /** Run ids this window started and has not seen finish, per session. */
   runs: Record<string, string[]>;
   serverBusy: Record<string, boolean>;
-  queued: Record<string, number>;
+  /** Messages that wait for the current answer to end. */
+  queued: Record<string, string[]>;
+  /** Why the core is trying a session's request again. */
+  retrying: Record<string, string>;
   permissions: PermissionRequest[];
   questions: QuestionRequest[];
   /** Deleted chats: a late event about one must not bring it back. */
@@ -24,6 +27,7 @@ export const initialChatState: ChatState = {
   runs: {},
   serverBusy: {},
   queued: {},
+  retrying: {},
   permissions: [],
   questions: [],
   gone: [],
@@ -83,8 +87,11 @@ function applyEvent(state: ChatState, event: AppEvent): ChatState {
         change === "deleted"
           ? (current ?? []).filter((m) => m.id !== message.id)
           : upsertById(current ?? [], message);
+      // An emptied message is the start of another attempt, not its answer.
+      const answers = message.role === "assistant" && (message.parts ?? []).some((p) => p.type !== "finish" && p.type !== "step_start");
       return {
         ...state,
+        retrying: answers ? without(state.retrying, sid) : state.retrying,
         messages: { ...state.messages, [sid]: list },
         loading: load
           ? { ...state.loading, [sid]: { touched: [...load.touched, message.id] } }
@@ -116,10 +123,13 @@ function applyEvent(state: ChatState, event: AppEvent): ChatState {
           ? { ...state.runs, [event.sessionId]: runs }
           : without(state.runs, event.sessionId),
         serverBusy: without(state.serverBusy, event.sessionId),
+        retrying: without(state.retrying, event.sessionId),
       };
     }
+    case "retry":
+      return { ...state, retrying: { ...state.retrying, [event.sessionId]: event.reason } };
     case "queue":
-      return { ...state, queued: { ...state.queued, [event.sessionId]: event.count } };
+      return { ...state, queued: { ...state.queued, [event.sessionId]: event.prompts } };
     default:
       return state;
   }
@@ -134,6 +144,7 @@ function removeSession(state: ChatState, id: string): ChatState {
     runs: without(state.runs, id),
     serverBusy: without(state.serverBusy, id),
     queued: without(state.queued, id),
+    retrying: without(state.retrying, id),
     permissions: state.permissions.filter((p) => p.session_id !== id),
     questions: state.questions.filter((q) => q.session_id !== id),
     gone: state.gone.includes(id) ? state.gone : [...state.gone, id],
@@ -198,6 +209,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
             ...state,
             runs: without(state.runs, action.sessionId),
             serverBusy: without(state.serverBusy, action.sessionId),
+            retrying: without(state.retrying, action.sessionId),
           };
     case "session_removed":
       return removeSession(state, action.sessionId);

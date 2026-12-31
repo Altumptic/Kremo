@@ -21,7 +21,7 @@ import {
 } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
-import { parseEvent } from "../lib/protocol";
+import { parseEvent, type AppEvent } from "../lib/protocol";
 import { describePlace, joinRoots } from "../lib/places";
 import { settings, useSettings } from "../lib/settings";
 import { signal } from "../lib/signal";
@@ -29,6 +29,7 @@ import { keepDraftsPrivate, loadState, STORAGE_KEY, updateState } from "../lib/s
 import { baseName } from "../lib/time";
 import type {
   AgentInfo,
+  Attachment,
   DaemonInfo,
   KremoConfig,
   LockState,
@@ -93,8 +94,9 @@ interface Store {
    * Sends a prompt to the selected session, creating one if needed. When it
    * is not accepted, failedIn names the session to restore the draft to.
    */
-  send: (text: string, title?: string) => Promise<{ failedIn: string | null }>;
-  cancel: () => Promise<void>;
+  send: (text: string, title?: string, attachments?: Attachment[]) => Promise<{ failedIn: string | null }>;
+  cancel: () => Promise<string[]>;
+  unqueue: () => Promise<string[]>;
   resolvePermission: (
     request: PermissionRequest,
     action: "allow" | "allow_session" | "deny",
@@ -328,9 +330,27 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       setAway((list) => list.filter((w) => w !== id));
       setPlace({ ...at, roots });
 
+      // An answer comes in many small updates, each with the whole message.
+      // Only the last one of a moment is drawn.
+      const late = new Map<string, AppEvent>();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const flush = () => {
+        clearTimeout(timer);
+        timer = undefined;
+        for (const event of late.values()) dispatch({ type: "event", event });
+        late.clear();
+      };
+      subscriptions.push({ dispose: () => clearTimeout(timer) });
+
       const events = bridge.subscribe<unknown>("kremo-event", (raw) => {
         const event = parseEvent(raw);
         if (!event) return;
+        if (event.kind === "message" && event.change === "updated") {
+          late.set(event.message.id, event);
+          timer ??= setTimeout(flush, 40);
+          return;
+        }
+        flush();
         switch (event.kind) {
           case "resync":
             setSyncTick((n) => n + 1);
@@ -353,13 +373,17 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             );
             break;
           case "agent_error":
+            // A run's error is shown in its chat, or below when it ends.
+            if (event.sessionId) break;
             notify("error", event.message || tr("Kemchyk reported an error.", "Кемчик повідомив про помилку."));
             break;
           default:
             dispatch({ type: "event", event });
             if (role === "main" && (event.kind === "permission" || event.kind === "question")) signal();
             if (event.kind === "run_complete") {
-              if (event.error && !event.cancelled) notify("error", errorMessage(event.error));
+              if (event.error && !event.cancelled && event.sessionId !== sessionRef.current) {
+                notify("error", errorMessage(event.error));
+              }
               if (role === "main" && !event.cancelled) signal();
               // A queued prompt may already be running.
               setTimeout(() => {
@@ -509,6 +533,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   useEffect(() => {
     if (!workspaceId || !sessionId) return;
     dispatch({ type: "load_start", sessionId });
+    api.queuedPrompts(workspaceId, sessionId).then(
+      (prompts) => dispatch({ type: "event", event: { kind: "queue", sessionId, prompts: prompts ?? [] } }),
+      () => undefined,
+    );
     api.listMessages(workspaceId, sessionId).then(
       (messages) => dispatch({ type: "load_done", sessionId, messages: messages ?? [] }),
       (e) => {
@@ -601,16 +629,16 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, selectSession, refreshSessions, report],
   );
 
+  // While Kemchyk works, the core keeps the message until the answer ends.
   const send = useCallback(
-    async (text: string, title?: string) => {
+    async (text: string, title?: string, attachments: Attachment[] = []) => {
       const refused = { failedIn: sessionRef.current };
-      if (!workspaceId || !text.trim() || sendingRef.current) return refused;
-      if (isBusy(chatRef.current, sessionRef.current)) return refused;
+      if (!workspaceId || (!text.trim() && attachments.length === 0) || sendingRef.current) return refused;
       sendingRef.current = true;
       try {
         const sid =
           sessionRef.current ||
-          (await createSession(title ?? text.trim().split("\n")[0].slice(0, 48)));
+          (await createSession(title ?? (text.trim().split("\n")[0].slice(0, 48) || attachments[0].file_name)));
         if (!sid) return refused;
         const runId = crypto.randomUUID();
         dispatch({ type: "run_started", sessionId: sid, runId });
@@ -620,7 +648,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             await api.setSessionContext(workspaceId, sid, roots, describePlace(path, whole, roots));
             told.current.add(sid);
           }
-          await api.sendPrompt(workspaceId, sid, text.trim(), runId);
+          await api.sendPrompt(workspaceId, sid, text.trim(), runId, attachments);
           return { failedIn: null };
         } catch (e) {
           dispatch({ type: "run_failed", sessionId: sid, runId });
@@ -641,13 +669,31 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, createSession, deleteSession, selectSession, report],
   );
 
+  /** Stops the run and returns the messages that were waiting for it. */
   const cancel = useCallback(async () => {
     const sid = sessionRef.current;
-    if (!workspaceId || !sid) return;
+    if (!workspaceId || !sid) return [];
+    const waiting = chatRef.current.queued[sid] ?? [];
     try {
       await api.cancel(workspaceId, sid);
+      return waiting;
     } catch (e) {
       report(tr("Could not stop the run", "Не вдалося зупинити роботу"), e);
+      return [];
+    }
+  }, [workspaceId, report]);
+
+  /** Takes the waiting messages back. */
+  const unqueue = useCallback(async () => {
+    const sid = sessionRef.current;
+    const waiting = chatRef.current.queued[sid] ?? [];
+    if (!workspaceId || !waiting.length) return [];
+    try {
+      await api.clearQueue(workspaceId, sid);
+      return waiting;
+    } catch (e) {
+      report(tr("Could not take the messages back", "Не вдалося повернути повідомлення"), e);
+      return [];
     }
   }, [workspaceId, report]);
 
@@ -778,6 +824,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       deleteSession,
       send,
       cancel,
+      unqueue,
       resolvePermission,
       answerQuestion,
       dismissQuestion,
@@ -788,7 +835,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [
       phase, daemon, workspaceId, place, openPlace, setRoots, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
-      send, cancel, resolvePermission, answerQuestion, dismissQuestion, setModel,
+      send, cancel, unqueue, resolvePermission, answerQuestion, dismissQuestion, setModel,
       applyProviderChange, setOption,
     ],
   );

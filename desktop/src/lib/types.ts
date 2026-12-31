@@ -54,6 +54,17 @@ export interface Message {
   provider?: string;
   created_at?: number;
   updated_at?: number;
+  /** Stands for the older part of a long chat. */
+  is_summary_message?: boolean;
+}
+
+/** A file sent along with a message. */
+export interface Attachment {
+  file_path: string;
+  file_name: string;
+  mime_type: string;
+  /** Base64. */
+  content: string;
 }
 
 export interface PermissionRequest {
@@ -134,11 +145,42 @@ export interface McpConfig {
   url?: string;
   headers?: Record<string, string>;
   disabled?: boolean;
+  oauth?: boolean;
+}
+
+/** A value a server of the catalog asks for. */
+export interface McpInput {
+  key: string;
+  label: string;
+  description?: string;
+  default?: string;
+  choices?: string[];
+  secret?: boolean;
+  required?: boolean;
+}
+
+/** A server of the catalog. */
+export interface McpOffer {
+  name: string;
+  id?: string;
+  title: string;
+  description?: string;
+  publisher?: string;
+  website?: string;
+  featured?: boolean;
+  type: McpTransport;
+  command?: string;
+  args?: string[];
+  url?: string;
+  env?: Record<string, string>;
+  headers?: Record<string, string>;
+  inputs?: McpInput[];
+  sign_in?: boolean;
 }
 
 export interface McpState {
   name?: string;
-  /** "disabled" | "starting" | "connected" | "error" | "needs_auth" */
+  /** "disabled" | "starting" | "connected" | "error" | "needs auth" */
   state?: string;
   error?: string;
   tool_count?: number;

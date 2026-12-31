@@ -2,6 +2,9 @@
 import { rawRequest } from "./bridge";
 import type {
   AgentInfo,
+  Attachment,
+  McpConfig,
+  McpOffer,
   CatalogProvider,
   FileContent,
   GitChanges,
@@ -152,8 +155,12 @@ export const api = {
   /** Folders a chat may read besides its own, and what to tell the agent. */
   setSessionContext: (w: string, sid: string, roots: string[], systemPrompt: string) =>
     call<void>("PUT", `${ws(w)}/sessions/${seg(sid)}/context`, { roots, system_prompt: systemPrompt }),
-  sendPrompt: (w: string, sid: string, prompt: string, runId: string) =>
-    call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, run_id: runId }),
+  sendPrompt: (w: string, sid: string, prompt: string, runId: string, attachments: Attachment[]) =>
+    call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, run_id: runId, attachments }),
+  queuedPrompts: (w: string, sid: string) =>
+    call<string[] | null>("GET", `${ws(w)}/agent/sessions/${seg(sid)}/prompts/list`),
+  clearQueue: (w: string, sid: string) =>
+    call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/prompts/clear`),
   getAgentSession: (w: string, sid: string) =>
     call<{ is_busy: boolean }>("GET", `${ws(w)}/agent/sessions/${seg(sid)}`),
   cancel: (w: string, sid: string) =>
@@ -197,8 +204,17 @@ export const api = {
   mcpStates: (w: string) => call<Record<string, McpState> | null>("GET", `${ws(w)}/mcp/states`),
   saveMcp: (
     w: string,
-    server: { name: string; type: McpTransport; command?: string; args?: string[]; url?: string },
-  ) => call<void>("POST", `${ws(w)}/kremo/mcp`, server),
+    server:
+      | ({ name: string; type: McpTransport } & Pick<McpConfig, "command" | "args" | "url" | "env" | "headers">)
+      | { name: string; server: McpOffer; values: Record<string, string> },
+  ) => call<{ sign_in?: boolean }>("POST", `${ws(w)}/kremo/mcp`, server),
+  featuredMcp: (w: string) => call<McpOffer[]>("GET", `${ws(w)}/kremo/mcp/featured`),
+  searchMcp: (w: string, query: string, cursor = "") =>
+    call<{ servers: McpOffer[]; next?: string }>("GET", `${ws(w)}/kremo/mcp/registry?query=${seg(query)}&cursor=${seg(cursor)}`),
+  /** Lasts until the person has signed in, or given up. */
+  signInMcp: (w: string, name: string) => call<void>("POST", `${ws(w)}/mcp/auth`, { name }),
+  mcpSignInUrl: (w: string, name: string) =>
+    call<{ auth_url?: string }>("GET", `${ws(w)}/mcp/auth-url?name=${seg(name)}`),
   deleteMcp: (w: string, name: string) => call<void>("DELETE", `${ws(w)}/kremo/mcp/${seg(name)}`),
   setMcpDisabled: (w: string, name: string, disabled: boolean) =>
     call<void>("POST", `${ws(w)}/mcp/config-disabled`, { name, disabled }),

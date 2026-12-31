@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/Altumptic/Kremo/internal/apigen"
+	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/proto"
 )
 
@@ -1301,8 +1302,26 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Tags("kremo").
 			PathParam("id", "Workspace ID").
 			Accepts(KremoMCPRequest{}).
+			Responds(KremoMCPSaved{}).
 			Fails(400, 404, 500).
 			Handle(c.handlePostKremoMCP),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/mcp/featured").
+			Summary("List the MCP servers known to work").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Responds([]mcpregistry.Server{}).
+			Handle(c.handleGetKremoMCPFeatured),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/mcp/registry").
+			Summary("Search the official MCP registry").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			QueryParam("query", "Part of the server's name").
+			QueryParam("cursor", "Where the previous page ended").
+			Responds(mcpregistry.Page{}).
+			Fails(502).
+			Handle(c.handleGetKremoMCPCatalog),
 
 		apigen.Delete("/v1/workspaces/{id}/kremo/mcp/{name}").
 			Summary("Delete an MCP server").

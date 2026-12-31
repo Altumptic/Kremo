@@ -2,7 +2,7 @@
 import { containsSecret } from "./secrets";
 import type { McpConfig, ModelInfo } from "./types";
 
-export const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+export const NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 
 /** Splits a command line into arguments, honouring single and double quotes. */
 export function splitArgs(line: string): string[] {

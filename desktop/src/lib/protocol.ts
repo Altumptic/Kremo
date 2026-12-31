@@ -16,7 +16,9 @@ export type AppEvent =
   | { kind: "mcp_changed" }
   | { kind: "skills_changed" }
   | { kind: "config_changed" }
-  | { kind: "queue"; sessionId: string; count: number }
+  /** The provider refused for now, and the core tries again by itself. */
+  | { kind: "retry"; sessionId: string; reason: string }
+  | { kind: "queue"; sessionId: string; prompts: string[] }
   | { kind: "resync" };
 
 type Obj = Record<string, unknown>;
@@ -63,6 +65,7 @@ export function parseEvent(raw: unknown): AppEvent | null {
         cancelled: p.cancelled === true,
       };
     case "agent_event":
+      if (str(p.type) === "retrying") return { kind: "retry", sessionId: str(p.session_id), reason: str(p.progress) };
       if (str(p.type) !== "error") return null;
       return { kind: "agent_error", sessionId: str(p.session_id), message: str(p.error) };
     case "mcp_event":
@@ -75,7 +78,7 @@ export function parseEvent(raw: unknown): AppEvent | null {
       return {
         kind: "queue",
         sessionId: str(p.session_id),
-        count: typeof p.count === "number" ? p.count : 0,
+        prompts: Array.isArray(p.prompts) ? p.prompts.filter((x) => typeof x === "string") : [],
       };
     default:
       return null;

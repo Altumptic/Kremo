@@ -5,13 +5,68 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
+
+// A server of the catalog keeps the user's key exactly, and a hosted one that
+// refuses strangers is set up for a sign-in without being told to.
+func TestConnectFromMCPCatalog(t *testing.T) {
+	h := newRealCreateHarness(t)
+	closed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/none" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer closed.Close()
+	post := func(path, body string) (int, string) {
+		rsp, err := http.Post(h.httpSrv.URL+path, "application/json", strings.NewReader(body))
+		require.NoError(t, err)
+		defer rsp.Body.Close()
+		data, err := io.ReadAll(rsp.Body)
+		require.NoError(t, err)
+		return rsp.StatusCode, string(data)
+	}
+	body, err := json.Marshal(proto.Workspace{Path: t.TempDir(), ClientID: uuid.NewString()})
+	require.NoError(t, err)
+	_, created := post("/v1/workspaces", string(body))
+	var ws proto.Workspace
+	require.NoError(t, json.Unmarshal([]byte(created), &ws))
+	base := "/v1/workspaces/" + ws.ID
+	t.Cleanup(func() { _ = h.backend.ShutdownWorkspaces(context.Background()) })
+
+	for path, want := range map[string]string{"": `"ok":true`, "/none": `"ok":false`} {
+		_, answer := post(base+"/kremo/mcp/test", `{"type":"http","url":"`+closed.URL+path+`"}`)
+		require.Contains(t, answer, want)
+	}
+
+	const offer = `"server":{"name":"x","title":"X","type":"stdio","command":"npx","args":["{key}"],"inputs":[{"key":"key","label":"Key","required":true}]}`
+	code, answer := post(base+"/kremo/mcp", `{"name":"x","disabled":true,`+offer+`}`)
+	require.Equal(t, http.StatusBadRequest, code)
+	require.Contains(t, answer, "fill in Key")
+	code, answer = post(base+"/kremo/mcp", `{"name":"x","disabled":true,`+offer+`,"values":{"key":"a$(b)"}}`)
+	require.Equal(t, http.StatusOK, code, answer)
+	stored, err := h.backend.GetWorkspace(ws.ID)
+	require.NoError(t, err)
+	saved := stored.Cfg.Config().MCP["x"]
+	require.Equal(t, mcpregistry.SlowStart, saved.Timeout, "a first start downloads the server")
+	args, err := saved.ResolvedArgs(stored.Cfg.Resolver())
+	require.NoError(t, err)
+	require.Equal(t, []string{"a$(b)"}, args)
+
+	code, answer = post(base+"/kremo/mcp", `{"name":"closed","type":"http","disabled":true,"url":"`+closed.URL+`"}`)
+	require.Equal(t, http.StatusOK, code)
+	require.JSONEq(t, `{"ok":true,"name":"closed","sign_in":true}`, answer)
+	require.True(t, stored.Cfg.Config().MCP["closed"].OAuth)
+}
 
 // Whatever is deleted must be missing from the very next answer.
 func TestDeletedEntriesAreGoneAtOnce(t *testing.T) {

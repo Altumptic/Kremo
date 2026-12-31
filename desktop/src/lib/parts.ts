@@ -16,11 +16,15 @@ export const partsOf = (m: Message): MessagePart[] => (Array.isArray(m.parts) ? 
 
 export const partText = (p: MessagePart, key: string): string => str(p.data?.[key]);
 
+/** What the core adds to a summary for the model alone. */
+const SUMMARY_NOTE = /\s*<compaction_info[\s\S]*?(<\/compaction_info>|$)/g;
+export const withoutNotes = (text: string): string => text.replace(SUMMARY_NOTE, "");
+
 /** Concatenated visible text of a message. */
 export function messageText(m: Message): string {
   return partsOf(m)
     .filter((p) => p.type === "text" && p.data?.hidden !== true)
-    .map((p) => partText(p, "text"))
+    .map((p) => withoutNotes(partText(p, "text")))
     .filter(Boolean)
     .join("\n");
 }
@@ -70,6 +74,8 @@ export function visibleMessages(messages: Message[]): Message[] {
   const called = toolCallIds(messages);
   return messages.filter((m) => {
     const parts = partsOf(m);
+    // What the core writes to itself to go on.
+    if (m.role === "user") return !parts.length || parts.some((p) => p.type !== "finish" && p.data?.hidden !== true);
     if (m.role !== "tool") return true;
     return parts.some((p) => p.type === "tool_result" && !called.has(str(p.data?.tool_call_id)));
   });

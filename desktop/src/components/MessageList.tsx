@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
   Bot,
   Check,
   ChevronRight,
@@ -9,7 +10,9 @@ import {
   HelpCircle,
   ListChecks,
   LoaderCircle,
+  Paperclip,
   Plug,
+  Scissors,
   Terminal,
   Wrench,
   X,
@@ -23,7 +26,9 @@ import {
   partsOf,
   partText,
   prettyJson,
+  toolCallIds,
   visibleMessages,
+  withoutNotes,
   type ToolResultData,
 } from "../lib/parts";
 import { useKremo } from "../state/KremoStore";
@@ -213,7 +218,17 @@ const Part: React.FC<{
           <Output text={partText(part, "output")} />
         </Disclosure>
       );
-    case "binary":
+    case "binary": {
+      const [mime, data] = [partText(part, "MIMEType"), partText(part, "Data")];
+      const name = partText(part, "Path").split(/[\\/]/).pop() || tr("Attachment", "Вкладення");
+      return /^image\/(png|jpeg|gif|webp)$/.test(mime) && data ? (
+        <img className="msg-image" src={`data:${mime};base64,${data}`} alt={name} />
+      ) : (
+        <span className="pill">
+          <Paperclip size={12} /> {name}
+        </span>
+      );
+    }
     case "image_url":
       return <span className="pill">{tr("Attachment", "Вкладення")}</span>;
     default:
@@ -241,6 +256,30 @@ const MessageCard = memo(
     const error = finishError(message);
     const mine = message.role === "user";
     const text = messageText(message);
+    if (message.is_summary_message && !error) {
+      const done = partsOf(message).some((p) => p.type === "finish");
+      return (
+        <Disclosure
+          initially={false}
+          className="tool compacted"
+          label={
+            <>
+              <span className="tool-icon">
+                <Scissors size={14} />
+              </span>
+              <span className="tool-name">
+                {done
+                  ? tr("The older part of the chat is now a summary", "Старішу частину чату стиснуто до підсумку")
+                  : tr("Summarizing the older part of the chat", "Стискаю старішу частину чату")}
+              </span>
+              <span className="tool-state">{!done && <LoaderCircle size={14} className="spin" />}</span>
+            </>
+          }
+        >
+          <Markdown text={withoutNotes(text)} />
+        </Disclosure>
+      );
+    }
     return (
       <article
         className={`msg ${mine ? "msg-user" : "msg-assistant"}`}
@@ -265,6 +304,17 @@ const MessageCard = memo(
       </article>
     );
   },
+  // The list of results is new with every update, while most messages have
+  // none of the changed ones.
+  (a, b) =>
+    a.message === b.message &&
+    a.model === b.model &&
+    a.opens === b.opens &&
+    a.closes === b.closes &&
+    [...toolCallIds([b.message])].every((id) => {
+      const [x, y] = [a.results.get(id), b.results.get(id)];
+      return x?.content === y?.content && x?.isError === y?.isError && x?.metadata === y?.metadata;
+    }),
 );
 
 export const MessageList: React.FC<{
@@ -274,7 +324,10 @@ export const MessageList: React.FC<{
 }> = ({ messages, footer, empty }) => {
   const { config } = useKremo();
   const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const lastTop = useRef(0);
+  const [away, setAway] = useState(false);
   const results = useMemo(() => indexToolResults(messages), [messages]);
   const shown = useMemo(() => visibleMessages(messages), [messages]);
   const first = messages[0]?.id;
@@ -282,13 +335,23 @@ export const MessageList: React.FC<{
   // A different conversation starts at its end.
   useEffect(() => {
     pinned.current = true;
+    setAway(false);
   }, [first]);
 
-  // Follow the stream only while the reader is at the bottom.
-  useEffect(() => {
+  const toEnd = () => {
     const el = box.current;
-    if (el && pinned.current) el.scrollTop = el.scrollHeight;
-  });
+    if (el) el.scrollTop = el.scrollHeight;
+  };
+
+  // Follow the answer, whatever makes it or the room for it change size.
+  // Only the reader scrolling up stops that.
+  useEffect(() => {
+    if (!box.current || !inner.current) return;
+    const sizes = new ResizeObserver(() => pinned.current && toEnd());
+    sizes.observe(box.current);
+    sizes.observe(inner.current);
+    return () => sizes.disconnect();
+  }, []);
 
   return (
     <div
@@ -296,12 +359,15 @@ export const MessageList: React.FC<{
       ref={box}
       onScroll={() => {
         const el = box.current;
-        if (el && el.clientHeight > 0) {
-          pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-        }
+        if (!el || el.clientHeight === 0) return;
+        const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+        if (below < 8) pinned.current = true;
+        else if (el.scrollTop < lastTop.current - 1) pinned.current = false;
+        lastTop.current = el.scrollTop;
+        setAway(!pinned.current && below > 240);
       }}
     >
-      <div className="column">
+      <div className="column" ref={inner}>
         {shown.length === 0
           ? empty
           : shown.map((m, i) => {
@@ -319,6 +385,20 @@ export const MessageList: React.FC<{
             })}
         {footer}
       </div>
+      {away && (
+        <button
+          className="to-end"
+          aria-label={tr("To the latest message", "До останнього повідомлення")}
+          title={tr("To the latest message", "До останнього повідомлення")}
+          onClick={() => {
+            pinned.current = true;
+            setAway(false);
+            toEnd();
+          }}
+        >
+          <ArrowDown size={16} />
+        </button>
+      )}
     </div>
   );
 };

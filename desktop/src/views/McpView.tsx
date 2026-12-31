@@ -1,71 +1,87 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Plus, RefreshCw, Trash2 } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { KeyRound, LogIn, Monitor, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
+import { openInBrowser } from "../lib/bridge";
 import { errorMessage } from "../lib/errors";
-import { NAME_PATTERN, splitArgs } from "../lib/forms";
+import { accessOf, lineOf } from "../lib/mcp";
 import { loadState, updateState } from "../lib/storage";
-import type { McpState, McpTestResult, McpTransport } from "../lib/types";
+import type { McpConfig, McpOffer, McpState } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Segmented, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
+import { ConnectOffer, OwnServer } from "../components/ConnectMcp";
+import { StitchSign } from "../components/Vyshyvanka";
 import { tr } from "../lib/i18n";
 import { say } from "../lib/ukrainian";
 
-interface Preset {
-  name: string;
-  type: McpTransport;
-  command: string;
-  args: string;
-  url: string;
-  warning?: () => string;
-}
-
-const PRESETS: Preset[] = [
-  {
-    name: "blood-browser",
-    type: "stdio",
-    command: "blood-browser",
-    args: "mcp",
-    url: "",
-    warning: () =>
-      tr(
-        "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile. On Windows its MCP server runs only in WSL.",
-        "Blood Browser не проходив аудиту безпеки, і його процеси не ізольовані. Використовуйте окремий профіль. У Windows його MCP-сервер працює лише через WSL.",
-      ),
-  },
-  { name: "caido", type: "http", command: "", args: "", url: "http://127.0.0.1:8080/mcp" },
-  { name: "playwright", type: "stdio", command: "npx", args: "-y @playwright/mcp@latest", url: "" },
-  {
-    name: "filesystem",
-    type: "stdio",
-    command: "npx",
-    args: "-y @modelcontextprotocol/server-filesystem .",
-    url: "",
-  },
-  { name: "sqlite", type: "stdio", command: "uvx", args: "mcp-server-sqlite --db-path ./data.db", url: "" },
-];
+const NEEDS_SIGN_IN = "needs auth";
 
 /** The core's connection states in words; an unknown one is shown as it is. */
-const stateName = (state: string) =>
+const stateName = (state: string, tools: number) =>
   ({
-    connected: tr("connected", "підключено"),
+    connected: tr(`${tools} tools`, `інструментів: ${tools}`),
     starting: tr("starting", "запускається"),
-    error: tr("error", "помилка"),
-    disabled: tr("disabled", "вимкнено"),
-    idle: tr("idle", "очікує"),
-  })[state] ?? state.replace("_", " ");
+    error: tr("does not work", "не працює"),
+    disabled: tr("off", "вимкнено"),
+    idle: tr("waiting", "очікує"),
+    [NEEDS_SIGN_IN]: tr("sign in", "потрібен вхід"),
+  })[state] ?? state;
 
-const EMPTY: Preset = { name: "", type: "stdio", command: "", args: "", url: "" };
+const Offer: React.FC<{ offer: McpOffer; connected: boolean; onOpen: () => void }> = ({ offer, connected, onOpen }) => {
+  const access = accessOf(offer);
+  return (
+    <button className={`mcp-offer ${connected ? "is-connected" : ""}`} title={lineOf(offer)} onClick={onOpen}>
+      <StitchSign name={offer.id ?? offer.name} />
+      <span className="mcp-offer-text">
+        <strong>{offer.title}</strong>
+        <span>{say(offer.description ?? "")}</span>
+        <small>
+          {connected ? (
+            <b>{tr("connected", "підключено")}</b>
+          ) : (
+            <>
+              {!offer.featured && offer.publisher && <em>{offer.publisher}</em>}
+              {access === "sign-in" && (
+                <i>
+                  <LogIn size={12} /> {tr("sign in", "вхід")}
+                </i>
+              )}
+              {access === "key" && (
+                <i>
+                  <KeyRound size={12} /> {tr("key", "ключ")}
+                </i>
+              )}
+              {offer.type === "stdio" && (
+                <i>
+                  <Monitor size={12} /> {tr("on your computer", "на комп’ютері")}
+                </i>
+              )}
+              {access === "open" && offer.type !== "stdio" && offer.featured && <i>{tr("no account needed", "без акаунта")}</i>}
+            </>
+          )}
+        </small>
+      </span>
+    </button>
+  );
+};
 
 export const McpView: React.FC<ViewProps> = ({ active }) => {
   const { workspaceId, config, mcpTick, refreshConfig } = useKremo();
   const { notify, confirm } = useUi();
-  const [form, setForm] = useState<Preset>(EMPTY);
   const [states, setStates] = useState<Record<string, McpState> | null>(null);
   const [error, setError] = useState("");
-  const [test, setTest] = useState<McpTestResult | null>(null);
   const [busy, setBusy] = useState("");
   const [leaving, leave] = useLeaving();
+  const [chosen, setChosen] = useState<"connected" | "add" | null>(null);
+  const [offer, setOffer] = useState<McpOffer | null>(null);
+  const [own, setOwn] = useState<{ edit?: { name: string; config: McpConfig } } | null>(null);
+  const [signing, setSigning] = useState<string[]>([]);
+
+  const [featured, setFeatured] = useState<McpOffer[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ query: string; servers: McpOffer[]; next: string; error?: string } | null>(null);
+  const [more, setMore] = useState(false);
+
   const [logsOpen, setLogsOpen] = useState(() => loadState().logsOpen);
   const [logs, setLogs] = useState<string[]>([]);
   const [logsError, setLogsError] = useState("");
@@ -103,18 +119,40 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
     return () => clearInterval(timer);
   }, [active, logsOpen, loadLogs]);
 
-  const set = (patch: Partial<Preset>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setTest(null);
-  };
-
-  const stdio = form.type === "stdio";
-  const name = form.name.trim();
-  const complete = stdio ? Boolean(form.command.trim()) : /^https?:\/\/\S+$/.test(form.url.trim());
   const servers = config?.mcp ?? {};
-  const names = [...new Set([...Object.keys(servers), ...Object.keys(states ?? {})])]
-    .filter((n) => !leaving.includes(n))
-    .sort();
+  const names = [...new Set([...Object.keys(servers), ...Object.keys(states ?? {})])].filter((n) => !leaving.includes(n)).sort();
+  const tab = chosen ?? (names.length ? "connected" : "add");
+
+  useEffect(() => {
+    if (!active || !workspaceId || featured) return;
+    api.featuredMcp(workspaceId).then(setFeatured, (e) => setError(errorMessage(e)));
+  }, [active, workspaceId, featured]);
+
+  // The registry is asked once typing stops.
+  const wanted = query.trim();
+  const asked = useRef("");
+  const search = useCallback(
+    async (text: string, cursor = "") => {
+      asked.current = text;
+      try {
+        const page = await api.searchMcp(workspaceId, text, cursor);
+        if (asked.current !== text) return;
+        setFound((old) => ({ query: text, servers: cursor && old ? [...old.servers, ...page.servers.filter((s) => !old.servers.some((o) => o.id === s.id))] : page.servers, next: page.next ?? "" }));
+      } catch (e) {
+        if (asked.current === text) setFound({ query: text, servers: [], next: "", error: errorMessage(e) });
+      }
+    },
+    [workspaceId],
+  );
+  useEffect(() => {
+    if (wanted.length < 2) {
+      asked.current = "";
+      setFound(null);
+      return;
+    }
+    const timer = setTimeout(() => void search(wanted), 350);
+    return () => clearTimeout(timer);
+  }, [wanted, search]);
 
   /** Runs one server action, reports its failure and reloads. */
   const act = async (key: string, what: string, action: () => Promise<void>) => {
@@ -129,231 +167,205 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
     }
   };
 
-  const runTest = async () => {
-    setBusy("test");
-    setTest(null);
+  const signIn = async (name: string) => {
+    if (signing.includes(name)) return;
+    setSigning((list) => [...list, name]);
+    let over = false;
+    const page = async () => {
+      // The address of the page appears once the server has told it.
+      for (let i = 0; i < 60 && !over; i++) {
+        const { auth_url } = await api.mcpSignInUrl(workspaceId, name).catch(() => ({ auth_url: "" }));
+        if (auth_url) return openInBrowser(auth_url);
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    };
+    void page().catch((e) => notify("error", errorMessage(e)));
     try {
-      setTest(
-        await api.testMcp(workspaceId, {
-          type: form.type,
-          command: form.command.trim(),
-          url: form.url.trim(),
-        }),
-      );
+      await api.signInMcp(workspaceId, name);
+      notify("success", tr(`${name} is connected.`, `${name} підключено.`));
     } catch (e) {
-      notify("error", `${tr("Test failed", "Перевірка не вдалася")}: ${errorMessage(e)}`);
+      notify("error", `${tr(`Could not sign in to ${name}`, `Не вдалося ввійти в ${name}`)}: ${errorMessage(e)}`);
     } finally {
-      setBusy("");
+      over = true;
+      setSigning((list) => list.filter((n) => n !== name));
+      await loadStates();
     }
   };
 
-  const save = async () => {
-    if (servers[name]) {
-      const ok = await confirm({
-        title: tr("Replace MCP server?", "Замінити MCP-сервер?"),
-        body: tr(`"${name}" already exists. Saving replaces it, including its environment and headers.`, `«${name}» уже є. Збереження замінить його разом зі змінними середовища й заголовками.`),
-        confirmLabel: tr("Replace", "Замінити"),
-      });
-      if (!ok) return;
-    }
-    await act("save", tr("Could not save the server", "Не вдалося зберегти сервер"), async () => {
-      await api.saveMcp(workspaceId, {
-        name,
-        type: form.type,
-        ...(stdio
-          ? { command: form.command.trim(), args: splitArgs(form.args) }
-          : { url: form.url.trim() }),
-      });
-      notify("success", tr(`Saved MCP server "${name}".`, `MCP-сервер «${name}» збережено.`));
-      setForm(EMPTY);
-      setTest(null);
-    });
+  const saved = (name: string, needsSignIn: boolean) => {
+    setOffer(null);
+    setOwn(null);
+    setChosen("connected");
+    void Promise.all([loadStates(), refreshConfig()]);
+    if (needsSignIn) void signIn(name);
   };
 
   const reconnect = (server: string) =>
-    act(server, tr(`Reconnect "${server}" failed`, `Не вдалося перепідключити «${server}»`), async () => {
+    act(server, tr(`Could not connect ${server}`, `Не вдалося підключити ${server}`), async () => {
       const r = await api.reconnectMcp(workspaceId, server);
       if (!r.ok) throw new Error(r.error || tr("unknown error", "невідома помилка"));
-      notify("success", tr(`"${server}" connected (${r.tool_count ?? 0} tools).`, `«${server}» підключено, інструментів: ${r.tool_count ?? 0}.`));
     });
 
   const remove = async (server: string) => {
     const ok = await confirm({
-      title: tr("Delete MCP server?", "Видалити MCP-сервер?"),
-      body: tr(`"${server}" will be removed from your global config.`, `«${server}» буде видалено з глобальних налаштувань.`),
+      title: tr(`Delete ${server}?`, `Видалити ${server}?`),
+      body: tr("Kemchyk loses its tools, and its keys and sign-in are erased from this computer.", "Кемчик втратить його інструменти, а ключі та вхід буде стерто з цього комп’ютера."),
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
-    await leave(server, () =>
-      act(server, tr("Could not delete the server", "Не вдалося видалити сервер"), () => api.deleteMcp(workspaceId, server)),
-    );
+    await leave(server, () => act(server, tr("Could not delete the server", "Не вдалося видалити сервер"), () => api.deleteMcp(workspaceId, server)));
   };
 
+  // A server is recognized by what it connects to, whatever it is called.
+  const lines = new Set(Object.values(servers).map(lineOf));
+  const isConnected = (o: McpOffer) => lines.has(lineOf(o)) || (Boolean(o.featured) && Boolean(servers[o.name]));
+  const proven = (featured ?? []).filter((o) => `${o.title} ${o.name} ${say(o.description ?? "")} ${o.description}`.toLowerCase().includes(wanted.toLowerCase()));
+  const searching = wanted.length >= 2 && found?.query !== wanted;
+  const card = (o: McpOffer) => <Offer key={o.id ?? o.name} offer={o} connected={isConnected(o)} onOpen={() => setOffer(o)} />;
+
   return (
-    <>
+    <div className="providers">
       <ViewHeader
         title={tr("MCP servers", "MCP-сервери")}
-        subtitle={tr("Extra tools for Kemchyk. It can ask to connect one, and nothing connects until you approve.", "Додаткові інструменти для Кемчика. Він може попросити підключити сервер, але без вашого дозволу нічого не підключиться.")}
+        subtitle={tr("Extra tools for Kemchyk: your services, documentation, a browser. Every call asks you first, unless you allowed it.", "Додаткові інструменти для Кемчика: ваші сервіси, документація, браузер. Перед кожним викликом він питає вас, якщо ви не дозволили інакше.")}
         actions={
-          <button
-            className="btn btn-sm"
-            onClick={() => {
-              void loadStates();
-              void refreshConfig();
-              if (logsOpen) void loadLogs();
-            }}
-          >
-            <RefreshCw size={12} /> {tr("Refresh", "Оновити")}
+          <button className="btn" onClick={() => setOwn({})}>
+            <Plus size={14} /> {tr("Your own server", "Свій сервер")}
           </button>
         }
       />
       {error && <ErrorNotice message={error} onRetry={() => void loadStates()} />}
 
-      <div className="split-2">
-        <div className="card gap-3">
-          <div className="flex-row flex-wrap">
-            {PRESETS.map((p) => (
-              <button key={p.name} className="btn btn-sm" onClick={() => set({ ...p, warning: p.warning })}>
-                {p.name}
-              </button>
-            ))}
-          </div>
-          {form.warning && <div className="notice">{form.warning()}</div>}
-          <div className="form-grid">
-            <label className="field">
-              <span>{tr("Server name", "Назва сервера")}</span>
-              <input
-                className="input"
-                value={form.name}
-                placeholder="blood-browser"
-                aria-invalid={name !== "" && !NAME_PATTERN.test(name)}
-                onChange={(e) => set({ name: e.target.value })}
-              />
-            </label>
-            <label className="field">
-              <span>{tr("Transport", "Транспорт")}</span>
-              <select
-                className="select"
-                value={form.type}
-                onChange={(e) => set({ type: e.target.value as McpTransport })}
-              >
-                <option value="stdio">stdio</option>
-                <option value="http">http</option>
-                <option value="sse">sse</option>
-              </select>
-            </label>
-          </div>
-          {stdio ? (
-            <>
-              <label className="field">
-                <span>{tr("Command", "Команда")}</span>
-                <input className="input" value={form.command} placeholder="npx" onChange={(e) => set({ command: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>{tr("Arguments (quote values that contain spaces)", "Аргументи (значення з пробілами беріть у лапки)")}</span>
-                <input
-                  className="input"
-                  value={form.args}
-                  placeholder="-y @playwright/mcp@latest"
-                  onChange={(e) => set({ args: e.target.value })}
-                />
-              </label>
-            </>
-          ) : (
-            <label className="field">
-              <span>{tr("Endpoint URL", "Адреса")}</span>
-              <input
-                className="input"
-                value={form.url}
-                placeholder="http://127.0.0.1:3030/sse"
-                onChange={(e) => set({ url: e.target.value })}
-              />
-            </label>
-          )}
-          <div className="flex-row">
-            <button className="btn" disabled={!complete || busy !== ""} onClick={runTest}>
-              <Activity size={13} /> {busy === "test" ? tr("Checking...", "Перевіряю...") : tr("Check connection", "Перевірити з’єднання")}
-            </button>
-            <button
-              className="btn btn-primary"
-              disabled={!NAME_PATTERN.test(name) || !complete || busy !== ""}
-              onClick={save}
-            >
-              <Plus size={14} /> {servers[name] ? tr("Update server", "Оновити сервер") : tr("Add server", "Додати сервер")}
-            </button>
-          </div>
-          {test && (
-            <div className="result-box" role="status">
-              <span className={`pill ${test.ok ? "pill-success" : "pill-danger"}`}>
-                {test.ok ? tr("Reachable", "Відповідає") : tr("Failed", "Не відповідає")}, {test.latency_ms ?? 0} {tr("ms", "мс")}
-              </span>
-              <div className={test.ok ? "muted small" : "error-text"}>{say(test.detail || test.error || "")}</div>
-            </div>
-          )}
-        </div>
+      <div className="provider-tabs">
+        <Segmented
+          label={tr("MCP servers", "MCP-сервери")}
+          value={tab}
+          options={[
+            ["connected", `${tr("Connected", "Підключені")} ${names.length}`],
+            ["add", tr("Catalog", "Каталог")],
+          ]}
+          onChange={setChosen}
+        />
+      </div>
 
-        <div className="list">
+      {tab === "connected" ? (
+        <section className="list">
           {states === null && !error && <Loading />}
           {states !== null && names.length === 0 && (
-            <EmptyState title={tr("No MCP servers yet", "MCP-серверів ще немає")}>
-              {tr("Pick a preset, or let Kemchyk ask for one when it needs it.", "Виберіть готовий, або Кемчик сам попросить про сервер, коли той знадобиться.")}
+            <EmptyState title={tr("Nothing is connected yet", "Ще нічого не підключено")}>
+              {tr("Pick a server in the catalog, or let Kemchyk ask for one when it needs it.", "Виберіть сервер у каталозі, або Кемчик сам попросить, коли той знадобиться.")}
             </EmptyState>
           )}
           {names.map((server) => {
             const info = states?.[server];
-            const off = Boolean(servers[server]?.disabled) || info?.state === "disabled";
+            const cfg = servers[server];
+            const off = Boolean(cfg?.disabled) || info?.state === "disabled";
             const state = info?.state || (off ? "disabled" : "idle");
+            const waits = signing.includes(server);
             return (
-              <div key={server} className="item">
-                <div className="min-0">
+              <div key={server} className={`item mcp-item ${off ? "is-off" : ""}`}>
+                <StitchSign name={server} />
+                <div className="mcp-item-text">
                   <div className="flex-row flex-wrap">
                     <strong>{server}</strong>
-                    <span
-                      className={`pill ${
-                        state === "connected" ? "pill-success" : state === "error" ? "pill-danger" : "pill-warning"
-                      } ${state === "starting" ? "pulse" : ""}`}
-                    >
-                      {stateName(state)}
+                    <span className={`pill ${state === "connected" ? "pill-success" : state === "error" ? "pill-danger" : off ? "" : "pill-warning"} ${state === "starting" ? "pulse" : ""}`}>
+                      {waits ? tr("sign in in the browser", "увійдіть у браузері") : stateName(state, info?.tool_count ?? 0)}
                     </span>
-                    <span className="pill">{tr(`${info?.tool_count ?? 0} tools`, `інструментів: ${info?.tool_count ?? 0}`)}</span>
                   </div>
-                  {info?.error && <div className="error-text">{info.error}</div>}
+                  {cfg && (
+                    <span className="muted small one-line" title={lineOf(cfg)}>
+                      {lineOf(cfg)}
+                    </span>
+                  )}
+                  {info?.error && !off && !waits && <div className="error-text">{say(info.error)}</div>}
                 </div>
                 <div className="item-actions">
-                  <button
-                    className="icon-btn"
-                    title={tr("Reconnect", "Перепідключити")}
-                    aria-label={`${tr("Reconnect", "Перепідключити")} ${server}`}
-                    disabled={off || busy !== ""}
-                    onClick={() => void reconnect(server)}
-                  >
-                    <RefreshCw size={14} className={busy === server ? "spin" : ""} />
+                  {state === NEEDS_SIGN_IN && !off && (
+                    <button className="btn btn-sm btn-primary" disabled={waits} onClick={() => void signIn(server)}>
+                      <LogIn size={13} /> {tr("Sign in", "Увійти")}
+                    </button>
+                  )}
+                  {state !== NEEDS_SIGN_IN && (
+                    <button className="icon-btn" title={tr("Connect again", "Підключити знову")} aria-label={`${tr("Connect again", "Підключити знову")} ${server}`} disabled={off || busy !== ""} onClick={() => void reconnect(server)}>
+                      <RefreshCw size={14} className={busy === server ? "spin" : ""} />
+                    </button>
+                  )}
+                  {cfg && (
+                    <button className="icon-btn" title={tr("Edit", "Змінити")} aria-label={`${tr("Edit", "Змінити")} ${server}`} onClick={() => setOwn({ edit: { name: server, config: cfg } })}>
+                      <Pencil size={14} />
+                    </button>
+                  )}
+                  <button className="icon-btn is-danger" title={tr("Delete", "Видалити")} aria-label={`${tr("Delete", "Видалити")} ${server}`} disabled={busy !== ""} onClick={() => void remove(server)}>
+                    <Trash2 size={14} />
                   </button>
                   <Toggle
                     label={`${tr("Enable", "Увімкнути")} ${server}`}
                     checked={!off}
                     disabled={busy !== ""}
-                    onChange={(on) =>
-                      void act(server, tr(`Could not change "${server}"`, `Не вдалося змінити «${server}»`), () =>
-                        api.setMcpDisabled(workspaceId, server, !on),
-                      )
-                    }
+                    onChange={(on) => void act(server, tr(`Could not change ${server}`, `Не вдалося змінити ${server}`), () => api.setMcpDisabled(workspaceId, server, !on))}
                   />
-                  <button
-                    className="icon-btn is-danger"
-                    title={tr("Delete", "Видалити")}
-                    aria-label={`${tr("Delete", "Видалити")} ${server}`}
-                    disabled={busy !== ""}
-                    onClick={() => void remove(server)}
-                  >
-                    <Trash2 size={14} />
-                  </button>
                 </div>
               </div>
             );
           })}
-        </div>
-      </div>
+        </section>
+      ) : (
+        <>
+          <div className="catalog-search">
+            <input
+              className="input"
+              type="search"
+              aria-label={tr("Find a server", "Знайти сервер")}
+              placeholder={tr("Search the catalog and the whole MCP registry: slack, postgres, figma", "Пошук у каталозі та всьому реєстрі MCP: slack, postgres, figma")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          {(!wanted || proven.length > 0) && (
+            <section>
+              <h3>{tr("Recommended", "Рекомендовані")}</h3>
+              {featured ? <div className="mcp-offers">{proven.map(card)}</div> : <Loading />}
+            </section>
+          )}
+          {wanted.length >= 2 ? (
+            <section aria-busy={searching}>
+              <h3>{tr("In the MCP registry", "У реєстрі MCP")}</h3>
+              {searching ? (
+                <Loading label={tr("Searching", "Шукаю")} />
+              ) : found?.error ? (
+                <ErrorNotice message={found.error} onRetry={() => void search(wanted)} />
+              ) : found?.servers.length ? (
+                <>
+                  <div className="mcp-offers">{found.servers.map(card)}</div>
+                  {found.next && (
+                    <button
+                      className="btn show-more"
+                      disabled={more}
+                      onClick={() => {
+                        setMore(true);
+                        void search(wanted, found.next).finally(() => setMore(false));
+                      }}
+                    >
+                      {tr("Show more", "Показати ще")}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <EmptyState title={tr("Nothing by that name", "З такою назвою нічого немає")}>
+                  {tr("Any server can be added by its command or address.", "Будь-який сервер можна додати за командою чи адресою.")}
+                </EmptyState>
+              )}
+            </section>
+          ) : (
+            <p className="muted small">
+              {tr(
+                "Search also covers the official registry that Anthropic started and the makers of other agents use. Anyone may publish there, so look at who the author is.",
+                "Пошук охоплює й офіційний реєстр, який започаткувала Anthropic і яким користуються інші агенти. Публікувати там може будь-хто, тож зважайте на автора.",
+              )}
+            </p>
+          )}
+        </>
+      )}
 
       <details
         className="logs"
@@ -369,6 +381,9 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
           {logsError ? `${tr("Could not read the log", "Не вдалося прочитати журнал")}: ${logsError}` : logs.join("\n") || tr("No log output yet.", "Журнал поки порожній.")}
         </div>
       </details>
-    </>
+
+      {offer && <ConnectOffer key={offer.id ?? offer.name} offer={offer} taken={names} onClose={() => setOffer(null)} onSaved={saved} />}
+      {own && <OwnServer key={own.edit?.name ?? ""} edit={own.edit} taken={names} onClose={() => setOwn(null)} onSaved={saved} />}
+    </div>
   );
 };

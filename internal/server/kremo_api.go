@@ -21,6 +21,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"github.com/Altumptic/Kremo/internal/config"
 	kremolog "github.com/Altumptic/Kremo/internal/log"
+	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/skills"
 )
 
@@ -72,6 +73,19 @@ type KremoMCPRequest struct {
 	Disabled    bool              `json:"disabled,omitempty"`
 	Timeout     int               `json:"timeout,omitempty"`
 	Sessionless *bool             `json:"sessionless,omitempty"`
+	OAuth       bool              `json:"oauth,omitempty"`
+	// Server is an entry of the catalog to connect instead of the fields
+	// above, and Values what the user filled in for its inputs.
+	Server *mcpregistry.Server `json:"server,omitempty"`
+	Values map[string]string   `json:"values,omitempty"`
+}
+
+// KremoMCPSaved tells what became of a saved MCP server.
+type KremoMCPSaved struct {
+	OK   bool   `json:"ok"`
+	Name string `json:"name"`
+	// SignIn reports that the server waits for the user to sign in.
+	SignIn bool `json:"sign_in,omitempty"`
 }
 
 // KremoLogsResponse returns tail lines from the active server log file.
@@ -98,7 +112,7 @@ func (c *controllerV1) handlePostKremoProvider(w http.ResponseWriter, r *http.Re
 	req.ID = strings.TrimSpace(req.ID)
 	req.BaseURL = strings.TrimSpace(req.BaseURL)
 	if !kremoSafeName.MatchString(req.ID) {
-		jsonError(w, http.StatusBadRequest, "invalid provider id (use alphanumeric, ., _, -)")
+		jsonError(w, http.StatusBadRequest, "invalid provider id (use alphanumeric, _, -)")
 		return
 	}
 	if req.BaseURL != "" && !strings.HasPrefix(req.BaseURL, "http://") && !strings.HasPrefix(req.BaseURL, "https://") {
@@ -305,19 +319,39 @@ func (c *controllerV1) handlePostKremoMCP(w http.ResponseWriter, r *http.Request
 	}
 	name := strings.TrimSpace(req.Name)
 	if !kremoSafeName.MatchString(name) {
-		jsonError(w, http.StatusBadRequest, "invalid MCP server name (use alphanumeric, ., _, -)")
+		jsonError(w, http.StatusBadRequest, "invalid MCP server name (use alphanumeric, _, -)")
 		return
 	}
-	mcpType := config.MCPType(strings.ToLower(strings.TrimSpace(req.Type)))
-	switch mcpType {
+	cfg := config.MCPConfig{
+		Type:    config.MCPType(strings.ToLower(strings.TrimSpace(req.Type))),
+		Command: strings.TrimSpace(req.Command),
+		Args:    req.Args,
+		Env:     req.Env,
+		URL:     strings.TrimSpace(req.URL),
+		Headers: req.Headers,
+		OAuth:   req.OAuth,
+	}
+	if req.Server != nil {
+		filled, err := req.Server.Fill(req.Values)
+		if err != nil {
+			jsonError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		cfg = filled
+		cfg.OAuth = req.Server.SignIn
+	}
+	cfg.Disabled, cfg.Timeout, cfg.Sessionless = req.Disabled, req.Timeout, req.Sessionless
+	switch cfg.Type {
 	case config.MCPStdio:
-		if strings.TrimSpace(req.Command) == "" {
+		if cfg.Command == "" {
 			jsonError(w, http.StatusBadRequest, "command is required for stdio MCP server")
 			return
 		}
+		if cfg.Timeout == 0 && mcpregistry.Downloads(cfg.Command) {
+			cfg.Timeout = mcpregistry.SlowStart
+		}
 	case config.MCPHttp, config.MCPSSE:
-		u := strings.TrimSpace(req.URL)
-		if u == "" || (!strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://")) {
+		if !strings.HasPrefix(cfg.URL, "http://") && !strings.HasPrefix(cfg.URL, "https://") {
 			jsonError(w, http.StatusBadRequest, "valid http:// or https:// url is required for http/sse MCP server")
 			return
 		}
@@ -326,30 +360,31 @@ func (c *controllerV1) handlePostKremoMCP(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	cfg := config.MCPConfig{
-		Type:        mcpType,
-		Command:     strings.TrimSpace(req.Command),
-		Args:        req.Args,
-		Env:         req.Env,
-		URL:         strings.TrimSpace(req.URL),
-		Headers:     req.Headers,
-		Disabled:    req.Disabled,
-		Timeout:     req.Timeout,
-		Sessionless: req.Sessionless,
-	}
-
 	ws, err := c.backend.GetWorkspace(id)
 	if err != nil {
 		c.handleError(w, r, err)
 		return
 	}
-	// The UI does not edit environment or headers, so keep the stored ones.
+	// A request that says nothing of environment or headers keeps the stored
+	// ones, and one for the same address keeps the sign-in.
 	if prev, ok := ws.Cfg.Config().MCP[name]; ok {
 		if cfg.Env == nil {
 			cfg.Env = prev.Env
 		}
 		if cfg.Headers == nil {
 			cfg.Headers = prev.Headers
+		}
+		if prev.URL == cfg.URL && cfg.Type == config.MCPHttp && len(cfg.Headers) == 0 {
+			cfg.OAuth = cfg.OAuth || prev.OAuth
+			cfg.OAuthToken = prev.OAuthToken
+			cfg.OAuthClientID, cfg.OAuthClientSecret = prev.OAuthClientID, prev.OAuthClientSecret
+			cfg.OAuthCallbackPort = prev.OAuthCallbackPort
+		}
+	}
+	// The person need not know which servers want a sign-in: the server says.
+	if cfg.Type == config.MCPHttp && !cfg.OAuth && len(cfg.Headers) == 0 {
+		if address, err := cfg.ResolvedURL(ws.Cfg.Resolver()); err == nil {
+			cfg.OAuth = mcpregistry.NeedsSignIn(r.Context(), http.DefaultClient, address)
 		}
 	}
 	if err := ws.Cfg.SetConfigField(config.ScopeGlobal, "mcp."+name, cfg); err != nil {
@@ -360,7 +395,28 @@ func (c *controllerV1) handlePostKremoMCP(w http.ResponseWriter, r *http.Request
 		c.handleError(w, r, err)
 		return
 	}
-	jsonEncode(w, map[string]any{"ok": true, "name": name})
+	jsonEncode(w, KremoMCPSaved{OK: true, Name: name, SignIn: cfg.OAuth && cfg.OAuthToken == nil})
+}
+
+// handleGetKremoMCPCatalog lists MCP servers to choose from.
+func (c *controllerV1) handleGetKremoMCPCatalog(w http.ResponseWriter, r *http.Request) {
+	query, cursor := strings.TrimSpace(r.URL.Query().Get("query")), r.URL.Query().Get("cursor")
+	page := mcpregistry.Page{Servers: []mcpregistry.Server{}}
+	if query != "" {
+		found, err := mcpregistry.Default().Search(r.Context(), query, cursor)
+		if err != nil {
+			slog.Warn("Failed to search the MCP registry", "error", err)
+			jsonError(w, http.StatusBadGateway, "could not reach the MCP registry")
+			return
+		}
+		page = found
+	}
+	jsonEncode(w, page)
+}
+
+// handleGetKremoMCPFeatured lists the MCP servers known to work.
+func (c *controllerV1) handleGetKremoMCPFeatured(w http.ResponseWriter, _ *http.Request) {
+	jsonEncode(w, mcpregistry.Featured(""))
 }
 
 // handleDeleteKremoMCP removes an MCP server from global config.
@@ -404,6 +460,24 @@ type KremoMCPReconnectRequest struct {
 	Name string `json:"name"`
 }
 
+// mcpStatus returns the HTTP status a hosted server greets with. The older
+// SSE transport opens with a plain GET.
+func mcpStatus(ctx context.Context, transport config.MCPType, address string) (int, error) {
+	if transport == config.MCPHttp {
+		return mcpregistry.Greet(ctx, http.DefaultClient, address)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return 0, err
+	}
+	rsp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	_ = rsp.Body.Close()
+	return rsp.StatusCode, nil
+}
+
 // handlePostKremoMCPTest performs a fast local pre-flight check on stdio/http/sse MCP config.
 func (c *controllerV1) handlePostKremoMCPTest(w http.ResponseWriter, r *http.Request) {
 	req, ok := decodeJSON[KremoMCPTestRequest](c, w, r)
@@ -432,25 +506,21 @@ func (c *controllerV1) handlePostKremoMCPTest(w http.ResponseWriter, r *http.Req
 			jsonEncode(w, KremoMCPTestResponse{OK: false, Error: "url must start with http:// or https://"})
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 		defer cancel()
-		httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
-		if err != nil {
-			jsonEncode(w, KremoMCPTestResponse{OK: false, Error: err.Error()})
-			return
+		status, err := mcpStatus(ctx, mcpType, target)
+		answer := KremoMCPTestResponse{LatencyMs: time.Since(start).Milliseconds()}
+		switch {
+		case err != nil:
+			answer.Error = err.Error()
+		case status == http.StatusUnauthorized || status == http.StatusForbidden:
+			answer.OK, answer.Detail = true, "the server answers and asks for a sign-in or a key"
+		case status < 300:
+			answer.OK, answer.Detail = true, "the server answers"
+		default:
+			answer.Error = fmt.Sprintf("there is no MCP server at this address (HTTP %d)", status)
 		}
-		resp, err := (&http.Client{Timeout: 4 * time.Second}).Do(httpReq)
-		latency := time.Since(start).Milliseconds()
-		if err != nil {
-			jsonEncode(w, KremoMCPTestResponse{OK: false, LatencyMs: latency, Error: err.Error()})
-			return
-		}
-		_ = resp.Body.Close()
-		jsonEncode(w, KremoMCPTestResponse{
-			OK:        resp.StatusCode < 500,
-			LatencyMs: latency,
-			Detail:    fmt.Sprintf("HTTP %d", resp.StatusCode),
-		})
+		jsonEncode(w, answer)
 	default:
 		jsonEncode(w, KremoMCPTestResponse{OK: false, Error: "type must be stdio, http, or sse"})
 	}

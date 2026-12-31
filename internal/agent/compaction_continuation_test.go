@@ -68,6 +68,7 @@ func TestAutoCompactionContinuationKeepsOriginalPrompt(t *testing.T) {
 	for _, msg := range msgs {
 		if msg.Role == message.User {
 			prompts = append(prompts, msg.Content().Text)
+			require.Equal(t, msg.Content().Text != call.Prompt, msg.Content().Hidden, "only what the user wrote is shown")
 		}
 		if msg.IsSummaryMessage {
 			summaries++

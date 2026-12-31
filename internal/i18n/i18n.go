@@ -43,6 +43,12 @@ func T(text string) string {
 	return text
 }
 
+// Has reports whether text is translated.
+func Has(text string) bool {
+	_, ok := uk[text]
+	return ok
+}
+
 // reasons are the sentences the core builds around names.
 var reasons = []struct {
 	en *regexp.Regexp

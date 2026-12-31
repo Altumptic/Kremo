@@ -1497,7 +1497,9 @@ func (a *sessionAgent) createUserMessage(ctx context.Context, call SessionAgentC
 			Parts: []message.ContentPart{*call.Report},
 		})
 	}
-	parts := []message.ContentPart{message.TextContent{Text: call.modelPrompt(), Hidden: call.HiddenUserMessage, Context: modelContext}}
+	// What Kremo itself writes to go on is for the model alone.
+	hidden := call.HiddenUserMessage || call.modelPrompt() != call.Prompt
+	parts := []message.ContentPart{message.TextContent{Text: call.modelPrompt(), Hidden: hidden, Context: modelContext}}
 	var attachmentParts []message.ContentPart
 	for _, attachment := range call.Attachments {
 		attachmentParts = append(attachmentParts, message.BinaryContent{Path: attachment.FilePath, MIMEType: attachment.MimeType, Data: attachment.Content})

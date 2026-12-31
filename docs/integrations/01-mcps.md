@@ -9,6 +9,31 @@ Kremo also supports Model Context Protocol (MCP) servers through three transport
 types: `stdio` for command-line servers, `http` for HTTP endpoints, and `sse`
 for Server-Sent Events.
 
+## Find and connect a server
+
+In the desktop app open **MCP servers**. The catalog holds recommended servers
+and searches the official registry at `registry.modelcontextprotocol.io` as you
+type. A server that needs a key asks for it, and one that needs an account opens
+its page in your browser. **Your own server** takes a command or an address, or
+the settings of Claude, Cursor, VS Code or OpenCode, pasted as they are.
+
+In the terminal:
+
+```bash
+kremo mcp search notion          # recommended servers and the registry
+kremo mcp add context7           # connect a recommended one
+kremo mcp add io.github.example/weather --set API_KEY=...
+kremo mcp add docs --url https://example.com/mcp
+kremo mcp add files -- npx -y @modelcontextprotocol/server-filesystem .
+kremo mcp list
+kremo mcp remove docs
+```
+
+Anyone may publish in the registry. A local server runs with your rights, so
+check who its author is before you connect it.
+
+## Configure by hand
+
 <code-group>
 
 ```bash title="kremorc"

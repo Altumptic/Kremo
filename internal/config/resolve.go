@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/Altumptic/Kremo/internal/env"
@@ -118,6 +119,13 @@ func (r *shellVariableResolver) ResolveValue(value string) (string, error) {
 	}
 	return out, nil
 }
+
+// escapeValue covers every character ResolveValue treats specially.
+var escapeValue = strings.NewReplacer(`\`, `\\`, "$", `\$`, "`", "\\`")
+
+// EscapeValue returns a config value that resolves to exactly value, whatever
+// it contains.
+func EscapeValue(value string) string { return escapeValue.Replace(value) }
 
 // maxResolveErrBytes bounds the size of the inner error message surfaced
 // from a resolution failure. Defense-in-depth on top of shell.ExpandValue's

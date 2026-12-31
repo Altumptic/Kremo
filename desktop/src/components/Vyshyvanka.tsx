@@ -1,6 +1,7 @@
 // Altumptic cross-stitch ornament. Every stitch carries its order in --i, so
 // CSS can sew the pattern one stitch at a time.
 import React from "react";
+import { patternOf } from "../lib/mcp";
 
 type Color = "red" | "white";
 
@@ -67,3 +68,16 @@ export const StitchLoader: React.FC<{ label: string }> = ({ label }) => (
     <span>{label}</span>
   </span>
 );
+
+/** An embroidered sign of its own for every name. */
+export const StitchSign: React.FC<{ name: string; size?: number }> = ({ name, size = 36 }) => {
+  const rows = patternOf(name);
+  const side = rows.length * CELL;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${side} ${side}`} className="stitches stitch-sign" aria-hidden="true">
+      {fromRows(rows).map((s) => (
+        <StitchPath key={`${s.x}.${s.y}`} s={s} order={0} />
+      ))}
+    </svg>
+  );
+};

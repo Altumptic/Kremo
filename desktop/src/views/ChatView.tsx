@@ -1,11 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, FileText, Paperclip, Square, Undo2, X } from "lucide-react";
+import { api } from "../lib/api";
+import { cannotSee, isImage, mentionAt, readAttachment } from "../lib/attach";
 import { isBusy } from "../lib/chatState";
+import { errorMessage } from "../lib/errors";
 import { useSettings } from "../lib/settings";
 import { onMention } from "../lib/mention";
 import { loadState, updateState } from "../lib/storage";
 import { baseName } from "../lib/time";
+import type { Attachment } from "../lib/types";
+import { say } from "../lib/ukrainian";
 import { useKremo } from "../state/KremoStore";
+import { useUi } from "../state/ui";
 import { Loading, type ViewProps } from "../components/common";
 import { FolderPicker } from "../components/FolderPicker";
 import { MessageList } from "../components/MessageList";
@@ -29,13 +35,21 @@ const computerIdeas = () => [
 ];
 
 export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
-  const { chat, sessionId, activeModel, place, send, cancel } = useKremo();
+  const { workspaceId, chat, sessionId, activeModel, agent, place, send, cancel, unqueue } = useKremo();
+  const { notify } = useUi();
   const { sendKey, mascot, ideas: showIdeas } = useSettings();
   const draftKey = sessionId || "new";
   const [drafts, setDrafts] = useState(() => loadState().drafts);
   /** Keystrokes so far: each one shakes a stitch loose from the band. */
   const [strokes, setStrokes] = useState(0);
   const input = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const [attached, setAttached] = useState<Record<string, Attachment[]>>({});
+  const [dropping, setDropping] = useState(false);
+  /** The file being named after an @, and the files that match. */
+  const [naming, setNaming] = useState<{ from: number; query: string } | null>(null);
+  const [matches, setMatches] = useState<string[]>([]);
+  const [picked, setPicked] = useState(0);
   const prompt = drafts[draftKey] ?? "";
 
   const setDraft = (key: string, text: string) => {
@@ -66,15 +80,80 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
   const loading = Boolean(chat.loading[sessionId]) && messages.length === 0;
   const fresh = !loading && !busy && messages.length === 0;
   const folder = place.path ? baseName(place.path) : "";
-  const queued = chat.queued[sessionId] ?? 0;
+  const queued = chat.queued[sessionId] ?? [];
+  const files = attached[draftKey] ?? [];
+  const blind = files.some((f) => isImage(f.mime_type)) && cannotSee(agent?.model);
+
+  const setFiles = (key: string, change: (list: Attachment[]) => Attachment[]) =>
+    setAttached((all) => ({ ...all, [key]: change(all[key] ?? []) }));
+
+  const attach = async (list: Iterable<File>) => {
+    const key = draftKey;
+    for (const file of [...list]) {
+      try {
+        const next = await readAttachment(file);
+        setFiles(key, (now) => [...now, next]);
+      } catch (e) {
+        notify("error", errorMessage(e));
+      }
+    }
+    input.current?.focus();
+  };
 
   const submit = async () => {
     const text = prompt.trim();
-    if (!text || busy) return;
+    if ((!text && files.length === 0) || !activeModel) return;
     const key = draftKey;
     setDraft(key, "");
-    const { failedIn } = await send(text);
-    if (failedIn !== null) setDraft(failedIn || "new", text);
+    setFiles(key, () => []);
+    setNaming(null);
+    const { failedIn } = await send(text, undefined, files);
+    if (failedIn === null) return;
+    setDraft(failedIn || "new", text);
+    setFiles(failedIn || "new", () => files);
+  };
+
+  /** Puts messages that were waiting back into the field. */
+  const giveBack = (waiting: string[]) => {
+    if (waiting.length) setDraft(draftKey, [...waiting, prompt].filter(Boolean).join("\n\n"));
+    input.current?.focus();
+  };
+
+  const query = naming?.query;
+  useEffect(() => {
+    if (query === undefined || !workspaceId || place.whole) return setMatches([]);
+    let over = false;
+    const timer = setTimeout(() => {
+      api.findFiles(workspaceId, "", query).then(
+        (found) => {
+          if (over) return;
+          setMatches((found ?? []).slice(0, 8));
+          setPicked(0);
+        },
+        () => undefined,
+      );
+    }, 80);
+    return () => {
+      over = true;
+      clearTimeout(timer);
+    };
+  }, [query, workspaceId, place.whole]);
+
+  const menu = naming !== null && matches.length > 0;
+  const nameFile = (path: string) => {
+    const el = input.current;
+    if (!naming || !el) return;
+    const before = `${prompt.slice(0, naming.from)}${path} `;
+    setDraft(draftKey, before + prompt.slice(naming.from + 1 + naming.query.length).trimStart());
+    setNaming(null);
+    el.focus();
+    requestAnimationFrame(() => el.setSelectionRange(before.length, before.length));
+  };
+
+  const working = () => {
+    if (waiting) return tr("Waiting for you", "Чекаю на вас");
+    const why = chat.retrying[sessionId];
+    return why ? say(why) : tr("Working", "Працюю");
   };
 
   // Kemchyk does nothing until the question below the messages is answered.
@@ -86,7 +165,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
         key={sessionId}
         messages={messages}
         footer={
-          busy && <StitchLoader label={waiting ? tr("Waiting for you", "Чекаю на вас") : queued > 0 ? tr(`Working, ${queued} more in line`, `Працюю, ще в черзі: ${queued}`) : tr("Working", "Працюю")} />
+          busy && <StitchLoader label={working()} />
         }
         empty={
           loading ? (
@@ -111,7 +190,76 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
       <div className="column composer-zone">
         <PromptStack />
         <StitchBand running={busy} strokes={strokes} />
-        <div className="composer" onClick={() => input.current?.focus()}>
+        {queued.length > 0 && (
+          <div className="queue">
+            <ul aria-label={tr("Waiting messages", "Повідомлення в черзі")}>
+              {queued.map((text, i) => (
+                <li key={i} title={text}>
+                  {text || tr("Attachment", "Вкладення")}
+                </li>
+              ))}
+            </ul>
+            <button className="btn btn-sm" onClick={() => void unqueue().then(giveBack)}>
+              <Undo2 size={13} /> {tr("Take back", "Повернути")}
+            </button>
+          </div>
+        )}
+        <div
+          className={`composer ${dropping ? "is-dropping" : ""}`}
+          onClick={() => input.current?.focus()}
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault();
+            setDropping(true);
+          }}
+          onDragLeave={() => setDropping(false)}
+          onDrop={(e) => {
+            if (!e.dataTransfer.files.length) return;
+            e.preventDefault();
+            setDropping(false);
+            void attach(e.dataTransfer.files);
+          }}
+        >
+          {menu && (
+            <div className="menu files-menu" role="listbox" id="files-menu" aria-label={tr("Files", "Файли")}>
+              {matches.map((path, i) => {
+                const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1;
+                return (
+                  <button
+                    key={path}
+                    id={`file-${i}`}
+                    role="option"
+                    aria-selected={i === picked}
+                    className={`menu-item ${i === picked ? "is-picked" : ""}`}
+                    onMouseEnter={() => setPicked(i)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      nameFile(path);
+                    }}
+                  >
+                    <FileText size={14} />
+                    <span>{path.slice(cut)}</span>
+                    <small>{path.slice(0, cut)}</small>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {files.length > 0 && (
+            <div className="attachments">
+              {files.map((f, i) => (
+                <span key={i} className="attachment" title={f.file_name}>
+                  {isImage(f.mime_type) ? <img src={`data:${f.mime_type};base64,${f.content}`} alt="" /> : <FileText size={16} />}
+                  <span>{f.file_name}</span>
+                  <button aria-label={`${tr("Remove", "Прибрати")} ${f.file_name}`} onClick={() => setFiles(draftKey, (now) => now.filter((x) => x !== f))}>
+                    <X size={13} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          {blind && <p className="composer-warning">{tr("This model does not see pictures. Choose another one for them.", "Ця модель не бачить зображень. Виберіть для них іншу.")}</p>}
           <textarea
             ref={input}
             rows={1}
@@ -122,11 +270,31 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                 : tr("Ask Kemchyk to build, fix or explain", "Попросіть Кемчика зробити, виправити чи пояснити")
             }
             value={prompt}
+            aria-controls={menu ? "files-menu" : undefined}
+            aria-activedescendant={menu ? `file-${picked}` : undefined}
             onChange={(e) => {
               setDraft(draftKey, e.target.value);
+              setNaming(mentionAt(e.target.value, e.target.selectionStart));
               setStrokes((n) => n + 1);
             }}
+            onBlur={() => setNaming(null)}
+            onPaste={(e) => {
+              if (!e.clipboardData.files.length) return;
+              e.preventDefault();
+              void attach(e.clipboardData.files);
+            }}
             onKeyDown={(e) => {
+              if (menu && !e.nativeEvent.isComposing) {
+                const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+                if (step || e.key === "Enter" || e.key === "Tab" || e.key === "Escape") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (step) setPicked((n) => (n + step + matches.length) % matches.length);
+                  else if (e.key === "Escape") setNaming(null);
+                  else nameFile(matches[picked]);
+                  return;
+                }
+              }
               if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
               if (sendKey === "ctrl-enter" && !e.ctrlKey && !e.metaKey) return;
               e.preventDefault();
@@ -135,25 +303,38 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
           />
           <div className="composer-bar" onClick={(e) => e.stopPropagation()}>
             <div className="composer-picks">
+              <button className="icon-btn" title={tr("Attach a picture or a text file", "Прикріпити зображення або текстовий файл")} aria-label={tr("Attach a file", "Прикріпити файл")} onClick={() => picker.current?.click()}>
+                <Paperclip size={16} />
+              </button>
+              <input
+                ref={picker}
+                type="file"
+                multiple
+                hidden
+                onChange={(e) => {
+                  void attach(e.target.files ?? []);
+                  e.target.value = "";
+                }}
+              />
               <FolderPicker />
               <ModePicker />
               <ModelPicker go={go} />
             </div>
-            {busy ? (
+            {busy && !prompt.trim() && files.length === 0 ? (
               <button
                 className="send-btn is-stop"
                 title={tr("Stop", "Зупинити")}
                 aria-label={tr("Stop", "Зупинити")}
-                onClick={() => void cancel()}
+                onClick={() => void cancel().then(giveBack)}
               >
                 <Square size={12} fill="currentColor" />
               </button>
             ) : (
               <button
                 className="send-btn"
-                title={`${tr("Send", "Надіслати")} (${sendKey === "enter" ? "Enter" : "Ctrl+Enter"})`}
+                title={`${busy ? tr("Send next", "Надіслати наступним") : tr("Send", "Надіслати")} (${sendKey === "enter" ? "Enter" : "Ctrl+Enter"})`}
                 aria-label={tr("Send", "Надіслати")}
-                disabled={!prompt.trim() || !activeModel}
+                disabled={(!prompt.trim() && files.length === 0) || !activeModel}
                 onClick={() => void submit()}
               >
                 <ArrowUp size={18} strokeWidth={2.4} />
