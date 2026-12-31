@@ -2872,6 +2872,16 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.notifyBackend = selectNotificationBackend(m.caps, cfg)
 		}
 		m.dialog.CloseDialog(dialog.NotificationsID)
+	case dialog.ActionSelectLanguage:
+		if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.language", string(msg.Language)); err != nil {
+			cmds = append(cmds, util.ReportError(err))
+		} else {
+			if cfg := m.com.Config(); cfg != nil && cfg.Options != nil {
+				cfg.Options.Language = msg.Language
+			}
+			cmds = append(cmds, util.ReportInfo(languageChanged(msg.Language)))
+		}
+		m.dialog.CloseDialog(dialog.LanguageID)
 	case dialog.ActionNewSession:
 		if m.isAgentBusy() {
 			cmds = append(cmds, util.ReportWarn("Agent is busy, please wait before starting a new session..."))
@@ -3070,7 +3080,7 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		activeTheme := common.ThemeNameFromConfig(m.com.Config())
 		isActive := strings.EqualFold(activeTheme, themeName)
 		if activeTheme == "" {
-			isActive = strings.EqualFold(themeName, "charmtone-panther")
+			isActive = strings.EqualFold(themeName, styles.DefaultThemeName)
 		}
 		if isActive {
 			newStyles, err := styles.LoadTheme(themeName)
@@ -3121,14 +3131,14 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 	case dialog.ActionCreateTheme:
 		base := msg.Base
 		if base == "" {
-			base = "charmtone-panther"
+			base = styles.DefaultThemeName
 		}
 		name := msg.Name
 		exported, err := styles.ExportResolvedPalette(base)
 		if err != nil {
 			// Fall back to the default theme when the base theme is no
 			// longer resolvable (e.g. a user theme that was since deleted).
-			base = "charmtone-panther"
+			base = styles.DefaultThemeName
 			exported, err = styles.ExportResolvedPalette(base)
 			if err != nil {
 				cmds = append(cmds, util.ReportError(err))
@@ -3184,11 +3194,11 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		}
 		// If the deleted theme was active, reset to the default theme.
 		if strings.EqualFold(common.ThemeNameFromConfig(m.com.Config()), msg.Name) {
-			if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.tui.active_theme", "charmtone-panther"); err != nil {
+			if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.tui.active_theme", styles.DefaultThemeName); err != nil {
 				cmds = append(cmds, util.ReportError(err))
 				break
 			}
-			newStyles, err := styles.LoadTheme("charmtone-panther")
+			newStyles, err := styles.LoadTheme(styles.DefaultThemeName)
 			if err != nil {
 				cmds = append(cmds, util.ReportError(err))
 				break
@@ -6570,6 +6580,8 @@ func (m *UI) openDialog(id string) tea.Cmd {
 		if cmd := m.openNotificationsDialog(); cmd != nil {
 			cmds = append(cmds, cmd)
 		}
+	case dialog.LanguageID:
+		m.openLanguageDialog()
 	case dialog.MCPTogglesID:
 		if cmd := m.openMCPTogglesDialog(); cmd != nil {
 			cmds = append(cmds, cmd)
@@ -6692,6 +6704,27 @@ func (m *UI) openNotificationsDialog() tea.Cmd {
 	notificationsDialog := dialog.NewNotifications(m.com)
 	m.dialog.OpenDialog(notificationsDialog)
 	return nil
+}
+
+// openLanguageDialog opens the agent language picker dialog.
+func (m *UI) openLanguageDialog() {
+	if m.dialog.ContainsDialog(dialog.LanguageID) {
+		m.dialog.BringToFront(dialog.LanguageID)
+		return
+	}
+	m.dialog.OpenDialog(dialog.NewLanguage(m.com))
+}
+
+// languageChanged confirms a new agent language, in that language.
+func languageChanged(lang config.Language) string {
+	switch lang {
+	case config.LanguageUkrainian:
+		return "Кемчик відповідатиме українською"
+	case config.LanguageEnglish:
+		return "Kemchyk will answer in English"
+	default:
+		return "Kemchyk will answer in English or Ukrainian, like you"
+	}
 }
 
 // openChannelsDialog opens the channels management dialog.

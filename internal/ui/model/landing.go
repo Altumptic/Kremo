@@ -1,8 +1,12 @@
 package model
 
 import (
+	"strings"
+
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Kremo/internal/ui/logo"
 	"github.com/Altumptic/Kremo/internal/workspace"
 )
 
@@ -19,6 +23,64 @@ func (m *UI) selectedLargeModel() *workspace.AgentModel {
 	return nil
 }
 
+// welcomeMinWidth and welcomeMinHeight are the smallest main area that gets
+// the mascot: beside it there must be room for the text, and below it for the
+// padding, a spacer, the status columns and the gap above the editor.
+const (
+	welcomeMinWidth  = 64
+	welcomeMinHeight = 1 + logo.KemchykHeight + 1 + landingSectionsMinHeight + 1
+)
+
+// welcome says who the agent is, in the language it is set to answer in, with
+// the keys worth knowing first.
+type welcome struct {
+	greeting, text string
+	hints          [][2]string
+}
+
+func welcomeText(lang config.Language) welcome {
+	if lang == config.LanguageUkrainian {
+		return welcome{"Привіт, я Кемчик", "Кажи, що зробити в цій теці.", [][2]string{{"ctrl+p", "команди"}, {"@", "файли"}, {"!", "термінал"}}}
+	}
+	return welcome{"Hi, I'm Kemchyk", "Tell me what needs doing in this folder.", [][2]string{{"ctrl+p", "commands"}, {"@", "files"}, {"!", "shell"}}}
+}
+
+// welcomeView draws the mascot with the greeting, the working directory and
+// the model beside it.
+func (m *UI) welcomeView(width int) string {
+	t := m.com.Styles
+	const gap = 4
+	textWidth := width - logo.KemchykWidth - gap
+
+	var lang config.Language
+	if cfg := m.com.Config(); cfg != nil {
+		lang = cfg.Options.GetLanguage()
+	}
+	w := welcomeText(lang)
+	hints := make([]string, 0, len(w.hints))
+	for _, h := range w.hints {
+		hints = append(hints, t.Welcome.Key.Render(h[0])+" "+t.Welcome.Hint.Render(h[1]))
+	}
+
+	text := lipgloss.JoinVertical(
+		lipgloss.Left,
+		t.Welcome.Greeting.Render(w.greeting),
+		t.Welcome.Text.Render(w.text),
+		"",
+		common.PrettyPathInline(t, m.com.Workspace.WorkingDir(), m.gitBranchLabel(), textWidth),
+		m.modelInfo(textWidth),
+		"",
+		strings.Join(hints, "   "),
+	)
+	ghost := logo.Kemchyk(logo.KemchykOpts{
+		Light:  t.Welcome.GhostLight,
+		Body:   t.Welcome.GhostBody,
+		Shade:  t.Welcome.GhostShade,
+		Thread: t.Welcome.GhostThread,
+	})
+	return lipgloss.JoinHorizontal(lipgloss.Center, ghost, strings.Repeat(" ", gap), text)
+}
+
 // landingView renders the landing page view showing the current working
 // directory, model information, and LSP/MCP status in a two-column layout.
 func (m *UI) landingView() string {
@@ -31,12 +93,10 @@ func (m *UI) landingView() string {
 		return short
 	}
 
-	parts := []string{
-		cwd,
+	infoSection := lipgloss.JoinVertical(lipgloss.Left, cwd, "", model)
+	if width >= welcomeMinWidth && m.layout.main.Dy() >= welcomeMinHeight {
+		infoSection = m.welcomeView(width)
 	}
-
-	parts = append(parts, "", model)
-	infoSection := lipgloss.JoinVertical(lipgloss.Left, parts...)
 
 	// The columns get whatever the page frame (top padding, info section,
 	// spacer) leaves over, and are left out when that is too little to

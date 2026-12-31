@@ -1,0 +1,105 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Cpu } from "lucide-react";
+import type { Tab } from "../lib/storage";
+import { useKremo } from "../state/KremoStore";
+import { tr } from "../lib/i18n";
+
+export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
+  const { config, activeModel, setModel } = useKremo();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery("");
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", outside);
+    return () => window.removeEventListener("pointerdown", outside);
+  }, [open]);
+
+  const all = Object.entries(config?.providers ?? {})
+    .filter(([, p]) => !p.disable && p.models?.length)
+    .map(([id, p]) => ({ id, name: p.name || id, models: p.models ?? [] }));
+  const total = all.reduce((n, p) => n + p.models.length, 0);
+  const wanted = query.trim().toLowerCase();
+  const groups = all
+    .map((p) => ({
+      ...p,
+      models: p.models.filter((m) => `${p.name} ${m.id} ${m.name ?? ""}`.toLowerCase().includes(wanted)),
+    }))
+    .filter((p) => p.models.length);
+  const slash = activeModel.indexOf("/");
+  const label = activeModel.slice(slash + 1);
+
+  const move = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setOpen(false);
+      box.current?.querySelector<HTMLElement>(".chip")?.focus();
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const items = [...(box.current?.querySelectorAll<HTMLElement>(".menu-item") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    items.at((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1)) % items.length)?.focus();
+  };
+
+  return (
+    <div className="picker" ref={box} onKeyDown={open ? move : undefined}>
+      <button
+        className="chip"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => (total ? setOpen((v) => !v) : go("providers"))}
+      >
+        <Cpu size={14} />
+        <span>{label || (total ? tr("Choose a model", "Вибрати модель") : tr("Add a provider", "Додати провайдера"))}</span>
+        {total > 0 && <ChevronDown size={13} />}
+      </button>
+      {open && (
+        <div className="menu">
+          {total > 8 && (
+            <input
+              autoFocus
+              className="input"
+              aria-label={tr("Filter models", "Знайти модель")}
+              placeholder={tr("Filter models", "Знайти модель")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          )}
+          <div className="menu-scroll">
+            {groups.map((p) => (
+              <div key={p.id} role="group" aria-label={p.name}>
+                <div className="menu-title">{p.name}</div>
+                {p.models.map((m) => {
+                  const on = activeModel === `${p.id}/${m.id}`;
+                  return (
+                    <button
+                      key={m.id}
+                      className="menu-item"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setOpen(false);
+                        if (!on) void setModel({ provider: p.id, model: m.id });
+                      }}
+                    >
+                      <span>{m.name || m.id}</span>
+                      {on && <Check size={14} />}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            {groups.length === 0 && <div className="menu-title">{tr("No model matches.", "Такої моделі немає.")}</div>}
+          </div>
+          <button className="menu-item menu-foot" onClick={() => go("providers")}>
+            {tr("Manage providers", "Керувати провайдерами")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

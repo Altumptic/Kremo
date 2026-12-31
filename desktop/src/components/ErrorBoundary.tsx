@@ -1,5 +1,6 @@
 import React from "react";
 import { errorMessage } from "../lib/errors";
+import { tr } from "../lib/i18n";
 
 export class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -16,10 +17,10 @@ export class ErrorBoundary extends React.Component<
     return (
       <div className="boot-screen" role="alert">
         <div className="boot-error">
-          <strong>Something broke in this window</strong>
+          <strong>{tr("Something broke in this window", "У цьому вікні щось зламалося")}</strong>
           <p>{errorMessage(this.state.error)}</p>
           <button className="btn btn-primary" onClick={() => location.reload()}>
-            Reload
+            {tr("Reload", "Перезавантажити")}
           </button>
         </div>
       </div>

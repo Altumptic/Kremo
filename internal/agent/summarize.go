@@ -208,9 +208,10 @@ func (a *sessionAgent) runSummarize(ctx context.Context, largeModel Model, sessi
 		a.publishSummarizing(sessionID, currentSession.Title, true, outcome)
 	}()
 
+	summaryPrompt := a.plainPrompt("summary")
 	agent := fantasy.NewAgent(
 		largeModel.Model,
-		fantasy.WithSystemPrompt(promptOrBuiltin(a.prompts, "summary")),
+		fantasy.WithSystemPrompt(summaryPrompt),
 		fantasy.WithUserAgent(userAgent),
 	)
 	summaryMessage, err = a.messages.Create(ctx, sessionID, message.CreateMessageParams{
@@ -269,7 +270,7 @@ func (a *sessionAgent) runSummarize(ctx context.Context, largeModel Model, sessi
 	checkpointTokens, tight := compaction.CheckpointOutputBudget(
 		int64(largeModel.CatwalkCfg.ContextWindow),
 		compaction.EstimateAll(region)+
-			compaction.Tokens(promptOrBuiltin(a.prompts, "summary"))+
+			compaction.Tokens(summaryPrompt)+
 			compaction.Tokens(systemPromptPrefix)+
 			compaction.Tokens(summaryPromptText)+
 			compaction.Tokens(appendixText),

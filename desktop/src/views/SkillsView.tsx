@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { BookOpen, Eye, Plus, Trash2 } from "lucide-react";
+import { Eye, Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { decodeBase64Utf8, NAME_PATTERN, parseSkillFile } from "../lib/forms";
@@ -7,14 +7,22 @@ import { loadState, updateState, type SkillDraft } from "../lib/storage";
 import type { SkillInfo } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, type ViewProps } from "../components/common";
+import { tr } from "../lib/i18n";
 
-const BLANK: SkillDraft = {
+const blank = (): SkillDraft => ({
   name: "",
   description: "",
-  content: "# Instructions\n\nDescribe the workflow for this agent profile or skill.",
+  content: tr("# Instructions\n\nDescribe what Kemchyk should do.", "# Інструкції\n\nОпишіть, що має робити Кемчик."),
   scope: "project",
-};
+});
+
+const sourceName = (source: string) =>
+  ({
+    system: tr("built in", "вбудована"),
+    user: tr("everywhere", "усюди"),
+    project: tr("this project", "цей проєкт"),
+  })[source] ?? source;
 
 interface Row {
   name: string;
@@ -22,10 +30,10 @@ interface Row {
   off: boolean;
 }
 
-export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
+export const SkillsView: React.FC<ViewProps> = ({ active }) => {
   const { workspaceId, config, skillsTick, refreshConfig } = useKremo();
   const { notify, confirm } = useUi();
-  const [draft, setDraft] = useState<SkillDraft>(() => loadState().skillDraft ?? BLANK);
+  const [draft, setDraft] = useState<SkillDraft>(() => loadState().skillDraft ?? blank());
   const [skills, setSkills] = useState<SkillInfo[] | null>(null);
   const [sessionOff, setSessionOff] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -42,7 +50,7 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
       setSessionOff(off ?? []);
       setError("");
     } catch (e) {
-      setError(`Could not list skills: ${errorMessage(e)}`);
+      setError(`${tr("Could not list skills", "Не вдалося прочитати навички")}: ${errorMessage(e)}`);
     }
   }, [workspaceId]);
 
@@ -70,21 +78,21 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
   const save = async () => {
     if (byName.has(name)) {
       const ok = await confirm({
-        title: "Overwrite skill?",
-        body: `A skill named "${name}" already exists. Saving writes SKILL.md in the ${draft.scope} scope.`,
-        confirmLabel: "Save",
+        title: tr("Overwrite skill?", "Перезаписати навичку?"),
+        body: tr(`A skill named "${name}" already exists. Saving writes SKILL.md in the ${draft.scope} scope.`, `Навичка "${name}" уже є. Збереження перезапише її файл SKILL.md.`),
+        confirmLabel: tr("Save", "Зберегти"),
       });
       if (!ok) return;
     }
     setBusy(true);
     try {
       await api.saveSkill(workspaceId, { ...draft, name });
-      notify("success", `Saved skill "${name}".`);
-      setDraft(BLANK);
+      notify("success", tr(`Saved skill "${name}".`, `Навичку "${name}" збережено.`));
+      setDraft(blank());
       updateState(() => ({ skillDraft: null }));
       await load();
     } catch (e) {
-      notify("error", `Could not save the skill: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not save the skill", "Не вдалося зберегти навичку")}: ${errorMessage(e)}`);
     } finally {
       setBusy(false);
     }
@@ -96,9 +104,9 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
       const file = parseSkillFile(decodeBase64Utf8(content));
       if (draft.name.trim() && draft.name.trim() !== info.name) {
         const ok = await confirm({
-          title: "Replace your draft?",
-          body: `The unsaved draft "${draft.name}" will be replaced.`,
-          confirmLabel: "Replace",
+          title: tr("Replace your draft?", "Замінити чернетку?"),
+          body: tr(`The unsaved draft "${draft.name}" will be replaced.`, `Незбережену чернетку "${draft.name}" буде замінено.`),
+          confirmLabel: tr("Replace", "Замінити"),
         });
         if (!ok) return;
       }
@@ -109,7 +117,7 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
         scope: info.source === "user" ? "global" : "project",
       });
     } catch (e) {
-      notify("error", `Could not read the skill: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not read the skill", "Не вдалося прочитати навичку")}: ${errorMessage(e)}`);
     }
   };
 
@@ -122,23 +130,23 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
         await api.setSkillDisabled(workspaceId, skill, !on);
       }
     } catch (e) {
-      notify("error", `Could not change "${skill}": ${errorMessage(e)}`);
+      notify("error", `${tr("Could not change", "Не вдалося змінити")} "${skill}": ${errorMessage(e)}`);
     }
     await Promise.all([refreshConfig(), load()]);
   };
 
   const remove = async (skill: string) => {
     const ok = await confirm({
-      title: "Delete skill?",
-      body: `The folder of "${skill}", with everything in it, will be permanently deleted.`,
-      confirmLabel: "Delete",
+      title: tr("Delete skill?", "Видалити навичку?"),
+      body: tr(`The folder of "${skill}", with everything in it, will be permanently deleted.`, `Теку "${skill}" з усім умістом буде видалено назавжди.`),
+      confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
     try {
       await api.deleteSkill(workspaceId, skill);
-      notify("success", `Deleted "${skill}".`);
+      notify("success", tr(`Deleted "${skill}".`, `"${skill}" видалено.`));
     } catch (e) {
-      notify("error", `Could not delete "${skill}": ${errorMessage(e)}`);
+      notify("error", `${tr("Could not delete", "Не вдалося видалити")} "${skill}": ${errorMessage(e)}`);
     }
     await load();
   };
@@ -146,16 +154,15 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
   return (
     <>
       <ViewHeader
-        icon={<BookOpen size={17} />}
-        title="Agents & Local Skills (.md)"
-        subtitle="Create, load and toggle SKILL.md profiles for specialized coding and security tasks."
+        title={tr("Skills", "Навички")}
+        subtitle={tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик бере, коли вони потрібні для завдання. Кожна це файл SKILL.md.")}
       />
       {error && <ErrorNotice message={error} onRetry={() => void load()} />}
-      <div className="split-2 scroll-area">
-        <div className="card card-accent gap-3">
+      <div className="split-2">
+        <div className="card gap-3">
           <div className="form-grid">
             <label className="field">
-              <span>Skill name (slug)</span>
+              <span>{tr("Name", "Назва")}</span>
               <input
                 className="input"
                 value={draft.name}
@@ -165,28 +172,28 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
               />
             </label>
             <label className="field">
-              <span>Scope</span>
+              <span>{tr("Scope", "Де діє")}</span>
               <select
                 className="select"
                 value={draft.scope}
                 onChange={(e) => change({ scope: e.target.value === "global" ? "global" : "project" })}
               >
-                <option value="project">project</option>
-                <option value="global">global</option>
+                <option value="project">{tr("this project", "цей проєкт")}</option>
+                <option value="global">{tr("everywhere", "усюди")}</option>
               </select>
             </label>
           </div>
           <label className="field">
-            <span>Description</span>
+            <span>{tr("Description", "Опис")}</span>
             <input
               className="input"
               value={draft.description}
-              placeholder="When the agent should activate this skill"
+              placeholder={tr("When Kemchyk should use this skill", "Коли Кемчику брати цю навичку")}
               onChange={(e) => change({ description: e.target.value })}
             />
           </label>
           <label className="field">
-            <span>Markdown body (SKILL.md)</span>
+            <span>{tr("Instructions (Markdown)", "Інструкції (Markdown)")}</span>
             <textarea
               className="textarea skill-body"
               value={draft.content}
@@ -194,39 +201,39 @@ export const SkillsView: React.FC<{ active: boolean }> = ({ active }) => {
             />
           </label>
           <button className="btn btn-primary" disabled={!validName || busy} onClick={save}>
-            <Plus size={14} /> {busy ? "Saving..." : "Save SKILL.md"}
+            <Plus size={14} /> {busy ? tr("Saving...", "Зберігаю...") : tr("Save skill", "Зберегти навичку")}
           </button>
         </div>
 
-        <div className="gap-2">
+        <div className="list">
           {skills === null && !error && <Loading />}
           {skills !== null && rows.length === 0 && (
-            <EmptyState title="No skills yet">Write one on the left.</EmptyState>
+            <EmptyState title={tr("No skills yet", "Навичок ще немає")}>{tr("Write one on the left.", "Напишіть першу ліворуч.")}</EmptyState>
           )}
           {rows.map(({ name: skill, info, off: isOff }) => (
-            <div key={skill} className={`card flex-between item-card ${isOff ? "is-off" : ""}`}>
+            <div key={skill} className={`item ${isOff ? "is-off" : ""}`}>
               <div className="min-0">
                 <div className="flex-row">
-                  <strong className="mono">{skill}</strong>
-                  {info?.source && <span className="pill">{info.source === "system" ? "builtin" : info.source}</span>}
+                  <strong>{skill}</strong>
+                  {info?.source && <span className="pill">{sourceName(info.source)}</span>}
                 </div>
-                <div className="muted small">{isOff ? "Disabled" : info?.description || "Local skill"}</div>
+                <div className="muted small">{isOff ? tr("Disabled", "Вимкнено") : info?.description || tr("Local skill", "Локальна навичка")}</div>
               </div>
               <div className="flex-row">
                 {info && (
-                  <button className="btn btn-sm" title="Load into editor" aria-label={`Load ${skill}`} onClick={() => open(info)}>
-                    <Eye size={12} />
+                  <button className="icon-btn" title={tr("Open in the editor", "Відкрити в редакторі")} aria-label={`${tr("Open", "Відкрити")} ${skill}`} onClick={() => open(info)}>
+                    <Eye size={14} />
                   </button>
                 )}
-                <Toggle label={`Enable ${skill}`} checked={!isOff} onChange={(on) => void toggle(skill, on)} />
+                <Toggle label={`${tr("Enable", "Увімкнути")} ${skill}`} checked={!isOff} onChange={(on) => void toggle(skill, on)} />
                 {info && info.source !== "system" && (
                   <button
-                    className="btn btn-sm btn-danger"
-                    title="Delete"
-                    aria-label={`Delete ${skill}`}
+                    className="icon-btn is-danger"
+                    title={tr("Delete", "Видалити")}
+                    aria-label={`${tr("Delete", "Видалити")} ${skill}`}
                     onClick={() => remove(skill)}
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={14} />
                   </button>
                 )}
               </div>

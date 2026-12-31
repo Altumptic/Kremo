@@ -32,7 +32,9 @@ func breakable(server *mcp.Server) mcp.Transport {
 	var broken atomic.Value
 	hangIf := func(what string) {
 		if broken.Load() == what {
-			select {}
+			// An empty select could leave every goroutine blocked, which the
+			// runtime calls a deadlock and ends the server for.
+			time.Sleep(time.Hour)
 		}
 	}
 	server.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
@@ -63,7 +65,8 @@ func (r breakableReader) Read(p []byte) (int, error) {
 		// get its answer, or a working server takes over too soon.
 		n, err := r.ReadCloser.Read(p)
 		if n > 0 && p[n-1] != '\n' {
-			select {}
+			// See above for why this is not an empty select.
+			time.Sleep(time.Hour)
 		}
 		return n, err
 	case readSlowly:

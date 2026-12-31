@@ -264,12 +264,12 @@ type coordinator struct {
 	skillsMgr    *skills.Manager
 	skillTracker *skills.Tracker
 
-	// prompts holds each main agent's prompt template, and skillKeys the
-	// skill toggle state its system prompt was last built with, so a
-	// toggle rebuilds the prompt on the next turn. Guarded by skillKeysMu.
-	prompts     map[string]*prompt.Prompt
-	skillKeys   map[string]string
-	skillKeysMu sync.Mutex
+	// prompts holds each main agent's prompt template, and promptKeys the
+	// language and skill toggles its system prompt was last built with, so a
+	// change rebuilds the prompt on the next turn. Guarded by promptKeysMu.
+	prompts      map[string]*prompt.Prompt
+	promptKeys   map[string]string
+	promptKeysMu sync.Mutex
 
 	// promptTexts is every prompt's text, read once at startup.
 	promptTexts map[string]string
@@ -425,8 +425,8 @@ func NewCoordinator(ctx context.Context, opts CoordinatorOptions) (Coordinator, 
 		config.AgentCoder: coderPrompt,
 		config.AgentPlan:  planSystemPrompt,
 	}
-	key := c.skillToggleKey(ctx)
-	c.skillKeys = map[string]string{
+	key := c.promptKey(ctx)
+	c.promptKeys = map[string]string{
 		config.AgentCoder: key,
 		config.AgentPlan:  key,
 	}
@@ -491,8 +491,8 @@ func (c *coordinator) upgradeIfIdle() {
 	}
 	// Every run rebuilds its tools, but not the system prompt that names
 	// them. A run that finds the new tools waits here for the new prompt.
-	c.skillKeysMu.Lock()
-	defer c.skillKeysMu.Unlock()
+	c.promptKeysMu.Lock()
+	defer c.promptKeysMu.Unlock()
 	c.upgraded.Store(true)
 	for name := range c.prompts {
 		p, err := c.mainPrompt(c.cfg.Config().Agents[name])
@@ -501,7 +501,7 @@ func (c *coordinator) upgradeIfIdle() {
 			continue
 		}
 		c.prompts[name] = p
-		delete(c.skillKeys, name)
+		delete(c.promptKeys, name)
 	}
 }
 
@@ -564,8 +564,8 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 	if err := c.updateAgentModels(ctx, agent, agentName, model); err != nil {
 		return nil, fmt.Errorf("failed to update models: %w", err)
 	}
-	if err := c.refreshSkillPrompt(ctx, agent, agentName); err != nil {
-		slog.Error("Failed to rebuild system prompt after skill toggle", "error", err)
+	if err := c.refreshPrompt(ctx, agent, agentName); err != nil {
+		slog.Error("Failed to rebuild system prompt", "error", err)
 	}
 	maxTokens := model.CatwalkCfg.DefaultMaxTokens
 	if model.ModelCfg.MaxTokens != 0 {
@@ -1067,7 +1067,7 @@ func mergeCallOptions(model Model, cfg config.ProviderConfig) (fantasy.ProviderO
 // skillOverrideOptions returns the prompt options carrying the
 // repository-scoped skill toggle overrides. They read the DB at Build
 // time, the same point where the config's disabled list is applied;
-// refreshSkillPrompt rebuilds on the next turn after a toggle.
+// refreshPrompt rebuilds on the next turn after a toggle.
 func (c *coordinator) skillOverrideOptions() []prompt.Option {
 	disabled := func(ctx context.Context) []string {
 		names, err := c.sessions.SkillsDisabled(ctx)
@@ -1100,33 +1100,35 @@ func (c *coordinator) mainPrompt(agentCfg config.Agent) (*prompt.Prompt, error) 
 	)...)
 }
 
-// skillToggleKey fingerprints everything that decides which skills the
-// system prompt lists: the config's disabled list and the repository
-// overrides.
-func (c *coordinator) skillToggleKey(ctx context.Context) string {
+// promptKey fingerprints the settings a user may change mid-session that
+// the system prompt depends on: the agent's language and the skills it
+// lists, which the config's disabled list and the repository overrides
+// decide.
+func (c *coordinator) promptKey(ctx context.Context) string {
 	var configDisabled []string
-	if opts := c.cfg.Config().Options; opts != nil {
+	opts := c.cfg.Config().Options
+	if opts != nil {
 		configDisabled = opts.DisabledSkills
 	}
 	repoDisabled, _ := c.sessions.SkillsDisabled(ctx)
 	repoEnabled, _ := c.sessions.SkillsEnabled(ctx)
-	return fmt.Sprint(configDisabled, repoDisabled, repoEnabled)
+	return fmt.Sprint(opts.GetLanguage(), configDisabled, repoDisabled, repoEnabled)
 }
 
-// refreshSkillPrompt rebuilds the agent's system prompt when the skill
-// toggles changed since it was last built, so a toggle applies from the
-// next turn. Otherwise the prompt is left alone, keeping the provider's
+// refreshPrompt rebuilds the agent's system prompt when the language or
+// the skill toggles changed since it was last built, so a change applies
+// from the next turn. Otherwise the prompt is left alone, keeping the provider's
 // prompt cache warm.
-func (c *coordinator) refreshSkillPrompt(ctx context.Context, agent SessionAgent, name string) error {
-	key := c.skillToggleKey(ctx)
+func (c *coordinator) refreshPrompt(ctx context.Context, agent SessionAgent, name string) error {
+	key := c.promptKey(ctx)
 
-	c.skillKeysMu.Lock()
-	defer c.skillKeysMu.Unlock()
+	c.promptKeysMu.Lock()
+	defer c.promptKeysMu.Unlock()
 	p, ok := c.prompts[name]
 	if !ok {
 		return nil
 	}
-	if c.skillKeys[name] == key {
+	if c.promptKeys[name] == key {
 		return nil
 	}
 	model := agent.Model()
@@ -1135,7 +1137,7 @@ func (c *coordinator) refreshSkillPrompt(ctx context.Context, agent SessionAgent
 		return err
 	}
 	agent.SetSystemPrompt(systemPrompt)
-	c.skillKeys[name] = key
+	c.promptKeys[name] = key
 	return nil
 }
 

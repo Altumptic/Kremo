@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { tr } from "../lib/i18n";
 
 export interface PaletteAction {
   id: string;
@@ -43,12 +44,12 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose, actions }) => {
     <dialog
       ref={ref}
       className="palette"
-      aria-label="Command palette"
+      aria-label={tr("Command palette", "Палітра команд")}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
       <div className="palette-search">
-        <Search size={15} />
+        <Search size={17} />
         <input
           autoFocus
           className="palette-input"
@@ -56,7 +57,7 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose, actions }) => {
           aria-expanded="true"
           aria-controls="palette-list"
           aria-activedescendant={filtered[current] && `palette-${filtered[current].id}`}
-          placeholder="Type to filter actions"
+          placeholder={tr("Search chats, themes and commands", "Чати, теми й команди")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -73,10 +74,10 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose, actions }) => {
             }
           }}
         />
-        <kbd>ESC</kbd>
+        <kbd>Esc</kbd>
       </div>
       <div className="palette-list" id="palette-list" role="listbox">
-        {filtered.length === 0 && <div className="palette-empty">No matching commands.</div>}
+        {filtered.length === 0 && <div className="palette-empty">{tr("Nothing matches.", "Нічого не знайдено.")}</div>}
         {filtered.map((a, i) => (
           <button
             key={a.id}
@@ -88,7 +89,7 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose, actions }) => {
             onClick={() => run(a)}
           >
             <span>{a.label}</span>
-            {a.hint && <kbd>{a.hint}</kbd>}
+            {a.hint && <span className="palette-hint">{a.hint}</span>}
           </button>
         ))}
       </div>

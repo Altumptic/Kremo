@@ -21,7 +21,7 @@ func ThemeKeyForProvider(_ string) string {
 }
 
 // ThemeForProvider returns the Styles associated with the given provider
-// ID. Kremo uses the Altumptic Vyshyvanka dark theme by default.
+// ID. Every provider shares the Altumptic theme.
 func ThemeForProvider(providerID string) Styles {
 	return ThemeForKey(ThemeKeyForProvider(providerID))
 }
@@ -40,83 +40,7 @@ func ThemeForKey(key string) Styles {
 	}
 }
 
-// AltumpticVyshyvanka returns the signature Kremo / Altumptic dark theme
-// inspired by brand/preview.webp (deep obsidian, warm ivory, crimson stitch).
-func AltumpticVyshyvanka() Styles {
-	return quickStyle(altumpticOpts())
-}
-
-func altumpticOpts() quickStyleOpts {
-	// Strict Altumptic 3-color stitch palette:
-	// black #0D0E0F, white #F4F0EA, red #C81E2B (plus neutral gray steps).
-	return quickStyleOpts{
-		primary:   lipgloss.Color("#C81E2B"),
-		secondary: lipgloss.Color("#F4F0EA"),
-		accent:    lipgloss.Color("#C81E2B"),
-		keyword:   lipgloss.Color("#C81E2B"),
-
-		fgBase:       lipgloss.Color("#F4F0EA"),
-		fgMoreSubtle: lipgloss.Color("#8B8782"),
-		fgSubtle:     lipgloss.Color("#BFB9B2"),
-		fgMostSubtle: lipgloss.Color("#565350"),
-
-		onPrimary: lipgloss.Color("#F4F0EA"),
-
-		bgBase:         lipgloss.Color("#0D0E0F"),
-		bgLeastVisible: lipgloss.Color("#141517"),
-		bgLessVisible:  lipgloss.Color("#1D1E20"),
-		bgMostVisible:  lipgloss.Color("#2A2B2E"),
-
-		separator: lipgloss.Color("#2A2B2E"),
-
-		destructive:       lipgloss.Color("#C81E2B"),
-		destructiveSubtle: lipgloss.Color("#C81E2B"),
-		error:             lipgloss.Color("#C81E2B"),
-		warningSubtle:     lipgloss.Color("#F4F0EA"),
-		warning:           lipgloss.Color("#BFB9B2"),
-		attention:         lipgloss.Color("#C81E2B"),
-		busy:              lipgloss.Color("#C81E2B"),
-		info:              lipgloss.Color("#F4F0EA"),
-		infoMoreSubtle:    lipgloss.Color("#BFB9B2"),
-		infoMostSubtle:    lipgloss.Color("#8B8782"),
-		success:           lipgloss.Color("#F4F0EA"),
-		successMoreSubtle: lipgloss.Color("#BFB9B2"),
-		successMostSubtle: lipgloss.Color("#8B8782"),
-
-		yolo:           lipgloss.Color("#C81E2B"),
-		plan:           lipgloss.Color("#C81E2B"),
-		planMoreSubtle: lipgloss.Color("#7A161E"),
-
-		diffInsertFg: lipgloss.Color("#F4F0EA"),
-		diffDeleteFg: lipgloss.Color("#C81E2B"),
-
-		button:         lipgloss.Color("#C81E2B"),
-		buttonSubtle:   lipgloss.Color("#2A2B2E"),
-		buttonInactive: lipgloss.Color("#1D1E20"),
-		buttonHovered:  lipgloss.Color("#3D3E42"),
-
-		ansiBlack:   lipgloss.Color("#141517"),
-		ansiRed:     lipgloss.Color("#C81E2B"),
-		ansiGreen:   lipgloss.Color("#BFB9B2"),
-		ansiYellow:  lipgloss.Color("#F4F0EA"),
-		ansiBlue:    lipgloss.Color("#8B8782"),
-		ansiMagenta: lipgloss.Color("#C81E2B"),
-		ansiCyan:    lipgloss.Color("#BFB9B2"),
-		ansiWhite:   lipgloss.Color("#BFB9B2"),
-
-		ansiBrightBlack:   lipgloss.Color("#565350"),
-		ansiBrightRed:     lipgloss.Color("#C81E2B"),
-		ansiBrightGreen:   lipgloss.Color("#F4F0EA"),
-		ansiBrightYellow:  lipgloss.Color("#F4F0EA"),
-		ansiBrightBlue:    lipgloss.Color("#BFB9B2"),
-		ansiBrightMagenta: lipgloss.Color("#C81E2B"),
-		ansiBrightCyan:    lipgloss.Color("#F4F0EA"),
-		ansiBrightWhite:   lipgloss.Color("#F4F0EA"),
-	}
-}
-
-// CharmtonePantera returns the Charmtone dark theme. It's the default style
-// for the UI.
+// CharmtonePantera returns the Charmtone dark theme.
 func CharmtonePantera() Styles {
 	return charmtoneOverrides(quickStyle(charmtoneOpts()))
 }
@@ -938,26 +862,37 @@ func cyberpunkOverrides(s Styles) Styles {
 
 // builtinThemes maps theme names to their quickStyleOpts palette definitions.
 var builtinThemes = map[string]func() quickStyleOpts{
-	"charmtone-panther": charmtoneOpts,
-	"gruvbox-dark":      gruvboxDarkOpts,
-	"keanu":             keanuOpts,
-	"rose-pine":         rosePineOpts,
-	"rose-pine-moon":    rosePineMoonOpts,
-	"rose-pine-dawn":    rosePineDawnOpts,
-	"kitt":              kittOpts,
-	"cyberpunk":         cyberpunkOpts,
+	DefaultThemeName:             altumpticOpts,
+	"altumptic-light":            altumpticLightOpts,
+	"altumptic-amber":            altumpticAmberOpts,
+	"altumptic-midnight":         altumpticMidnightOpts,
+	"altumptic-daltonized":       altumpticDaltonizedOpts,
+	"altumptic-light-daltonized": altumpticLightDaltonizedOpts,
+	"charmtone-panther":          charmtoneOpts,
+	"gruvbox-dark":               gruvboxDarkOpts,
+	"keanu":                      keanuOpts,
+	"rose-pine":                  rosePineOpts,
+	"rose-pine-moon":             rosePineMoonOpts,
+	"rose-pine-dawn":             rosePineDawnOpts,
+	"kitt":                       kittOpts,
+	"cyberpunk":                  cyberpunkOpts,
 }
 
 // builtinThemeOverrides maps theme names to functions that apply
 // theme-specific style tweaks on top of the styles produced by
 // [quickStyle]. Themes without overrides are absent from the map.
 var builtinThemeOverrides = map[string]func(Styles) Styles{
-	"charmtone-panther": charmtoneOverrides,
-	"gruvbox-dark":      gruvboxDarkOverrides,
-	"keanu":             keanuOverrides,
-	"rose-pine-dawn":    rosePineDawnOverrides,
-	"kitt":              kittOverrides,
-	"cyberpunk":         cyberpunkOverrides,
+	"altumptic-light":            altumpticVariantOverrides(altumpticLightOpts),
+	"altumptic-amber":            altumpticVariantOverrides(altumpticAmberOpts),
+	"altumptic-midnight":         altumpticVariantOverrides(altumpticMidnightOpts),
+	"altumptic-daltonized":       altumpticVariantOverrides(altumpticDaltonizedOpts),
+	"altumptic-light-daltonized": altumpticVariantOverrides(altumpticLightDaltonizedOpts),
+	"charmtone-panther":          charmtoneOverrides,
+	"gruvbox-dark":               gruvboxDarkOverrides,
+	"keanu":                      keanuOverrides,
+	"rose-pine-dawn":             rosePineDawnOverrides,
+	"kitt":                       kittOverrides,
+	"cyberpunk":                  cyberpunkOverrides,
 }
 
 // deprecatedThemeNames maps legacy built-in theme names to their current
@@ -988,13 +923,13 @@ func BuiltinThemeNames() []string {
 
 // LoadTheme loads a theme by name. User theme files (in ThemeDirs) take
 // precedence over built-in themes of the same name. Returns
-// CharmtonePantera styles for an empty name. Returns an error if the
+// the default theme for an empty name. Returns an error if the
 // name is not recognized as either a user file or a built-in.
 // LoadTheme loads a theme by name. Global user theme files take precedence
-// over built-in themes of the same name. Empty names use tone.
+// over built-in themes of the same name. Empty names use [DefaultThemeName].
 func LoadTheme(name string) (Styles, error) {
 	if name == "" {
-		return CharmtonePantera(), nil
+		name = DefaultThemeName
 	}
 	key := normalizeThemeName(name)
 
@@ -1018,14 +953,14 @@ func LoadTheme(name string) (Styles, error) {
 }
 
 // ThemeFromConfig resolves the configured theme name, falling back to the
-// default Charmtone theme when the config value is empty or invalid. The
+// default theme when the config value is empty or invalid. The
 // fallback is logged so a missing or broken theme file is not silently
 // replaced by different colors.
 func ThemeFromConfig(name string) Styles {
 	s, err := LoadTheme(name)
 	if err != nil {
 		slog.Warn("Falling back to the default theme", "configured_theme", name, "reason", err)
-		return CharmtonePantera()
+		return AltumpticVyshyvanka()
 	}
 	return s
 }

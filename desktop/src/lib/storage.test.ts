@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   defaultState,
   loadState,
   parseState,
   STORAGE_KEY,
+  THEMES,
   updateState,
   type KeyValueStore,
 } from "./storage";
@@ -30,9 +32,36 @@ describe("parseState", () => {
     );
     expect(state.tab).toBe("mcp");
     expect(state.drafts).toEqual({ a: "hi" });
-    expect(state.logsOpen).toBe(true);
+    expect(state.logsOpen).toBe(false);
     expect(state.skillDraft).toBeNull();
     expect(parseState(JSON.stringify({ version: 1, tab: "nope" })).tab).toBe("chat");
+  });
+});
+
+describe("preferences", () => {
+  it("keeps known themes and replaces unknown ones", () => {
+    const theme = (t: unknown) => parseState(JSON.stringify({ version: 1, theme: t })).theme;
+    expect(theme("linen")).toBe("linen");
+    expect(theme("system")).toBe("system");
+    expect(theme("hotdog")).toBe(defaultState().theme);
+  });
+
+  it("keeps valid choices and switches and replaces the rest", () => {
+    const state = parseState(
+      JSON.stringify({ version: 1, lang: "uk", textSize: "huge", thoughts: "hidden", sound: true, flash: "no" }),
+    );
+    expect(state).toMatchObject({
+      lang: "uk",
+      textSize: "normal",
+      thoughts: "hidden",
+      sound: true,
+      flash: true,
+    });
+  });
+
+  it("has a token block for every theme", () => {
+    const css = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
+    for (const id of THEMES) expect(css).toContain(`[data-theme="${id}"]`);
   });
 });
 

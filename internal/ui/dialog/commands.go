@@ -616,6 +616,8 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	}
 	commands = append(commands, NewCommandItem(c.com.Styles, "toggle_transparent", transparentLabel, "", ActionToggleTransparentBackground{}))
 
+	commands = append(commands, NewCommandItem(c.com.Styles, "select_language", "Kemchyk's Language", "", ActionOpenDialog{DialogID: LanguageID}).WithAliases("language", "мова", "українська"))
+
 	commands = append(commands, NewCommandItem(c.com.Styles, "switch_theme", "Themes", "", ActionOpenDialog{ThemeID}))
 
 	// Add mouse support toggle.

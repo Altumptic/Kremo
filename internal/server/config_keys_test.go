@@ -133,6 +133,7 @@ func TestConfigSetCannotRedirectProviderCredential(t *testing.T) {
 	// What the TUI and kremo logout really write.
 	for key, value := range map[string]any{
 		"options.default_mode":     "auto",
+		"options.language":         "uk",
 		"options.notifications":    "bell",
 		"options.tui.active_theme": "charmtone-panther",
 		"options.tui.mouse":        false,
@@ -141,6 +142,9 @@ func TestConfigSetCannotRedirectProviderCredential(t *testing.T) {
 		require.Equal(t, http.StatusOK, set(config.ScopeGlobal, key, value), "set %q", key)
 	}
 	require.Equal(t, "charmtone-panther", store.Config().Options.TUI.ActiveTheme)
+	for _, lang := range []any{"fr", 1, nil} {
+		require.Equal(t, http.StatusBadRequest, set(config.ScopeGlobal, "options.language", lang), "language %v", lang)
+	}
 	for _, key := range []string{
 		"options.tui.transparent",
 		"providers.plan.oauth",

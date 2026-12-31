@@ -12,6 +12,7 @@ import (
 // settableConfigKeys are the TUI preferences config/set accepts; anything else could route a credential or run code on the server.
 var settableConfigKeys = []string{
 	"options.default_mode",
+	"options.language",
 	"options.notifications",
 	"options.tui.active_theme",
 	"options.tui.mouse",
@@ -65,6 +66,15 @@ func (c *controllerV1) handlePostWorkspaceConfigSet(w http.ResponseWriter, r *ht
 	if !settableKey(req.Key) {
 		forbidKey(w, req.Key)
 		return
+	}
+
+	// An unknown language would keep Kremo from starting the next time.
+	if req.Key == "options.language" {
+		lang, ok := req.Value.(string)
+		if !ok || !config.Language(lang).Valid() {
+			jsonError(w, http.StatusBadRequest, "language must be auto, en, or uk")
+			return
+		}
 	}
 
 	if err := c.backend.SetConfigField(id, req.Scope, req.Key, req.Value); err != nil {

@@ -1018,6 +1018,16 @@ func quickStyle(o quickStyleOpts) Styles {
 	s.Logo.SmallGradFromColor = o.secondary
 	s.Logo.SmallGradToColor = o.primary
 
+	// Welcome
+	s.Welcome.GhostLight = o.fgBase
+	s.Welcome.GhostBody = o.fgSubtle
+	s.Welcome.GhostShade = o.fgMoreSubtle
+	s.Welcome.GhostThread = o.primary
+	s.Welcome.Greeting = lipgloss.NewStyle().Foreground(o.fgBase).Bold(true)
+	s.Welcome.Text = lipgloss.NewStyle().Foreground(o.fgSubtle)
+	s.Welcome.Key = lipgloss.NewStyle().Foreground(o.primary).Bold(true)
+	s.Welcome.Hint = lipgloss.NewStyle().Foreground(o.fgMoreSubtle)
+
 	// Section
 	s.Section.Title = subtle
 	s.Section.Line = base.Foreground(o.separator)

@@ -1,6 +1,7 @@
 // The only module that talks to the Tauri shell.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { getCurrentWindow, UserAttentionType } from "@tauri-apps/api/window";
 import type { DaemonInfo, ProxyResponse } from "./types";
 
 export const getDaemonInfo = () => invoke<DaemonInfo>("get_daemon_info");
@@ -10,6 +11,16 @@ export const startSseStream = (workspaceId: string) =>
 export const toggleWidget = () => invoke<void>("toggle_widget");
 export const hideWidget = () => invoke<void>("hide_widget");
 export const showMainWindow = () => invoke<void>("show_main_window");
+
+export const minimizeWindow = () => getCurrentWindow().minimize();
+export const toggleMaximize = () => getCurrentWindow().toggleMaximize();
+/** The shell hides the window to the tray. */
+export const closeWindow = () => getCurrentWindow().close();
+/** Flashes the taskbar button until the window is opened. */
+export const requestAttention = () =>
+  getCurrentWindow().requestUserAttention(UserAttentionType.Informational);
+/** Matches native menus and dialogs to the theme. */
+export const setWindowTheme = (scheme: "light" | "dark") => getCurrentWindow().setTheme(scheme);
 
 export const rawRequest = <T>(method: string, path: string, body?: unknown) =>
   invoke<ProxyResponse<T>>("kremo_request", { method, path, body: body ?? null });

@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/Altumptic/Kremo/internal/agent/prompt"
 	"github.com/Altumptic/Kremo/internal/config"
@@ -103,13 +104,30 @@ func promptOrBuiltin(texts map[string]string, name string) string {
 	return string(builtinPrompts[name])
 }
 
+// languagePlaceholder stands for the agent's language in the title and
+// summary prompts. It is the only thing filled in there.
+const languagePlaceholder = "{{.Language}}"
+
+// plainPrompt returns the title or summary prompt with the language filled
+// in. It reads the config on every call, so switching languages applies at
+// once.
+func (a *sessionAgent) plainPrompt(name string) string {
+	var opts *config.Options
+	if a.cfg != nil {
+		opts = a.cfg.Config().Options
+	}
+	text := promptOrBuiltin(a.prompts, name)
+	return strings.ReplaceAll(text, languagePlaceholder, opts.GetLanguage().Rule())
+}
+
 // newPrompt builds a templated prompt from the text read at startup.
 func (c *coordinator) newPrompt(name string, opts ...prompt.Option) (*prompt.Prompt, error) {
 	return prompt.NewPrompt(name, promptOrBuiltin(c.promptTexts, name), opts...)
 }
 
 // templatedPrompts are the prompts rendered as Go templates. Title and
-// summary are sent verbatim, so a "{{" in them is just text.
+// summary are sent verbatim apart from languagePlaceholder, so any other
+// "{{" in them is just text.
 var templatedPrompts = map[string]bool{
 	"coder":      true,
 	"task":       true,

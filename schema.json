@@ -880,6 +880,16 @@
     },
     "Options": {
       "properties": {
+        "language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "uk"
+          ],
+          "description": "Language the agent writes to you in. auto answers in Ukrainian when you write in Ukrainian and in English otherwise.",
+          "default": "auto"
+        },
         "context_paths": {
           "items": {
             "type": "string",
@@ -1475,8 +1485,9 @@
         "active_theme": {
           "type": "string",
           "description": "Name of the currently active theme",
-          "default": "charmtone-panther",
+          "default": "altumptic",
           "examples": [
+            "altumptic",
             "charmtone-panther",
             "gruvbox-dark",
             "rose-pine",

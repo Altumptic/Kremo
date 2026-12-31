@@ -47,6 +47,39 @@ func TestLandingViewShrinksInOrder(t *testing.T) {
 	require.NotContains(t, strings.Join(render(4), "\n"), "LSPs", "status columns go before the model info")
 }
 
+// A roomy landing page introduces the agent in the language it answers in; a
+// smaller one spends the space on the working directory and status.
+func TestLandingViewIntroducesAgent(t *testing.T) {
+	t.Parallel()
+
+	cfg := &config.Config{
+		Options:   &config.Options{},
+		Providers: csync.NewMap[string, config.ProviderConfig](),
+	}
+	u := newTestUI()
+	u.state = uiLanding
+	u.com.Workspace = &testWorkspace{cfg: cfg}
+	render := func(w, h int) string {
+		u.layout.main = image.Rect(0, 0, w, h)
+		out := ansi.Strip(u.landingView())
+		require.LessOrEqual(t, lipgloss.Width(out), w, "%dx%d", w, h)
+		require.LessOrEqual(t, lipgloss.Height(out), h-1, "%dx%d", w, h)
+		return out
+	}
+
+	for _, size := range [][2]int{{welcomeMinWidth, welcomeMinHeight}, {120, 40}} {
+		out := render(size[0], size[1])
+		require.Contains(t, out, "I'm Kemchyk")
+		require.Contains(t, out, "kremo-test")
+		require.Contains(t, out, "LSPs")
+	}
+	require.NotContains(t, render(welcomeMinWidth-1, 40), "Kemchyk")
+	require.NotContains(t, render(120, welcomeMinHeight-1), "Kemchyk")
+
+	cfg.Options.Language = config.LanguageUkrainian
+	require.Contains(t, render(120, 40), "Привіт, я Кемчик")
+}
+
 // The landing page gives up the blank row above its header only when
 // the full layout would not fit with it, measured against the model
 // info it actually shows.

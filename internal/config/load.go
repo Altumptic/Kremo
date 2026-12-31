@@ -306,6 +306,10 @@ func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigS
 		return nil, fmt.Errorf("invalid coreutils configuration: %w", err)
 	}
 
+	if err := cfg.ValidateLanguage(); err != nil {
+		return nil, fmt.Errorf("invalid language configuration: %w", err)
+	}
+
 	if err := cfg.ValidateDefaultMode(); err != nil {
 		return nil, fmt.Errorf("invalid default mode configuration: %w", err)
 	}
@@ -1846,6 +1850,15 @@ func (c *Config) ValidateCoreutils() error {
 	default:
 		return fmt.Errorf("unknown coreutils mode %q, expected turtle, system, auto, or off", string(c.Options.Coreutils))
 	}
+}
+
+// ValidateLanguage rejects languages the agent does not speak, so a typo
+// fails at startup instead of silently falling back to auto.
+func (c *Config) ValidateLanguage() error {
+	if c.Options == nil || c.Options.Language.Valid() {
+		return nil
+	}
+	return fmt.Errorf("unknown language %q, expected auto, en, or uk", string(c.Options.Language))
 }
 
 // ValidateDefaultMode rejects unknown default modes, so a typo fails at

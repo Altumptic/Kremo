@@ -1,3 +1,11 @@
+/* Altum, the Altumptic typeface: the letters sewn under a QR card. */
+@font-face {
+  font-family: "Altum";
+  src: url("../fonts/Altum-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -10,58 +18,130 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+}
+/* Set from Settings, see lib/settings.ts. */
+[data-text="small"] {
+  zoom: 0.9;
+}
+[data-text="large"] {
+  zoom: 1.15;
+}
+[data-width="narrow"] {
+  --chat-width: 660px;
+}
+[data-width="wide"] {
+  --chat-width: 1120px;
+}
+body {
+  background: var(--shell);
   color: var(--fg);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.5;
+  font: 400 14px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+}
+kbd {
+  font: inherit;
+  font-size: 12px;
+  color: var(--fg-muted);
 }
 
 [hidden] {
   display: none !important;
 }
-
 ::selection {
-  background: var(--red);
-  color: var(--white);
+  background: var(--accent-line);
 }
-
 :focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 999px;
+  border: 3px solid transparent;
+  border-radius: var(--pill);
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--red);
+  background-color: var(--fg-muted);
 }
 
-code,
-pre {
+.flex-row,
+.flex-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.flex-between {
+  justify-content: space-between;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.gap-3 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.min-0 {
+  min-width: 0;
+}
+.mono {
   font-family: var(--font-mono);
 }
-
-kbd {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--fg-secondary);
+.small {
+  font-size: 12.5px;
 }
-
-fieldset {
-  border: none;
+.muted {
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.accent {
+  color: var(--accent);
+}
+.break {
+  word-break: break-all;
+  font-size: 12px;
+}
+.error-text {
+  color: var(--danger);
+  font-size: 12.5px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

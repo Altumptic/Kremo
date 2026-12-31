@@ -8,6 +8,63 @@ export const STORAGE_VERSION = 1;
 export const TABS = ["chat", "providers", "mcp", "skills", "qr"] as const;
 export type Tab = (typeof TABS)[number];
 
+export const THEMES = [
+  "graphite",
+  "altumptic",
+  "midnight",
+  "polissia",
+  "linen",
+  "frost",
+  "daltonized",
+  "daltonized-light",
+] as const;
+export type ThemeId = (typeof THEMES)[number];
+export type ThemeChoice = ThemeId | "system";
+
+/** Preferences with a fixed set of values. The first one is the default. */
+export const CHOICES = {
+  lang: ["system", "en", "uk"],
+  textSize: ["normal", "small", "large"],
+  chatWidth: ["normal", "narrow", "wide"],
+  motion: ["full", "calm"],
+  sendKey: ["enter", "ctrl-enter"],
+  thoughts: ["closed", "open", "hidden"],
+  steps: ["closed", "open"],
+  startPage: ["last", "new"],
+} as const;
+
+/** Preferences that are on or off, with their defaults. */
+export const SWITCHES = {
+  /** The mascot on a new chat. */
+  mascot: true,
+  /** Suggested tasks on a new chat. */
+  ideas: true,
+  /** Signals while the window is in the background. */
+  sound: false,
+  flash: true,
+};
+
+type Choices = { [K in keyof typeof CHOICES]: (typeof CHOICES)[K][number] };
+export type Prefs = Choices & typeof SWITCHES & { theme: ThemeChoice };
+
+export const defaultPrefs = (): Prefs => ({
+  ...(Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, v[0]])) as Choices),
+  ...SWITCHES,
+  theme: "graphite",
+});
+
+function parsePrefs(data: Record<string, unknown>): Prefs {
+  const prefs: Record<string, unknown> = defaultPrefs();
+  for (const [key, values] of Object.entries(CHOICES)) {
+    if ((values as readonly unknown[]).includes(data[key])) prefs[key] = data[key];
+  }
+  for (const key of Object.keys(SWITCHES)) {
+    if (typeof data[key] === "boolean") prefs[key] = data[key];
+  }
+  if (data.theme === "system" || THEMES.includes(data.theme as ThemeId)) prefs.theme = data.theme;
+  return prefs as Prefs;
+}
+
 export interface SkillDraft {
   name: string;
   description: string;
@@ -15,7 +72,7 @@ export interface SkillDraft {
   scope: "project" | "global";
 }
 
-export interface UiState {
+export interface UiState extends Prefs {
   version: typeof STORAGE_VERSION;
   tab: Tab;
   /** Selected session per project folder. */
@@ -26,6 +83,7 @@ export interface UiState {
   widgetDraft: string;
   activeModel: string;
   logsOpen: boolean;
+  sidebarOpen: boolean;
   skillDraft: SkillDraft | null;
 }
 
@@ -37,8 +95,10 @@ export const defaultState = (): UiState => ({
   drafts: {},
   widgetDraft: "",
   activeModel: "",
-  logsOpen: true,
+  logsOpen: false,
+  sidebarOpen: true,
   skillDraft: null,
+  ...defaultPrefs(),
 });
 
 export interface KeyValueStore {
@@ -49,6 +109,9 @@ export interface KeyValueStore {
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
+
+const bool = (v: unknown, fallback: boolean): boolean =>
+  typeof v === "boolean" ? v : fallback;
 
 function stringMap(v: unknown): Record<string, string> {
   const out: Record<string, string> = {};
@@ -83,6 +146,7 @@ export function parseState(json: string | null): UiState {
 
   const skill = data.skillDraft;
   return {
+    ...parsePrefs(data),
     version: STORAGE_VERSION,
     tab: TABS.includes(data.tab as Tab) ? (data.tab as Tab) : base.tab,
     sessionByProject: stringMap(data.sessionByProject),
@@ -90,7 +154,8 @@ export function parseState(json: string | null): UiState {
     drafts: stringMap(data.drafts),
     widgetDraft: str(data.widgetDraft),
     activeModel: str(data.activeModel),
-    logsOpen: typeof data.logsOpen === "boolean" ? data.logsOpen : base.logsOpen,
+    logsOpen: bool(data.logsOpen, base.logsOpen),
+    sidebarOpen: bool(data.sidebarOpen, base.sidebarOpen),
     skillDraft: isObj(skill)
       ? {
           name: str(skill.name),

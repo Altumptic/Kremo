@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Plug, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Activity, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { NAME_PATTERN, splitArgs } from "../lib/forms";
@@ -7,7 +7,8 @@ import { loadState, updateState } from "../lib/storage";
 import type { McpState, McpTestResult, McpTransport } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, type ViewProps } from "../components/common";
+import { tr } from "../lib/i18n";
 
 interface Preset {
   name: string;
@@ -15,7 +16,7 @@ interface Preset {
   command: string;
   args: string;
   url: string;
-  warning?: string;
+  warning?: () => string;
 }
 
 const PRESETS: Preset[] = [
@@ -25,8 +26,11 @@ const PRESETS: Preset[] = [
     command: "",
     args: "",
     url: "http://127.0.0.1:3030/sse",
-    warning:
-      "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile.",
+    warning: () =>
+      tr(
+        "Blood Browser has no formal security audit and its processes are not a sandbox. Use an isolated profile.",
+        "Blood Browser не проходив аудиту безпеки, і його процеси не ізольовані. Використовуйте окремий профіль.",
+      ),
   },
   { name: "caido", type: "http", command: "", args: "", url: "http://127.0.0.1:8080/mcp" },
   { name: "playwright", type: "stdio", command: "npx", args: "-y @playwright/mcp@latest", url: "" },
@@ -40,9 +44,19 @@ const PRESETS: Preset[] = [
   { name: "sqlite", type: "stdio", command: "uvx", args: "mcp-server-sqlite --db-path ./data.db", url: "" },
 ];
 
+/** The core's connection states in words; an unknown one is shown as it is. */
+const stateName = (state: string) =>
+  ({
+    connected: tr("connected", "підключено"),
+    starting: tr("starting", "запускається"),
+    error: tr("error", "помилка"),
+    disabled: tr("disabled", "вимкнено"),
+    idle: tr("idle", "очікує"),
+  })[state] ?? state.replace("_", " ");
+
 const EMPTY: Preset = { name: "", type: "stdio", command: "", args: "", url: "" };
 
-export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
+export const McpView: React.FC<ViewProps> = ({ active }) => {
   const { workspaceId, config, mcpTick, refreshConfig } = useKremo();
   const { notify, confirm } = useUi();
   const [form, setForm] = useState<Preset>(EMPTY);
@@ -60,7 +74,7 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
       setStates((await api.mcpStates(workspaceId)) ?? {});
       setError("");
     } catch (e) {
-      setError(`Could not read MCP status: ${errorMessage(e)}`);
+      setError(`${tr("Could not read MCP status", "Не вдалося прочитати стан MCP")}: ${errorMessage(e)}`);
     }
   }, [workspaceId]);
 
@@ -123,7 +137,7 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
         }),
       );
     } catch (e) {
-      notify("error", `Test failed: ${errorMessage(e)}`);
+      notify("error", `${tr("Test failed", "Перевірка не вдалася")}: ${errorMessage(e)}`);
     } finally {
       setBusy("");
     }
@@ -132,13 +146,13 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
   const save = async () => {
     if (servers[name]) {
       const ok = await confirm({
-        title: "Replace MCP server?",
-        body: `"${name}" already exists. Saving replaces it, including its environment and headers.`,
-        confirmLabel: "Replace",
+        title: tr("Replace MCP server?", "Замінити MCP-сервер?"),
+        body: tr(`"${name}" already exists. Saving replaces it, including its environment and headers.`, `"${name}" уже є. Збереження замінить його разом зі змінними середовища й заголовками.`),
+        confirmLabel: tr("Replace", "Замінити"),
       });
       if (!ok) return;
     }
-    await act("save", "Could not save the server", async () => {
+    await act("save", tr("Could not save the server", "Не вдалося зберегти сервер"), async () => {
       await api.saveMcp(workspaceId, {
         name,
         type: form.type,
@@ -146,35 +160,34 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
           ? { command: form.command.trim(), args: splitArgs(form.args) }
           : { url: form.url.trim() }),
       });
-      notify("success", `Saved MCP server "${name}".`);
+      notify("success", tr(`Saved MCP server "${name}".`, `MCP-сервер "${name}" збережено.`));
       setForm(EMPTY);
       setTest(null);
     });
   };
 
   const reconnect = (server: string) =>
-    act(server, `Reconnect "${server}" failed`, async () => {
+    act(server, tr(`Reconnect "${server}" failed`, `Не вдалося перепідключити "${server}"`), async () => {
       const r = await api.reconnectMcp(workspaceId, server);
-      if (!r.ok) throw new Error(r.error || "unknown error");
-      notify("success", `"${server}" connected (${r.tool_count ?? 0} tools).`);
+      if (!r.ok) throw new Error(r.error || tr("unknown error", "невідома помилка"));
+      notify("success", tr(`"${server}" connected (${r.tool_count ?? 0} tools).`, `"${server}" підключено, інструментів: ${r.tool_count ?? 0}.`));
     });
 
   const remove = async (server: string) => {
     const ok = await confirm({
-      title: "Delete MCP server?",
-      body: `"${server}" will be removed from your global config.`,
-      confirmLabel: "Delete",
+      title: tr("Delete MCP server?", "Видалити MCP-сервер?"),
+      body: tr(`"${server}" will be removed from your global config.`, `"${server}" буде видалено з глобальних налаштувань.`),
+      confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
-    await act(server, "Could not delete the server", () => api.deleteMcp(workspaceId, server));
+    await act(server, tr("Could not delete the server", "Не вдалося видалити сервер"), () => api.deleteMcp(workspaceId, server));
   };
 
   return (
     <>
       <ViewHeader
-        icon={<Plug size={17} />}
-        title="MCP Servers"
-        subtitle="On-demand stdio, http and sse servers. The AI can only request them through mcp_connect, which fails closed."
+        title={tr("MCP servers", "MCP-сервери")}
+        subtitle={tr("Extra tools for Kemchyk. It can ask to connect one, and nothing connects until you approve.", "Додаткові інструменти для Кемчика. Він може попросити підключити сервер, але без вашого дозволу нічого не підключиться.")}
         actions={
           <button
             className="btn btn-sm"
@@ -184,25 +197,25 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
               if (logsOpen) void loadLogs();
             }}
           >
-            <RefreshCw size={12} /> Refresh
+            <RefreshCw size={12} /> {tr("Refresh", "Оновити")}
           </button>
         }
       />
       {error && <ErrorNotice message={error} onRetry={() => void loadStates()} />}
 
-      <div className="split-2 scroll-area">
-        <div className="card card-accent gap-3">
+      <div className="split-2">
+        <div className="card gap-3">
           <div className="flex-row flex-wrap">
             {PRESETS.map((p) => (
-              <button key={p.name} className="btn btn-sm" onClick={() => set(p.warning ? p : { ...p, warning: "" })}>
-                + {p.name}
+              <button key={p.name} className="btn btn-sm" onClick={() => set({ ...p, warning: p.warning })}>
+                {p.name}
               </button>
             ))}
           </div>
-          {form.warning && <div className="notice-box">{form.warning}</div>}
+          {form.warning && <div className="notice">{form.warning()}</div>}
           <div className="form-grid">
             <label className="field">
-              <span>Server name</span>
+              <span>{tr("Server name", "Назва сервера")}</span>
               <input
                 className="input"
                 value={form.name}
@@ -212,7 +225,7 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
               />
             </label>
             <label className="field">
-              <span>Transport</span>
+              <span>{tr("Transport", "Транспорт")}</span>
               <select
                 className="select"
                 value={form.type}
@@ -227,11 +240,11 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
           {stdio ? (
             <>
               <label className="field">
-                <span>Command</span>
+                <span>{tr("Command", "Команда")}</span>
                 <input className="input" value={form.command} placeholder="npx" onChange={(e) => set({ command: e.target.value })} />
               </label>
               <label className="field">
-                <span>Arguments (quote values that contain spaces)</span>
+                <span>{tr("Arguments (quote values that contain spaces)", "Аргументи (значення з пробілами беріть у лапки)")}</span>
                 <input
                   className="input"
                   value={form.args}
@@ -242,7 +255,7 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
             </>
           ) : (
             <label className="field">
-              <span>Endpoint URL</span>
+              <span>{tr("Endpoint URL", "Адреса")}</span>
               <input
                 className="input"
                 value={form.url}
@@ -253,31 +266,31 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
           )}
           <div className="flex-row">
             <button className="btn" disabled={!complete || busy !== ""} onClick={runTest}>
-              <Activity size={13} /> {busy === "test" ? "Testing..." : "Test connection"}
+              <Activity size={13} /> {busy === "test" ? tr("Checking...", "Перевіряю...") : tr("Check connection", "Перевірити з'єднання")}
             </button>
             <button
               className="btn btn-primary"
               disabled={!NAME_PATTERN.test(name) || !complete || busy !== ""}
               onClick={save}
             >
-              <Plus size={14} /> {servers[name] ? "Update server" : "Add server"}
+              <Plus size={14} /> {servers[name] ? tr("Update server", "Оновити сервер") : tr("Add server", "Додати сервер")}
             </button>
           </div>
           {test && (
             <div className="result-box" role="status">
               <span className={`pill ${test.ok ? "pill-success" : "pill-danger"}`}>
-                {test.ok ? "REACHABLE" : "FAILED"} · {test.latency_ms ?? 0}ms
+                {test.ok ? tr("Reachable", "Відповідає") : tr("Failed", "Не відповідає")}, {test.latency_ms ?? 0} {tr("ms", "мс")}
               </span>
               <div className={test.ok ? "muted small" : "error-text"}>{test.detail || test.error}</div>
             </div>
           )}
         </div>
 
-        <div className="gap-2">
+        <div className="list">
           {states === null && !error && <Loading />}
           {states !== null && names.length === 0 && (
-            <EmptyState title="No MCP servers yet">
-              Pick a preset, or let the AI request one when it needs it.
+            <EmptyState title={tr("No MCP servers yet", "MCP-серверів ще немає")}>
+              {tr("Pick a preset, or let Kemchyk ask for one when it needs it.", "Виберіть готовий або дайте Кемчику попросити, коли він знадобиться.")}
             </EmptyState>
           )}
           {names.map((server) => {
@@ -285,49 +298,49 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
             const off = Boolean(servers[server]?.disabled) || info?.state === "disabled";
             const state = info?.state || (off ? "disabled" : "idle");
             return (
-              <div key={server} className="card flex-between item-card">
+              <div key={server} className="item">
                 <div className="min-0">
                   <div className="flex-row flex-wrap">
-                    <strong className="mono">{server}</strong>
+                    <strong>{server}</strong>
                     <span
                       className={`pill ${
                         state === "connected" ? "pill-success" : state === "error" ? "pill-danger" : "pill-warning"
                       } ${state === "starting" ? "pulse" : ""}`}
                     >
-                      {state.replace("_", " ")}
+                      {stateName(state)}
                     </span>
-                    <span className="pill">{info?.tool_count ?? 0} tools</span>
+                    <span className="pill">{tr(`${info?.tool_count ?? 0} tools`, `інструментів: ${info?.tool_count ?? 0}`)}</span>
                   </div>
                   {info?.error && <div className="error-text">{info.error}</div>}
                 </div>
                 <div className="flex-row">
                   <button
-                    className="btn btn-sm"
-                    title="Reconnect"
-                    aria-label={`Reconnect ${server}`}
+                    className="icon-btn"
+                    title={tr("Reconnect", "Перепідключити")}
+                    aria-label={`${tr("Reconnect", "Перепідключити")} ${server}`}
                     disabled={off || busy !== ""}
                     onClick={() => void reconnect(server)}
                   >
-                    <RefreshCw size={12} className={busy === server ? "spin" : ""} />
+                    <RefreshCw size={14} className={busy === server ? "spin" : ""} />
                   </button>
                   <Toggle
-                    label={`Enable ${server}`}
+                    label={`${tr("Enable", "Увімкнути")} ${server}`}
                     checked={!off}
                     disabled={busy !== ""}
                     onChange={(on) =>
-                      void act(server, `Could not change "${server}"`, () =>
+                      void act(server, tr(`Could not change "${server}"`, `Не вдалося змінити "${server}"`), () =>
                         api.setMcpDisabled(workspaceId, server, !on),
                       )
                     }
                   />
                   <button
-                    className="btn btn-sm btn-danger"
-                    title="Delete"
-                    aria-label={`Delete ${server}`}
+                    className="icon-btn is-danger"
+                    title={tr("Delete", "Видалити")}
+                    aria-label={`${tr("Delete", "Видалити")} ${server}`}
                     disabled={busy !== ""}
                     onClick={() => void remove(server)}
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </div>
@@ -345,9 +358,9 @@ export const McpView: React.FC<{ active: boolean }> = ({ active }) => {
           updateState(() => ({ logsOpen: open }));
         }}
       >
-        <summary>CORE & MCP LOGS</summary>
+        <summary>{tr("Core log", "Журнал ядра")}</summary>
         <div className="logs-box">
-          {logsError ? `Could not read the log: ${logsError}` : logs.join("\n") || "No log output yet."}
+          {logsError ? `${tr("Could not read the log", "Не вдалося прочитати журнал")}: ${logsError}` : logs.join("\n") || tr("No log output yet.", "Журнал поки порожній.")}
         </div>
       </details>
     </>

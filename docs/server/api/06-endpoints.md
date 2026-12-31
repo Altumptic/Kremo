@@ -165,6 +165,7 @@ how to show it and type into it.
 `config/set` accepts only these keys:
 
 - `options.default_mode`
+- `options.language` (`auto`, `en`, or `uk`; anything else returns `400`)
 - `options.notifications`
 - `options.tui.active_theme`
 - `options.tui.mouse`

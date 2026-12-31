@@ -183,6 +183,7 @@ var safeFields = map[string]bool{
 	"config.Options.DataDirectory":                true,
 	"config.Options.DefaultMode":                  true,
 	"config.Options.InitializeAs":                 true,
+	"config.Options.Language":                     true,
 	"config.Options.Notifications":                true,
 	"config.Options.Prompts":                      true,
 	"config.ProviderConfig.AWSAuthRefresh":        true,

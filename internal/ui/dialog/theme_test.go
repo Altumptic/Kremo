@@ -58,6 +58,10 @@ func TestSectionHeadersKeepRightPadding(t *testing.T) {
 // real ellipsis like other labels.
 func TestThemeListNewThemeUsesEllipsis(t *testing.T) {
 	t.Parallel()
-	text := strings.Join(drawFits(t, NewTheme(newPickerTestCommon()), 100, 30), "\n")
+	th := NewTheme(newPickerTestCommon())
+	// The entry heads a list that is taller than the dialog, which opens
+	// scrolled to the current theme.
+	th.list.SetSelected(0)
+	text := strings.Join(drawFits(t, th, 100, 30), "\n")
 	require.Contains(t, text, "New Theme…")
 }

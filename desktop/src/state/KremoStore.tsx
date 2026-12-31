@@ -20,7 +20,10 @@ import {
   type ChatState,
 } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
+import { tr } from "../lib/i18n";
 import { parseEvent } from "../lib/protocol";
+import { settings } from "../lib/settings";
+import { signal } from "../lib/signal";
 import { loadState, updateState } from "../lib/storage";
 import type {
   AgentInfo,
@@ -72,6 +75,8 @@ interface Store {
   dismissQuestion: (request: QuestionRequest) => Promise<void>;
   setModel: (model: SelectedModel) => Promise<void>;
   applyProviderChange: () => Promise<void>;
+  /** Changes a preference the agent itself follows. */
+  setOption: (key: "language" | "default_mode", value: string) => Promise<void>;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -92,7 +97,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   children,
 }) => {
   const { notify } = useUi();
-  const [phase, setPhase] = useState<Phase>({ status: "booting", step: "Starting local core" });
+  const [phase, setPhase] = useState<Phase>({ status: "booting", step: tr("Starting the core", "Запускаю ядро") });
   const [daemon, setDaemon] = useState<DaemonInfo | null>(null);
   const [workspaceId, setWorkspaceId] = useState("");
   const [config, setConfig] = useState<KremoConfig | null>(null);
@@ -141,7 +146,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       setConfig(cfg);
       setAgent(info);
     } catch (e) {
-      report("Could not read the configuration", e);
+      report(tr("Could not read the configuration", "Не вдалося прочитати налаштування"), e);
     }
   }, [workspaceId, report]);
 
@@ -160,7 +165,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     const subscriptions: { dispose: () => void }[] = [];
 
     const boot = async () => {
-      setPhase({ status: "booting", step: "Starting local core" });
+      setPhase({ status: "booting", step: tr("Starting the core", "Запускаю ядро") });
       let info: DaemonInfo | null = null;
       for (let i = 0; i < BOOT_ATTEMPTS && !cancelled; i++) {
         info = await bridge.getDaemonInfo();
@@ -171,10 +176,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       }
       if (cancelled || !info) return;
       if (!info.running) {
-        throw new Error(info.error ?? "The local core did not answer in time.");
+        throw new Error(info.error ?? tr("The local core did not answer in time.", "Локальне ядро не відповіло вчасно."));
       }
 
-      setPhase({ status: "booting", step: "Opening workspace" });
+      setPhase({ status: "booting", step: tr("Opening the project", "Відкриваю проєкт") });
       const { id } = await api.openWorkspace(info.cwd, info.client_id);
       if (cancelled) return;
       projectRef.current = info.cwd;
@@ -200,16 +205,18 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
                 setMcpTick((n) => n + 1);
                 setSkillsTick((n) => n + 1);
               },
-              (e) => report("Could not reload the configuration", e),
+              (e) => report(tr("Could not reload the configuration", "Не вдалося оновити налаштування"), e),
             );
             break;
           case "agent_error":
-            notify("error", event.message || "The agent reported an error.");
+            notify("error", event.message || tr("Kemchyk reported an error.", "Кемчик повідомив про помилку."));
             break;
           default:
             dispatch({ type: "event", event });
+            if (role === "main" && (event.kind === "permission" || event.kind === "question")) signal();
             if (event.kind === "run_complete") {
               if (event.error && !event.cancelled) notify("error", event.error);
+              if (role === "main" && !event.cancelled) signal();
               // A queued prompt may already be running.
               setTimeout(() => {
                 void api.getAgentSession(id, event.sessionId).then(
@@ -248,7 +255,9 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       setConfig(cfg);
       setAgent(agentInfo);
       const remembered = loadState()[sessionKey(role)][info.cwd];
-      const initial = sessions.some((s) => s.id === remembered)
+      const initial = role === "main" && settings().startPage === "new"
+        ? ""
+        : sessions.some((s) => s.id === remembered)
         ? remembered
         : role === "main"
           ? (sessions[0]?.id ?? "")
@@ -285,14 +294,14 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       (messages) => dispatch({ type: "load_done", sessionId, messages: messages ?? [] }),
       (e) => {
         dispatch({ type: "load_failed", sessionId });
-        report("Could not load the conversation", e);
+        report(tr("Could not load the conversation", "Не вдалося відкрити чат"), e);
       },
     );
   }, [workspaceId, sessionId, syncTick, report]);
 
   useEffect(() => {
     if (!workspaceId || syncTick === 0) return;
-    void refreshSessions(workspaceId).catch((e) => report("Could not reload sessions", e));
+    void refreshSessions(workspaceId).catch((e) => report(tr("Could not reload sessions", "Не вдалося оновити список чатів"), e));
     void refreshConfig();
     setMcpTick((n) => n + 1);
   }, [syncTick, workspaceId, refreshSessions, refreshConfig, report]);
@@ -320,7 +329,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   }, [workspaceId, busyKey]);
 
   const createSession = useCallback(
-    async (title = "New session") => {
+    async (title = tr("New chat", "Новий чат")) => {
       if (!workspaceId) return "";
       try {
         const session = await api.createSession(workspaceId, title);
@@ -328,7 +337,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         selectSession(session.id);
         return session.id;
       } catch (e) {
-        report("Could not create a session", e);
+        report(tr("Could not create a session", "Не вдалося створити чат"), e);
         return "";
       }
     },
@@ -341,7 +350,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       try {
         await api.deleteSession(workspaceId, id);
       } catch (e) {
-        report("Could not delete the session", e);
+        report(tr("Could not delete the session", "Не вдалося видалити чат"), e);
         return;
       }
       dispatch({ type: "session_removed", sessionId: id });
@@ -375,7 +384,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
           return { failedIn: null };
         } catch (e) {
           dispatch({ type: "run_failed", sessionId: sid, runId });
-          report("The prompt was not sent", e);
+          report(tr("The prompt was not sent", "Повідомлення не надіслано"), e);
           return { failedIn: sid };
         }
       } finally {
@@ -391,7 +400,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     try {
       await api.cancel(workspaceId, sid);
     } catch (e) {
-      report("Could not stop the run", e);
+      report(tr("Could not stop the run", "Не вдалося зупинити"), e);
     }
   }, [workspaceId, report]);
 
@@ -402,7 +411,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.resolvePermission(workspaceId, request, action);
         dispatch({ type: "permission_done", id: request.id });
       } catch (e) {
-        report("The permission answer was not delivered", e);
+        report(tr("The permission answer was not delivered", "Відповідь на запит дозволу не дійшла"), e);
       }
     },
     [workspaceId, report],
@@ -415,7 +424,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.answerQuestion(workspaceId, request.id, responses);
         dispatch({ type: "question_done", id: request.id });
       } catch (e) {
-        report("The answer was not delivered", e);
+        report(tr("The answer was not delivered", "Відповідь не дійшла"), e);
       }
     },
     [workspaceId, report],
@@ -428,7 +437,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         await api.cancelQuestion(workspaceId, request.id);
         dispatch({ type: "question_done", id: request.id });
       } catch (e) {
-        report("Could not dismiss the question", e);
+        report(tr("Could not dismiss the question", "Не вдалося пропустити питання"), e);
       }
     },
     [workspaceId, report],
@@ -452,12 +461,25 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       try {
         await api.setModel(workspaceId, model);
         await applyProviderChange();
-        notify("success", `Active model: ${model.provider}/${model.model}`);
+        notify("success", `${tr("Model", "Модель")}: ${model.provider}/${model.model}`);
       } catch (e) {
-        report("Could not switch the model", e);
+        report(tr("Could not switch the model", "Не вдалося змінити модель"), e);
       }
     },
     [workspaceId, applyProviderChange, notify, report],
+  );
+
+  const setOption = useCallback(
+    async (key: "language" | "default_mode", value: string) => {
+      if (!workspaceId) return;
+      try {
+        await api.setOption(workspaceId, key, value);
+      } catch (e) {
+        report(tr("Could not save the setting", "Не вдалося зберегти налаштування"), e);
+      }
+      await refreshConfig();
+    },
+    [workspaceId, refreshConfig, report],
   );
 
   const selected = agent?.model_cfg?.model ? agent.model_cfg : config?.models?.large;
@@ -472,7 +494,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   }, [config, activeModel]);
 
   const retry = useCallback(() => {
-    setPhase({ status: "booting", step: "Restarting local core" });
+    setPhase({ status: "booting", step: tr("Restarting the core", "Перезапускаю ядро") });
     setWorkspaceId("");
     void bridge
       .restartCore()
@@ -505,12 +527,13 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       dismissQuestion,
       setModel,
       applyProviderChange,
+      setOption,
     }),
     [
       phase, daemon, workspaceId, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, refreshConfig, selectSession, createSession, deleteSession,
       send, cancel, resolvePermission, answerQuestion, dismissQuestion, setModel,
-      applyProviderChange,
+      applyProviderChange, setOption,
     ],
   );
 

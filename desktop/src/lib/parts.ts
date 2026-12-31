@@ -1,4 +1,5 @@
 // Pure helpers for rendering message parts.
+import { tr } from "./i18n";
 import type { Message, MessagePart } from "./types";
 
 export interface ToolResultData {
@@ -27,7 +28,7 @@ export function finishError(m: Message): string {
   if (!finish || str(finish.data?.reason) !== "error") return "";
   const msg = str(finish.data?.message);
   const details = str(finish.data?.details);
-  return [msg, details].filter(Boolean).join(": ") || "The model returned an error.";
+  return [msg, details].filter(Boolean).join(": ") || tr("The model returned an error.", "Модель повернула помилку.");
 }
 
 export function indexToolResults(messages: Message[]): Map<string, ToolResultData> {

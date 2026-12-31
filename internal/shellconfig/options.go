@@ -41,6 +41,7 @@ import (
 //	option pinentry-cache-timeout 300
 //	option coreutils turtle
 //	option default-mode plan
+//	option language uk
 //	option save-plans false
 //	option compact-prompt true
 //	option auto-summarize-threshold 90
@@ -155,6 +156,17 @@ func handleOption(ctx context.Context, args []string, stdin io.Reader, stdout, s
 		}
 		o["auto_summarize_threshold"] = n
 		slog.Info("Option set in shell config", "key", key, "value", n)
+		return nil
+	}
+
+	if key == "language" {
+		switch val {
+		case "auto", "en", "uk":
+		default:
+			return usage(stderr, fmt.Sprintf("option: language expects auto, en, or uk, got %q", val))
+		}
+		o["language"] = val
+		slog.Info("Option set in shell config", "key", key, "value", val)
 		return nil
 	}
 

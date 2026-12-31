@@ -1,18 +1,21 @@
 import React from "react";
+import type { Tab } from "../lib/storage";
 import { StitchLoader, StitchMark } from "./Vyshyvanka";
+import { tr } from "../lib/i18n";
+
+export interface ViewProps {
+  active: boolean;
+  go: (tab: Tab) => void;
+}
 
 export const ViewHeader: React.FC<{
-  icon: React.ReactNode;
   title: React.ReactNode;
   subtitle: React.ReactNode;
   actions?: React.ReactNode;
-}> = ({ icon, title, subtitle, actions }) => (
+}> = ({ title, subtitle, actions }) => (
   <header className="view-header">
-    <div className="view-title">
-      <h2>
-        {icon}
-        {title}
-      </h2>
+    <div>
+      <h2>{title}</h2>
       <p>{subtitle}</p>
     </div>
     {actions && <div className="flex-row">{actions}</div>}
@@ -24,13 +27,13 @@ export const EmptyState: React.FC<{ title: string; children?: React.ReactNode }>
   children,
 }) => (
   <div className="empty-state">
-    <StitchMark size={28} />
+    <StitchMark size={34} />
     <strong>{title}</strong>
     {children && <p>{children}</p>}
   </div>
 );
 
-export const Loading: React.FC<{ label?: string }> = ({ label = "Loading" }) => (
+export const Loading: React.FC<{ label?: string }> = ({ label = tr("Loading", "Завантаження") }) => (
   <div className="empty-state">
     <StitchLoader label={label} />
   </div>
@@ -40,11 +43,11 @@ export const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = 
   message,
   onRetry,
 }) => (
-  <div className="notice-box flex-between" role="alert">
+  <div className="notice notice-bad" role="alert">
     <span>{message}</span>
     {onRetry && (
       <button className="btn btn-sm" onClick={onRetry}>
-        Retry
+        {tr("Try again", "Спробувати ще")}
       </button>
     )}
   </div>
@@ -67,3 +70,25 @@ export const Toggle: React.FC<{
     <span className="toggle-slider" />
   </label>
 );
+
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="segmented" role="group" aria-label={label}>
+      {options.map(([id, text]) => (
+        <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -16,6 +16,7 @@ import type {
   McpTransport,
 } from "./types";
 import { errorMessage } from "./errors";
+import { tr } from "./i18n";
 
 export class ApiError extends Error {
   constructor(
@@ -41,7 +42,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
         ? String((data as { message: unknown }).message)
         : typeof data === "string" && data
           ? data
-          : `Request failed (HTTP ${resp.status})`;
+          : `${tr("Request failed", "Запит не вдався")} (HTTP ${resp.status})`;
     throw new ApiError(msg, resp.status);
   }
   return resp.data;
@@ -57,6 +58,14 @@ export const api = {
     call<{ id: string }>("POST", "/v1/workspaces", { path, client_id: clientId }),
 
   getConfig: (w: string) => call<KremoConfig>("GET", `${ws(w)}/config`),
+
+  /** The core accepts only its own list of preference keys here. */
+  setOption: (w: string, key: "language" | "default_mode", value: string) =>
+    call<void>("POST", `${ws(w)}/config/set`, {
+      scope: SCOPE_GLOBAL,
+      key: `options.${key}`,
+      value,
+    }),
 
   getAgent: (w: string) => call<AgentInfo>("GET", `${ws(w)}/agent`),
   initAgent: (w: string) =>

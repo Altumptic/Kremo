@@ -36,3 +36,4 @@ Rules:
 - Say when something is unverified. Never guess that a step succeeded.
 - Leave out what the recent turns or the files already show. No transcripts, file bodies, or history of how you got here.
 - Prefer one line per point. No emojis.
+- Write {{.Language}}. Quotes and identifiers stay exactly as they are.

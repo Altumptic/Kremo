@@ -1,5 +1,6 @@
 // Toasts and confirmation dialogs shared by all views.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { tr } from "../lib/i18n";
 
 export type ToastKind = "info" | "success" | "error";
 
@@ -109,7 +110,7 @@ const ConfirmDialog: React.FC<ConfirmOptions & { done: (ok: boolean) => void }> 
       <div className="dialog-actions">
         {/* Cancel is focused first: destructive actions stay deliberate. */}
         <button className="btn" autoFocus onClick={() => done(false)}>
-          Cancel
+          {tr("Cancel", "Скасувати")}
         </button>
         <button className="btn btn-primary" onClick={() => done(true)}>
           {confirmLabel}

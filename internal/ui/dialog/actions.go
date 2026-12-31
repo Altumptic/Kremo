@@ -61,6 +61,9 @@ type (
 	ActionSelectNotificationStyle struct {
 		Style string
 	}
+	ActionSelectLanguage struct {
+		Language config.Language
+	}
 	ActionToggleTransparentBackground struct{}
 	ActionToggleMouseSupport          struct{}
 	ActionSwitchTheme                 struct {

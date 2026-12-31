@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { Activity, Check, Cpu, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity, Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { mergeModels, NAME_PATTERN, parseModelLines, wouldEraseKey } from "../lib/forms";
 import type { PingResult, ProviderConfig } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, Loading, ViewHeader } from "../components/common";
+import { EmptyState, Loading, ViewHeader, type ViewProps } from "../components/common";
+import { tr } from "../lib/i18n";
 
 const PRESETS = [
   { id: "ollama", name: "Ollama (Local)", type: "openai-compat", base_url: "http://localhost:11434/v1" },
@@ -19,7 +20,7 @@ const PRESETS = [
 
 const MODELS_SHOWN = 8;
 
-export const ProvidersView: React.FC<{ active: boolean }> = () => {
+export const ProvidersView: React.FC<ViewProps> = () => {
   const { workspaceId, config, activeModel, setModel, applyProviderChange } = useKremo();
   const { notify, confirm } = useUi();
   const [form, setForm] = useState({ ...PRESETS[0], models: "" });
@@ -68,7 +69,7 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
         );
       }
     } catch (e) {
-      notify("error", `Healthcheck failed: ${errorMessage(e)}`);
+      notify("error", `${tr("The check failed", "Перевірка не вдалася")}: ${errorMessage(e)}`);
     } finally {
       setBusy("");
     }
@@ -78,9 +79,9 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
     const id = form.id.trim();
     if (existing?.extra_headers && Object.keys(existing.extra_headers).length) {
       const ok = await confirm({
-        title: "Custom headers will be removed",
-        body: `"${id}" has extra headers that this form cannot keep. Saving replaces the provider.`,
-        confirmLabel: "Save anyway",
+        title: tr("Custom headers will be removed", "Власні заголовки буде видалено"),
+        body: tr(`"${id}" has extra headers that this form cannot keep. Saving replaces the provider.`, `"${id}" має додаткові заголовки, яких ця форма не зберігає. Збереження замінить провайдера.`),
+        confirmLabel: tr("Save anyway", "Усе одно зберегти"),
       });
       if (!ok) return;
     }
@@ -96,10 +97,10 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
       });
       setApiKey("");
       setDropKey(false);
-      notify("success", `Saved provider "${id}".`);
+      notify("success", tr(`Saved provider "${id}".`, `Провайдера "${id}" збережено.`));
       await applyProviderChange();
     } catch (e) {
-      notify("error", `Could not save: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not save", "Не вдалося зберегти")}: ${errorMessage(e)}`);
     } finally {
       setBusy("");
     }
@@ -107,9 +108,9 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
 
   const remove = async (id: string) => {
     const ok = await confirm({
-      title: "Delete provider?",
-      body: `"${id}" and its stored API key will be removed from your global config.`,
-      confirmLabel: "Delete",
+      title: tr("Delete provider?", "Видалити провайдера?"),
+      body: tr(`"${id}" and its stored API key will be removed from your global config.`, `"${id}" і його збережений ключ буде видалено з глобальних налаштувань.`),
+      confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
     try {
@@ -117,25 +118,24 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
       // Only the global config is edited; other sources keep the provider.
       const after = await api.getConfig(workspaceId);
       if (after.providers?.[id]) {
-        notify("info", `"${id}" is still configured by the environment or a project file.`);
+        notify("info", tr(`"${id}" is still configured by the environment or a project file.`, `"${id}" усе ще заданий середовищем або файлом проєкту.`));
       } else {
-        notify("success", `Removed provider "${id}".`);
+        notify("success", tr(`Removed provider "${id}".`, `Провайдера "${id}" видалено.`));
       }
       await applyProviderChange();
     } catch (e) {
-      notify("error", `Could not delete: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not delete", "Не вдалося видалити")}: ${errorMessage(e)}`);
     }
   };
 
   return (
     <>
       <ViewHeader
-        icon={<Cpu size={17} />}
-        title="Providers & Models (BYOK)"
-        subtitle="OpenAI and Anthropic compatible endpoints, including plain HTTP localhost (Ollama, LM Studio)."
+        title={tr("Providers", "Провайдери")}
+        subtitle={tr("Connect local or hosted models with your own keys, then pick the one to work with.", "Підключіть локальні або хмарні моделі зі своїми ключами й виберіть, з якою працювати.")}
       />
-      <div className="split-2 scroll-area">
-        <div className="card card-accent gap-3">
+      <div className="split-2">
+        <div className="card gap-3">
           <div className="flex-row flex-wrap">
             {PRESETS.map((p) => (
               <button
@@ -152,7 +152,7 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Provider ID</span>
+              <span>{tr("Provider ID", "ID провайдера")}</span>
               <input
                 className="input"
                 value={form.id}
@@ -161,7 +161,7 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
               />
             </label>
             <label className="field">
-              <span>Protocol type</span>
+              <span>{tr("Protocol", "Протокол")}</span>
               <select className="select" value={form.type} onChange={(e) => set({ type: e.target.value })}>
                 {[...new Set(["openai-compat", "openai", "anthropic", form.type])].map((t) => (
                   <option key={t} value={t}>
@@ -172,11 +172,11 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
             </label>
           </div>
           <label className="field">
-            <span>Display name</span>
+            <span>{tr("Display name", "Назва")}</span>
             <input className="input" value={form.name} onChange={(e) => set({ name: e.target.value })} />
           </label>
           <label className="field">
-            <span>Base URL (http:// or https://)</span>
+            <span>{tr("Base URL", "Базова адреса")}</span>
             <input
               className="input"
               value={form.base_url}
@@ -186,27 +186,29 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
             />
           </label>
           <label className="field">
-            <span>API key {existing?.api_key ? "(a key is stored)" : "(optional for local endpoints)"}</span>
+            <span>{tr("API key", "API-ключ")} {existing?.api_key ? tr("(a key is stored)", "(ключ збережено)") : tr("(optional for local endpoints)", "(для локальних не обов'язковий)")}</span>
             <input
               className="input"
               type="password"
               autoComplete="off"
               value={apiKey}
-              placeholder={existing?.api_key ? "Re-enter to keep it" : "sk-... or blank"}
+              placeholder={existing?.api_key ? tr("Re-enter to keep it", "Введіть ще раз, щоб зберегти") : tr("sk-... or blank", "sk-... або порожньо")}
               onChange={(e) => setApiKey(e.target.value)}
             />
           </label>
           {erasesKey && (
-            <label className="notice-box check-row">
+            <label className="notice check-row">
               <input type="checkbox" checked={dropKey} onChange={(e) => setDropKey(e.target.checked)} />
               <span>
-                Saving replaces this provider. Re-enter the key above to keep it, or tick this to
-                remove the stored key.
+                {tr(
+                  "Saving replaces this provider. Re-enter the key above to keep it, or tick this to remove the stored key.",
+                  "Збереження замінить провайдера. Введіть ключ ще раз, щоб лишити його, або поставте позначку, щоб видалити збережений.",
+                )}
               </span>
             </label>
           )}
           <label className="field">
-            <span>Models (one ID per line, filled in by the healthcheck)</span>
+            <span>{tr("Models, one per line (a check fills these in)", "Моделі, по одній у рядку (перевірка заповнить сама)")}</span>
             <textarea
               className="textarea"
               value={form.models}
@@ -216,59 +218,59 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
           </label>
           <div className="flex-row">
             <button className="btn" disabled={busy !== "" || !validUrl} onClick={runPing}>
-              <Activity size={14} /> {busy === "ping" ? "Checking..." : "Healthcheck"}
+              <Activity size={14} /> {busy === "ping" ? tr("Checking...", "Перевіряю...") : tr("Check connection", "Перевірити з'єднання")}
             </button>
             <button
               className="btn btn-primary"
               disabled={busy !== "" || !validId || !validUrl || (erasesKey && !dropKey)}
               onClick={save}
             >
-              <Plus size={14} /> {busy === "save" ? "Saving..." : existing ? "Update provider" : "Save provider"}
+              <Plus size={14} /> {busy === "save" ? tr("Saving...", "Зберігаю...") : existing ? tr("Update provider", "Оновити провайдера") : tr("Save provider", "Зберегти провайдера")}
             </button>
           </div>
           {ping && (
             <div className="result-box" role="status">
               <span className={`pill ${ping.ok ? "pill-success" : "pill-danger"}`}>
-                {ping.ok ? "ONLINE" : "OFFLINE"} · {ping.latency_ms}ms
+                {ping.ok ? tr("Online", "Працює") : tr("Offline", "Не відповідає")}, {ping.latency_ms} {tr("ms", "мс")}
               </span>
-              {ping.models && <span className="muted"> {ping.models.length} models discovered</span>}
+              {ping.models && <span className="muted"> {tr(`${ping.models.length} models found`, `знайдено моделей: ${ping.models.length}`)}</span>}
               {ping.error && <div className="error-text">{ping.error}</div>}
             </div>
           )}
         </div>
 
-        <div className="gap-2">
+        <div className="list">
           {!config && <Loading />}
           {config && providers.length === 0 && (
-            <EmptyState title="No providers yet">
-              Pick a preset, run the healthcheck and save it.
+            <EmptyState title={tr("No providers yet", "Провайдерів ще немає")}>
+              {tr("Pick one on the left, check the connection and save it.", "Виберіть ліворуч, перевірте з'єднання й збережіть.")}
             </EmptyState>
           )}
           {providers.map(([id, p]) => {
             const models = p.models ?? [];
             const all = expanded.includes(id);
             return (
-              <div key={id} className="card gap-2 item-card">
+              <div key={id} className="item item-tall">
                 <div className="flex-between">
                   <div className="min-0">
-                    <strong className="mono">{p.name || id}</strong>
+                    <strong>{p.name || id}</strong>
                     <div className="muted small">
-                      {id} · {p.type || "openai-compat"}
-                      {p.api_key ? " · key stored" : ""}
-                      {p.disable ? " · disabled" : ""}
+                      {[p.type || "openai-compat", p.api_key && tr("key stored", "ключ збережено"), p.disable && tr("disabled", "вимкнено")]
+                        .filter(Boolean)
+                        .join(", ")}
                     </div>
                   </div>
                   <div className="flex-row">
-                    <button className="btn btn-sm" aria-label={`Edit ${id}`} title="Edit" onClick={() => edit(id, p)}>
-                      <Pencil size={12} />
+                    <button className="icon-btn" aria-label={`${tr("Edit", "Змінити")} ${id}`} title={tr("Edit", "Змінити")} onClick={() => edit(id, p)}>
+                      <Pencil size={14} />
                     </button>
                     <button
-                      className="btn btn-sm btn-danger"
-                      aria-label={`Delete ${id}`}
-                      title="Delete"
+                      className="icon-btn is-danger"
+                      aria-label={`${tr("Delete", "Видалити")} ${id}`}
+                      title={tr("Delete", "Видалити")}
                       onClick={() => remove(id)}
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
@@ -278,7 +280,7 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
                     return (
                       <button
                         key={m.id}
-                        className={`btn btn-sm ${current ? "btn-primary" : ""}`}
+                        className={`btn btn-sm ${current ? "is-on" : ""}`}
                         aria-pressed={current}
                         disabled={p.disable}
                         onClick={() => void setModel({ provider: id, model: m.id })}
@@ -289,10 +291,10 @@ export const ProvidersView: React.FC<{ active: boolean }> = () => {
                   })}
                   {!all && models.length > MODELS_SHOWN && (
                     <button className="btn btn-sm" onClick={() => setExpanded((v) => [...v, id])}>
-                      +{models.length - MODELS_SHOWN} more
+                      {tr("more", "ще")} +{models.length - MODELS_SHOWN}
                     </button>
                   )}
-                  {models.length === 0 && <span className="muted small">No models listed.</span>}
+                  {models.length === 0 && <span className="muted small">{tr("No models listed.", "Моделей не вказано.")}</span>}
                 </div>
               </div>
             );

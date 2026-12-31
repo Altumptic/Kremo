@@ -1,32 +1,65 @@
-import React, { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
-import { Copy, Download, QrCode } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Copy, Download } from "lucide-react";
 import { errorMessage } from "../lib/errors";
 import { QR_MAX_BYTES, redactUrl, sanitizeMcp, utf8Length } from "../lib/forms";
 import { containsSecret } from "../lib/secrets";
+import { frame } from "../lib/sewn/frame";
+import {
+  BLACK_CLOTH,
+  letters,
+  lines,
+  readyLetters,
+  rowsToPng,
+  WHITE_CLOTH,
+  type Rows,
+} from "../lib/sewn/needle";
+import { readQr } from "../lib/sewn/read";
+import { encode, MOTIFS, sewQr, type Motif } from "../lib/sewn/sewnQr";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { ViewHeader } from "../components/common";
-import { StitchDivider } from "../components/Vyshyvanka";
+import { SewnCloth, SewnMini } from "../components/SewnCloth";
+import { EmptyState, Segmented, ViewHeader, type ViewProps } from "../components/common";
+import { tr } from "../lib/i18n";
 
-const MODES = ["brand", "mcp", "provider", "custom"] as const;
-type Mode = (typeof MODES)[number];
+type Mode = "brand" | "mcp" | "provider" | "custom";
+type Encoded = { text: string; hash: Uint8Array; code: ReturnType<typeof encode> };
 
-async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+const SIGNATURE_MAX = 22;
+
+const motifName = (motif: Motif) =>
+  ({
+    mountains: tr("Mountains", "Гори"),
+    star: tr("Star", "Зірка"),
+    rhomb: tr("Rhombs", "Ромби"),
+    own: tr("Its own", "Власний"),
+  })[motif];
+
+const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** The site a link opens, or the start of the fingerprint for anything else. */
+function mark({ text, hash }: Encoded): string {
+  try {
+    const url = new URL(text);
+    if (/^https?:$/.test(url.protocol)) return url.host.replace(/^www\./, "");
+  } catch {
+    // Not a link.
+  }
+  return hex(hash).slice(0, 16);
 }
 
-export const QrStudioView: React.FC<{ active: boolean }> = () => {
+export const QrStudioView: React.FC<ViewProps> = () => {
   const { config, activeModel } = useKremo();
   const { notify } = useUi();
   const [mode, setMode] = useState<Mode>("brand");
   const [custom, setCustom] = useState("");
   const [edited, setEdited] = useState<string | null>(null);
-  const [fingerprint, setFingerprint] = useState("");
-  const [ready, setReady] = useState(false);
+  const [motif, setMotif] = useState<Motif>("mountains");
+  const [cloth, setCloth] = useState<"black" | "white">("black");
+  const [signature, setSignature] = useState("Kremo by Altumptic");
+  const [encoded, setEncoded] = useState<Encoded | null>(null);
+  const [words, setWords] = useState<Rows>([]);
   const [problem, setProblem] = useState("");
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [saving, setSaving] = useState(false);
 
   const preset = (): string => {
     if (mode === "brand") return "https://altumptic.com";
@@ -46,175 +79,195 @@ export const QrStudioView: React.FC<{ active: boolean }> = () => {
 
   useEffect(() => {
     let stale = false;
-    setReady(false);
-    setFingerprint("");
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
     const fail = (message: string) => {
-      if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height);
+      setEncoded(null);
       setProblem(message);
     };
-    if (!canvas) return;
-    if (!payload) return fail("Enter a payload to encode.");
+    if (!payload) return fail(tr("Type what the code should contain.", "Напишіть, що має бути в коді."));
     if (containsSecret(payload)) {
-      return fail("This payload looks like it contains a key or token, so it is not encoded.");
+      return fail(tr("This looks like it contains a key or token, so it is not put in a code.", "Схоже, тут є ключ або токен, тому в код це не потрапить."));
     }
     if (utf8Length(payload) > QR_MAX_BYTES) {
-      return fail(`The payload is too large for a QR code (${utf8Length(payload)} of ${QR_MAX_BYTES} bytes).`);
+      return fail(tr(`Too long for a QR code: ${utf8Length(payload)} of ${QR_MAX_BYTES} bytes.`, `Задовго для QR-коду: ${utf8Length(payload)} з ${QR_MAX_BYTES} байтів.`));
     }
-    setProblem("");
-    // Draw off screen so that a slower, older payload cannot win.
-    const next = document.createElement("canvas");
-    Promise.all([
-      QRCode.toCanvas(next, payload, {
-        width: 220,
-        margin: 1,
-        errorCorrectionLevel: "M",
-        color: { dark: "#0D0E0F", light: "#F4F0EA" },
-      }),
-      sha256Hex(payload),
-    ]).then(
-      ([, hash]) => {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload)).then(
+      (digest) => {
         if (stale) return;
-        canvas.width = next.width;
-        canvas.height = next.height;
-        context?.drawImage(next, 0, 0);
-        setFingerprint(hash);
-        setReady(true);
+        try {
+          setEncoded({ text: payload, hash: new Uint8Array(digest), code: encode(payload) });
+          setProblem("");
+        } catch (e) {
+          fail(`${tr("Could not make the code", "Не вдалося зробити код")}: ${errorMessage(e)}`);
+        }
       },
-      (e) => !stale && fail(`Could not encode: ${errorMessage(e)}`),
+      (e) => !stale && fail(`${tr("Could not make the code", "Не вдалося зробити код")}: ${errorMessage(e)}`),
     );
     return () => {
       stale = true;
     };
   }, [payload]);
 
-  const short = fingerprint.slice(0, 16).toUpperCase();
-  const posture = `NO-TELEMETRY · LOCAL-FIRST · ${mode.toUpperCase()}`;
+  const night = cloth === "black";
+  const threads = night ? BLACK_CLOTH : WHITE_CLOTH;
+  const sewn = useMemo(
+    () =>
+      encoded &&
+      new Map(MOTIFS.map((m) => [m, sewQr(encoded.code, encoded.hash, m, night)] as const)),
+    [encoded, night],
+  );
+  const code = sewn?.get(motif);
 
-  const download = () => {
-    const code = canvasRef.current;
-    const out = document.createElement("canvas");
-    out.width = 360;
-    out.height = 440;
-    const ctx = out.getContext("2d");
-    if (!code || !ctx) return;
-    const rect = (color: string, x: number, y: number, w: number, h: number) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, w, h);
-    };
-    const stitch = (x: number, y: number, color: string) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 5, y + 5);
-      ctx.moveTo(x + 5, y);
-      ctx.lineTo(x, y + 5);
-      ctx.stroke();
-    };
-    const row = (y: number) => {
-      for (let x = 30; x <= 318; x += 36) {
-        for (const [dx, dy] of [[12, 0], [6, 6], [18, 6], [0, 12], [24, 12], [6, 18], [18, 18], [12, 24]]) {
-          stitch(x + dx, y + dy / 2, "#C81E2B");
-        }
-        stitch(x + 12, y + 6, "#F4F0EA");
+  // The signature, and under it what the code really opens.
+  useEffect(() => {
+    if (!encoded || !code) return;
+    let stale = false;
+    // Words may be as wide as the cloth inside the frame.
+    const inside = code.side - 4;
+    const under = mark(encoded);
+    void readyLetters(signature + under).then(() => {
+      if (!stale) {
+        setWords(lines([letters(signature, inside), letters(under, inside, 16, 2)], inside));
       }
+    });
+    return () => {
+      stale = true;
     };
-    rect("#0D0E0F", 0, 0, out.width, out.height);
-    ctx.strokeStyle = "#C81E2B";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(12, 12, out.width - 24, out.height - 24);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#F4F0EA";
-    ctx.font = "bold 16px monospace";
-    ctx.fillText("KREMO · BY ALTUMPTIC", 180, 44);
-    row(58);
-    rect("#C81E2B", 55, 87, 250, 250);
-    rect("#F4F0EA", 58, 90, 244, 244);
-    ctx.drawImage(code, 70, 102, 220, 220);
-    row(350);
-    ctx.fillStyle = "#F4F0EA";
-    ctx.font = "11px monospace";
-    ctx.fillText(`SHA-256: ${short}`, 180, 394);
-    ctx.fillStyle = "#C81E2B";
-    ctx.font = "10px monospace";
-    ctx.fillText(posture, 180, 414);
-    const link = document.createElement("a");
-    link.download = `kremo-altumptic-${mode}-stitched-qr.png`;
-    link.href = out.toDataURL("image/png");
-    link.click();
-  };
+  }, [encoded, code, signature]);
 
-  const copy = async () => {
+  const rows = useMemo(
+    () => code && frame(code.rows, words.length && words[0].length <= code.side ? words : []),
+    [code, words],
+  );
+
+  const copy = () =>
+    navigator.clipboard.writeText(payload).then(
+      () => notify("success", tr("Contents copied.", "Вміст скопійовано.")),
+      () => notify("error", tr("Could not reach the clipboard.", "Буфер обміну недоступний.")),
+    );
+
+  /** Nobody gets a picture that a separate reader does not read back. */
+  const download = async () => {
+    if (!rows || !encoded) return;
+    setSaving(true);
     try {
-      await navigator.clipboard.writeText(payload);
-      notify("success", "Payload copied.");
+      const picture = await rowsToPng(rows, threads);
+      if (!picture || (await readQr(picture, rows[0].length, night)) !== encoded.text) {
+        notify("error", tr(
+            "The code did not read back correctly, so it was not saved. Try another ornament.",
+            "Код не прочитався правильно, тому його не збережено. Спробуйте інший орнамент.",
+          ));
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(picture);
+      link.download = `kremo-${mode}-${hex(encoded.hash).slice(0, 8)}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      notify("success", tr("Read back correctly and saved.", "Код прочитано правильно, картку збережено."));
     } catch (e) {
-      notify("error", `Could not copy: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not save the card", "Не вдалося зберегти картку")}: ${errorMessage(e)}`);
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <>
       <ViewHeader
-        icon={<QrCode size={17} />}
-        title="Altumptic Profile & Stitched QR"
-        subtitle="Export sanitized MCP configs, provider presets or links as stitched QR cards with a SHA-256 fingerprint."
+        title={tr("QR cards", "QR-картки")}
+        subtitle={tr("Share a link, an MCP setup or a provider as an embroidered card. Keys never go into it.", "Поділіться посиланням, MCP або провайдером як вишитою карткою. Ключі в неї ніколи не потрапляють.")}
       />
-      <div className="split-2 scroll-area">
+      <div className="split-2 split-qr">
         <div className="card gap-3">
-          <div className="flex-row flex-wrap">
-            {MODES.map((m) => (
-              <button
-                key={m}
-                className={`btn btn-sm ${mode === m ? "btn-primary" : ""}`}
-                aria-pressed={mode === m}
-                onClick={() => {
-                  setMode(m);
-                  setEdited(null);
-                }}
-              >
-                {m.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={tr("Card type", "Тип картки")}
+            value={mode}
+            options={[
+              ["brand", tr("Link", "Посилання")],
+              ["mcp", "MCP"],
+              ["provider", tr("Provider", "Провайдер")],
+              ["custom", tr("Custom", "Своє")],
+            ]}
+            onChange={(m) => {
+              setMode(m);
+              setEdited(null);
+            }}
+          />
           <label className="field">
-            <span>QR payload (env, headers and keys are left out of exports)</span>
+            <span>{tr("What the code contains", "Що в коді")}</span>
             <textarea
-              className="textarea skill-body"
+              className="textarea"
               value={payload}
               onChange={(e) => (mode === "custom" ? setCustom(e.target.value) : setEdited(e.target.value))}
             />
           </label>
-          {problem && <div className="notice-box">{problem}</div>}
-          {fingerprint && (
-            <div className="result-box">
-              <div className="muted small">SHA-256 FINGERPRINT</div>
-              <code className="break">{fingerprint}</code>
-            </div>
+          {problem && <div className="notice">{problem}</div>}
+          <label className="field">
+            <span>{tr("Signature sewn under it", "Підпис, вишитий під кодом")}</span>
+            <input
+              className="input"
+              value={signature}
+              maxLength={SIGNATURE_MAX}
+              onChange={(e) => setSignature(e.target.value)}
+            />
+          </label>
+          {sewn && (
+            <fieldset className="field">
+              <legend>{tr("Ornament", "Орнамент")}</legend>
+              <div className="motifs">
+                {MOTIFS.map((m) => (
+                  <button key={m} aria-pressed={m === motif} onClick={() => setMotif(m)}>
+                    <SewnMini rows={sewn.get(m)!.rows} threads={threads} />
+                    {motifName(m)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           )}
+          <div className="field">
+            <span>{tr("Cloth", "Полотно")}</span>
+            <Segmented
+              label={tr("Cloth", "Полотно")}
+              value={cloth}
+              options={[
+                ["black", tr("Black", "Чорне")],
+                ["white", tr("White", "Біле")],
+              ]}
+              onChange={setCloth}
+            />
+            <p className="muted small">
+              {night
+                ? tr("Some older phones cannot read a light code on dark cloth.", "Деякі старі телефони не читають світлий код на темному полотні.")
+                : tr("The safest choice for print.", "Найнадійніше для друку.")}
+            </p>
+          </div>
           <div className="flex-row">
+            <button className="btn btn-primary" disabled={!rows || saving} onClick={() => void download()}>
+              <Download size={14} /> {saving ? tr("Checking...", "Перевіряю...") : tr("Check and save PNG", "Перевірити й зберегти PNG")}
+            </button>
             <button className="btn" disabled={!payload} onClick={copy}>
-              <Copy size={13} /> Copy payload
-            </button>
-            <button className="btn btn-primary" disabled={!ready} onClick={download}>
-              <Download size={13} /> Download stitched PNG
+              <Copy size={14} /> {tr("Copy contents", "Скопіювати вміст")}
             </button>
           </div>
         </div>
-        <div className="qr-card">
-          <div className="wordmark small-mark">
-            KREMO <span>BY ALTUMPTIC</span>
-          </div>
-          <StitchDivider />
-          <div className={`qr-frame ${ready ? "" : "is-empty"}`}>
-            <canvas ref={canvasRef} width={220} height={220} aria-label="QR code" />
-          </div>
-          <StitchDivider />
-          <div className="mono small">SHA-256: {short || "..."}</div>
-          <div className="mono small accent">{posture}</div>
-        </div>
+        {rows && encoded ? (
+          <figure className="sewn-card">
+            <SewnCloth
+              rows={rows}
+              threads={threads}
+              turn={`${motif} ${cloth}`}
+              label={`${tr("Embroidered QR code", "Вишитий QR-код")}: ${encoded.text}`}
+            />
+            <figcaption className="muted small">
+              {tr("SHA-256 fingerprint", "Відбиток SHA-256")}
+              <code className="break">{hex(encoded.hash)}</code>
+            </figcaption>
+          </figure>
+        ) : (
+          <EmptyState title={tr("No card yet", "Картки ще немає")}>
+            {tr("It is sewn as soon as there is something to put in it.", "Вона вишиється, щойно буде що в неї покласти.")}
+          </EmptyState>
+        )}
       </div>
     </>
   );

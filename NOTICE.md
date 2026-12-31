@@ -11,3 +11,7 @@ connection, and migration of earlier data.
 
 Names and marks of Charmbracelet, Inc. belong to their owner and are mentioned
 only to identify the origin of the software.
+
+The Altum typeface in `desktop/src/fonts` is built upon Commissioner and
+licensed under the SIL Open Font License 1.1, see
+[Altum-OFL.txt](desktop/src/fonts/Altum-OFL.txt).

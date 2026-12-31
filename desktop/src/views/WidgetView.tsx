@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize2, Plus, Send, Square, X } from "lucide-react";
+import { ArrowUp, Maximize2, Plug, Plus, Square, X } from "lucide-react";
 import * as bridge from "../lib/bridge";
 import { api } from "../lib/api";
 import { isBusy } from "../lib/chatState";
@@ -10,14 +10,21 @@ import type { McpState } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { BootScreen } from "../components/BootScreen";
+import { Markdown } from "../components/Markdown";
 import { PromptStack } from "../components/Prompts";
-import { StitchDivider, StitchLoader } from "../components/Vyshyvanka";
+import { StitchBand, StitchGhost } from "../components/StitchCanvas";
+import { StitchLoader } from "../components/Vyshyvanka";
+import { agentName, tr } from "../lib/i18n";
+import { useSettings } from "../lib/settings";
+import { KemchykMark } from "../components/Kemchyk";
 
 export const WidgetView: React.FC = () => {
   const { phase, workspaceId, sessionId, chat, mcpTick, send, cancel, selectSession } = useKremo();
   const { notify } = useUi();
+  useSettings();
   const [prompt, setPrompt] = useState(() => loadState().widgetDraft);
   const [mcp, setMcp] = useState<Record<string, McpState>>({});
+  const [strokes, setStrokes] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
   const change = (text: string) => {
@@ -30,7 +37,7 @@ export const WidgetView: React.FC = () => {
     try {
       setMcp((await api.mcpStates(workspaceId)) ?? {});
     } catch (e) {
-      notify("error", `Could not read MCP status: ${errorMessage(e)}`);
+      notify("error", `${tr("Could not read MCP status", "Не вдалося прочитати стан MCP")}: ${errorMessage(e)}`);
     }
   }, [workspaceId, notify]);
 
@@ -54,13 +61,12 @@ export const WidgetView: React.FC = () => {
   const busy = isBusy(chat, sessionId);
   const messages = chat.messages[sessionId] ?? [];
   const reply = [...messages].reverse().find((m) => m.role === "assistant" && messageText(m));
-  const output = reply ? messageText(reply) : busy ? "" : "Ready. Alt+Space toggles, Esc hides.";
 
   const submit = async () => {
     const text = prompt.trim();
     if (!text || busy) return;
     change("");
-    const { failedIn } = await send(text, `Widget: ${text.slice(0, 32)}`);
+    const { failedIn } = await send(text, `${tr("Widget", "Віджет")}: ${text.slice(0, 32)}`);
     if (failedIn !== null) change(text);
   };
 
@@ -68,7 +74,7 @@ export const WidgetView: React.FC = () => {
     try {
       await api.setMcpDisabled(workspaceId, name, disabled);
     } catch (e) {
-      notify("error", `Could not change "${name}": ${errorMessage(e)}`);
+      notify("error", `${tr("Could not change", "Не вдалося змінити")} "${name}": ${errorMessage(e)}`);
     }
     await loadMcp();
   };
@@ -81,69 +87,77 @@ export const WidgetView: React.FC = () => {
   return (
     <div className="widget-shell">
       <div className="widget-header" data-tauri-drag-region>
-        <div className="flex-row" data-tauri-drag-region>
-          <img src="/kremo-logo.png" alt="" className="widget-logo" />
-          <strong className="mono">KREMO · ALTUMPTIC</strong>
-          <span className="pill pill-crimson">QUICK</span>
-        </div>
-        <div className="flex-row">
-          <button className="btn btn-sm" title="New conversation" aria-label="New conversation" onClick={() => selectSession("")}>
-            <Plus size={12} />
-          </button>
-          <button className="btn btn-sm" title="Open full window" aria-label="Open full window" onClick={openMain}>
-            <Maximize2 size={12} />
-          </button>
-          <button className="btn btn-sm" title="Hide (Esc)" aria-label="Hide" onClick={() => void bridge.hideWidget()}>
-            <X size={12} />
-          </button>
-        </div>
+        <KemchykMark />
+        <strong data-tauri-drag-region>{agentName()}</strong>
+        <button className="icon-btn" title={tr("New chat", "Новий чат")} aria-label={tr("New chat", "Новий чат")} onClick={() => selectSession("")}>
+          <Plus size={15} />
+        </button>
+        <button className="icon-btn" title={tr("Open full window", "Відкрити велике вікно")} aria-label={tr("Open full window", "Відкрити велике вікно")} onClick={openMain}>
+          <Maximize2 size={14} />
+        </button>
+        <button className="icon-btn" title={tr("Hide (Esc)", "Сховати (Esc)")} aria-label={tr("Hide", "Сховати")} onClick={() => void bridge.hideWidget()}>
+          <X size={15} />
+        </button>
       </div>
-      <StitchDivider />
       {phase.status !== "ready" ? (
         <BootScreen />
       ) : (
         <>
-          <div className="flex-row flex-wrap">
-            {Object.entries(mcp).map(([name, info]) => {
-              const on = info.state !== "disabled";
-              return (
-                <button
-                  key={name}
-                  className={`pill pill-button ${on ? "pill-crimson" : ""}`}
-                  aria-pressed={on}
-                  onClick={() => void toggleMcp(name, on)}
-                >
-                  {name}: {on ? "ON" : "OFF"}
-                </button>
-              );
-            })}
-          </div>
           <PromptStack />
           <div className="widget-response">
-            {output}
-            {busy && <StitchLoader label="Working" />}
+            {reply && <Markdown text={messageText(reply)} />}
+            {busy && <StitchLoader label={tr("Working", "Працюю")} />}
+            {!reply && !busy && (
+              <div className="widget-idle">
+                <StitchGhost size={132} />
+                <span>{tr("Ask something quick. The answer stays here and in your chats.", "Запитайте щось швидке. Відповідь лишиться тут і в чатах.")}</span>
+              </div>
+            )}
           </div>
-          <div className="flex-row">
-            <input
-              ref={input}
-              autoFocus
-              className="input"
-              aria-label="Quick prompt"
-              placeholder="Quick command or question..."
-              value={prompt}
-              onChange={(e) => change(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit();
-              }}
-            />
-            {busy ? (
-              <button className="btn btn-danger" aria-label="Stop" onClick={() => void cancel()}>
-                <Square size={13} />
-              </button>
-            ) : (
-              <button className="btn btn-primary" aria-label="Send" disabled={!prompt.trim()} onClick={() => void submit()}>
-                <Send size={13} />
-              </button>
+          <div className="widget-foot">
+            <StitchBand running={busy} strokes={strokes} />
+            <div className="composer composer-line">
+              <input
+                ref={input}
+                autoFocus
+                aria-label={tr("Quick message", "Швидке повідомлення")}
+                placeholder={tr("Ask Kemchyk", "Запитайте Кемчика")}
+                value={prompt}
+                onChange={(e) => {
+                  change(e.target.value);
+                  setStrokes((n) => n + 1);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit();
+                }}
+              />
+              {busy ? (
+                <button className="send-btn is-stop" aria-label={tr("Stop", "Зупинити")} title={tr("Stop", "Зупинити")} onClick={() => void cancel()}>
+                  <Square size={12} fill="currentColor" />
+                </button>
+              ) : (
+                <button className="send-btn" aria-label={tr("Send", "Надіслати")} title={tr("Send", "Надіслати")} disabled={!prompt.trim()} onClick={() => void submit()}>
+                  <ArrowUp size={18} strokeWidth={2.4} />
+                </button>
+              )}
+            </div>
+            {Object.keys(mcp).length > 0 && (
+              <div className="widget-mcp" role="group" aria-label={tr("MCP servers", "MCP-сервери")}>
+                {Object.entries(mcp).map(([name, info]) => {
+                  const on = info.state !== "disabled";
+                  return (
+                    <button
+                      key={name}
+                      className={`btn btn-sm ${on ? "is-on" : ""}`}
+                      aria-pressed={on}
+                      title={on ? tr(`Turn ${name} off`, `Вимкнути ${name}`) : tr(`Turn ${name} on`, `Увімкнути ${name}`)}
+                      onClick={() => void toggleMcp(name, on)}
+                    >
+                      <Plug size={12} /> {name}
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
         </>

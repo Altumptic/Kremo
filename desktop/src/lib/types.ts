@@ -144,11 +144,18 @@ export interface McpState {
   tool_count?: number;
 }
 
+/** What the agent writes in; auto follows the person. */
+export type AgentLanguage = "auto" | "en" | "uk";
+
 export interface KremoConfig {
   providers?: Record<string, ProviderConfig> | null;
   mcp?: Record<string, McpConfig> | null;
   models?: { large?: SelectedModel; small?: SelectedModel } | null;
-  options?: { disabled_skills?: string[] | null } | null;
+  options?: {
+    disabled_skills?: string[] | null;
+    language?: AgentLanguage;
+    default_mode?: string;
+  } | null;
 }
 
 export interface AgentInfo {

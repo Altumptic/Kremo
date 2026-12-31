@@ -312,7 +312,7 @@ func TestHostTheme_InvalidThemeReportsError(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, util.InfoTypeError, info.Type)
 	require.Contains(t, info.Msg, "broken")
-	require.Equal(t, "#6b50ff", primaryOf(m), "the current theme stays")
+	require.Equal(t, "#c81e2b", primaryOf(m), "the current theme stays")
 	require.False(t, m.hostTheme.active)
 }
 
@@ -388,7 +388,7 @@ func TestHostTheme_UserThemeActionsWin(t *testing.T) {
 		},
 		{
 			name:   "save",
-			action: dialog.ActionSaveThemePalette{Base: "charmtone-panther", Palette: styles.Palette{Primary: "#abcdef"}},
+			action: dialog.ActionSaveThemePalette{Base: "altumptic", Palette: styles.Palette{Primary: "#abcdef"}},
 			want:   "#abcdef",
 		},
 		{
@@ -403,7 +403,7 @@ func TestHostTheme_UserThemeActionsWin(t *testing.T) {
 			active: "mine",
 			setup:  func(t *testing.T) { writeTheme(t, "mine", "#abcdef") },
 			action: dialog.ActionDeleteTheme{Name: "mine"},
-			want:   "#6b50ff",
+			want:   "#c81e2b",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

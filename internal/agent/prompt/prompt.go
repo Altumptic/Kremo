@@ -56,6 +56,9 @@ type PromptDat struct {
 	GlobalContextFiles []ContextFile
 	AvailSkillXML      string
 	CanWrite           bool
+	// Language says which language to write to the user in, as the end of a
+	// sentence: "in English".
+	Language string
 	// Compact asks for the short form of the prompt, the default: the core
 	// rules without the extended guidance.
 	Compact bool
@@ -302,6 +305,7 @@ func (p *Prompt) promptData(ctx context.Context, provider, model string, store *
 		Date:          p.now().Format("1/2/2006"),
 		AvailSkillXML: availSkillXML,
 		CanWrite:      p.canWrite,
+		Language:      cfg.Options.GetLanguage().Rule(),
 		Compact:       cfg.Options.UseCompactPrompt(),
 		ToolNames: slices.DeleteFunc(slices.Clone(p.toolNames), func(name string) bool {
 			return slices.Contains(omitTools, name)

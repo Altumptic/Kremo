@@ -411,7 +411,7 @@ type CompactionOptions struct {
 type TUIOptions struct {
 	CompactMode bool            `json:"compact_mode,omitempty" jsonschema:"description=Enable compact mode for the TUI interface,default=false"`
 	DiffMode    string          `json:"diff_mode,omitempty" jsonschema:"description=Diff mode for the TUI interface,enum=unified,enum=split"`
-	ActiveTheme string          `json:"active_theme,omitempty" jsonschema:"description=Name of the currently active theme,default=charmtone-panther,example=charmtone-panther,example=gruvbox-dark,example=rose-pine,example=keanu,example=kitt,example=cyberpunk"`
+	ActiveTheme string          `json:"active_theme,omitempty" jsonschema:"description=Name of the currently active theme,default=altumptic,example=altumptic,example=charmtone-panther,example=gruvbox-dark,example=rose-pine,example=keanu,example=kitt,example=cyberpunk"`
 	Completions Completions     `json:"completions,omitzero" jsonschema:"description=Completions UI options"`
 	Transparent *bool           `json:"transparent,omitempty" jsonschema:"description=Enable transparent background for the TUI interface,default=false"`
 	Scrollbar   string          `json:"scrollbar,omitempty" jsonschema:"description=Chat scrollbar visibility,enum=default,enum=always,enum=never,default=default"`
@@ -568,6 +568,7 @@ func (Attribution) JSONSchemaExtend(schema *jsonschema.Schema) {
 }
 
 type Options struct {
+	Language             Language    `json:"language,omitempty" jsonschema:"description=Language the agent writes to you in. auto answers in Ukrainian when you write in Ukrainian and in English otherwise.,enum=auto,enum=en,enum=uk,default=auto"`
 	ContextPaths         []string    `json:"context_paths,omitempty" jsonschema:"description=Paths to files containing context information for the AI,example=.cursorrules,example=KREMO.md"`
 	GlobalContextPaths   []string    `json:"global_context_paths,omitempty" jsonschema:"description=Paths to files containing global context information for the AI,default=~/.config/kremo/KREMO.md,default=~/.config/AGENTS.md"`
 	SkillsPaths          []string    `json:"skills_paths,omitempty" jsonschema:"description=Paths to directories containing Agent Skills (folders with SKILL.md files),example=~/.config/kremo/skills,example=./skills"`
@@ -616,6 +617,49 @@ type Options struct {
 	SavePlans            *bool                `json:"save_plans,omitempty" jsonschema:"description=Save each finished plan from the plan agent as a Markdown file in .kremo/plans,default=true"`
 	CompactPrompt        *bool                `json:"compact_prompt,omitempty" jsonschema:"description=Use the compact coder system prompt\\, which keeps the core rules and drops the extended guidance to save context on every request. Models with a context window of 64K tokens or less also go without a few optional tools. Set to false for the full prompt.,default=true"`
 	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Kremo starts in. yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.,enum=normal,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
+}
+
+// Language is the language the agent writes to the user in. Kremo's agent
+// speaks only English and Ukrainian.
+type Language string
+
+// Language values.
+const (
+	LanguageAuto      Language = "auto"
+	LanguageEnglish   Language = "en"
+	LanguageUkrainian Language = "uk"
+)
+
+// Valid reports whether l is a language the agent speaks, or unset.
+func (l Language) Valid() bool {
+	switch l {
+	case "", LanguageAuto, LanguageEnglish, LanguageUkrainian:
+		return true
+	default:
+		return false
+	}
+}
+
+// Rule says which language to write in, as the end of a sentence in the
+// prompts: "Write the title in English".
+func (l Language) Rule() string {
+	switch l {
+	case LanguageEnglish:
+		return "in English"
+	case LanguageUkrainian:
+		return "in Ukrainian"
+	default:
+		return "in Ukrainian when the user writes in Ukrainian, and in English otherwise"
+	}
+}
+
+// GetLanguage returns the configured agent language, or LanguageAuto when
+// it is not set.
+func (o *Options) GetLanguage() Language {
+	if o == nil || o.Language == "" {
+		return LanguageAuto
+	}
+	return o.Language
 }
 
 // DefaultMode is the mode Kremo starts in.

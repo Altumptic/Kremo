@@ -1833,7 +1833,7 @@ func (a *sessionAgent) generateTitle(ctx context.Context, sessionID string, user
 	smallModel, largeModel := models.Small, models.Large
 	// The prefix of whichever model is being tried.
 	var systemPromptPrefix string
-	titlePrompt := promptOrBuiltin(a.prompts, "title")
+	titlePrompt := a.plainPrompt("title")
 
 	newAgent := func(m fantasy.LanguageModel, p string, tok int64) fantasy.Agent {
 		return fantasy.NewAgent(

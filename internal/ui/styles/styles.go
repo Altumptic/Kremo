@@ -257,6 +257,18 @@ type Styles struct {
 		SmallGradToColor   color.Color    // Small "Kremo" wordmark gradient end
 	}
 
+	// Welcome block of the landing page: the mascot and what is said beside it
+	Welcome struct {
+		GhostLight  color.Color    // Lit side of the mascot
+		GhostBody   color.Color    // Middle tone of the mascot
+		GhostShade  color.Color    // Shaded side of the mascot
+		GhostThread color.Color    // Stitches on the mascot's hem
+		Greeting    lipgloss.Style // The mascot introducing itself
+		Text        lipgloss.Style // The line under the greeting
+		Key         lipgloss.Style // Key names in the hints
+		Hint        lipgloss.Style // What a key does
+	}
+
 	// Working indicator gradient (spinners/shimmers on assistant "thinking",
 	// tool-call pending, CLI generating, startup).
 	WorkingGradFromColor color.Color

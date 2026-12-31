@@ -53,6 +53,8 @@ String Keys:
                                    turtle)
   default-mode string              mode Kremo starts in: normal, yolo,
                                    sysadmin, or plan (default normal)
+  language string                  language the agent answers in: auto, en, or
+                                   uk (default auto)
   attribution-trailer-style string attribution trailer: none, co-authored-by,
                                    or assisted-by
 
@@ -169,6 +171,7 @@ Option keys are kebab-case in `kremorc` and snake_case under `options` in
 | `option notifications`               | `options.notifications`                     |
 | `option coreutils`                   | `options.coreutils`                         |
 | `option default-mode`                | `options.default_mode`                      |
+| `option language`                    | `options.language`                          |
 | `option request-timeout`             | `options.request_timeout`                   |
 | `option max-background-jobs`         | `options.max_background_jobs`               |
 | `option max-subagent-steps`          | `options.max_subagent_steps`                |
@@ -229,6 +232,33 @@ option coreutils turtle
 The setting applies to the agent's bash tool, `!` commands, and hooks. A
 `kremorc` itself always runs with Turtle while its own configuration is
 being read.
+
+#### `option language`
+
+Kemchyk, Kremo's agent, speaks two languages: English and Ukrainian. This sets
+which one it answers in, both in the terminal and in the desktop app.
+
+- `auto` (default): Ukrainian when you write in Ukrainian, English otherwise.
+- `en`: always English.
+- `uk`: always Ukrainian.
+
+<code-group>
+
+```bash title="kremorc"
+option language uk
+```
+
+```json title="kremo.json"
+{
+  "options": { "language": "uk" }
+}
+```
+
+</code-group>
+
+A change applies from the next message. In the TUI, open the command palette
+and choose Kemchyk's Language. Code, files, and quoted text keep whatever
+language the task needs.
 
 #### `option default-mode`
 
