@@ -1,6 +1,8 @@
 package passcode
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -44,10 +46,16 @@ func TestPasscodeCoversEverythingStored(t *testing.T) {
 		for _, path := range stored {
 			data, err := os.ReadFile(path)
 			require.NoError(t, err)
-			if data[0] == '{' || string(data[:6]) == "SQLite" {
+			// The first byte alone says nothing: one encrypted file in 256
+			// happens to start with a brace.
+			plain := json.Valid(data) || bytes.HasPrefix(data, []byte("SQLite format 3\x00"))
+			if plain {
 				n++
 			}
-			require.Equal(t, vault.On(), !(data[0] == '{' || string(data[:6]) == "SQLite"), path)
+			require.Equal(t, vault.On(), !plain, path)
+			if vault.On() {
+				require.NotContains(t, string(data), "secret", path)
+			}
 		}
 		return n
 	}
