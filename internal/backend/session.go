@@ -231,7 +231,7 @@ func (b *Backend) RediscoverSkills(ctx context.Context, workspaceID string) erro
 		DisabledSkills: disabled,
 		WorkingDir:     ws.Cfg.WorkingDir(),
 		Resolver:       resolver,
-	}, config.ProjectBoundary(ws.Cfg.WorkingDir()))
+	}, config.SkillsBoundary(ws.Cfg.WorkingDir()))
 	return ws.RefreshSkills(ctx)
 }
 

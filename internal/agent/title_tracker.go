@@ -74,8 +74,12 @@ type titleTracker struct {
 }
 
 // placeholderTitles are the lowercased names a session has until it gets a
-// real one, given by Kremo or by a client that had nothing better.
-var placeholderTitles = []string{"", "new session", "non-interactive", "untitled", strings.ToLower(DefaultSessionName)}
+// real one, given by Kremo or by a client that had nothing better. The desktop
+// says them in the user's language.
+var placeholderTitles = []string{
+	"", "new session", "non-interactive", "untitled", strings.ToLower(DefaultSessionName),
+	"new chat", "новий чат", "terminal", "термінал",
+}
 
 // mayReplace reports whether Kremo may retitle a session: its title is a
 // placeholder or a generated one, not one the user chose.
@@ -85,6 +89,17 @@ func (t *titleTracker) mayReplace(sess session.Session) bool {
 	}
 	generated, ok := t.generated.Load(sess.ID)
 	return ok && generated == sess.Title
+}
+
+// adopt marks a title that merely repeats the start of the first prompt, as
+// a client gives a new chat so that it has a name at once, as one Kremo may
+// replace with a better one.
+func (t *titleTracker) adopt(sess session.Session, prompt string) {
+	// Cutting the prompt short can split its last character.
+	title := strings.TrimRight(strings.TrimSpace(sess.Title), "\uFFFD")
+	if title != "" && strings.HasPrefix(strings.TrimSpace(prompt), title) {
+		t.generated.Store(sess.ID, sess.Title)
+	}
 }
 
 func (t *titleTracker) init() {

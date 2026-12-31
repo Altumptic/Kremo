@@ -400,6 +400,15 @@ func (s *Server) logDebug(r *http.Request, msg string, args ...any) {
 	}
 }
 
+func (s *Server) logRefusal(r *http.Request, msg string, args ...any) {
+	if s.logger != nil {
+		s.logger.With(
+			slog.String("method", r.Method),
+			slog.String("url", r.URL.String()),
+		).Info("Request refused", append([]any{"reason", msg}, args...)...)
+	}
+}
+
 func (s *Server) logError(r *http.Request, msg string, args ...any) {
 	if s.logger != nil {
 		s.logger.With(

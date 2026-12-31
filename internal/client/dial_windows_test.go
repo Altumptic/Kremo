@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Microsoft/go-winio"
 	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Microsoft/go-winio"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"

@@ -444,22 +444,38 @@ func TestSlowStartDoesNotHoldUpOtherServers(t *testing.T) {
 	env := map[string]string{lsptest.Env: "1"}
 	manager.manager.AddServer("slow", &powernapconfig.ServerConfig{Command: slow, FileTypes: []string{"slowext"}, Environment: env})
 	manager.manager.AddServer("fast", &powernapconfig.ServerConfig{Command: exe, FileTypes: []string{"fastext"}, Environment: env})
+	// The slow server starts only once the test is over, so whatever waits
+	// on it cannot finish, however fast or busy the machine is.
+	starting, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
 	manager.lookPath = func(cmd string) (string, error) {
 		if cmd == slow {
-			time.Sleep(2 * time.Second)
+			once.Do(func() { close(starting) })
+			<-release
 		}
 		return cmd, nil
 	}
+	defer close(release)
+	unblocked := func(what string, f func()) {
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			f()
+		}()
+		select {
+		case <-done:
+		case <-time.After(30 * time.Second):
+			require.Fail(t, what+" waited on the slow start")
+		}
+	}
 
 	go manager.Start(t.Context(), filepath.Join(dir, "a.slowext"))
-	time.Sleep(100 * time.Millisecond)
-
-	start := time.Now()
-	_, done := manager.track()
-	done()
-	require.Less(t, time.Since(start), 500*time.Millisecond, "tracking waited on the slow start")
-	manager.Start(t.Context(), filepath.Join(dir, "b.fastext"))
-	require.Less(t, time.Since(start), 1500*time.Millisecond, "starting waited on the slow start")
+	unblocked("the test", func() { <-starting })
+	unblocked("tracking", func() {
+		_, done := manager.track()
+		done()
+	})
+	unblocked("starting", func() { manager.Start(t.Context(), filepath.Join(dir, "b.fastext")) })
 	client, ok := manager.clients.Get("fast")
 	require.True(t, ok)
 	require.Equal(t, StateReady, client.GetServerState())

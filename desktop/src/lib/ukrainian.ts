@@ -64,7 +64,10 @@ const rules: Rule[] = [
   [/^session not found$/, "Чат не знайдено"],
   [/^request body is too large$/, "Запит завеликий"],
   [/^(.*) is not a directory$/, "$1 — не тека"],
-  [/^agent configuration is missing$/, "Спершу підключіть провайдера й виберіть модель"],
+  [
+    /^(connect a provider and choose a model first|agent coordinator not initialized|(large |small )?model not selected|(\S+ )?model provider not configured)$/,
+    "Спершу підключіть провайдера й виберіть модель",
+  ],
   [/^context deadline exceeded$/, "час очікування вичерпано"],
   [/^context canceled$/, "роботу перервано"],
   [/^exec$/, "запуск"],

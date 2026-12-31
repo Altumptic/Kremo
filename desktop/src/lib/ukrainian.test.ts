@@ -8,6 +8,9 @@ describe("ukrainian", () => {
       "ssh, curl — небезпечні команди; env приховує команду, яку запускає",
     );
     expect(ukrainian("name is required")).toBe("Введіть назву");
+    for (const text of ["connect a provider and choose a model first", "agent coordinator not initialized", "large model not selected", "ollama model provider not configured"]) {
+      expect(ukrainian(text)).toBe("Спершу підключіть провайдера й виберіть модель");
+    }
   });
 
   it("goes down a chain of causes", () => {

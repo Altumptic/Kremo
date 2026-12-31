@@ -113,6 +113,12 @@ type Backend struct {
 	// concurrent CreateWorkspace calls at the same path deduplicate
 	// deterministically.
 	pathIndex map[string]string
+	// creating holds, for each resolved path being opened right now, a
+	// channel that closes once that is over. The desktop opens a folder
+	// from two windows at once, and the second must wait for the first
+	// instead of building everything again, MCP servers included, only to
+	// throw it away. It is guarded by mu.
+	creating map[string]chan struct{}
 	// pending counts CreateWorkspace calls that have committed to the
 	// slow initialization path (config/db/app setup) but have not yet
 	// registered their workspace in the map. It is guarded by mu.
@@ -547,6 +553,15 @@ func (b *Backend) CreateWorkspace(args proto.Workspace) (*Workspace, proto.Works
 	dirID, _ := dirid.Of(key)
 
 	b.mu.Lock()
+	for {
+		opening, ok := b.creating[key]
+		if !ok {
+			break
+		}
+		b.mu.Unlock()
+		<-opening
+		b.mu.Lock()
+	}
 	if err := b.admitLocked(clientID); err != nil {
 		b.mu.Unlock()
 		return nil, proto.Workspace{}, err
@@ -582,10 +597,17 @@ func (b *Backend) CreateWorkspace(args proto.Workspace) (*Workspace, proto.Works
 	// been registered (or the create has failed), keeping the invariant
 	// that pending only drops once the workspace is visible in the map.
 	b.pending++
+	if b.creating == nil {
+		b.creating = make(map[string]chan struct{})
+	}
+	opened := make(chan struct{})
+	b.creating[key] = opened
 	b.mu.Unlock()
 	defer func() {
 		b.mu.Lock()
 		b.pending--
+		delete(b.creating, key)
+		close(opened)
 		// If this create ended up registering nothing (it failed, or
 		// deduped onto an existing workspace that has since gone) and
 		// it was holding the last teardown back, the server may now be
@@ -644,7 +666,7 @@ func (b *Backend) CreateWorkspace(args proto.Workspace) (*Workspace, proto.Works
 	// hosts multiple workspaces concurrently, so the manager is
 	// constructed WITHOUT WithGlobalMirror to prevent last-writer-wins
 	// cross-talk between workspaces.
-	skillsMgr := skills.NewManagerFromConfig(skillsDiscoveryConfig(b.ctx, cfg, conn), config.ProjectBoundary(cfg.WorkingDir()))
+	skillsMgr := skills.NewManagerFromConfig(skillsDiscoveryConfig(b.ctx, cfg, conn), config.SkillsBoundary(cfg.WorkingDir()))
 
 	appWorkspace := app.New(b.ctx, conn, cfg, skillsMgr)
 

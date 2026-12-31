@@ -621,7 +621,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Summary("Update agent").
 			Tags("agent").
 			PathParam("id", "Workspace ID").
-			Fails(404, 500).
+			Fails(400, 404, 500).
 			Handle(c.handlePostWorkspaceAgentUpdate),
 
 		apigen.Post("/v1/workspaces/{id}/agent/main").

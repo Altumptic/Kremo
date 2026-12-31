@@ -1,8 +1,11 @@
 package server
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -10,6 +13,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Kremo/internal/backend"
 	"github.com/Altumptic/Kremo/internal/compaction"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/csync"
@@ -114,6 +118,29 @@ func TestClientMistakes(t *testing.T) {
 			require.Contains(t, declared[tc.method+" "+workspace+tc.path], tc.want, "missing from the API reference")
 		})
 	}
+}
+
+// TestAgentWithoutProvider verifies that starting the agent before a provider
+// is connected is refused as something to set up, not reported as a fault.
+func TestAgentWithoutProvider(t *testing.T) {
+	t.Parallel()
+
+	c, ws := newValidateWorkspace(t)
+	var logs bytes.Buffer
+	c.server.logger = slog.New(slog.NewTextHandler(&logs, nil))
+	for _, err := range []error{agent.ErrCoderAgentNotConfigured, backend.ErrAgentNotInitialized} {
+		rec := httptest.NewRecorder()
+		c.handleError(rec, httptest.NewRequestWithContext(t.Context(), "POST", "/v1/workspaces/"+ws.ID+"/agent/init", nil), err)
+		require.Equal(t, 400, rec.Code)
+		require.Equal(t, err.Error(), decodeErrorMessage(t, rec))
+	}
+	require.Contains(t, logs.String(), "level=INFO")
+	require.NotContains(t, logs.String(), "level=ERROR")
+
+	rec := httptest.NewRecorder()
+	c.handleError(rec, httptest.NewRequestWithContext(t.Context(), "GET", "/", nil), errors.New("disk on fire"))
+	require.Equal(t, 500, rec.Code)
+	require.Contains(t, logs.String(), "level=ERROR")
 }
 
 // TestMissingSession verifies that the endpoints of a session answer 404 when

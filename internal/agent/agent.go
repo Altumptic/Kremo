@@ -1808,6 +1808,9 @@ func (a *sessionAgent) generateTitle(ctx context.Context, sessionID string, user
 		sess, err := a.sessions.Get(ctx, sessionID)
 		return sess.Title, err == nil && !a.titles.mayReplace(sess)
 	}
+	if sess, err := a.sessions.Get(ctx, sessionID); err == nil {
+		a.titles.adopt(sess, userPrompt)
+	}
 	if _, chosen := userTitle(ctx); chosen {
 		return
 	}
@@ -1820,7 +1823,9 @@ func (a *sessionAgent) generateTitle(ctx context.Context, sessionID string, user
 			// WithoutCancel also drops the title timeout's deadline.
 			fallbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			defer cancel()
-			if _, chosen := userTitle(fallbackCtx); chosen {
+			title, chosen := userTitle(fallbackCtx)
+			if chosen || !slices.Contains(placeholderTitles, strings.ToLower(strings.TrimSpace(title))) {
+				// An earlier title says more than the default name.
 				return
 			}
 			if _, err := a.sessions.Rename(fallbackCtx, sessionID, DefaultSessionName); err != nil {

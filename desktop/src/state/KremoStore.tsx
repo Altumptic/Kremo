@@ -11,7 +11,7 @@ import React, {
   useState,
 } from "react";
 import * as bridge from "../lib/bridge";
-import { api, whenLocked } from "../lib/api";
+import { api, ApiError, whenLocked } from "../lib/api";
 import {
   busySessionIds,
   chatReducer,
@@ -625,13 +625,20 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         } catch (e) {
           dispatch({ type: "run_failed", sessionId: sid, runId });
           report(tr("The prompt was not sent", "Повідомлення не надіслано"), e);
+          // The core turned down the first prompt, for want of a model say,
+          // so the chat made for it would only stay behind empty.
+          if (!refused.failedIn && e instanceof ApiError && e.status >= 400 && e.status < 500) {
+            await deleteSession(sid);
+            selectSession("");
+            return refused;
+          }
           return { failedIn: sid };
         }
       } finally {
         sendingRef.current = false;
       }
     },
-    [workspaceId, createSession, report],
+    [workspaceId, createSession, deleteSession, selectSession, report],
   );
 
   const cancel = useCallback(async () => {

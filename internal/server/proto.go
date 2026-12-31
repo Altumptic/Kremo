@@ -1208,7 +1208,7 @@ func (c *controllerV1) handleError(w http.ResponseWriter, r *http.Request, err e
 		status = http.StatusBadRequest
 	case errors.Is(err, agent.ErrPreviewCanceled), errors.Is(err, agent.ErrPreviewDropped):
 		status = http.StatusConflict
-	case errors.Is(err, backend.ErrAgentNotInitialized):
+	case errors.Is(err, backend.ErrAgentNotInitialized), agent.NeedsSetup(err):
 		status = http.StatusBadRequest
 	case errors.Is(err, agent.ErrEmptyPrompt),
 		errors.Is(err, agent.ErrSessionMissing),
@@ -1259,7 +1259,13 @@ func (c *controllerV1) handleError(w http.ResponseWriter, r *http.Request, err e
 		// leaving. Clients retry against its replacement.
 		status = http.StatusServiceUnavailable
 	}
-	c.server.logError(r, err.Error())
+	if status < http.StatusInternalServerError {
+		// The request asked for something it cannot have right now, which
+		// the client handles. Only the server's own faults are errors.
+		c.server.logRefusal(r, err.Error(), "status", status)
+	} else {
+		c.server.logError(r, err.Error())
+	}
 	jsonError(w, status, err.Error())
 }
 

@@ -107,6 +107,33 @@ Use this skill when the user needs to work with PDF files.
 			wantInstr:   "# PDF Processing\n\n## When to use this skill\nUse this skill when the user needs to work with PDF files.",
 		},
 		{
+			name: "metadata with lists and maps",
+			content: `---
+name: canvas
+description: Draws a canvas.
+metadata:
+  version: 1
+  surfaces:
+    - ide
+    - cloud
+  owner:
+    team: design
+---
+Draw.
+`,
+			wantName:  "canvas",
+			wantDesc:  "Draws a canvas.",
+			wantMeta:  map[string]string{"version": "1", "surfaces": "ide, cloud", "owner": `{"team":"design"}`},
+			wantInstr: "Draw.",
+		},
+		{
+			name:      "metadata that is not a map",
+			content:   "---\nname: odd\ndescription: Odd.\nmetadata: [a, b]\n---\nGo.\n",
+			wantName:  "odd",
+			wantDesc:  "Odd.",
+			wantInstr: "Go.",
+		},
+		{
 			name: "minimal skill",
 			content: `---
 name: my-skill
@@ -183,7 +210,7 @@ Instructions here.
 			require.Equal(t, tt.wantCompat, skill.Compatibility)
 
 			if tt.wantMeta != nil {
-				require.Equal(t, tt.wantMeta, skill.Metadata)
+				require.Equal(t, Metadata(tt.wantMeta), skill.Metadata)
 			}
 
 			require.Equal(t, tt.wantInstr, skill.Instructions)

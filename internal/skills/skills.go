@@ -4,6 +4,7 @@ package skills
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -37,17 +38,56 @@ var (
 
 // Skill represents a parsed SKILL.md file.
 type Skill struct {
-	Name                   string            `yaml:"name" json:"name"`
-	Description            string            `yaml:"description" json:"description"`
-	UserInvocable          bool              `yaml:"user-invocable" json:"user_invocable"`
-	DisableModelInvocation bool              `yaml:"disable-model-invocation" json:"disable_model_invocation"`
-	License                string            `yaml:"license,omitempty" json:"license,omitempty"`
-	Compatibility          string            `yaml:"compatibility,omitempty" json:"compatibility,omitempty"`
-	Metadata               map[string]string `yaml:"metadata,omitempty" json:"metadata,omitempty"`
-	Instructions           string            `yaml:"-" json:"instructions"`
-	Path                   string            `yaml:"-" json:"path"`
-	SkillFilePath          string            `yaml:"-" json:"skill_file_path"`
-	Builtin                bool              `yaml:"-" json:"builtin"`
+	Name                   string   `yaml:"name" json:"name"`
+	Description            string   `yaml:"description" json:"description"`
+	UserInvocable          bool     `yaml:"user-invocable" json:"user_invocable"`
+	DisableModelInvocation bool     `yaml:"disable-model-invocation" json:"disable_model_invocation"`
+	License                string   `yaml:"license,omitempty" json:"license,omitempty"`
+	Compatibility          string   `yaml:"compatibility,omitempty" json:"compatibility,omitempty"`
+	Metadata               Metadata `yaml:"metadata,omitempty" json:"metadata,omitempty"`
+	Instructions           string   `yaml:"-" json:"instructions"`
+	Path                   string   `yaml:"-" json:"path"`
+	SkillFilePath          string   `yaml:"-" json:"skill_file_path"`
+	Builtin                bool     `yaml:"-" json:"builtin"`
+}
+
+// Metadata holds the free-form metadata of a skill. The Agent Skills spec
+// asks for strings, but skills in the wild also carry lists and maps there,
+// which must not keep the skill from loading.
+type Metadata map[string]string
+
+// UnmarshalYAML keeps text as it is, joins lists of text with commas and
+// writes anything deeper as JSON.
+func (m *Metadata) UnmarshalYAML(node *yaml.Node) error {
+	var raw map[string]yaml.Node
+	if err := node.Decode(&raw); err != nil {
+		slog.Debug("Ignoring skill metadata that is not a map", "error", err)
+		return nil
+	}
+	*m = make(Metadata, len(raw))
+	for key, value := range raw {
+		if text, ok := metadataText(&value); ok {
+			(*m)[key] = text
+		}
+	}
+	return nil
+}
+
+func metadataText(node *yaml.Node) (string, bool) {
+	var text string
+	if node.Decode(&text) == nil {
+		return text, true
+	}
+	var list []string
+	if node.Decode(&list) == nil {
+		return strings.Join(list, ", "), true
+	}
+	var value any
+	if node.Decode(&value) != nil {
+		return "", false
+	}
+	data, err := json.Marshal(value)
+	return string(data), err == nil
 }
 
 // DiscoveryState represents the outcome of discovering a single skill file.

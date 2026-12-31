@@ -67,13 +67,21 @@ import (
 
 // Coordinator errors.
 var (
-	errCoderAgentNotConfigured    = errors.New("coder agent not configured")
+	ErrCoderAgentNotConfigured    = errors.New("connect a provider and choose a model first")
 	errPlanAgentNotConfigured     = errors.New("plan agent not configured")
 	ErrMainAgentNotFound          = errors.New("main agent not found")
 	errModelProviderNotConfigured = errors.New("model provider not configured")
 	errModelNotSelected           = errors.New("model not selected")
 	errModelNotFound              = errors.New("model not found in provider config")
 )
+
+// NeedsSetup reports whether err only says that no provider is connected or
+// no model is chosen yet: something for the user to do, not a fault.
+func NeedsSetup(err error) bool {
+	return errors.Is(err, ErrCoderAgentNotConfigured) ||
+		errors.Is(err, errModelProviderNotConfigured) ||
+		errors.Is(err, errModelNotSelected)
+}
 
 // aheadRefreshTimeout bounds an OAuth renewal that runs ahead of expiry.
 // It is detached from the turn, so nothing else would ever stop it.
@@ -385,7 +393,7 @@ func NewCoordinator(ctx context.Context, opts CoordinatorOptions) (Coordinator, 
 
 	agentCfg, ok := opts.Config.Config().Agents[config.AgentCoder]
 	if !ok {
-		return nil, errCoderAgentNotConfigured
+		return nil, ErrCoderAgentNotConfigured
 	}
 
 	promptTexts, err := loadPromptTexts(c.cfg)
@@ -2506,7 +2514,7 @@ func discoverSkills(cfg *config.ConfigStore) *skills.Manager {
 		DisabledSkills: disabled,
 		WorkingDir:     cfg.WorkingDir(),
 		Resolver:       resolver,
-	}, config.ProjectBoundary(cfg.WorkingDir()))
+	}, config.SkillsBoundary(cfg.WorkingDir()))
 	logDiscoveryStats(mgr.States(), paths, mgr.AllSkills(), mgr.ActiveSkills(), disabled)
 	return mgr
 }

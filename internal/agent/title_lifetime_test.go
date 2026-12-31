@@ -124,6 +124,10 @@ func TestTitle_FirstPromptNamesOnlyUnnamedSessions(t *testing.T) {
 		{"New Session", "Gated Title"},
 		{"non-interactive", "Gated Title"},
 		{DefaultSessionName, "Gated Title"},
+		// The desktop names a new chat after the start of the prompt.
+		{"hello", "Gated Title"},
+		{"hello there", "Gated Title"},
+		{"Термінал", "Gated Title"},
 	} {
 		t.Run(tt.title, func(t *testing.T) {
 			t.Parallel()
@@ -169,6 +173,24 @@ func TestTitle_RenameWhileGeneratingWins(t *testing.T) {
 			require.Equal(t, "Mine", got.Title)
 		})
 	}
+}
+
+// TestTitle_FailureKeepsThePromptTitle guards the name a client took from the
+// prompt when no better one could be made.
+func TestTitle_FailureKeepsThePromptTitle(t *testing.T) {
+	t.Parallel()
+	sa, env, small, _ := newGatedTitleAgent(t)
+
+	sess, err := env.sessions.Create(t.Context(), "hello")
+	require.NoError(t, err)
+	go sa.GenerateTitle(t.Context(), sess.ID, "hello there")
+	waitClosed(t, small.entered, "title stream")
+	sa.CancelAll()
+	require.True(t, sa.titles.wait(5*time.Second))
+
+	got, err := env.sessions.Get(t.Context(), sess.ID)
+	require.NoError(t, err)
+	require.Equal(t, "hello", got.Title)
 }
 
 // TestTitle_FirstPromptReplacesAShellTitle guards that a title made from the

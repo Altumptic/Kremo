@@ -525,6 +525,55 @@ func TestCreateWorkspace_DefaultMode(t *testing.T) {
 	}
 }
 
+// TestCreateWorkspace_TogetherBuildsOnce verifies that windows opening the
+// same folder at the same moment share one workspace that is built only once:
+// a second build would start every MCP server twice.
+func TestCreateWorkspace_TogetherBuildsOnce(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+
+	b, _ := newTestBackend(t)
+	b.SetCreateGrace(time.Hour)
+	t.Cleanup(func() { drainBackend(t, b) })
+	cwd, dataDir := t.TempDir(), t.TempDir()
+
+	// Somebody is opening the folder already.
+	key, err := resolveWorkspaceKey(cwd)
+	require.NoError(t, err)
+	opening := make(chan struct{})
+	b.creating = map[string]chan struct{}{key: opening}
+
+	ids := make(chan string, 4)
+	for range cap(ids) {
+		go func() {
+			ws, _, err := b.CreateWorkspace(protoWS(cwd, dataDir, uuid.New().String()))
+			if err != nil {
+				ids <- err.Error()
+				return
+			}
+			ids <- ws.ID
+		}()
+	}
+	time.Sleep(50 * time.Millisecond)
+	b.mu.Lock()
+	require.Zero(t, b.pending, "nobody may build while the folder is being opened")
+	delete(b.creating, key)
+	b.mu.Unlock()
+	close(opening)
+
+	first := <-ids
+	require.NoError(t, uuid.Validate(first), first)
+	for range cap(ids) - 1 {
+		require.Equal(t, first, <-ids)
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	require.Empty(t, b.creating)
+	require.Zero(t, b.pending)
+}
+
 // TestPathDedupe_Symlink confirms two paths that resolve to the same
 // target share a workspace.
 func TestPathDedupe_Symlink(t *testing.T) {

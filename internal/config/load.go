@@ -1810,6 +1810,23 @@ func ProjectBoundary(dir string) string {
 	return abs
 }
 
+// SkillsBoundary returns the directory that the skills folders of a project
+// at dir may not lead out of. The user's own home is not a project somebody
+// else could have written, and people keep skills behind links there, so a
+// directory that holds the home has no boundary and gives "".
+func SkillsBoundary(dir string) string {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return dir
+	}
+	for _, boundary := range []string{ProjectBoundary(dir), abs} {
+		if _, inside := fsext.NewRoot(boundary).Resolve(home.Dir()); !inside {
+			return boundary
+		}
+	}
+	return ""
+}
+
 // GlobalSkillsDirs returns the global directories for Agent Skills:
 // KREMO_SKILLS_DIR if set, else configured if non-empty, else the defaults.
 // Skills in these directories are auto-discovered and their files can be read

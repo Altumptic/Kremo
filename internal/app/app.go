@@ -914,7 +914,7 @@ func (app *App) initCoderAgentWith(ctx context.Context, interactive, askQuestion
 	}
 	coderAgentCfg := app.config.Config().Agents[config.AgentCoder]
 	if coderAgentCfg.ID == "" {
-		return fmt.Errorf("coder agent configuration is missing")
+		return agent.ErrCoderAgentNotConfigured
 	}
 	coord, err := agent.NewCoordinator(ctx, agent.CoordinatorOptions{
 		Config:       app.config,
