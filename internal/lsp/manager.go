@@ -7,7 +7,6 @@ import (
 	"errors"
 	"io"
 	"log/slog"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -109,7 +108,7 @@ func NewManager(cfg *config.ConfigStore) *Manager {
 		broker:        pubsub.NewBroker[Event](),
 		throttle:      newKeyedThrottle(diagnosticsPublishInterval),
 		now:           time.Now,
-		lookPath:      exec.LookPath,
+		lookPath:      newLookPath(),
 	}
 }
 

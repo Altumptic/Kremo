@@ -5,7 +5,7 @@ import (
 	"log/slog"
 
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/spf13/cobra"
 )
@@ -55,8 +55,8 @@ kremo update-providers embedded
 		// NOTE(@andreynering): This style is more-or-less copied from Fang's
 		// error message, adapted for success.
 		headerStyle := lipgloss.NewStyle().
-			Foreground(tone.Butter).
-			Background(tone.Guac).
+			Foreground(lipgloss.Color("#f4f0ea")).
+			Background(brand.Red).
 			Bold(true).
 			Padding(0, 1).
 			Margin(1).

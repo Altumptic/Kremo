@@ -13,10 +13,10 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/pkg/browser"
 
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/keyhint"
@@ -136,7 +136,7 @@ type authErrMsg struct {
 
 func newAuthModel(title string, newFlow func() flow) authModel {
 	s := spinner.New(spinner.WithSpinner(spinner.Dot))
-	s.Style = lipgloss.NewStyle().Foreground(tone.Julep)
+	s.Style = lipgloss.NewStyle().Foreground(brand.Red)
 	m := authModel{
 		title:   title,
 		newFlow: newFlow,
@@ -319,9 +319,9 @@ func (m authModel) authHeader() string {
 const maxHeaderSlashes = 50
 
 // slashes renders n diagonal slashes with a horizontal gradient that fades
-// from the header purple to pink, echoing the dialog title treatment.
+// from the header red to white, echoing the dialog title treatment.
 func (authModel) slashes(n int) string {
-	ramp := lipgloss.Blend1D(n, tone.Charple, tone.Dolly)
+	ramp := lipgloss.Blend1D(n, brand.Red, lipgloss.Color("#f4f0ea"))
 	var b strings.Builder
 	for _, c := range ramp {
 		b.WriteString(slashStyle.Foreground(c).Render("╱"))
@@ -366,13 +366,13 @@ func (m authModel) content() string {
 	case authStateWaiting:
 		if m.userCode != "" {
 			b.WriteString(wrap.Render("Your code is "))
-			b.WriteString(lipgloss.NewStyle().Foreground(tone.Julep).Render(m.userCode))
+			b.WriteString(lipgloss.NewStyle().Foreground(brand.Red).Render(m.userCode))
 			b.WriteString(" ")
-			b.WriteString(lipgloss.NewStyle().Foreground(tone.Oyster).Render("copied to clipboard"))
+			b.WriteString(brand.Quiet.Render("copied to clipboard"))
 			b.WriteString("\n\n  ")
 		}
 		urlStyle := lipgloss.NewStyle().
-			Foreground(tone.Guac).
+			Foreground(brand.Red).
 			Underline(true).
 			Hyperlink(m.verificationURL).
 			MaxWidth(m.authWidth())

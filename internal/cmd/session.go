@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/db"
 	"github.com/Altumptic/Kremo/internal/event"
@@ -266,8 +266,8 @@ func runSessionList(cmd *cobra.Command, _ []string) error {
 	w, cleanup, usingPager := sessionWriter(ctx, len(list))
 	defer cleanup()
 
-	hashStyle := lipgloss.NewStyle().Foreground(tone.Malibu)
-	dateStyle := lipgloss.NewStyle().Foreground(tone.Damson)
+	hashStyle := lipgloss.NewStyle().Foreground(brand.Red)
+	dateStyle := brand.Quiet
 
 	width := sessionOutputWidth
 	if tw, _, err := term.GetSize(os.Stdout.Fd()); err == nil && tw > 0 {
@@ -591,8 +591,8 @@ func outputSessionHuman(ctx context.Context, cfg *config.Config, sess session.Se
 	}
 	contentWidth := min(width, sessionMaxContentWidth)
 
-	keyStyle := lipgloss.NewStyle().Foreground(tone.Damson)
-	valStyle := lipgloss.NewStyle().Foreground(tone.Malibu)
+	keyStyle := brand.Quiet
+	valStyle := lipgloss.NewStyle()
 
 	hash := session.HashID(sess.ID)[:12]
 	created := time.Unix(sess.CreatedAt, 0).Format("Mon Jan 2 15:04:05 2006 -0700")

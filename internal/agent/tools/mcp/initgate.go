@@ -52,6 +52,13 @@ func (g *initGate) Wait(ctx context.Context) error {
 	if armed, _ := g.state(); !armed {
 		return nil
 	}
+	// A finished start counts even when ctx has ended too, as the budget
+	// of a turn long after the start always has.
+	select {
+	case <-g.done:
+		return nil
+	default:
+	}
 	select {
 	case <-g.done:
 		return nil

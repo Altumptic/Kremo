@@ -5,7 +5,16 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"html/template"
+
+	"charm.land/lipgloss/v2"
 )
+
+// Red is the red of Altumptic, the only colour of the commands' output. The
+// rest is the terminal's own, which may be dark or light.
+var Red = lipgloss.Color("#c81e2b")
+
+// Quiet is text of less weight, in the terminal's own colour.
+var Quiet = lipgloss.NewStyle().Faint(true)
 
 // Mascot is Kemchyk on the tile of the application icon, an SVG that takes the
 // size of its box. It is brand/icon/icon-small.svg without a fixed size.

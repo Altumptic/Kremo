@@ -2,7 +2,8 @@ package logout
 
 import (
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
+
+	"github.com/Altumptic/Kremo/internal/brand"
 )
 
 // buttonPadding is the horizontal padding inside a button.
@@ -13,15 +14,15 @@ var (
 			Bold(true)
 
 	buttonFocusedStyle = lipgloss.NewStyle().
-				Foreground(tone.Sash).
-				Background(tone.Blush)
+				Foreground(lipgloss.Color("#f4f0ea")).
+				Background(brand.Red)
 	buttonBlurredStyle = lipgloss.NewStyle().
-				Foreground(tone.Soda).
-				Background(tone.BBQ)
+				Foreground(lipgloss.Color("#c2bcb4")).
+				Background(lipgloss.Color("#1f2022"))
 
 	choiceSelectedStyle = lipgloss.NewStyle().
 				Bold(true).
-				Foreground(tone.Blush)
+				Foreground(brand.Red)
 )
 
 // renderButton renders a selectable button with an underlined accelerator

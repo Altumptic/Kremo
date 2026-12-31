@@ -13,7 +13,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/stringext"
 )
@@ -152,7 +152,7 @@ func failureTitle(title string) string {
 // holder can switch on.
 func copilotNotEnabledFinish(m Model) (title, detail string) {
 	const url = "https://github.com/settings/copilot/features"
-	link := lipgloss.NewStyle().Foreground(tone.Guac).Underline(true).
+	link := lipgloss.NewStyle().Foreground(brand.Red).Underline(true).
 		Hyperlink(url, "id=copilot").Render(url)
 	return "Copilot model not enabled", fmt.Sprintf(
 		"%q is not enabled in Copilot. Go to the following page to enable it. Then, wait 5 minutes before trying again. %s",

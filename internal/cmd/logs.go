@@ -74,7 +74,7 @@ var logsCmd = &cobra.Command{
 			return os.IsNotExist(err)
 		})
 		if len(logsFiles) == 0 {
-			log.Warn("Looks like you are not in a kremo project. No logs found.")
+			fmt.Fprintln(os.Stderr, i18n.T("No logs here: Kremo has not worked in this folder yet."))
 			return nil
 		}
 

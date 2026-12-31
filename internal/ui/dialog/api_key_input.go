@@ -9,7 +9,6 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"charm.land/tone"
 	"charm.land/x/nerdfont"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/i18n"
@@ -209,7 +208,7 @@ func (m *APIKeyInput) applyInputState() {
 		m.input.Blur()
 	case APIKeyInputStateError:
 		ts := t.TextInput
-		ts.Focused.Prompt = ts.Focused.Prompt.Foreground(tone.Cherry)
+		ts.Focused.Prompt = ts.Focused.Prompt.Foreground(t.Dialog.OAuth.ErrorText.GetForeground())
 
 		m.input.Prompt = nerdfont.Glyph(styles.LSPErrorIcon, "E") + " "
 		m.input.SetStyles(ts)

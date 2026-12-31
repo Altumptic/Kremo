@@ -649,8 +649,8 @@ const About: React.FC<Links> = ({ onIntro }) => {
           </h3>
           <p>
             {tr(
-              "The company behind Kremo. Its colors are black, ivory and crimson, and its signature is embroidery: the hem over the message box, the QR cards and Kemchyk himself are sewn in cross-stitch.",
-              "Компанія, яка робить Kremo. Її кольори: чорний, слонова кістка й малиновий. Її підпис — вишивка: смуга над полем повідомлення, QR-картки й сам Кемчик вишиті хрестиком.",
+              "Studies how things get broken and makes what holds. Three colors, black, white and red, and embroidery for a signature: the hem over the message box, the QR cards and Kemchyk are sewn in cross-stitch.",
+              "Вивчає, як ламають, і робить те, що тримає. Три кольори, чорний, білий і червоний, а замість підпису вишивка: смуга над полем повідомлення, QR-картки й Кемчик вишиті хрестиком.",
             )}
           </p>
         </div>

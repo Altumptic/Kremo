@@ -2,7 +2,8 @@ package login
 
 import (
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
+
+	"github.com/Altumptic/Kremo/internal/brand"
 )
 
 var (
@@ -14,9 +15,9 @@ var (
 
 	headerStyle = lipgloss.NewStyle().
 			Bold(true).
-			Foreground(tone.Charple)
+			Foreground(brand.Red)
 	slashStyle = lipgloss.NewStyle().
 			Bold(true)
 	errorStyle = lipgloss.NewStyle().
-			Foreground(tone.Coral)
+			Foreground(brand.Red)
 )

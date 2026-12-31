@@ -77,13 +77,16 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
     if (failedIn !== null) setDraft(failedIn || "new", text);
   };
 
+  // Kemchyk does nothing until the question below the messages is answered.
+  const waiting = chat.permissions.length + chat.questions.length > 0;
+
   return (
     <div className={`chat ${fresh ? "is-fresh" : ""}`}>
       <MessageList
         key={sessionId}
         messages={messages}
         footer={
-          busy && <StitchLoader label={queued > 0 ? tr(`Working, ${queued} more in line`, `Працюю, ще в черзі: ${queued}`) : tr("Working", "Працюю")} />
+          busy && <StitchLoader label={waiting ? tr("Waiting for you", "Чекаю на вас") : queued > 0 ? tr(`Working, ${queued} more in line`, `Працюю, ще в черзі: ${queued}`) : tr("Working", "Працюю")} />
         }
         empty={
           loading ? (

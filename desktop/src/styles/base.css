@@ -147,7 +147,7 @@ kbd {
   font-weight: 400;
 }
 .accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .break {
   word-break: break-all;

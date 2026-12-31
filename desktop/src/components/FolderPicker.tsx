@@ -133,7 +133,7 @@ export const FolderPicker: React.FC<{ below?: boolean }> = ({ below }) => {
           <button
             className="menu-item"
             aria-pressed={place.whole}
-            title={tr("Reads files on every drive. Asks before changing any.", "Бачить файли на всіх дисках.")}
+            title={tr("Sees the files on every drive.", "Бачить файли на всіх дисках.")}
             onClick={() => (place.whole ? setOpen(false) : void whole())}
           >
             <HardDrive size={14} /> <span>{tr("Whole computer, no folder", "Увесь комп’ютер, без теки")}</span>

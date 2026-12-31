@@ -110,7 +110,7 @@ export const WidgetView: React.FC = () => {
           <PromptStack />
           <div className="widget-response">
             {reply && <Markdown text={messageText(reply)} />}
-            {busy && <StitchLoader label={tr("Working", "Працюю")} />}
+            {busy && <StitchLoader label={chat.permissions.length + chat.questions.length > 0 ? tr("Waiting for you", "Чекаю на вас") : tr("Working", "Працюю")} />}
             {!reply && !busy && (
               <div className="widget-idle">
                 <StitchGhost size={132} />

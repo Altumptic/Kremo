@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"charm.land/tone"
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/stringext"
@@ -50,6 +50,9 @@ func collectDirs(cmd *cobra.Command) []string {
 
 	for _, p := range config.ProjectConfigs(cwd) {
 		d := filepath.Dir(p)
+		if !filepath.IsAbs(d) {
+			d = filepath.Join(cwd, d)
+		}
 		// Skip global paths, already shown.
 		if d == filepath.Dir(config.GlobalConfig()) || d == filepath.Dir(config.GlobalConfigData()) {
 			continue
@@ -61,7 +64,7 @@ func collectDirs(cmd *cobra.Command) []string {
 }
 
 func printDirs(cmd *cobra.Command, dirs []string) {
-	labelStyle := lipgloss.NewStyle().Bold(true).Foreground(tone.Charple)
+	labelStyle := lipgloss.NewStyle().Bold(true).Foreground(brand.Red)
 
 	labels := make([]string, len(dirs))
 	longest := 0
@@ -79,7 +82,7 @@ func printDirs(cmd *cobra.Command, dirs []string) {
 			" " + stringext.Printable(d))
 	}
 
-	lipgloss.Println(lipgloss.NewStyle().Foreground(tone.Squid).Render(i18n.T("Configs merge from top to bottom")))
+	lipgloss.Println(brand.Quiet.Render(i18n.T("Configs merge from top to bottom")))
 }
 
 func dirLabel(i int) string {

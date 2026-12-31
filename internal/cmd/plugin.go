@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/home"
 	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/plugins"
 	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/charmbracelet/x/exp/charmtone"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -512,14 +512,14 @@ type pluginJSON struct {
 }
 
 func boldStyle() lipgloss.Style { return lipgloss.NewStyle().Bold(true) }
-func dimStyle() lipgloss.Style  { return lipgloss.NewStyle().Foreground(charmtone.Squid) }
-func warnStyle() lipgloss.Style { return lipgloss.NewStyle().Foreground(charmtone.Butter) }
+func dimStyle() lipgloss.Style  { return brand.Quiet }
+func warnStyle() lipgloss.Style { return lipgloss.NewStyle().Bold(true) }
 func commitStyle() lipgloss.Style {
-	return lipgloss.NewStyle().Foreground(charmtone.Malibu)
+	return brand.Quiet
 }
 
 func errorStyle() lipgloss.Style {
-	return lipgloss.NewStyle().Foreground(charmtone.Coral)
+	return lipgloss.NewStyle().Foreground(brand.Red)
 }
 
 // pluginColumns are the list table's headers, in order.

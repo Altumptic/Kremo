@@ -62,7 +62,7 @@
 
 .btn.is-on {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .icon-btn {
@@ -608,6 +608,9 @@
   background: var(--hover);
 }
 .menu-item[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+.menu-item[aria-pressed="true"] svg {
   color: var(--accent);
 }
 .menu-item svg {
@@ -652,11 +655,15 @@
   margin: 2px 0 0;
   line-height: 1.4;
 }
-.menu-modes [aria-checked="true"] strong,
 .menu-modes [aria-checked="true"] > svg,
-.chip.mode-yolo > svg:first-child,
-.chip.mode-sysadmin {
+.chip.mode-yolo > svg:first-child {
   color: var(--accent);
+}
+.menu-modes [aria-checked="true"] strong {
+  color: var(--accent-text);
+}
+.chip.mode-sysadmin {
+  color: var(--danger);
 }
 .menu-row {
   display: flex;

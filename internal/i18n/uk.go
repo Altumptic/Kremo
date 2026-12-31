@@ -2,6 +2,7 @@ package i18n
 
 // uk holds the Ukrainian texts by their English ones.
 var uk = map[string]string{
+	"No logs here: Kremo has not worked in this folder yet.": "Журналів тут немає: Kremo ще не працював у цій теці.",
 	" (not configured)":       " (не налаштовано)",
 	"%d more…":                "ще %d…",
 	"Agent":                   "Помічник",
