@@ -43,3 +43,17 @@ yourself keeps its workspaces open instead; see
 [When a workspace closes](/server/index#when-a-workspace-closes) for the
 full rules.
 
+## Undoing a step
+
+Kremo keeps what every edit of the agent replaced, also when a subagent made
+it. In the terminal, open the commands with `/` and pick **Undo Last Step**. In
+the desktop app, point at any message of yours and press the arrow, or type
+`/undo`.
+
+You choose what goes back: the files, the messages, or both. When messages go,
+the text of yours returns to the editor, so this is also how you change a
+message you have sent. A file that somebody changed after the agent is left
+alone unless you say otherwise.
+
+Changes made by shell commands, such as a formatter or `git`, are not tracked.
+Edits from before this feature was added can't be undone either.

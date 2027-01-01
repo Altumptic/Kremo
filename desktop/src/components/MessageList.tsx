@@ -14,6 +14,7 @@ import {
   Plug,
   Scissors,
   Terminal,
+  Undo2,
   Wrench,
   X,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   withoutNotes,
   type ToolResultData,
 } from "../lib/parts";
+import { isPlan } from "../lib/plan";
 import { useKremo } from "../state/KremoStore";
 import { modelName } from "../lib/models";
 import { describeStep, fieldsOf, todosOf, type Fields } from "../lib/tools";
@@ -139,10 +141,18 @@ const Part: React.FC<{
   const { thoughts, steps } = useSettings();
   switch (part.type) {
     case "text": {
-      const text = partText(part, "text");
-      if (!text || part.data?.hidden === true) return null;
+      const raw = partText(part, "text");
+      if (!raw || part.data?.hidden === true) return null;
       // What the person typed is shown as typed.
-      return mine ? <div className="msg-text">{text}</div> : <Markdown text={text} />;
+      if (mine) return <div className="msg-text">{raw}</div>;
+      const text = withoutNotes(raw);
+      return isPlan(raw) ? (
+        <section className="plan" aria-label={tr("Plan", "План")}>
+          <Markdown text={text} />
+        </section>
+      ) : (
+        <Markdown text={text} />
+      );
     }
     case "reasoning": {
       const thinking = partText(part, "thinking");
@@ -243,6 +253,7 @@ const MessageCard = memo(
     model,
     opens,
     closes,
+    onRollback,
   }: {
     message: Message;
     results: Map<string, ToolResultData>;
@@ -251,6 +262,8 @@ const MessageCard = memo(
     /** First and last message of one side's turn. */
     opens: boolean;
     closes: boolean;
+    /** Absent while nothing can be rolled back. */
+    onRollback?: (message: Message) => void;
   }) => {
     useSettings();
     const error = finishError(message);
@@ -296,6 +309,21 @@ const MessageCard = memo(
           <Part key={i} part={p} results={results} mine={mine} />
         ))}
         {error && <div className="notice notice-bad">{error}</div>}
+        {mine && text && (
+          <div className="msg-actions msg-actions-mine">
+            {onRollback && (
+              <button
+                className="icon-btn icon-btn-sm"
+                title={tr("Roll back from here, or change this message", "Відкотити звідси або змінити це повідомлення")}
+                aria-label={tr("Roll back from here", "Відкотити звідси")}
+                onClick={() => onRollback(message)}
+              >
+                <Undo2 size={14} />
+              </button>
+            )}
+            <CopyButton label={tr("Copy message", "Скопіювати повідомлення")} text={() => withoutNotes(text)} />
+          </div>
+        )}
         {!mine && closes && text && (
           <div className="msg-actions">
             <CopyButton label={tr("Copy answer", "Скопіювати відповідь")} text={() => text} />
@@ -311,6 +339,7 @@ const MessageCard = memo(
     a.model === b.model &&
     a.opens === b.opens &&
     a.closes === b.closes &&
+    a.onRollback === b.onRollback &&
     [...toolCallIds([b.message])].every((id) => {
       const [x, y] = [a.results.get(id), b.results.get(id)];
       return x?.content === y?.content && x?.isError === y?.isError && x?.metadata === y?.metadata;
@@ -321,7 +350,8 @@ export const MessageList: React.FC<{
   messages: Message[];
   footer?: React.ReactNode;
   empty: React.ReactNode;
-}> = ({ messages, footer, empty }) => {
+  onRollback?: (message: Message) => void;
+}> = ({ messages, footer, empty, onRollback }) => {
   const { config } = useKremo();
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -379,6 +409,7 @@ export const MessageList: React.FC<{
                   results={results}
                   model={m.model && modelName(config, m.provider, m.model)}
                   opens={side(shown[i - 1]) !== side(m)}
+                  onRollback={onRollback}
                   closes={!footer && side(shown[i + 1]) !== side(m)}
                 />
               );

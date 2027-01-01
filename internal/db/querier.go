@@ -13,10 +13,12 @@ type Querier interface {
 	AddSessionCost(ctx context.Context, arg AddSessionCostParams) (Session, error)
 	CountLedgerEntries(ctx context.Context, sessionID string) (int64, error)
 	CreateFile(ctx context.Context, arg CreateFileParams) (File, error)
+	CreateFileEdit(ctx context.Context, arg CreateFileEditParams) error
 	CreateLedgerEntry(ctx context.Context, arg CreateLedgerEntryParams) (int64, error)
 	CreateMessage(ctx context.Context, arg CreateMessageParams) (Message, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
 	DeleteFile(ctx context.Context, id string) error
+	DeleteFileEdit(ctx context.Context, id int64) error
 	DeleteLedgerEntry(ctx context.Context, id string) error
 	DeleteMCPDisabledServer(ctx context.Context, name string) error
 	DeleteMCPEnabledServer(ctx context.Context, name string) error
@@ -49,6 +51,9 @@ type Querier interface {
 	InsertMCPEnabledServer(ctx context.Context, name string) error
 	InsertSkillsDisabled(ctx context.Context, name string) error
 	InsertSkillsEnabled(ctx context.Context, name string) error
+	// The latest message of the user in the top session, which is found by walking
+	// up from a session, such as that of a subagent.
+	LatestPromptID(ctx context.Context, sessionID string) (string, error)
 	// Backs prompt history when no session is open. Needs
 	// idx_messages_role_created_at to seek rather than scan the table.
 	// Child sessions are excluded: a subagent's task prompt is a user
@@ -58,6 +63,9 @@ type Querier interface {
 	// Returns the IDs of every session below the given one (sub-agent and
 	// title sessions, and their own children), excluding the session itself.
 	ListDescendantSessionIDs(ctx context.Context, parentSessionID sql.NullString) ([]string, error)
+	// The edits that belong to messages of a session from the time of one of them
+	// on. Timestamps have whole seconds, so the caller drops what came before it.
+	ListFileEditsSince(ctx context.Context, arg ListFileEditsSinceParams) ([]FileEdit, error)
 	ListFilesBySession(ctx context.Context, sessionID string) ([]File, error)
 	ListLatestSessionFiles(ctx context.Context, sessionID string) ([]File, error)
 	ListLedgerEntries(ctx context.Context, sessionID string) ([]CompactionLedger, error)
@@ -77,6 +85,8 @@ type Querier interface {
 	// keeps SQLite on the session index; see GetLastAssistantMessageBySession.
 	ListUserMessagesBySession(ctx context.Context, sessionID string) ([]Message, error)
 	MaxLedgerSeq(ctx context.Context, sessionID string) (int64, error)
+	// Keeps an edit that outlives its message under an earlier one.
+	MoveFileEdit(ctx context.Context, arg MoveFileEditParams) error
 	RecordFileRead(ctx context.Context, arg RecordFileReadParams) error
 	RenameSession(ctx context.Context, arg RenameSessionParams) (Session, error)
 	SetSessionChannel(ctx context.Context, arg SetSessionChannelParams) (Session, error)

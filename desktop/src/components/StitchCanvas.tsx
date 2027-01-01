@@ -20,18 +20,72 @@ function fit(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   return ctx;
 }
 
-/** Calls draw about 30 times a second while the canvas is on screen. */
-function animate(canvas: HTMLCanvasElement, draw: (now: number) => void): () => void {
+/** How long the threads keep moving after the last touch of mouse or keyboard. */
+const AWAKE_MS = 4000;
+const FRAME_MS = 33;
+
+interface Moment {
+  now: number;
+  /** Grows only while the picture moves, so that it goes on where it rested. */
+  clock: number;
+  awake: boolean;
+}
+
+/**
+ * Calls draw about 30 times a second while somebody is at the window or busy
+ * says so, and then lets the picture rest: drawing stitches all day long would
+ * take a whole processor core. rest tells when a resting picture needs its next
+ * frame.
+ */
+function animate(
+  canvas: HTMLCanvasElement,
+  draw: (at: Moment) => void,
+  { busy, rest }: { busy: (now: number) => boolean; rest?: (now: number) => number },
+): { wake: () => void; stop: () => void } {
+  let timer = 0;
   let frame = 0;
-  let last = 0;
-  const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
-    if (now - last < 30 || canvas.clientWidth === 0) return;
-    last = now;
-    draw(now);
+  let clock = 0;
+  let last = performance.now();
+  let touched = last;
+
+  const plan = (ms: number) => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
+    }, ms);
   };
-  frame = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(frame);
+  const tick = (now: number) => {
+    const awake = document.hasFocus() && now - touched < AWAKE_MS;
+    const moving = awake || busy(now);
+    if (moving) clock += Math.min(100, now - last);
+    last = now;
+    if (canvas.clientWidth > 0) draw({ now, clock, awake });
+    // Somebody who looks elsewhere still sees that the work goes on.
+    if (moving) plan(document.hasFocus() ? FRAME_MS - 8 : FRAME_MS * 4);
+    else if (rest && document.hasFocus()) plan(rest(now));
+  };
+  const wake = () => {
+    const resting = performance.now() - last > FRAME_MS * 5;
+    touched = performance.now();
+    if (!resting) return;
+    last = touched;
+    plan(0);
+  };
+
+  const signs = ["pointermove", "keydown", "focus"] as const;
+  for (const sign of signs) window.addEventListener(sign, wake);
+  const size = new ResizeObserver(() => plan(0));
+  size.observe(canvas);
+  return {
+    wake,
+    stop: () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      size.disconnect();
+      for (const sign of signs) window.removeEventListener(sign, wake);
+    },
+  };
 }
 
 const cross = (p: Path2D, x: number, y: number, r: number) => {
@@ -58,6 +112,8 @@ const EYE_ROWS = CELLS.filter((s) => s.c === "e").map((s) => s.y);
 const EYE_TOP = Math.min(...EYE_ROWS);
 const EYE_BOTTOM = Math.max(...EYE_ROWS);
 const SEW_MS = 1500;
+const BLINK_EVERY = 4600;
+const BLINK_MS = 130;
 
 /**
  * The mascot, sewn row by row. Its eyes blink, or stay shut while asleep, and
@@ -81,14 +137,14 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
       pointer.y = e.clientY - box.top;
     };
 
-    const draw = (now: number) => {
+    const draw = ({ now, clock }: Pick<Moment, "now" | "clock">) => {
       const ctx = fit(canvas);
       if (!ctx) return;
       started.current ||= now;
       const age = calm ? Infinity : now - started.current;
       const cell = Math.min(canvas.clientWidth / COLS, canvas.clientHeight / ROWS);
       const left = (canvas.clientWidth - cell * COLS) / 2;
-      const shut = asleep || (!calm && age > SEW_MS && now % 4600 < 130);
+      const shut = asleep || (!calm && age > SEW_MS && now % BLINK_EVERY < BLINK_MS);
       const paths: Record<string, Path2D> = {};
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
@@ -101,7 +157,7 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
         let x = left + (s.x + 0.5) * cell;
         let y = (s.y + 0.5) * cell;
         if (!calm) {
-          x += Math.sin(now / 1400 + s.y * 0.16) * (1 - s.y / ROWS) * 1.6;
+          x += Math.sin(clock / 1400 + s.y * 0.16) * (1 - s.y / ROWS) * 1.6;
           const dx = x - pointer.x;
           const dy = y - pointer.y;
           const near = Math.max(0, 1 - Math.hypot(dx, dy) / 46);
@@ -125,13 +181,23 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
     };
 
     if (calm) {
-      draw(0);
-      const again = new ResizeObserver(() => draw(0));
+      const still = () => draw({ now: 0, clock: 0 });
+      still();
+      const again = new ResizeObserver(still);
       again.observe(canvas);
       return () => again.disconnect();
     }
     window.addEventListener("pointermove", move);
-    const stop = animate(canvas, draw);
+    const { stop } = animate(canvas, draw, {
+      busy: (now) => now - started.current < SEW_MS + 200,
+      // Asleep nothing moves. Awake the eyes still blink.
+      rest: asleep
+        ? undefined
+        : (now) => {
+            const at = now % BLINK_EVERY;
+            return at < BLINK_MS ? BLINK_MS - at + 5 : BLINK_EVERY - at + 5;
+          },
+    });
     return () => {
       stop();
       window.removeEventListener("pointermove", move);
@@ -181,6 +247,8 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
   const specks = useRef<Speck[]>([]);
   const live = useRef({ running, energy: 0 });
   live.current.running = running;
+  const wake = useRef<() => void>(undefined);
+  useEffect(() => wake.current?.(), [running]);
 
   useEffect(() => {
     const width = ref.current?.clientWidth ?? 0;
@@ -206,7 +274,7 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
     const thread = token(canvas, "--ghost-1");
     let previous = 0;
 
-    const draw = (now: number) => {
+    const draw = ({ now, clock, awake }: Moment) => {
       const ctx = fit(canvas);
       if (!ctx) return;
       const w = canvas.clientWidth;
@@ -228,7 +296,7 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
         // Center the repeat so that both ends match.
         const at = (((x - Math.floor(cols / 2) + 4) % 12) + 12) % 12;
         const edge = Math.min(1, Math.min(x, cols - 1 - x) / (cols * 0.22));
-        const idle = 0.42 + (calm ? 0 : 0.1 * Math.sin(now / 900 - x * 0.14));
+        const idle = 0.42 + (calm ? 0 : 0.1 * Math.sin(clock / 900 - x * 0.14));
         const behind = needle - x;
         const sewn = behind < 0 ? 0.13 : Math.max(0.42, 1 - behind / (cols * 0.55));
         const alpha = edge * (idle + (sewn - idle) * (calm ? 0 : state.energy));
@@ -247,7 +315,7 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
 
       if (!calm) {
         // Lint in the air: a little at rest, a trail behind the needle.
-        if (Math.random() < dt * (0.9 + state.energy * 14)) {
+        if ((awake || state.running) && Math.random() < dt * (0.9 + state.energy * 14)) {
           const x = state.energy > 0.5 ? offset + Math.min(needle, cols) * CELL : w * Math.random();
           specks.current.push({
             x,
@@ -277,12 +345,17 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
     };
 
     if (calm) {
-      draw(0);
-      const again = new ResizeObserver(() => draw(0));
+      const still = () => draw({ now: 0, clock: 0, awake: false });
+      still();
+      const again = new ResizeObserver(still);
       again.observe(canvas);
       return () => again.disconnect();
     }
-    return animate(canvas, draw);
+    const loop = animate(canvas, draw, {
+      busy: () => live.current.running || live.current.energy > 0.02 || specks.current.length > 0,
+    });
+    wake.current = loop.wake;
+    return loop.stop;
   }, [shown, calm]);
 
   return <canvas ref={ref} className="stitch-band" aria-hidden="true" />;

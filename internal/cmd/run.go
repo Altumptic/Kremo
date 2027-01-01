@@ -19,6 +19,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Kremo/internal/runreport"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/stringext"
 	"github.com/Altumptic/Kremo/internal/ui/common"
@@ -65,6 +66,9 @@ kremo run --session {session-id} "Follow up on your last response"
 # Continue the most recent session
 kremo run --continue "Follow up on your last response"
 
+# Print the result as JSON, for scripts
+kremo run --output-format json "How many tests are there?"
+
   `,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var (
@@ -75,7 +79,13 @@ kremo run --continue "Follow up on your last response"
 			reasoningEffort, _ = cmd.Flags().GetString("reasoning-effort")
 			sessionID, _       = cmd.Flags().GetString("session")
 			useLast, _         = cmd.Flags().GetBool("continue")
+			outputFormat, _    = cmd.Flags().GetString("output-format")
 		)
+
+		report, err := runreport.New(os.Stdout, outputFormat)
+		if err != nil {
+			return err
+		}
 
 		// Stop on Ctrl+C, SIGTERM and SIGHUP: Execute cancels the command's
 		// context on each of them (see terminationSignals).
@@ -83,7 +93,7 @@ kremo run --continue "Follow up on your last response"
 
 		prompt := strings.Join(args, " ")
 
-		prompt, err := MaybePrependStdin(ctx, prompt)
+		prompt, err = MaybePrependStdin(ctx, prompt)
 		if err != nil {
 			slog.Error("Failed to read from stdin", "error", err)
 			return err
@@ -152,7 +162,7 @@ kremo run --continue "Follow up on your last response"
 				slog.SetDefault(slog.New(verboseLogger(os.Stderr)))
 			}
 
-			return runNonInteractive(ctx, c, ws, prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast)
+			return runNonInteractive(ctx, c, ws, prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast, report)
 		}
 
 		ws, cleanup, err := setupLocalWorkspace(cmd, store)
@@ -181,7 +191,7 @@ kremo run --continue "Follow up on your last response"
 			sessionID = sess.ID
 		}
 
-		return appWs.App().RunNonInteractive(ctx, os.Stdout, prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast)
+		return appWs.App().RunNonInteractive(ctx, os.Stdout, prompt, largeModel, smallModel, reasoningEffort, quiet || verbose, sessionID, useLast, report)
 	},
 }
 
@@ -193,6 +203,7 @@ func init() {
 	runCmd.Flags().String("reasoning-effort", "", "Reasoning effort for the model (e.g. low, medium, high). Levels depend on the model; unsupported values are rejected with the accepted values listed")
 	runCmd.Flags().StringP("session", "s", "", "Continue a previous session by ID")
 	runCmd.Flags().BoolP("continue", "C", false, "Continue the most recent session")
+	runCmd.Flags().StringP("output-format", "o", runreport.FormatText, "Output format: text, json (one object at the end) or stream-json (one event per line)")
 	runCmd.MarkFlagsMutuallyExclusive("session", "continue")
 }
 
@@ -228,6 +239,7 @@ func runNonInteractive(
 	hideSpinner bool,
 	continueSessionID string,
 	useLast bool,
+	report *runreport.Reporter,
 ) error {
 	slog.Info("Running in non-interactive mode")
 
@@ -250,6 +262,9 @@ func runNonInteractive(
 
 	stderrTTY = term.IsTerminal(os.Stderr.Fd())
 	progress = ws.Config.Options.Progress == nil || *ws.Config.Options.Progress
+	if report != nil {
+		hideSpinner, progress = true, false
+	}
 
 	if !hideSpinner && stderrTTY {
 		t := common.ThemeStylesFromConfig(ws.Config)
@@ -348,6 +363,16 @@ func runNonInteractive(
 		}
 	}()
 
+	if report != nil {
+		earlier, err := c.ListMessages(ctx, ws.ID, sess.ID)
+		if err != nil {
+			return err
+		}
+		if err := report.Start(reportSession(sess), workspace.MessagesFromProto(earlier)); err != nil {
+			return err
+		}
+	}
+
 	// Mint a per-call RunID so we can correlate the terminal
 	// RunComplete with *this* SendMessage even if the session was
 	// busy and another turn finished first. Without it the stream
@@ -362,6 +387,7 @@ func runNonInteractive(
 		sessionID: sess.ID,
 		runID:     runID,
 		out:       stringext.PrintableWriter(os.Stdout),
+		report:    report,
 		seen:      make(map[string]string),
 	}
 
@@ -374,7 +400,9 @@ func runNonInteractive(
 		if progress && stderrTTY {
 			_, _ = fmt.Fprintf(os.Stderr, ansi.ResetProgressBar)
 		}
-		_, _ = fmt.Fprintln(os.Stdout)
+		if report == nil {
+			_, _ = fmt.Fprintln(os.Stdout)
+		}
 	}()
 
 	for {
@@ -404,6 +432,12 @@ func runNonInteractive(
 			cancelOwnQuestion(ctx, c, ws.ID, sess.ID, ev)
 
 			done, err := stream.handle(ev, stopSpinner)
+			if report != nil && (done || err != nil) && ctx.Err() == nil {
+				if err == nil && stream.cancelled {
+					err = fmt.Errorf("agent run was cancelled on the server before it completed")
+				}
+				return finishReport(ctx, c, ws.ID, sess.ID, report, err)
+			}
 			if err != nil {
 				return err
 			}
@@ -423,6 +457,24 @@ func runNonInteractive(
 			return ctx.Err()
 		}
 	}
+}
+
+func reportSession(s *proto.Session) runreport.Session {
+	return runreport.Session{ID: s.ID, Cost: s.Cost, ContextTokens: s.PromptTokens + s.CompletionTokens}
+}
+
+// finishReport ends the report of a run with what the server has stored. A
+// run that failed has its error both in the report and returned.
+func finishReport(ctx context.Context, c *client.Client, wsID, sessionID string, report *runreport.Reporter, runErr error) error {
+	msgs, err := c.ListMessages(ctx, wsID, sessionID)
+	if err != nil {
+		return errors.Join(runErr, err)
+	}
+	sess, err := c.GetSession(ctx, wsID, sessionID)
+	if err != nil {
+		return errors.Join(runErr, err)
+	}
+	return errors.Join(runErr, report.Finish(reportSession(sess), workspace.MessagesFromProto(msgs), runErr))
 }
 
 // cancelOwnQuestion cancels ev when it is a question batch the agent raised
@@ -460,7 +512,8 @@ type runStream struct {
 	sessionID string
 	runID     string
 	out       io.Writer
-	seen      map[string]string // text of each message as last seen, by ID
+	report    *runreport.Reporter // writes instead of out, when set
+	seen      map[string]string   // text of each message as last seen, by ID
 	printed   bool
 	cancelled bool // the terminal RunComplete reported a cancelled run
 }
@@ -484,6 +537,9 @@ func (s *runStream) handle(ev any, stopSpinner func()) (done bool, err error) {
 	switch e := ev.(type) {
 	case pubsub.Event[proto.Message]:
 		msg := e.Payload
+		if s.report != nil {
+			return false, s.report.Observe(workspace.MessagesFromProto([]proto.Message{msg})[0])
+		}
 		if msg.SessionID != s.sessionID || msg.Role != proto.Assistant || len(msg.Parts) == 0 {
 			return false, nil
 		}
@@ -530,7 +586,7 @@ func (s *runStream) handle(ev any, stopSpinner func()) (done bool, err error) {
 		// the final message event may not have reached this loop
 		// yet; the embedded Text field is the backstop that
 		// guarantees the full final text always appears on stdout.
-		if e.Payload.MessageID != "" {
+		if e.Payload.MessageID != "" && s.report == nil {
 			s.write(e.Payload.MessageID, e.Payload.Text)
 		}
 		return true, nil

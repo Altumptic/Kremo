@@ -39,6 +39,13 @@ type Service interface {
 	ListLatestSessionFiles(ctx context.Context, sessionID string) ([]File, error)
 	Delete(ctx context.Context, id string) error
 	DeleteSessionFiles(ctx context.Context, sessionID string) error
+
+	// RecordEdit, EditsSince, ForgetEdit and MoveEdit keep what the agent's
+	// edits replaced, for undoing them.
+	RecordEdit(ctx context.Context, sessionID string, edit Edit) error
+	EditsSince(ctx context.Context, sessionID, messageID string) ([]Edit, error)
+	ForgetEdit(ctx context.Context, id int64) error
+	MoveEdit(ctx context.Context, id int64, messageID string) error
 }
 
 type service struct {

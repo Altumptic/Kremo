@@ -77,6 +77,11 @@ func (a *sessionAgent) admit(ctx context.Context, call SessionAgentCall) (*sessi
 	return lease, err
 }
 
+// WhileIdle implements SessionAgent.
+func (a *sessionAgent) WhileIdle(ctx context.Context, sessionID string, work func(context.Context) error) error {
+	return a.whileIdle(ctx, sessionID, work)
+}
+
 // whileIdle runs work with the session leased, then the turns queued behind
 // it. It returns [ErrSessionBusy] when the session is not idle.
 func (a *sessionAgent) whileIdle(ctx context.Context, sessionID string, work func(context.Context) error) error {

@@ -18,6 +18,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -66,6 +67,13 @@ func (s *stubCoordinator) ConfirmSummarize(context.Context, string, compaction.P
 }
 func (s *stubCoordinator) DiscardSummarize(context.Context, string, string) error { return nil }
 func (s *stubCoordinator) RestoreSummarize(context.Context, string) error         { return nil }
+func (*stubCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (*stubCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
 func (s *stubCoordinator) Summarize(context.Context, string, string) error {
 	return nil
 }
@@ -118,7 +126,8 @@ func buildBusyWorkspace(t *testing.T, sessionID string, busy bool) (*controllerV
 	b := backend.New(context.Background(), nil, "", nil)
 	wsID := uuid.New().String()
 	coord := &stubCoordinator{busy: map[string]bool{sessionID: busy}}
-	a := &app.App{AgentCoordinator: coord}
+	a := app.NewForTest(t.Context())
+	a.AgentCoordinator = coord
 	a.Sessions = &stubSessions{all: []session.Session{{ID: sessionID, Title: "t"}}}
 
 	ws := &backend.Workspace{

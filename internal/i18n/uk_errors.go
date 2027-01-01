@@ -3,6 +3,15 @@ package i18n
 // ukErrors holds the errors of the commands. The core writes them, so they are
 // found by the format that made them, with whatever values are inside.
 var ukErrors = map[string]string{
+	// Undoing and compacting a chat.
+	"there is nothing to undo in this chat":                              "у цьому чаті немає чого відкочувати",
+	"this part of the chat is compacted; bring back the full chat first": "цю частину чату стиснуто, спершу поверніться до точки",
+	"session is currently processing another request":                    "Кемчик ще працює в цьому чаті",
+	"this session has no compaction to undo":                             "цей чат не стискали",
+	"this session has nothing to compact yet":                            "у цьому чаті ще немає чого стискати",
+	"failed to undo: %w":                                                 "%w",
+	"unknown output format %q; use text, json or stream-json":            "невідомий формат виводу %q; доступні: text, json і stream-json",
+
 	// What was typed.
 	"unknown flag: --%s":                                  "невідома опція: --%s",
 	"unknown shorthand flag: %q in -%s":                   "невідома опція: %q у -%s",

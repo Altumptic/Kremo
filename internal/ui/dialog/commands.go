@@ -462,6 +462,10 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	// Only show compact command if there's an active session
 	if c.hasSession {
 		commands = append(commands, NewCommandItem(
+			c.com.Styles, "undo", i18n.T("Undo Last Step"), "",
+			ActionUndo{SessionID: c.sessionID},
+		).WithAliases("revert", "rewind"))
+		commands = append(commands, NewCommandItem(
 			c.com.Styles, "compact", i18n.T("Compact Session"), "",
 			ActionSummarize{
 				SessionID: c.sessionID,
@@ -504,7 +508,7 @@ func (c *Commands) defaultCommands() []*CommandItem {
 			ActionRestoreSummarize{
 				SessionID: c.sessionID,
 			},
-		).WithAliases("uncompact", "undo"))
+		).WithAliases("uncompact"))
 	}
 
 	// Add reasoning toggle for models that support it

@@ -267,6 +267,8 @@ type Workspace struct {
 	runMu   sync.Mutex
 	closing bool
 	runWG   sync.WaitGroup
+	// shellRuns stops the shell commands that run for a session.
+	shellRuns shellRuns
 
 	// sessionMCPMu serializes starting and stopping the MCP servers front
 	// ends add for sessions, which sessions share (see

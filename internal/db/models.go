@@ -38,6 +38,15 @@ type File struct {
 	UpdatedAt int64  `json:"updated_at"`
 }
 
+type FileEdit struct {
+	ID        int64  `json:"id"`
+	MessageID string `json:"message_id"`
+	Path      string `json:"path"`
+	Before    []byte `json:"before"`
+	After     []byte `json:"after"`
+	CreatedAt int64  `json:"created_at"`
+}
+
 type McpDisabledServer struct {
 	Name string `json:"name"`
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/pubsub"
 	"github.com/Altumptic/Kremo/internal/redact"
 	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Kremo/internal/undo"
 )
 
 // SendMessage validates and accepts a prompt for the workspace's agent,
@@ -354,7 +355,12 @@ func (b *Backend) SetMainAgent(workspaceID, agentID string) error {
 		return ErrAgentBusy
 	}
 
-	return coord.SetMainAgent(agentID)
+	if err := coord.SetMainAgent(agentID); err != nil {
+		return err
+	}
+	// Every client of the workspace shares the agent.
+	announceConfigChanged(ws)
+	return nil
 }
 
 // CancelSession cancels an ongoing agent operation for the given
@@ -365,6 +371,7 @@ func (b *Backend) CancelSession(workspaceID, sessionID string) error {
 		return err
 	}
 
+	ws.shellRuns.cancel(sessionID)
 	if coord := ws.Coordinator(); coord != nil {
 		coord.Cancel(sessionID)
 	}
@@ -399,6 +406,40 @@ func (b *Backend) SummarizeSession(ctx context.Context, workspaceID, sessionID, 
 	}
 
 	return coord.Summarize(ctx, sessionID, instructions)
+}
+
+// UndoPreview tells what [Backend.Undo] would take back.
+func (b *Backend) UndoPreview(ctx context.Context, workspaceID, sessionID, messageID string) (undo.Preview, error) {
+	coord, err := b.coordinatorFor(ctx, workspaceID, sessionID)
+	if err != nil {
+		return undo.Preview{}, err
+	}
+	return coord.UndoPreview(ctx, sessionID, messageID)
+}
+
+// Undo takes back what the agent did since a message of the user.
+func (b *Backend) Undo(ctx context.Context, workspaceID, sessionID string, req undo.Request) (undo.Result, error) {
+	coord, err := b.coordinatorFor(ctx, workspaceID, sessionID)
+	if err != nil {
+		return undo.Result{}, err
+	}
+	return coord.Undo(ctx, sessionID, req)
+}
+
+// coordinatorFor returns the coordinator that runs a session.
+func (b *Backend) coordinatorFor(ctx context.Context, workspaceID, sessionID string) (agent.Coordinator, error) {
+	ws, err := b.GetWorkspace(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	coord := ws.Coordinator()
+	if coord == nil {
+		return nil, ErrAgentNotInitialized
+	}
+	if err := ws.requireSession(ctx, sessionID); err != nil {
+		return nil, err
+	}
+	return coord, nil
 }
 
 // RestoreSummarizeSession undoes a session's most recent compaction.
@@ -582,6 +623,7 @@ func (b *Backend) RunShellCommand(ctx context.Context, workspaceID string, req p
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	defer context.AfterFunc(ws.ctx, cancel)()
+	defer ws.shellRuns.add(req.SessionID, cancel)()
 
 	// Oversized output spills into the workspace data directory. Tests
 	// build workspaces without a config store; those fall back to the

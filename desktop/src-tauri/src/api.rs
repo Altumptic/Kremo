@@ -15,8 +15,10 @@ use crate::sse::SseParser;
 /// Slowest ordinary call: a first MCP connect may download its server.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// A person signs in to an MCP server in the browser meanwhile.
-const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(600);
+/// Calls that last as long as what they wait for: a person who signs in to an
+/// MCP server in the browser, a summary of a long chat, a shell command.
+const LONG: [&str; 3] = ["/mcp/auth", "/summarize", "/shell"];
+const LONG_TIMEOUT: Duration = Duration::from_secs(3600);
 
 struct EventStream {
     workspace_id: String,
@@ -180,8 +182,8 @@ pub async fn kremo_request(
         .http
         .request(http_method, format!("{}{}", sc.base_url, path))
         .bearer_auth(&sc.token)
-        .timeout(if path.ends_with("/mcp/auth") {
-            SIGN_IN_TIMEOUT
+        .timeout(if LONG.iter().any(|end| path.ends_with(end)) {
+            LONG_TIMEOUT
         } else {
             REQUEST_TIMEOUT
         });

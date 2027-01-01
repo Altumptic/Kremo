@@ -149,6 +149,8 @@ export function describeStep(name: string, input: string): Step {
     return { title, detail: todos.length ? [`${done}/${todos.length}`, now?.content].filter(Boolean).join("  ") : "" };
   }
   if (name === "bash" && text(f.description)) return { title, detail: text(f.description) };
+  // One of the user's own helpers goes by its name.
+  if (title === titleOf("agent") && text(f.agent)) return { title: `${title} ${text(f.agent)}`, detail: toolSummary(input) };
   // Bare JSON says nothing on one line.
   const detail = toolSummary(input);
   return { title, detail: detail.startsWith("{") ? "" : detail };

@@ -17,6 +17,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -171,7 +172,14 @@ func (c *recordingCoordinator) ClearQueue(string)                               
 func (c *recordingCoordinator) AddNote(string, string)                          {}
 func (c *recordingCoordinator) Summarize(context.Context, string, string) error { return nil }
 func (c *recordingCoordinator) RestoreSummarize(context.Context, string) error  { return nil }
-func (c *recordingCoordinator) Model() agent.Model                              { return agent.Model{} }
+func (c *recordingCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (c *recordingCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
+func (c *recordingCoordinator) Model() agent.Model { return agent.Model{} }
 
 func (c *recordingCoordinator) SessionModel(context.Context, string) (agent.Model, error) {
 	return agent.Model{}, nil

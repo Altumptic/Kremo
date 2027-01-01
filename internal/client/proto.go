@@ -20,6 +20,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 )
 
@@ -806,6 +807,44 @@ func (c *Client) AgentDiscardSummarizeSession(ctx context.Context, id, sessionID
 		return fmt.Errorf("failed to discard checkpoint: %w", err)
 	}
 	return nil
+}
+
+// UndoPreview tells what Undo would take back.
+func (c *Client) UndoPreview(ctx context.Context, id, sessionID, messageID string) (undo.Preview, error) {
+	query := url.Values{}
+	if messageID != "" {
+		query.Set("message_id", messageID)
+	}
+	rsp, err := c.get(ctx, fmt.Sprintf("/workspaces/%s/agent/sessions/%s/undo", id, sessionID), query, nil)
+	if err != nil {
+		return undo.Preview{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	defer rsp.Body.Close()
+	if err := checkStatus(rsp); err != nil {
+		return undo.Preview{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	var preview undo.Preview
+	if err := json.NewDecoder(rsp.Body).Decode(&preview); err != nil {
+		return undo.Preview{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	return preview, nil
+}
+
+// Undo takes back what the agent did since a message of the user.
+func (c *Client) Undo(ctx context.Context, id, sessionID string, req undo.Request) (undo.Result, error) {
+	rsp, err := c.post(ctx, fmt.Sprintf("/workspaces/%s/agent/sessions/%s/undo", id, sessionID), nil, jsonBody(req), http.Header{"Content-Type": []string{"application/json"}})
+	if err != nil {
+		return undo.Result{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	defer rsp.Body.Close()
+	if err := checkStatus(rsp); err != nil {
+		return undo.Result{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	var result undo.Result
+	if err := json.NewDecoder(rsp.Body).Decode(&result); err != nil {
+		return undo.Result{}, fmt.Errorf("failed to undo: %w", err)
+	}
+	return result, nil
 }
 
 // AgentRestoreSummarizeSession undoes a session's most recent compaction.

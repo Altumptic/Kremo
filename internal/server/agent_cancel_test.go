@@ -20,6 +20,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/compaction"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -99,6 +100,13 @@ func (s *runCoordinator) ConfirmSummarize(context.Context, string, compaction.Pr
 }
 func (s *runCoordinator) DiscardSummarize(context.Context, string, string) error { return nil }
 func (s *runCoordinator) RestoreSummarize(context.Context, string) error         { return nil }
+func (*runCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (*runCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
 func (s *runCoordinator) Summarize(context.Context, string, string) error {
 	return nil
 }
@@ -142,7 +150,8 @@ func (s *runCoordinator) capturedCtx() context.Context {
 func buildAgentWorkspace(t *testing.T, coord agent.Coordinator) (*controllerV1, string) {
 	t.Helper()
 	b := backend.New(context.Background(), nil, "", nil)
-	a := &app.App{AgentCoordinator: coord}
+	a := app.NewForTest(t.Context())
+	a.AgentCoordinator = coord
 
 	ws := &backend.Workspace{
 		ID:   uuid.New().String(),

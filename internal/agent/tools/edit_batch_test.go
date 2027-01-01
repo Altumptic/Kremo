@@ -101,6 +101,16 @@ func (m *mockHistoryService) DeleteSessionFiles(ctx context.Context, sessionID s
 	return nil
 }
 
+func (m *mockHistoryService) RecordEdit(context.Context, string, history.Edit) error { return nil }
+
+func (m *mockHistoryService) EditsSince(context.Context, string, string) ([]history.Edit, error) {
+	return nil, nil
+}
+
+func (m *mockHistoryService) ForgetEdit(context.Context, int64) error { return nil }
+
+func (m *mockHistoryService) MoveEdit(context.Context, int64, string) error { return nil }
+
 func TestApplyEditToContentPartialSuccess(t *testing.T) {
 	t.Parallel()
 

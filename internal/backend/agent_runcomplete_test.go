@@ -13,6 +13,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -51,13 +52,20 @@ func (c *errorCoordinator) ClearQueue(string)                               {}
 func (c *errorCoordinator) AddNote(string, string)                          {}
 func (c *errorCoordinator) Summarize(context.Context, string, string) error { return nil }
 func (c *errorCoordinator) RestoreSummarize(context.Context, string) error  { return nil }
-func (c *errorCoordinator) Model() agent.Model                              { return agent.Model{} }
-func (c *errorCoordinator) UpdateModels(context.Context) error              { return nil }
-func (c *errorCoordinator) SetMainAgent(string) error                       { return nil }
-func (c *errorCoordinator) MainAgent() string                               { return "" }
-func (c *errorCoordinator) GenerateTitle(context.Context, string, string)   {}
-func (c *errorCoordinator) SetHostContext(proto.HostContext)                {}
-func (c *errorCoordinator) HostContext() proto.HostContext                  { return proto.HostContext{} }
+func (c *errorCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (c *errorCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
+func (c *errorCoordinator) Model() agent.Model                            { return agent.Model{} }
+func (c *errorCoordinator) UpdateModels(context.Context) error            { return nil }
+func (c *errorCoordinator) SetMainAgent(string) error                     { return nil }
+func (c *errorCoordinator) MainAgent() string                             { return "" }
+func (c *errorCoordinator) GenerateTitle(context.Context, string, string) {}
+func (c *errorCoordinator) SetHostContext(proto.HostContext)              {}
+func (c *errorCoordinator) HostContext() proto.HostContext                { return proto.HostContext{} }
 
 func (c *errorCoordinator) SummarizePreview(context.Context, string, string) (compaction.Preview, error) {
 	return compaction.Preview{}, nil

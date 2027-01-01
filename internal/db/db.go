@@ -33,6 +33,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.createFileStmt, err = db.PrepareContext(ctx, createFile); err != nil {
 		return nil, fmt.Errorf("error preparing query CreateFile: %w", err)
 	}
+	if q.createFileEditStmt, err = db.PrepareContext(ctx, createFileEdit); err != nil {
+		return nil, fmt.Errorf("error preparing query CreateFileEdit: %w", err)
+	}
 	if q.createLedgerEntryStmt, err = db.PrepareContext(ctx, createLedgerEntry); err != nil {
 		return nil, fmt.Errorf("error preparing query CreateLedgerEntry: %w", err)
 	}
@@ -44,6 +47,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.deleteFileStmt, err = db.PrepareContext(ctx, deleteFile); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteFile: %w", err)
+	}
+	if q.deleteFileEditStmt, err = db.PrepareContext(ctx, deleteFileEdit); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteFileEdit: %w", err)
 	}
 	if q.deleteLedgerEntryStmt, err = db.PrepareContext(ctx, deleteLedgerEntry); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteLedgerEntry: %w", err)
@@ -135,11 +141,17 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.insertSkillsEnabledStmt, err = db.PrepareContext(ctx, insertSkillsEnabled); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertSkillsEnabled: %w", err)
 	}
+	if q.latestPromptIDStmt, err = db.PrepareContext(ctx, latestPromptID); err != nil {
+		return nil, fmt.Errorf("error preparing query LatestPromptID: %w", err)
+	}
 	if q.listAllUserMessagesStmt, err = db.PrepareContext(ctx, listAllUserMessages); err != nil {
 		return nil, fmt.Errorf("error preparing query ListAllUserMessages: %w", err)
 	}
 	if q.listDescendantSessionIDsStmt, err = db.PrepareContext(ctx, listDescendantSessionIDs); err != nil {
 		return nil, fmt.Errorf("error preparing query ListDescendantSessionIDs: %w", err)
+	}
+	if q.listFileEditsSinceStmt, err = db.PrepareContext(ctx, listFileEditsSince); err != nil {
+		return nil, fmt.Errorf("error preparing query ListFileEditsSince: %w", err)
 	}
 	if q.listFilesBySessionStmt, err = db.PrepareContext(ctx, listFilesBySession); err != nil {
 		return nil, fmt.Errorf("error preparing query ListFilesBySession: %w", err)
@@ -183,6 +195,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.maxLedgerSeqStmt, err = db.PrepareContext(ctx, maxLedgerSeq); err != nil {
 		return nil, fmt.Errorf("error preparing query MaxLedgerSeq: %w", err)
 	}
+	if q.moveFileEditStmt, err = db.PrepareContext(ctx, moveFileEdit); err != nil {
+		return nil, fmt.Errorf("error preparing query MoveFileEdit: %w", err)
+	}
 	if q.recordFileReadStmt, err = db.PrepareContext(ctx, recordFileRead); err != nil {
 		return nil, fmt.Errorf("error preparing query RecordFileRead: %w", err)
 	}
@@ -224,6 +239,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing createFileStmt: %w", cerr)
 		}
 	}
+	if q.createFileEditStmt != nil {
+		if cerr := q.createFileEditStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing createFileEditStmt: %w", cerr)
+		}
+	}
 	if q.createLedgerEntryStmt != nil {
 		if cerr := q.createLedgerEntryStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing createLedgerEntryStmt: %w", cerr)
@@ -242,6 +262,11 @@ func (q *Queries) Close() error {
 	if q.deleteFileStmt != nil {
 		if cerr := q.deleteFileStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteFileStmt: %w", cerr)
+		}
+	}
+	if q.deleteFileEditStmt != nil {
+		if cerr := q.deleteFileEditStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteFileEditStmt: %w", cerr)
 		}
 	}
 	if q.deleteLedgerEntryStmt != nil {
@@ -394,6 +419,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing insertSkillsEnabledStmt: %w", cerr)
 		}
 	}
+	if q.latestPromptIDStmt != nil {
+		if cerr := q.latestPromptIDStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing latestPromptIDStmt: %w", cerr)
+		}
+	}
 	if q.listAllUserMessagesStmt != nil {
 		if cerr := q.listAllUserMessagesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listAllUserMessagesStmt: %w", cerr)
@@ -402,6 +432,11 @@ func (q *Queries) Close() error {
 	if q.listDescendantSessionIDsStmt != nil {
 		if cerr := q.listDescendantSessionIDsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listDescendantSessionIDsStmt: %w", cerr)
+		}
+	}
+	if q.listFileEditsSinceStmt != nil {
+		if cerr := q.listFileEditsSinceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listFileEditsSinceStmt: %w", cerr)
 		}
 	}
 	if q.listFilesBySessionStmt != nil {
@@ -472,6 +507,11 @@ func (q *Queries) Close() error {
 	if q.maxLedgerSeqStmt != nil {
 		if cerr := q.maxLedgerSeqStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing maxLedgerSeqStmt: %w", cerr)
+		}
+	}
+	if q.moveFileEditStmt != nil {
+		if cerr := q.moveFileEditStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing moveFileEditStmt: %w", cerr)
 		}
 	}
 	if q.recordFileReadStmt != nil {
@@ -551,10 +591,12 @@ type Queries struct {
 	addSessionCostStmt                   *sql.Stmt
 	countLedgerEntriesStmt               *sql.Stmt
 	createFileStmt                       *sql.Stmt
+	createFileEditStmt                   *sql.Stmt
 	createLedgerEntryStmt                *sql.Stmt
 	createMessageStmt                    *sql.Stmt
 	createSessionStmt                    *sql.Stmt
 	deleteFileStmt                       *sql.Stmt
+	deleteFileEditStmt                   *sql.Stmt
 	deleteLedgerEntryStmt                *sql.Stmt
 	deleteMCPDisabledServerStmt          *sql.Stmt
 	deleteMCPEnabledServerStmt           *sql.Stmt
@@ -585,8 +627,10 @@ type Queries struct {
 	insertMCPEnabledServerStmt           *sql.Stmt
 	insertSkillsDisabledStmt             *sql.Stmt
 	insertSkillsEnabledStmt              *sql.Stmt
+	latestPromptIDStmt                   *sql.Stmt
 	listAllUserMessagesStmt              *sql.Stmt
 	listDescendantSessionIDsStmt         *sql.Stmt
+	listFileEditsSinceStmt               *sql.Stmt
 	listFilesBySessionStmt               *sql.Stmt
 	listLatestSessionFilesStmt           *sql.Stmt
 	listLedgerEntriesStmt                *sql.Stmt
@@ -601,6 +645,7 @@ type Queries struct {
 	listSkillsEnabledStmt                *sql.Stmt
 	listUserMessagesBySessionStmt        *sql.Stmt
 	maxLedgerSeqStmt                     *sql.Stmt
+	moveFileEditStmt                     *sql.Stmt
 	recordFileReadStmt                   *sql.Stmt
 	renameSessionStmt                    *sql.Stmt
 	setSessionChannelStmt                *sql.Stmt
@@ -617,10 +662,13 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		addSessionCostStmt:                   q.addSessionCostStmt,
 		countLedgerEntriesStmt:               q.countLedgerEntriesStmt,
 		createFileStmt:                       q.createFileStmt,
+		createFileEditStmt:                   q.createFileEditStmt,
 		createLedgerEntryStmt:                q.createLedgerEntryStmt,
 		createMessageStmt:                    q.createMessageStmt,
 		createSessionStmt:                    q.createSessionStmt,
 		deleteFileStmt:                       q.deleteFileStmt,
+		deleteFileEditStmt:                   q.deleteFileEditStmt,
+		deleteLedgerEntryStmt:                q.deleteLedgerEntryStmt,
 		deleteMCPDisabledServerStmt:          q.deleteMCPDisabledServerStmt,
 		deleteMCPEnabledServerStmt:           q.deleteMCPEnabledServerStmt,
 		deleteMessageStmt:                    q.deleteMessageStmt,
@@ -650,8 +698,10 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		insertMCPEnabledServerStmt:           q.insertMCPEnabledServerStmt,
 		insertSkillsDisabledStmt:             q.insertSkillsDisabledStmt,
 		insertSkillsEnabledStmt:              q.insertSkillsEnabledStmt,
+		latestPromptIDStmt:                   q.latestPromptIDStmt,
 		listAllUserMessagesStmt:              q.listAllUserMessagesStmt,
 		listDescendantSessionIDsStmt:         q.listDescendantSessionIDsStmt,
+		listFileEditsSinceStmt:               q.listFileEditsSinceStmt,
 		listFilesBySessionStmt:               q.listFilesBySessionStmt,
 		listLatestSessionFilesStmt:           q.listLatestSessionFilesStmt,
 		listLedgerEntriesStmt:                q.listLedgerEntriesStmt,
@@ -666,6 +716,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listSkillsEnabledStmt:                q.listSkillsEnabledStmt,
 		listUserMessagesBySessionStmt:        q.listUserMessagesBySessionStmt,
 		maxLedgerSeqStmt:                     q.maxLedgerSeqStmt,
+		moveFileEditStmt:                     q.moveFileEditStmt,
 		recordFileReadStmt:                   q.recordFileReadStmt,
 		renameSessionStmt:                    q.renameSessionStmt,
 		setSessionChannelStmt:                q.setSessionChannelStmt,

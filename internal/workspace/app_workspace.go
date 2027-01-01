@@ -29,6 +29,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/Altumptic/Kremo/internal/usage"
 )
 
@@ -274,6 +275,20 @@ func (w *AppWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, che
 		return errors.New("agent coordinator not initialized")
 	}
 	return w.app.Agent().DiscardSummarize(ctx, sessionID, checkpointID)
+}
+
+func (w *AppWorkspace) UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error) {
+	if w.app.Agent() == nil {
+		return undo.Preview{}, errors.New("agent coordinator not initialized")
+	}
+	return w.app.Agent().UndoPreview(ctx, sessionID, messageID)
+}
+
+func (w *AppWorkspace) Undo(ctx context.Context, sessionID string, req undo.Request) (undo.Result, error) {
+	if w.app.Agent() == nil {
+		return undo.Result{}, errors.New("agent coordinator not initialized")
+	}
+	return w.app.Agent().Undo(ctx, sessionID, req)
 }
 
 func (w *AppWorkspace) AgentRestoreSummarize(ctx context.Context, sessionID string) error {

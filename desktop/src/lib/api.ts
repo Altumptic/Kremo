@@ -6,6 +6,8 @@ import type {
   McpConfig,
   McpOffer,
   CatalogProvider,
+  CustomCommand,
+  McpPrompt,
   FileContent,
   GitChanges,
   GitDiff,
@@ -24,10 +26,14 @@ import type {
   SelectedModel,
   Session,
   SkillInfo,
+  OwnAgent,
   TerminalInfo,
   TerminalScreen,
   McpState,
   McpTransport,
+  UndoPreview,
+  UndoRequest,
+  UndoResult,
 } from "./types";
 import { errorMessage } from "./errors";
 import { tr } from "./i18n";
@@ -145,9 +151,23 @@ export const api = {
       model,
     }),
 
+  /** Refused while an agent works anywhere in the folder. */
+  setMainAgent: (w: string, agent: "coder" | "plan") =>
+    call<void>("POST", `${ws(w)}/agent/main`, { agent_id: agent }),
+
+  listCommands: (w: string) => call<CustomCommand[] | null>("GET", `${ws(w)}/commands`),
+  mcpPrompts: (w: string) => call<McpPrompt[] | null>("GET", `${ws(w)}/mcp/prompts`),
+  mcpPrompt: (w: string, prompt: McpPrompt, args: Record<string, string>) =>
+    call<{ prompt: string }>("POST", `${ws(w)}/mcp/get-prompt`, { client_id: prompt.client_id, prompt_id: prompt.prompt_id, args }),
+  /** What to ask for so that the project gets its AGENTS.md. */
+  initPrompt: (w: string) => call<{ prompt: string }>("GET", `${ws(w)}/project/init-prompt`),
+  projectInitialized: (w: string) => call<void>("POST", `${ws(w)}/project/init`),
+
   listSessions: (w: string) => call<Session[] | null>("GET", `${ws(w)}/sessions`),
   createSession: (w: string, title: string) =>
     call<Session>("POST", `${ws(w)}/sessions`, { title }),
+  renameSession: (w: string, sid: string, title: string) =>
+    call<Session>("PUT", `${ws(w)}/sessions/${seg(sid)}`, { title }),
   deleteSession: (w: string, sid: string) =>
     call<void>("DELETE", `${ws(w)}/sessions/${seg(sid)}`),
   listMessages: (w: string, sid: string) =>
@@ -163,6 +183,24 @@ export const api = {
     call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/prompts/clear`),
   getAgentSession: (w: string, sid: string) =>
     call<{ is_busy: boolean }>("GET", `${ws(w)}/agent/sessions/${seg(sid)}`),
+  /** Lasts until the summary is written. */
+  compact: (w: string, sid: string) =>
+    call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/summarize`),
+  uncompact: (w: string, sid: string) =>
+    call<void>("DELETE", `${ws(w)}/agent/sessions/${seg(sid)}/summarize`),
+  /** Without a message: what the latest one did. */
+  undoPreview: (w: string, sid: string, messageId = "") =>
+    call<UndoPreview>("GET", `${ws(w)}/agent/sessions/${seg(sid)}/undo?message_id=${seg(messageId)}`),
+  undo: (w: string, sid: string, request: UndoRequest) =>
+    call<UndoResult>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/undo`, request),
+  /** Runs a command of the person, and lasts as long as it does. */
+  shell: (w: string, sid: string, command: string, runId: string, first: boolean) =>
+    call<{ output: string; exit_code: number }>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/shell`, {
+      command,
+      run_id: runId,
+      term_width: 120,
+      is_first_message: first,
+    }),
   cancel: (w: string, sid: string) =>
     call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/cancel`),
 
@@ -243,4 +281,12 @@ export const api = {
   ) => call<void>("POST", `${ws(w)}/kremo/skills`, skill),
   deleteSkill: (w: string, name: string) =>
     call<void>("DELETE", `${ws(w)}/kremo/skills/${seg(name)}`),
+  saveCommand: (w: string, id: string, content: string) =>
+    call<void>("POST", `${ws(w)}/kremo/commands`, { id, content }),
+  deleteCommand: (w: string, id: string) =>
+    call<void>("DELETE", `${ws(w)}/kremo/commands/${seg(id)}`),
+  listAgents: (w: string) => call<OwnAgent[] | null>("GET", `${ws(w)}/kremo/agents`),
+  saveAgent: (w: string, agent: OwnAgent) => call<void>("POST", `${ws(w)}/kremo/agents`, agent),
+  deleteAgent: (w: string, name: string, scope: string) =>
+    call<void>("DELETE", `${ws(w)}/kremo/agents/${seg(name)}?scope=${seg(scope)}`),
 };

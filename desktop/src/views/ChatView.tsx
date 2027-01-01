@@ -1,23 +1,32 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, FileText, Paperclip, Square, Undo2, X } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, FileText, ListChecks, Paperclip, Square, Terminal, Undo2, X } from "lucide-react";
 import { api } from "../lib/api";
-import { cannotSee, isImage, mentionAt, readAttachment } from "../lib/attach";
+import { attachmentsOf, cannotSee, isImage, mentionAt, readAttachment } from "../lib/attach";
 import { isBusy } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { useSettings } from "../lib/settings";
 import { onMention } from "../lib/mention";
+import { modeOf } from "../lib/modes";
+import { planReady } from "../lib/plan";
+import { onRollback } from "../lib/rollback";
+import { withoutNotes } from "../lib/parts";
+import { shellOf, slashAt } from "../lib/slash";
+import { useCommands, type SlashCommand } from "../lib/useCommands";
 import { loadState, updateState } from "../lib/storage";
 import { baseName } from "../lib/time";
-import type { Attachment } from "../lib/types";
+import type { Attachment, Message, SkillInfo, UndoRequest } from "../lib/types";
 import { say } from "../lib/ukrainian";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { Loading, type ViewProps } from "../components/common";
+import { CommandArguments } from "../components/CommandArguments";
+import { ContextMeter } from "../components/ContextMeter";
 import { FolderPicker } from "../components/FolderPicker";
 import { MessageList } from "../components/MessageList";
 import { ModelPicker } from "../components/ModelPicker";
 import { ModePicker } from "../components/ModePicker";
 import { PromptStack } from "../components/Prompts";
+import { RollbackDialog } from "../components/RollbackDialog";
 import { StitchBand, StitchGhost } from "../components/StitchCanvas";
 import { StitchLoader } from "../components/Vyshyvanka";
 import { tr } from "../lib/i18n";
@@ -35,7 +44,7 @@ const computerIdeas = () => [
 ];
 
 export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
-  const { workspaceId, chat, sessionId, activeModel, agent, place, send, cancel, unqueue } = useKremo();
+  const { workspaceId, chat, sessionId, activeModel, agent, config, place, send, shell, undo, cancel, unqueue, setWorkMode } = useKremo();
   const { notify } = useUi();
   const { sendKey, mascot, ideas: showIdeas } = useSettings();
   const draftKey = sessionId || "new";
@@ -100,10 +109,18 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
     input.current?.focus();
   };
 
+  const command = shellOf(prompt);
+  const canSend = command !== "" || (Boolean(activeModel) && (prompt.trim() !== "" || files.length > 0) && prompt.trim() !== "!");
+
   const submit = async () => {
     const text = prompt.trim();
-    if ((!text && files.length === 0) || !activeModel) return;
+    if (!canSend) return;
     const key = draftKey;
+    if (command) {
+      setDraft(key, "");
+      if (!(await shell(command))) setDraft(key, text);
+      return;
+    }
     setDraft(key, "");
     setFiles(key, () => []);
     setNaming(null);
@@ -139,7 +156,6 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
     };
   }, [query, workspaceId, place.whole]);
 
-  const menu = naming !== null && matches.length > 0;
   const nameFile = (path: string) => {
     const el = input.current;
     if (!naming || !el) return;
@@ -148,6 +164,86 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
     setNaming(null);
     el.focus();
     requestAnimationFrame(() => el.setSelectionRange(before.length, before.length));
+  };
+
+  /** Commands work with the chat of the moment they were chosen in. */
+  const latest = useRef({ draftKey, send, attachSkill: async (_: SkillInfo) => undefined as void });
+  latest.current = {
+    draftKey,
+    send,
+    attachSkill: async (skill) => {
+      const { content } = await api.readSkill(workspaceId, skill.id);
+      setFiles(draftKey, (now) => [
+        ...now.filter((f) => f.file_name !== skill.name),
+        { file_path: skill.name, file_name: skill.name, mime_type: "text/markdown", content },
+      ]);
+    },
+  };
+  /** What is asked about: the chat since a message, or since the latest one. */
+  const [rolling, setRolling] = useState<{ message?: Message } | null>(null);
+  useEffect(() => onRollback(() => setRolling({})), []);
+  useEffect(() => setRolling(null), [sessionId]);
+  const rollBackFrom = useCallback((message: Message) => setRolling({ message }), []);
+
+  const rollBack = async (request: UndoRequest) => {
+    const key = draftKey;
+    const message = messages.find((m) => m.id === request.message_id);
+    const result = await undo(request);
+    if (!result) return false;
+    if (result.prompt) setDraft(key, [withoutNotes(result.prompt), drafts[key]].filter(Boolean).join("\n\n"));
+    if (request.chat && message) setFiles(key, (now) => [...attachmentsOf(message), ...now]);
+    if (result.kept.length) {
+      notify("info", tr(`Left alone, as they changed since: ${result.kept.join(", ")}`, `Не чіпаю, бо їх змінено пізніше: ${result.kept.join(", ")}`));
+    } else if (result.restored.length) {
+      notify("success", tr(`Files put back: ${result.restored.length}`, `Повернуто файлів: ${result.restored.length}`));
+    }
+    input.current?.focus();
+    return true;
+  };
+
+  const actions = useMemo(() => {
+    const fail = (e: unknown) => notify("error", errorMessage(e));
+    return {
+      ask: (text: string) => void latest.current.send(text),
+      attachSkill: (skill: SkillInfo) => void latest.current.attachSkill(skill).catch(fail),
+      rollback: () => setRolling({}),
+      fail,
+    };
+  }, [notify]);
+  const [closedSlash, setClosedSlash] = useState(false);
+  const typed = closedSlash ? null : slashAt(prompt);
+  const commands = useCommands(typed, actions);
+  useEffect(() => setPicked(0), [typed]);
+  const [asking, setAsking] = useState<SlashCommand | null>(null);
+
+  const runCommand = (c: SlashCommand) => {
+    setDraft(draftKey, "");
+    input.current?.focus();
+    if (c.args?.length) setAsking(c);
+    else c.run({});
+  };
+
+  const choices =
+    naming !== null
+      ? matches.map((path) => {
+          const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1;
+          return { key: path, icon: <FileText size={14} />, name: path.slice(cut), note: path.slice(0, cut), pick: () => nameFile(path) };
+        })
+      : commands.map((c) => ({ key: c.name, icon: c.icon, name: `/${c.name}`, note: c.hint, pick: () => runCommand(c) }));
+  const menu = choices.length > 0;
+  const closeMenu = () => {
+    setNaming(null);
+    setClosedSlash(true);
+  };
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current?.children[picked]?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
+
+  const planning = agent?.main_agent === "plan";
+  const handOver = planning && !busy && planReady(messages);
+  const carryOut = async () => {
+    if (await setWorkMode(modeOf(config?.options?.default_mode).id)) await send(tr("Implement the plan.", "Виконай цей план."));
   };
 
   const working = () => {
@@ -161,9 +257,24 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
 
   return (
     <div className={`chat ${fresh ? "is-fresh" : ""}`}>
+      {asking && (
+        <CommandArguments
+          title={`/${asking.name}`}
+          args={asking.args ?? []}
+          onClose={() => setAsking(null)}
+          onDone={(values) => {
+            setAsking(null);
+            asking.run(values);
+          }}
+        />
+      )}
+      {rolling && !busy && (
+        <RollbackDialog messageId={rolling.message?.id} onClose={() => setRolling(null)} onRun={rollBack} />
+      )}
       <MessageList
         key={sessionId}
         messages={messages}
+        onRollback={busy ? undefined : rollBackFrom}
         footer={
           busy && <StitchLoader label={working()} />
         }
@@ -189,6 +300,15 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
 
       <div className="column composer-zone">
         <PromptStack />
+        {handOver && (
+          <div className="queue plan-ready">
+            <ListChecks size={16} />
+            <span>{tr("The plan is ready. Agree, or write what to change.", "План готовий. Погодьтеся або напишіть, що змінити.")}</span>
+            <button className="btn btn-primary btn-sm" onClick={() => void carryOut()}>
+              {tr("Carry it out", "Виконати план")}
+            </button>
+          </div>
+        )}
         <StitchBand running={busy} strokes={strokes} />
         {queued.length > 0 && (
           <div className="queue">
@@ -221,29 +341,26 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
           }}
         >
           {menu && (
-            <div className="menu files-menu" role="listbox" id="files-menu" aria-label={tr("Files", "Файли")}>
-              {matches.map((path, i) => {
-                const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1;
-                return (
-                  <button
-                    key={path}
-                    id={`file-${i}`}
-                    role="option"
-                    aria-selected={i === picked}
-                    className={`menu-item ${i === picked ? "is-picked" : ""}`}
-                    onMouseEnter={() => setPicked(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      nameFile(path);
-                    }}
-                  >
-                    <FileText size={14} />
-                    <span>{path.slice(cut)}</span>
-                    <small>{path.slice(0, cut)}</small>
-                  </button>
-                );
-              })}
+            <div className="menu files-menu" role="listbox" id="files-menu" ref={list} aria-label={naming ? tr("Files", "Файли") : tr("Commands", "Команди")}>
+              {choices.map((c, i) => (
+                <button
+                  key={c.key}
+                  id={`file-${i}`}
+                  role="option"
+                  aria-selected={i === picked}
+                  className={`menu-item ${i === picked ? "is-picked" : ""}`}
+                  onMouseMove={() => setPicked(i)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    c.pick();
+                  }}
+                >
+                  {c.icon}
+                  <span>{c.name}</span>
+                  <small>{c.note}</small>
+                </button>
+              ))}
             </div>
           )}
           {files.length > 0 && (
@@ -259,6 +376,11 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
               ))}
             </div>
           )}
+          {prompt.startsWith("!") && (
+            <p className="composer-warning">
+              <Terminal size={13} /> {tr("Runs in the project folder as a command, not as a message.", "Виконається в теці проєкту як команда, а не як повідомлення.")}
+            </p>
+          )}
           {blind && <p className="composer-warning">{tr("This model does not see pictures. Choose another one for them.", "Ця модель не бачить зображень. Виберіть для них іншу.")}</p>}
           <textarea
             ref={input}
@@ -267,7 +389,9 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             placeholder={
               busy
                 ? tr("Kemchyk is working. Write the next message", "Кемчик працює. Можна писати наступне повідомлення")
-                : tr("Ask Kemchyk to build, fix or explain", "Попросіть Кемчика зробити, виправити чи пояснити")
+                : planning
+                ? tr("What should Kemchyk plan?", "Що Кемчику спланувати?")
+                : tr("Ask Kemchyk, or type / for commands", "Попросіть Кемчика або введіть / для команд")
             }
             value={prompt}
             aria-controls={menu ? "files-menu" : undefined}
@@ -275,9 +399,11 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             onChange={(e) => {
               setDraft(draftKey, e.target.value);
               setNaming(mentionAt(e.target.value, e.target.selectionStart));
+              setClosedSlash(false);
               setStrokes((n) => n + 1);
             }}
-            onBlur={() => setNaming(null)}
+            onBlur={closeMenu}
+            onFocus={() => setClosedSlash(false)}
             onPaste={(e) => {
               if (!e.clipboardData.files.length) return;
               e.preventDefault();
@@ -289,9 +415,9 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                 if (step || e.key === "Enter" || e.key === "Tab" || e.key === "Escape") {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (step) setPicked((n) => (n + step + matches.length) % matches.length);
-                  else if (e.key === "Escape") setNaming(null);
-                  else nameFile(matches[picked]);
+                  if (step) setPicked((n) => (n + step + choices.length) % choices.length);
+                  else if (e.key === "Escape") closeMenu();
+                  else choices[Math.min(picked, choices.length - 1)].pick();
                   return;
                 }
               }
@@ -320,6 +446,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
               <ModePicker />
               <ModelPicker go={go} />
             </div>
+            <ContextMeter busy={busy} />
             {busy && !prompt.trim() && files.length === 0 ? (
               <button
                 className="send-btn is-stop"
@@ -334,7 +461,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                 className="send-btn"
                 title={`${busy ? tr("Send next", "Надіслати наступним") : tr("Send", "Надіслати")} (${sendKey === "enter" ? "Enter" : "Ctrl+Enter"})`}
                 aria-label={tr("Send", "Надіслати")}
-                disabled={(!prompt.trim() && files.length === 0) || !activeModel}
+                disabled={!canSend}
                 onClick={() => void submit()}
               >
                 <ArrowUp size={18} strokeWidth={2.4} />

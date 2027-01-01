@@ -181,6 +181,7 @@ func commitFileChange(edit editContext, sessionID string, target writeTarget, ol
 		return err
 	}
 	filePath := target.path
+	recordEdit(edit.ctx, edit.files, sessionID, target.physical, before(target.missing, oldContent), newContent)
 
 	file, err := edit.files.GetByPathAndSession(edit.ctx, filePath, sessionID)
 	if err != nil {
@@ -201,6 +202,38 @@ func commitFileChange(edit editContext, sessionID string, target writeTarget, ol
 
 	edit.filetracker.RecordRead(edit.ctx, sessionID, filePath)
 	return nil
+}
+
+// before is a file's content for [recordEdit]: nil when there was no file.
+func before(missing bool, content string) []byte {
+	if missing {
+		return nil
+	}
+	return []byte(content)
+}
+
+// recordEdit keeps what an edit replaced, so the user can undo it. The edit is
+// already on disk, so a failure is logged rather than returned.
+func recordEdit(ctx context.Context, files history.Service, sessionID, path string, before []byte, after string) {
+	err := files.RecordEdit(ctx, sessionID, history.Edit{Path: path, Before: before, After: []byte(after)})
+	if err != nil {
+		slog.Error("Failed to keep an edit for undoing", "path", path, "error", err)
+	}
+}
+
+// recordWritten is [recordEdit] for files another part of Kremo wrote. old
+// holds what each was before; one that was not written after all is left out.
+func recordWritten(ctx context.Context, files history.Service, sessionID string, old map[string][]byte) {
+	for path, before := range old {
+		now, err := os.ReadFile(path)
+		if err != nil {
+			slog.Error("Failed to keep an edit for undoing", "path", path, "error", err)
+			continue
+		}
+		if string(now) != string(before) {
+			recordEdit(ctx, files, sessionID, path, before, string(now))
+		}
+	}
 }
 
 func loadExistingFile(edit editContext, filePath, sessionError string) (sessionID, rawContent, oldContent string, resp fantasy.ToolResponse, err error) {

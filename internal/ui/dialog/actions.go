@@ -22,6 +22,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
 	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Kremo/internal/undo"
 )
 
 // ActionClose is a message to close the current dialog.
@@ -112,6 +113,17 @@ type (
 		Arguments    []commands.Argument
 		Args         map[string]string
 		Instructions string
+	}
+
+	// ActionUndo asks what to take back of the latest step.
+	ActionUndo struct {
+		SessionID string
+	}
+
+	// ActionRunUndo takes it back.
+	ActionRunUndo struct {
+		SessionID string
+		Request   undo.Request
 	}
 
 	// ActionRestoreSummarize undoes the last compaction of a session, bringing

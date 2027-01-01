@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { tr } from "../lib/i18n";
-import { modeOf, modes } from "../lib/modes";
+import { modeOf, modes, planMode } from "../lib/modes";
 import { useKremo } from "../state/KremoStore";
 
 /** How much Kemchyk does without asking, next to the message field. */
 export const ModePicker: React.FC = () => {
-  const { config, setOption } = useKremo();
+  const { config, agent, setWorkMode } = useKremo();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const now = modeOf(config?.options?.default_mode);
+  const now = agent?.main_agent === "plan" ? planMode() : modeOf(config?.options?.default_mode);
 
   useEffect(() => {
     if (!open) return;
@@ -51,7 +51,7 @@ export const ModePicker: React.FC = () => {
       </button>
       {open && (
         <div className="menu menu-modes" role="menu" aria-label={tr("Mode", "Режим")}>
-          {modes().map(({ id, Icon, name, hint }) => (
+          {[planMode(), ...modes()].map(({ id, Icon, name, hint }) => (
             <button
               key={id}
               className="menu-item"
@@ -59,7 +59,7 @@ export const ModePicker: React.FC = () => {
               aria-checked={now.id === id}
               onClick={() => {
                 close();
-                if (now.id !== id) void setOption("default_mode", id);
+                if (now.id !== id) void setWorkMode(id);
               }}
             >
               <Icon size={15} />

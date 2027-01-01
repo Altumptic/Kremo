@@ -313,7 +313,7 @@ func (a *Arguments) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		for i, part := range titleParts {
 			titleParts[i] = caser.String(strings.ToLower(part))
 		}
-		labelText := strings.Join(titleParts, " ")
+		labelText := i18n.T(strings.Join(titleParts, " "))
 
 		markRequiredStyle := s.Dialog.Arguments.InputRequiredMarkBlurred
 

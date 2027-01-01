@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -157,6 +158,7 @@ func dispatchHistory(msgs []message.Message) dispatchRecords {
 					record.Provider = meta.Provider
 					record.Reasoning = meta.Reasoning
 					record.ReadOnly = meta.ReadOnly
+					record.Access = cmp.Or(meta.Access, record.Access)
 				}
 				if name := strings.TrimSpace(meta.Label); name != "" && name != record.Label {
 					records.unlink(record)
@@ -195,6 +197,8 @@ func dispatchHistory(msgs []message.Message) dispatchRecords {
 					MessageID:    bgCallMsg[result.ToolCallID],
 					CallID:       result.ToolCallID,
 					Tool:         result.Name,
+					Model:        meta.Model,
+					Provider:     meta.Provider,
 					ReadOnly:     meta.ReadOnly,
 					Open:         meta.Backgrounded,
 					StoppedEarly: !meta.Backgrounded,

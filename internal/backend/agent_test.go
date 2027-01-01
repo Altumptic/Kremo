@@ -14,6 +14,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -66,12 +67,19 @@ func (c *blockingCoordinator) ClearQueue(string)                               {
 func (c *blockingCoordinator) AddNote(string, string)                          {}
 func (c *blockingCoordinator) Summarize(context.Context, string, string) error { return nil }
 func (c *blockingCoordinator) RestoreSummarize(context.Context, string) error  { return nil }
-func (c *blockingCoordinator) Model() agent.Model                              { return agent.Model{} }
-func (c *blockingCoordinator) UpdateModels(context.Context) error              { return nil }
-func (c *blockingCoordinator) MainAgent() string                               { return "" }
-func (c *blockingCoordinator) GenerateTitle(context.Context, string, string)   {}
-func (c *blockingCoordinator) SetHostContext(proto.HostContext)                {}
-func (c *blockingCoordinator) HostContext() proto.HostContext                  { return proto.HostContext{} }
+func (c *blockingCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (c *blockingCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
+func (c *blockingCoordinator) Model() agent.Model                            { return agent.Model{} }
+func (c *blockingCoordinator) UpdateModels(context.Context) error            { return nil }
+func (c *blockingCoordinator) MainAgent() string                             { return "" }
+func (c *blockingCoordinator) GenerateTitle(context.Context, string, string) {}
+func (c *blockingCoordinator) SetHostContext(proto.HostContext)              {}
+func (c *blockingCoordinator) HostContext() proto.HostContext                { return proto.HostContext{} }
 
 func (c *blockingCoordinator) SessionModel(context.Context, string) (agent.Model, error) {
 	return agent.Model{}, nil
@@ -111,7 +119,8 @@ func insertAgentWorkspace(t *testing.T, b *Backend, coord agent.Coordinator) *Wo
 		clients:      make(map[string]*clientState),
 		shutdownFn:   func() {},
 	}
-	ws.App = &app.App{AgentCoordinator: coord}
+	ws.App = app.NewForTest(b.ctx)
+	ws.AgentCoordinator = coord
 	ws.ctx, ws.cancel = context.WithCancel(b.ctx)
 	b.mu.Lock()
 	b.workspaces.Set(ws.ID, ws)

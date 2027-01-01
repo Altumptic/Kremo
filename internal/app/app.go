@@ -41,6 +41,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
 	"github.com/Altumptic/Kremo/internal/question"
+	"github.com/Altumptic/Kremo/internal/runreport"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/skills"
@@ -359,7 +360,7 @@ func (app *App) ReportCurrentSession(sessionID string) {
 
 // RunNonInteractive runs the application in non-interactive mode with the
 // given prompt, printing to stdout.
-func (app *App) RunNonInteractive(ctx context.Context, output io.Writer, prompt, largeModel, smallModel, reasoningEffort string, hideSpinner bool, continueSessionID string, useLast bool) error {
+func (app *App) RunNonInteractive(ctx context.Context, output io.Writer, prompt, largeModel, smallModel, reasoningEffort string, hideSpinner bool, continueSessionID string, useLast bool, report *runreport.Reporter) error {
 	slog.Info("Running in non-interactive mode")
 
 	// No dialog can answer an integrated pinentry prompt here, so GPG
@@ -392,6 +393,9 @@ func (app *App) RunNonInteractive(ctx context.Context, output io.Writer, prompt,
 
 	stderrTTY = term.IsTerminal(os.Stderr.Fd())
 	progress = app.config.Config().Options.Progress == nil || *app.config.Config().Options.Progress
+	if report != nil {
+		hideSpinner, progress = true, false
+	}
 
 	if !hideSpinner && stderrTTY {
 		activeTheme := ""
@@ -459,6 +463,16 @@ func (app *App) RunNonInteractive(ctx context.Context, output io.Writer, prompt,
 	// Report session identity to herdr.
 	app.ReportCurrentSession(sess.ID)
 
+	if report != nil {
+		earlier, err := app.Messages.List(ctx, sess.ID)
+		if err != nil {
+			return fmt.Errorf("failed to list session messages: %w", err)
+		}
+		if err := report.Start(reportSession(sess), earlier); err != nil {
+			return err
+		}
+	}
+
 	answer, err := newAnswerPrinter(ctx, output, sess.ID, app.Messages, continueSessionID != "" || useLast)
 	if err != nil {
 		return err
@@ -479,6 +493,10 @@ func (app *App) RunNonInteractive(ctx context.Context, output io.Writer, prompt,
 		}
 		done <- nil
 	}(ctx, sess.ID, prompt)
+
+	if report != nil {
+		return app.reportRun(ctx, report, sess.ID, messageEvents, done)
+	}
 
 	defer func() {
 		if progress && stderrTTY {

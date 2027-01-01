@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log/slog"
@@ -21,7 +22,10 @@ type subAgentParams struct {
 	AgentMessageID string
 	ToolCallID     string
 	Prompt         string
-	SessionTitle   string
+	// Brief is what the subagent gets when that is more than Prompt: the
+	// instructions of one of the user's own agents come with it.
+	Brief        string
+	SessionTitle string
 	// SkipCostRollup leaves billing the parent to the caller. Detached
 	// subagents roll their cost up themselves after every run, including
 	// runs that fail or are stopped part-way.
@@ -33,6 +37,9 @@ type subAgentParams struct {
 	// subagent that stopped early can be rebuilt after a restart.
 	Access   string
 	ReadOnly bool
+	// Model and Provider are set for an agent with a model of its own.
+	Model    string
+	Provider string
 	// Tool is the tool that started the subagent. A search subagent cannot
 	// be resumed after a restart, so it is not offered a continuation.
 	Tool string
@@ -137,7 +144,7 @@ func (c *coordinator) runSubAgentWithOutcome(ctx context.Context, params subAgen
 	// nobody would be there to answer the subagent's prompts otherwise.
 	c.permissions.InheritAutoApproval(params.SessionID, session.ID)
 
-	call, err := c.subAgentCall(params.Agent, session.ID, params.Prompt)
+	call, err := c.subAgentCall(params.Agent, session.ID, cmp.Or(params.Brief, params.Prompt))
 	if err != nil {
 		return subAgentRun{}, err
 	}
@@ -160,6 +167,8 @@ func (c *coordinator) runSubAgentWithOutcome(ctx context.Context, params subAgen
 			Access:   params.Access,
 			Task:     truncateForStatus(params.Prompt, 1500),
 			ReadOnly: params.ReadOnly,
+			Model:    params.Model,
+			Provider: params.Provider,
 		})
 	}
 

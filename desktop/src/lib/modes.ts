@@ -1,10 +1,13 @@
 // How much Kemchyk does on his own. The names on the wire are the core's.
-import { Hand, ShieldOff, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { Hand, ListChecks, ShieldOff, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { tr } from "./i18n";
 import type { PermissionMode } from "./types";
 
-export interface ModeInfo {
-  id: PermissionMode;
+/** The planning mode is another agent, whatever the permissions are. */
+export type WorkMode = PermissionMode | "plan";
+
+export interface ModeInfo<Id extends WorkMode = PermissionMode> {
+  id: Id;
   Icon: LucideIcon;
   name: string;
   hint: string;
@@ -36,6 +39,16 @@ export const modes = (): ModeInfo[] => [
     ),
   },
 ];
+
+export const planMode = (): ModeInfo<"plan"> => ({
+  id: "plan",
+  Icon: ListChecks,
+  name: tr("Plan", "План"),
+  hint: tr(
+    "Reads the project and writes a plan. Changes nothing until you agree.",
+    "Вивчає проєкт і складає план. Нічого не змінює, доки ви не погодитеся.",
+  ),
+});
 
 /** Offered in the settings alone: nothing is blocked there. */
 export const fullAccess = (): ModeInfo => ({

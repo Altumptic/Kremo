@@ -4,7 +4,9 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"fmt"
 	"slices"
+	"strings"
 
 	"charm.land/fantasy"
 	"golang.org/x/sync/errgroup"
@@ -12,6 +14,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/agent/prompt"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/subagents"
 )
 
 //go:embed templates/agent_tool.md
@@ -20,6 +23,7 @@ var agentToolDescription string
 type AgentParams struct {
 	Prompt string `json:"prompt" description:"Self-contained task brief"`
 	Access string `json:"access,omitempty" description:"read (default) or write"`
+	Agent  string `json:"agent,omitempty" description:"Name of one of the user's own agents, if any are listed"`
 }
 
 const (
@@ -133,6 +137,35 @@ func (c *coordinator) buildTaskAgent(ctx context.Context, ready *errgroup.Group,
 	return c.buildAgentWithModels(ctx, ready, pr, agentCfg, true, modelsFn)
 }
 
+// ownAgentCall is what one of the user's own agents makes of a call.
+type ownAgentCall struct {
+	access string
+	// brief is the prompt together with the agent's instructions.
+	brief string
+	// model and provider are empty for an agent without a model of its own.
+	model, provider string
+}
+
+// ownAgent applies the named agent to a call, or changes nothing without a
+// name. The agent's file decides what it may do, and not the call. Under a
+// read-only parent it can only read.
+func (c *coordinator) ownAgent(name, access, prompt string, readOnly bool) (ownAgentCall, string) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return ownAgentCall{access: access, brief: prompt}, ""
+	}
+	agent, err := subagents.Find(c.cfg.Config(), name)
+	if err != nil {
+		return ownAgentCall{}, err.Error()
+	}
+	call := ownAgentCall{access: agent.Access, brief: agent.Brief(prompt)}
+	if readOnly {
+		call.access = accessRead
+	}
+	call.provider, call.model = agent.ModelParts()
+	return call, ""
+}
+
 func (c *coordinator) agentTool(ctx context.Context, parentAgentID string) (fantasy.AgentTool, error) {
 	readOnly := readOnlyParent(parentAgentID)
 	agents, err := c.taskAgents(ctx, readOnly)
@@ -141,13 +174,17 @@ func (c *coordinator) agentTool(ctx context.Context, parentAgentID string) (fant
 	}
 	return fantasy.NewParallelAgentTool(
 		AgentToolName,
-		agentToolDescription,
+		strings.TrimSpace(agentToolDescription)+subagents.Catalog(subagents.Load(c.cfg.Config())),
 		func(ctx context.Context, params AgentParams, call fantasy.ToolCall) (fantasy.ToolResponse, error) {
 			if params.Prompt == "" {
 				return fantasy.NewTextErrorResponse("prompt is required"), nil
 			}
 
-			agent, refusal := resolveSubAgent(agents, params.Access, readOnly)
+			own, refusal := c.ownAgent(params.Agent, params.Access, params.Prompt, readOnly)
+			if refusal != "" {
+				return fantasy.NewTextErrorResponse(refusal), nil
+			}
+			agent, refusal := resolveSubAgent(agents, own.access, readOnly)
 			if refusal != "" {
 				return fantasy.NewTextErrorResponse(refusal), nil
 			}
@@ -162,14 +199,26 @@ func (c *coordinator) agentTool(ctx context.Context, parentAgentID string) (fant
 				return fantasy.ToolResponse{}, errors.New("agent message id missing from context")
 			}
 
+			if own.model != "" {
+				override := AgentDispatchParams{Model: own.model, Provider: own.provider}
+				agent, _, _, refusal = c.overrideDispatchAgent(ctx, own.access, readOnly, override, sessionID)
+				if refusal != "" {
+					return fantasy.NewTextErrorResponse(fmt.Sprintf("agent %q can't start: %s", params.Agent, refusal)), nil
+				}
+				own.provider = agent.Model().ModelCfg.Provider
+			}
+
 			return c.runSubAgentMaybeBackground(ctx, AgentToolName, subAgentParams{
 				Agent:          agent,
 				SessionID:      sessionID,
 				AgentMessageID: agentMessageID,
 				ToolCallID:     call.ID,
 				Prompt:         params.Prompt,
+				Brief:          own.brief,
 				SessionTitle:   "New Agent Session",
-				Access:         accessOrRead(params.Access),
+				Access:         accessOrRead(own.access),
+				Model:          own.model,
+				Provider:       own.provider,
 				ReadOnly:       readOnly,
 				Tool:           AgentToolName,
 			})

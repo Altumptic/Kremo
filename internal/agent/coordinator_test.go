@@ -53,6 +53,10 @@ func (m *mockSessionAgent) QueuedPromptsList(sessionID string) []string    { ret
 func (m *mockSessionAgent) ClearQueue(sessionID string)                    {}
 func (m *mockSessionAgent) AddNote(sessionID, text string)                 {}
 func (m *mockSessionAgent) RestoreSummarize(context.Context, string) error { return nil }
+
+func (m *mockSessionAgent) WhileIdle(ctx context.Context, _ string, work func(context.Context) error) error {
+	return work(ctx)
+}
 func (m *mockSessionAgent) SummarizePreview(context.Context, string, Model, string, fantasy.ProviderOptions, func(context.Context, *fantasy.ProviderError) error) (compaction.Preview, error) {
 	return compaction.Preview{}, nil
 }

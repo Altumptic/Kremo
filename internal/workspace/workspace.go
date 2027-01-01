@@ -23,6 +23,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/question"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/Altumptic/Kremo/internal/usage"
 )
 
@@ -197,6 +198,11 @@ type Workspace interface {
 	// AgentRestoreSummarize undoes the session's most recent compaction,
 	// bringing back the messages its checkpoint replaced.
 	AgentRestoreSummarize(ctx context.Context, sessionID string) error
+	// UndoPreview tells what Undo would take back since a message of the
+	// user, the latest one when messageID is empty.
+	UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error)
+	// Undo takes back the agent's edits of files, messages, or both.
+	Undo(ctx context.Context, sessionID string, req undo.Request) (undo.Result, error)
 	// AgentSummarizePreview writes a checkpoint the user can accept or discard.
 	AgentSummarizePreview(ctx context.Context, sessionID, instructions string) (compaction.Preview, error)
 	AgentConfirmSummarize(ctx context.Context, sessionID string, preview compaction.Preview) error

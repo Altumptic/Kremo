@@ -50,6 +50,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/skills"
 	"github.com/Altumptic/Kremo/internal/terminal"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
@@ -170,6 +171,11 @@ type Coordinator interface {
 	AddNote(sessionID, text string)
 	Summarize(context.Context, string, string) error
 	RestoreSummarize(context.Context, string) error
+	// UndoPreview tells what Undo would do since a message of the user, the
+	// latest one when messageID is empty.
+	UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error)
+	// Undo takes back edits of files, messages, or both.
+	Undo(ctx context.Context, sessionID string, req undo.Request) (undo.Result, error)
 	SummarizePreview(context.Context, string, string) (compaction.Preview, error)
 	ConfirmSummarize(context.Context, string, compaction.Preview) error
 	DiscardSummarize(context.Context, string, string) error

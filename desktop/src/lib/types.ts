@@ -27,6 +27,12 @@ export interface Session {
   created_at?: number;
   updated_at?: number;
   is_busy?: boolean;
+  /** What the last request took, and the answer to it. */
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  /** Set once the older part of the chat is a summary. */
+  summary_message_id?: string;
+  cost?: number;
 }
 
 export type PartType =
@@ -65,6 +71,38 @@ export interface Attachment {
   mime_type: string;
   /** Base64. */
   content: string;
+}
+
+/** What taking back a message and all after it would do. */
+export interface UndoPreview {
+  message_id: string;
+  prompt: string;
+  files: UndoFile[];
+  /** A summary stands for these messages already, so only files can go back. */
+  compacted?: boolean;
+}
+
+export interface UndoFile {
+  path: string;
+  /** Kemchyk created it, so it will be deleted. */
+  removed?: boolean;
+  /** Somebody changed it after Kemchyk. */
+  changed?: boolean;
+  additions: number;
+  removals: number;
+}
+
+export interface UndoRequest {
+  message_id: string;
+  files: boolean;
+  chat: boolean;
+  overwrite?: boolean;
+}
+
+export interface UndoResult {
+  prompt?: string;
+  restored: string[];
+  kept: string[];
 }
 
 export interface PermissionRequest {
@@ -115,12 +153,20 @@ export interface QuestionResponse {
 export interface ModelInfo {
   id: string;
   name?: string;
+  context_window?: number;
+  reasoning?: {
+    thinking?: "always" | "never" | "toggleable" | "";
+    effort_levels?: { value: string; display: string }[] | null;
+    default_effort_level?: string;
+  };
   [key: string]: unknown;
 }
 
 export interface SelectedModel {
   provider: string;
   model: string;
+  reasoning_effort?: string;
+  think?: boolean;
 }
 
 export interface ProviderConfig {
@@ -205,6 +251,45 @@ export interface AgentInfo {
   is_ready: boolean;
   model?: ModelInfo;
   model_cfg?: SelectedModel;
+  /** "coder", or "plan" while Kemchyk only plans. */
+  main_agent?: string;
+}
+
+/** A value a command asks for before it runs. */
+export interface CommandArgument {
+  id: string;
+  title: string;
+  description?: string;
+  required?: boolean;
+}
+
+/** A prompt of one's own. Its id starts with "user:" or "project:". */
+export interface CustomCommand {
+  id: string;
+  content: string;
+  arguments?: CommandArgument[] | null;
+}
+
+/** A helper of the user: instructions in a file that Kemchyk hands tasks to. */
+export interface OwnAgent {
+  name: string;
+  /** Tells Kemchyk when to call it. */
+  description?: string;
+  access?: "read" | "write";
+  /** "provider/model", or empty for the model of the chat. */
+  model?: string;
+  instructions: string;
+  scope?: "project" | "global";
+}
+
+/** A prompt an MCP server offers. */
+export interface McpPrompt {
+  id: string;
+  title?: string;
+  description?: string;
+  prompt_id: string;
+  client_id: string;
+  arguments?: CommandArgument[] | null;
 }
 
 export interface SkillInfo {

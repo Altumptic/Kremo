@@ -18,7 +18,9 @@ export const partText = (p: MessagePart, key: string): string => str(p.data?.[ke
 
 /** What the core adds to a summary for the model alone. */
 const SUMMARY_NOTE = /\s*<compaction_info[\s\S]*?(<\/compaction_info>|$)/g;
-export const withoutNotes = (text: string): string => text.replace(SUMMARY_NOTE, "");
+/** Marks around the plan of the planning mode (internal/plan/markers.go). */
+const PLAN_MARK = /<!-- KREMO_PLAN_(?:START|READY) -->/g;
+export const withoutNotes = (text: string): string => text.replace(SUMMARY_NOTE, "").replace(PLAN_MARK, "").trim();
 
 /** Concatenated visible text of a message. */
 export function messageText(m: Message): string {

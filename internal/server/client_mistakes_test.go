@@ -19,6 +19,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/csync"
 	"github.com/Altumptic/Kremo/internal/lsp"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -203,4 +204,12 @@ func TestMissingSession(t *testing.T) {
 	// The session is optional when looking up a read.
 	rec := request(t, c, "GET", "/v1/workspaces/"+ws.ID+"/filetracker/lastread?path=/x", "")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
+func (*refusingCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (*refusingCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
 }

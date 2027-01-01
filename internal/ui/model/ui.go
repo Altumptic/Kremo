@@ -1978,6 +1978,10 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.textarea.MoveToEnd()
 		m.syncBangModeFromTextarea()
 		cmds = append(cmds, m.updateTextareaWithPrevHeight(msg, prevHeight))
+	case undoPreviewMsg:
+		cmds = append(cmds, m.openUndoDialog(msg))
+	case undoneMsg:
+		cmds = append(cmds, m.finishUndo(msg))
 	case shellStreamMsg:
 		cmds = append(cmds, m.appendShellOutput(msg))
 	case shellResultMsg:
@@ -2967,6 +2971,16 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			cmds = append(cmds, cmd)
 		}
 		m.dialog.CloseDialog(dialog.CommandsID)
+	case dialog.ActionUndo:
+		if m.isAgentBusy() {
+			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is working, please wait...")))
+			break
+		}
+		m.dialog.CloseDialog(dialog.CommandsID)
+		cmds = append(cmds, m.askUndo(msg.SessionID))
+	case dialog.ActionRunUndo:
+		m.dialog.CloseDialog(dialog.UndoID)
+		cmds = append(cmds, m.runUndo(msg))
 	case dialog.ActionRestoreSummarize:
 		if m.isAgentBusy() {
 			cmds = append(cmds, util.ReportWarn(i18n.T("Agent is busy, please wait before restoring the checkpoint...")))

@@ -100,6 +100,7 @@ func NewRenameTool(
 				return NewPermissionDeniedResponse(), nil
 			}
 
+			old := map[string][]byte{}
 			if files != nil {
 				for _, name := range names {
 					content, err := plan.Read(name)
@@ -107,6 +108,7 @@ func NewRenameTool(
 						slog.Warn("Failed to read file for version tracking", "path", name, "error", err)
 						continue
 					}
+					old[plan.Path(name)] = content
 					if _, err := files.CreateVersion(ctx, sessionID, plan.Path(name), string(content)); err != nil {
 						slog.Warn("Failed to create file version", "path", name, "error", err)
 					}
@@ -118,10 +120,12 @@ func NewRenameTool(
 					return fantasy.NewTextErrorResponse(fmt.Sprintf("A file no longer matches what was approved (%s), so the rename was not applied. Nothing was written. Run %s again to recompute the rename against the current files.", err, RenameToolName)), nil
 				}
 				// A write can fail after others landed, so servers must still hear about them.
+				recordWritten(ctx, files, sessionID, old)
 				notifyLSPs(ctx, lspManager, "")
 				return fantasy.NewTextErrorResponse(fmt.Sprintf("failed to apply rename edits, some may already be applied to %s: %s", strings.Join(names, ", "), err)), nil
 			}
 
+			recordWritten(ctx, files, sessionID, old)
 			if filetracker != nil {
 				for _, name := range names {
 					filetracker.RecordRead(ctx, sessionID, plan.Path(name))

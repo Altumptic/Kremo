@@ -1,7 +1,7 @@
 // Dialogs that connect an MCP server: one of the catalog, one of your own, or
 // the ones another program has in its settings.
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ExternalLink, X } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Activity, ExternalLink } from "lucide-react";
 import { api } from "../lib/api";
 import { openInBrowser } from "../lib/bridge";
 import { errorMessage } from "../lib/errors";
@@ -12,49 +12,10 @@ import type { McpConfig, McpOffer, McpTestResult, McpTransport } from "../lib/ty
 import { say } from "../lib/ukrainian";
 import { useKremo } from "../state/KremoStore";
 import { Segmented } from "./common";
+import { Frame } from "./Frame";
 import { StitchSign } from "./Vyshyvanka";
 
 type Saved = (name: string, signIn: boolean) => void;
-
-const Frame: React.FC<{ title: React.ReactNode; label: string; busy: boolean; onClose: () => void; onSubmit: () => void; children: React.ReactNode }> = ({
-  title,
-  label,
-  busy,
-  onClose,
-  onSubmit,
-  children,
-}) => {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (ref.current && !ref.current.open) ref.current.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="dialog connect"
-      aria-label={label}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) onClose();
-      }}
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
-      >
-        <div className="flex-between">
-          {title}
-          <button type="button" className="icon-btn" aria-label={tr("Close", "Закрити")} disabled={busy} onClick={onClose}>
-            <X size={16} />
-          </button>
-        </div>
-        {children}
-      </form>
-    </dialog>
-  );
-};
 
 const Failure: React.FC<{ text: string }> = ({ text }) =>
   text ? (

@@ -199,6 +199,9 @@ type SessionAgent interface {
 	AddNote(sessionID, text string)
 	Summarize(context.Context, string, Model, string, fantasy.ProviderOptions, func(context.Context, *fantasy.ProviderError) error) error
 	RestoreSummarize(context.Context, string) error
+	// WhileIdle runs work while no turn can start in the session, and returns
+	// [ErrSessionBusy] when one is running.
+	WhileIdle(ctx context.Context, sessionID string, work func(context.Context) error) error
 	SummarizePreview(context.Context, string, Model, string, fantasy.ProviderOptions, func(context.Context, *fantasy.ProviderError) error) (compaction.Preview, error)
 	ConfirmSummarize(context.Context, string, compaction.Preview) error
 	DiscardSummarize(context.Context, string, string) error

@@ -114,6 +114,7 @@ func createFile(edit editContext, filePath string, edits []MultiEditOperation, c
 	if err := target.replace(edit.ctx, "", content); err != nil {
 		return fantasy.NewTextErrorResponse(fmt.Sprintf("Failed to write file: %s", err)), nil
 	}
+	recordEdit(edit.ctx, edit.files, sessionID, target.physical, before(target.missing, ""), content)
 	if _, err := edit.files.Create(edit.ctx, sessionID, filePath, ""); err != nil {
 		slog.Error("Error creating file history", "error", err)
 	}

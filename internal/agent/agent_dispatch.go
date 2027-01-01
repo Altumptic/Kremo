@@ -18,6 +18,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Kremo/internal/subagents"
 )
 
 //go:embed templates/agent_dispatch_tool.md
@@ -49,6 +50,7 @@ type AgentDispatchParams struct {
 	Prompt string `json:"prompt" description:"Self-contained task brief"`
 	Label  string `json:"label" description:"Short scope label"`
 	Access string `json:"access,omitempty" description:"read (default) or write"`
+	Agent  string `json:"agent,omitempty" description:"Name of one of the user's own agents, if any are listed"`
 
 	// Model override. When none of these is given the subagent runs on the
 	// session's subagent model with its configured settings.
@@ -75,6 +77,9 @@ type AgentSendResponseMetadata struct {
 // call asked for it, with the provider resolved, so a resume after restart
 // runs on the same provider whatever the session's model is by then.
 type AgentDispatchResponseMetadata struct {
+	// Access is what the subagent got, which one of the user's own agents
+	// decides itself.
+	Access    string `json:"access,omitempty"`
 	Label     string `json:"label"`
 	Model     string `json:"model,omitempty"`
 	Provider  string `json:"provider,omitempty"`
@@ -407,7 +412,14 @@ func (c *coordinator) agentDispatchTool(ctx context.Context, parentAgentID strin
 				return fantasy.NewTextErrorResponse("label is required"), nil
 			}
 
-			agent, refusal := resolveSubAgent(agents, params.Access, readOnly)
+			own, refusal := c.ownAgent(params.Agent, params.Access, params.Prompt, readOnly)
+			if refusal != "" {
+				return fantasy.NewTextErrorResponse(refusal), nil
+			}
+			if params.Model == "" && params.Provider == "" {
+				params.Model, params.Provider = own.model, own.provider
+			}
+			agent, refusal := resolveSubAgent(agents, own.access, readOnly)
 			if refusal != "" {
 				return fantasy.NewTextErrorResponse(refusal), nil
 			}
@@ -424,7 +436,7 @@ func (c *coordinator) agentDispatchTool(ctx context.Context, parentAgentID strin
 			// A subagent off the shared one's model gets a dedicated agent.
 			// It is resolved before the label is taken, so a refused
 			// override leaves the label free for an immediate retry.
-			access := accessOrRead(params.Access)
+			access := accessOrRead(own.access)
 			overrideAgent, sel, hasOverride, refusal := c.overrideDispatchAgent(ctx, access, readOnly, params, parentSessionID)
 			if refusal != "" {
 				return fantasy.NewTextErrorResponse(refusal), nil
@@ -468,6 +480,7 @@ func (c *coordinator) agentDispatchTool(ctx context.Context, parentAgentID strin
 					AgentMessageID: agentMessageID,
 					ToolCallID:     toolCallID,
 					Prompt:         params.Prompt,
+					Brief:          own.brief,
 					SessionTitle:   "Subagent: " + label,
 					SkipCostRollup: true,
 					Label:          label,
@@ -480,6 +493,7 @@ func (c *coordinator) agentDispatchTool(ctx context.Context, parentAgentID strin
 			meta := AgentDispatchResponseMetadata{
 				Label:    label,
 				RunModel: modelDisplayName(agent.Model()),
+				Access:   access,
 				ReadOnly: readOnly,
 			}
 			if hasOverride {
@@ -1012,7 +1026,7 @@ func (c *coordinator) subSessionBusy(sessionID string) bool {
 // agentDispatchDescription points the model at kremo_info for the models it
 // can pick, or lists them inline when kremo_info is disabled.
 func (c *coordinator) agentDispatchDescription() string {
-	desc := strings.TrimSpace(agentDispatchToolDescription)
+	desc := strings.TrimSpace(agentDispatchToolDescription) + subagents.Catalog(subagents.Load(c.cfg.Config()))
 	if !slices.Contains(c.cfg.Config().Options.DisabledTools, tools.KremoInfoToolName) {
 		return desc
 	}

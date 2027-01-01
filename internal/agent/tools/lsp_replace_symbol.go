@@ -174,6 +174,9 @@ func NewReplaceSymbolTool(
 				return fantasy.NewTextErrorResponse(fmt.Sprintf("Failed to write file %s, which may now be partly written: %s", path, err)), nil
 			}
 
+			if files != nil {
+				recordWritten(ctx, files, sessionID, map[string][]byte{path: oldContent})
+			}
 			if filetracker != nil {
 				filetracker.RecordRead(ctx, sessionID, path)
 			}

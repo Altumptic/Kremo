@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -19,10 +20,12 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/commands"
 	"github.com/Altumptic/Kremo/internal/config"
 	kremolog "github.com/Altumptic/Kremo/internal/log"
 	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/subagents"
 )
 
 // kremoSafeName has no dot: names become segments of dotted config keys.
@@ -680,4 +683,130 @@ func (c *controllerV1) handleDeleteKremoSkill(w http.ResponseWriter, r *http.Req
 	}
 	c.reloadSkills(r.Context(), id)
 	jsonEncode(w, map[string]any{"ok": true, "name": name})
+}
+
+// KremoCommandRequest describes a custom command to save.
+type KremoCommandRequest struct {
+	// ID is "user:name" or "project:name", with more colons for folders.
+	ID      string `json:"id"`
+	Content string `json:"content"`
+}
+
+// handlePostKremoCommand creates or updates a custom command.
+func (c *controllerV1) handlePostKremoCommand(w http.ResponseWriter, r *http.Request) {
+	req, ok := decodeJSON[KremoCommandRequest](c, w, r)
+	if !ok {
+		return
+	}
+	files, ok := c.commandFiles(w, r, req.ID)
+	if !ok {
+		return
+	}
+	if strings.TrimSpace(req.Content) == "" {
+		jsonError(w, http.StatusBadRequest, "a command needs a text")
+		return
+	}
+	// Written where it is, or to the first place when it is new.
+	target := files[0]
+	for _, file := range files {
+		if _, err := os.Stat(file); err == nil {
+			target = file
+			break
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	if err := os.WriteFile(target, []byte(strings.TrimSpace(req.Content)+"\n"), 0o644); err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, map[string]any{"ok": true, "id": req.ID, "path": target})
+}
+
+// handleDeleteKremoCommand removes the file of a custom command.
+func (c *controllerV1) handleDeleteKremoCommand(w http.ResponseWriter, r *http.Request) {
+	files, ok := c.commandFiles(w, r, r.PathValue("command"))
+	if !ok {
+		return
+	}
+	removed := false
+	for _, file := range files {
+		switch err := os.Remove(file); {
+		case err == nil:
+			removed = true
+		case !os.IsNotExist(err):
+			c.handleError(w, r, err)
+			return
+		}
+	}
+	if !removed {
+		jsonError(w, http.StatusNotFound, "command not found")
+		return
+	}
+	jsonEncode(w, map[string]any{"ok": true})
+}
+
+// commandFiles finds where a command can be kept, or answers with an error.
+// Each part of its name has to be a plain word, as it becomes a file name.
+func (c *controllerV1) commandFiles(w http.ResponseWriter, r *http.Request, id string) ([]string, bool) {
+	ws, err := c.backend.GetWorkspace(r.PathValue("id"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return nil, false
+	}
+	files, err := commands.File(ws.Cfg.Config(), id)
+	if err != nil {
+		jsonError(w, http.StatusBadRequest, err.Error())
+		return nil, false
+	}
+	return files, true
+}
+
+// handleGetKremoAgents lists the user's own subagents.
+func (c *controllerV1) handleGetKremoAgents(w http.ResponseWriter, r *http.Request) {
+	ws, err := c.backend.GetWorkspace(r.PathValue("id"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, slices.Concat([]subagents.Agent{}, subagents.Load(ws.Cfg.Config())))
+}
+
+// handlePostKremoAgent creates or updates a subagent of the user.
+func (c *controllerV1) handlePostKremoAgent(w http.ResponseWriter, r *http.Request) {
+	agent, ok := decodeJSON[subagents.Agent](c, w, r)
+	if !ok {
+		return
+	}
+	ws, err := c.backend.GetWorkspace(r.PathValue("id"))
+	if err == nil {
+		err = subagents.Save(ws.Cfg.Config(), agent)
+	}
+	c.answerAgentChange(w, r, err)
+}
+
+// handleDeleteKremoAgent removes a subagent of the user.
+func (c *controllerV1) handleDeleteKremoAgent(w http.ResponseWriter, r *http.Request) {
+	ws, err := c.backend.GetWorkspace(r.PathValue("id"))
+	if err == nil {
+		err = subagents.Delete(ws.Cfg.Config(), r.PathValue("name"), r.URL.Query().Get("scope"))
+	}
+	c.answerAgentChange(w, r, err)
+}
+
+func (c *controllerV1) answerAgentChange(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
+	case err == nil:
+		jsonEncode(w, map[string]any{"ok": true})
+	case errors.Is(err, subagents.ErrNotFound):
+		jsonError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, subagents.ErrInvalidName),
+		errors.Is(err, subagents.ErrInvalidAccess),
+		errors.Is(err, subagents.ErrNoInstructions):
+		jsonError(w, http.StatusBadRequest, err.Error())
+	default:
+		c.handleError(w, r, err)
+	}
 }

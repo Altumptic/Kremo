@@ -235,6 +235,24 @@
 .side-chat-delete:hover {
   color: var(--danger);
 }
+.side-chat-rename {
+  right: 30px;
+}
+.side-chat-rename:hover {
+  color: var(--fg);
+}
+/* Room for the two buttons that lie over the end of the name. */
+.side-chat:hover .side-chat-open,
+.side-chat:has(.side-chat-delete:focus-visible) .side-chat-open {
+  padding-right: 62px;
+}
+.side-chat:hover time {
+  display: none;
+}
+.side-chat-name {
+  height: 32px;
+  font-size: 13.5px;
+}
 .side-more {
   padding: 6px 11px;
   color: var(--fg-muted);
@@ -289,6 +307,10 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 28px;
+}
+.view-header .segmented {
+  flex: none;
+  flex-wrap: nowrap;
 }
 .view-header h2 {
   font-size: 26px;
@@ -412,6 +434,7 @@
   min-width: 0;
 }
 .msg-user {
+  position: relative;
   align-self: flex-end;
   max-width: 82%;
   margin-block: 14px 6px;
@@ -442,6 +465,18 @@
 .msg-actions {
   display: flex;
   margin: -4px 0 0 -6px;
+}
+.msg-actions-mine {
+  position: absolute;
+  top: 100%;
+  right: 4px;
+  margin: 2px 0 0;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.msg-user:hover .msg-actions-mine,
+.msg-user:focus-within .msg-actions-mine {
+  opacity: 1;
 }
 .tool {
   border-radius: var(--round-m);
@@ -2407,4 +2442,133 @@
 }
 .to-end:hover {
   background: var(--raised);
+}
+
+/* Plan, context and effort */
+.plan {
+  padding: 14px 18px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--round-l);
+}
+.rollback-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rollback-prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  flex: none;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--round-m);
+  background: var(--raised);
+  color: var(--fg-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.rollback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rollback-row small {
+  display: block;
+  color: var(--fg-muted);
+}
+.rollback-files {
+  overflow-y: auto;
+  max-height: 30vh;
+  margin: 8px 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+.rollback-files.is-off,
+.rollback-files .is-kept {
+  opacity: 0.5;
+}
+.rollback-files li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.rollback-files li > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rollback-files em {
+  color: var(--fg-muted);
+  font-style: normal;
+}
+.rollback-files .is-changed {
+  color: var(--danger);
+}
+.rollback-note {
+  font-size: 12.5px;
+}
+.plan-ready {
+  align-items: center;
+}
+.plan-ready > svg {
+  flex: none;
+  color: var(--accent);
+}
+.plan-ready > span {
+  flex: 1;
+}
+.meter {
+  flex: none;
+  margin-left: auto;
+}
+.meter .icon-btn svg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2.4;
+}
+.meter .icon-btn svg circle:last-child {
+  stroke: var(--fg-secondary);
+}
+.meter .icon-btn.is-full svg circle:last-child {
+  stroke: var(--accent);
+}
+.meter .menu {
+  right: 0;
+  left: auto;
+  transform-origin: 90% 100%;
+}
+.meter-text {
+  padding: 8px 12px;
+}
+.meter-text p {
+  margin: 4px 0 0;
+  color: var(--fg-secondary);
+  font-size: 13px;
+}
+.menu-effort {
+  padding: 0 8px 8px;
+}
+.menu-effort .menu-title {
+  padding-inline: 4px;
+}
+.menu-effort .segmented button {
+  padding: 0 11px;
+}
+.composer-warning svg {
+  vertical-align: -2px;
+}
+.files-menu {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.files-menu span {
+  flex: none;
+  max-width: 60%;
 }

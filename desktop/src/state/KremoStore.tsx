@@ -21,6 +21,7 @@ import {
 } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
+import type { WorkMode } from "../lib/modes";
 import { parseEvent, type AppEvent } from "../lib/protocol";
 import { describePlace, joinRoots } from "../lib/places";
 import { settings, useSettings } from "../lib/settings";
@@ -38,6 +39,8 @@ import type {
   QuestionRequest,
   QuestionResponse,
   SelectedModel,
+  UndoRequest,
+  UndoResult,
 } from "../lib/types";
 import { useUi } from "./ui";
 
@@ -95,6 +98,13 @@ interface Store {
    * is not accepted, failedIn names the session to restore the draft to.
    */
   send: (text: string, title?: string, attachments?: Attachment[]) => Promise<{ failedIn: string | null }>;
+  /** Runs a command of the person in the folder and keeps it in the chat. */
+  shell: (command: string) => Promise<boolean>;
+  renameSession: (id: string, title: string) => Promise<void>;
+  /** Replaces the older part of the chat with a summary, or brings it back. */
+  compact: (undo?: boolean) => Promise<void>;
+  /** Takes back what was done since a message. Null when that failed. */
+  undo: (request: UndoRequest) => Promise<UndoResult | null>;
   cancel: () => Promise<string[]>;
   unqueue: () => Promise<string[]>;
   resolvePermission: (
@@ -104,6 +114,10 @@ interface Store {
   answerQuestion: (request: QuestionRequest, responses: QuestionResponse[]) => Promise<void>;
   dismissQuestion: (request: QuestionRequest) => Promise<void>;
   setModel: (model: SelectedModel) => Promise<void>;
+  /** Changes how hard the selected model thinks. */
+  setEffort: (patch: Partial<SelectedModel>) => Promise<void>;
+  /** False when it was refused. */
+  setWorkMode: (mode: WorkMode) => Promise<boolean>;
   applyProviderChange: () => Promise<void>;
   /** Changes a preference the agent itself follows. */
   setOption: (key: "language" | "default_mode", value: string) => Promise<void>;
@@ -669,6 +683,76 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, createSession, deleteSession, selectSession, report],
   );
 
+  const shell = useCallback(
+    async (command: string) => {
+      if (!workspaceId || !command) return false;
+      const sid = sessionRef.current || (await createSession(`$ ${command.slice(0, 46)}`));
+      if (!sid) return false;
+      const runId = crypto.randomUUID();
+      const first = !chatRef.current.messages[sid]?.length;
+      dispatch({ type: "run_started", sessionId: sid, runId });
+      try {
+        await api.shell(workspaceId, sid, command, runId, first);
+        return true;
+      } catch (e) {
+        report(tr("The command did not run", "Не вдалося виконати команду"), e);
+        return false;
+      } finally {
+        dispatch({ type: "run_failed", sessionId: sid, runId });
+      }
+    },
+    [workspaceId, createSession, report],
+  );
+
+  const renameSession = useCallback(
+    async (id: string, title: string) => {
+      try {
+        const session = await api.renameSession(workspaceId, id, title);
+        dispatch({ type: "event", event: { kind: "session", change: "updated", session } });
+      } catch (e) {
+        report(tr("Could not rename the chat", "Не вдалося перейменувати чат"), e);
+      }
+    },
+    [workspaceId, report],
+  );
+
+  const compact = useCallback(
+    async (undo = false) => {
+      const sid = sessionRef.current;
+      if (!workspaceId || !sid) return;
+      const runId = crypto.randomUUID();
+      dispatch({ type: "run_started", sessionId: sid, runId });
+      try {
+        if (undo) await api.uncompact(workspaceId, sid);
+        else await api.compact(workspaceId, sid);
+        await refreshSessions(workspaceId);
+        setSyncTick((n) => n + 1);
+      } catch (e) {
+        report(undo ? tr("Could not bring the chat back", "Не вдалося повернути повний чат") : tr("Could not compact the chat", "Не вдалося стиснути чат"), e);
+      } finally {
+        dispatch({ type: "run_failed", sessionId: sid, runId });
+      }
+    },
+    [workspaceId, refreshSessions, report],
+  );
+
+  const undo = useCallback(
+    async (request: UndoRequest) => {
+      const sid = sessionRef.current;
+      if (!workspaceId || !sid) return null;
+      try {
+        const result = await api.undo(workspaceId, sid, request);
+        await refreshSessions(workspaceId);
+        setSyncTick((n) => n + 1);
+        return result;
+      } catch (e) {
+        report(tr("Could not roll back", "Не вдалося відкотити"), e);
+        return null;
+      }
+    },
+    [workspaceId, refreshSessions, report],
+  );
+
   /** Stops the run and returns the messages that were waiting for it. */
   const cancel = useCallback(async () => {
     const sid = sessionRef.current;
@@ -777,6 +861,40 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, refreshConfig, report],
   );
 
+  const setEffort = useCallback(
+    async (patch: Partial<SelectedModel>) => {
+      const now = config?.models?.large ?? agent?.model_cfg;
+      if (!workspaceId || !now) return;
+      try {
+        await api.setModel(workspaceId, { ...now, ...patch });
+      } catch (e) {
+        report(tr("Could not change the reasoning effort", "Не вдалося змінити глибину міркувань"), e);
+      }
+      await applyProviderChange();
+    },
+    [workspaceId, config, agent, applyProviderChange, report],
+  );
+
+  const planning = agent?.main_agent === "plan";
+  const setWorkMode = useCallback(
+    async (mode: WorkMode) => {
+      if (!workspaceId) return false;
+      try {
+        if (planning !== (mode === "plan")) {
+          await api.setMainAgent(workspaceId, mode === "plan" ? "plan" : "coder");
+          await api.updateAgent(workspaceId);
+        }
+      } catch (e) {
+        report(tr("Could not switch the mode", "Не вдалося змінити режим"), e);
+        return false;
+      }
+      if (mode === "plan" || mode === config?.options?.default_mode) await refreshConfig();
+      else await setOption("default_mode", mode);
+      return true;
+    },
+    [workspaceId, planning, config, refreshConfig, setOption, report],
+  );
+
   const selected = agent?.model_cfg?.model ? agent.model_cfg : config?.models?.large;
   const activeModel = selected?.model
     ? `${selected.provider}/${selected.model}`
@@ -823,19 +941,26 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       createSession,
       deleteSession,
       send,
+      shell,
+      renameSession,
+      compact,
+      undo,
       cancel,
       unqueue,
       resolvePermission,
       answerQuestion,
       dismissQuestion,
       setModel,
+      setEffort,
+      setWorkMode,
       applyProviderChange,
       setOption,
     }),
     [
       phase, daemon, workspaceId, place, openPlace, setRoots, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
-      send, cancel, unqueue, resolvePermission, answerQuestion, dismissQuestion, setModel,
+      send, shell, renameSession, compact, undo, cancel, unqueue, resolvePermission, answerQuestion, dismissQuestion, setModel,
+      setEffort, setWorkMode,
       applyProviderChange, setOption,
     ],
   );

@@ -6,6 +6,8 @@ import (
 	"github.com/Altumptic/Kremo/internal/apigen"
 	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Kremo/internal/subagents"
+	"github.com/Altumptic/Kremo/internal/undo"
 )
 
 // endpoints is the single source of truth for the v1 API: every entry
@@ -80,6 +82,26 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Description("Restores the messages the session's latest checkpoint replaced and discards the checkpoint. Fails with 400 when the session has nothing to undo, and 409 while it is busy.").
 			Fails(400, 404, 409, 500).
 			Handle(c.handleDeleteWorkspaceAgentSessionSummarize),
+		apigen.Get("/v1/workspaces/{id}/agent/sessions/{sid}/undo").
+			Summary("Preview an undo").
+			Tags("agent").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			QueryParam("message_id", "Message of the user to go back to; the latest one when left out").
+			Description("Lists the files that undoing would put back, and whether the messages can go.").
+			Responds(undo.Preview{}).
+			Fails(400, 404, 500).
+			Handle(c.handleGetWorkspaceAgentSessionUndo),
+		apigen.Post("/v1/workspaces/{id}/agent/sessions/{sid}/undo").
+			Summary("Undo what the agent did").
+			Tags("agent").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			Description("Puts back the files the agent edited since a message of the user, removes the message and all after it, or both. A file somebody changed after the agent is left alone unless overwrite is set. Changes made by shell commands are not tracked. Fails with 409 while the session is busy.").
+			Accepts(undo.Request{}).
+			Responds(undo.Result{}).
+			Fails(400, 404, 409, 500).
+			Handle(c.handlePostWorkspaceAgentSessionUndo),
 		apigen.Delete("/v1/clients/{client_id}").
 			Summary("Retire a client").
 			Description("Releases every claim the client holds.").
@@ -1372,5 +1394,46 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			PathParam("name", "Skill name").
 			Fails(400, 404, 500).
 			Handle(c.handleDeleteKremoSkill),
+
+		apigen.Post("/v1/workspaces/{id}/kremo/commands").
+			Summary("Create or update a custom command").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Accepts(KremoCommandRequest{}).
+			Fails(400, 404, 500).
+			Handle(c.handlePostKremoCommand),
+
+		apigen.Delete("/v1/workspaces/{id}/kremo/commands/{command}").
+			Summary("Delete a custom command").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			PathParam("command", "Command ID, such as project:review").
+			Fails(400, 404, 500).
+			Handle(c.handleDeleteKremoCommand),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/agents").
+			Summary("List the user's own subagents").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Responds([]subagents.Agent{}).
+			Fails(404, 500).
+			Handle(c.handleGetKremoAgents),
+
+		apigen.Post("/v1/workspaces/{id}/kremo/agents").
+			Summary("Create or update a subagent").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			Accepts(subagents.Agent{}).
+			Fails(400, 404, 500).
+			Handle(c.handlePostKremoAgent),
+
+		apigen.Delete("/v1/workspaces/{id}/kremo/agents/{name}").
+			Summary("Delete a subagent").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			PathParam("name", "Agent name").
+			QueryParam("scope", "project (default) or global").
+			Fails(400, 404, 500).
+			Handle(c.handleDeleteKremoAgent),
 	}
 }

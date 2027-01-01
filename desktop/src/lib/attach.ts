@@ -1,6 +1,7 @@
 // Files sent along with a message.
 import { tr } from "./i18n";
-import type { Attachment, ModelInfo } from "./types";
+import { partsOf, partText } from "./parts";
+import type { Attachment, Message, ModelInfo } from "./types";
 
 const IMAGES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const TEXT = /\.(txt|md|mdx|csv|tsv|json|jsonc|ya?ml|toml|ini|cfg|conf|env|log|xml|html?|css|scss|less|js|jsx|ts|tsx|mjs|cjs|vue|svelte|py|rb|go|rs|java|kt|swift|c|h|cc|cpp|hpp|cs|php|sh|bash|ps1|bat|sql|graphql|proto|tex|diff|patch|lua|dart|ex|exs|erl|hs|scala|r|jl|pl|zig|tf|gradle|properties|dockerfile|makefile)$/i;
@@ -37,3 +38,14 @@ export function mentionAt(text: string, caret: number): { from: number; query: s
   const m = /(?:^|\s)@([^\s@]*)$/.exec(text.slice(0, caret));
   return m ? { from: caret - m[1].length - 1, query: m[1] } : null;
 }
+
+/** The files a message was sent with, to send them anew. */
+export const attachmentsOf = (message: Message): Attachment[] =>
+  partsOf(message)
+    .filter((p) => p.type === "binary")
+    .map((p) => ({
+      file_path: partText(p, "Path"),
+      file_name: partText(p, "Path").split(/[\\/]/).pop() || tr("Attachment", "Вкладення"),
+      mime_type: partText(p, "MIMEType"),
+      content: partText(p, "Data"),
+    }));

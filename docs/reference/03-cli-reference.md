@@ -27,6 +27,26 @@ Run Kremo in the current directory. Useful flags:
 For how commands behave when client/server mode is enabled, see
 [Commands](/reference/cli).
 
+## `kremo run`
+
+Run one prompt and exit. `--output-format` (`-o`) picks what it prints:
+
+| Format        | Output                                                     |
+| ------------- | ---------------------------------------------------------- |
+| `text`        | The answer, as it is written. This is the default.         |
+| `json`        | One object when the run ends.                              |
+| `stream-json` | One event per line as things happen, with that object last. |
+
+```bash
+kremo run -o json "How many tests are there?" | jq -r .result
+```
+
+The object has `result`, `is_error`, `error`, `session_id`, `provider`,
+`model`, `tool_calls`, `duration_ms`, `cost_usd` and `context_tokens`. The
+events before it have the type `start`, `text`, `tool_call` or `tool_result`.
+A run that fails exits with an error code in every format. A run that never
+started, for example because of a wrong model name, prints only the error.
+
 ## `kremo server`
 
 Run Kremo as a shared backend that multiple clients can attach to. See

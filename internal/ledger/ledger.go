@@ -39,6 +39,9 @@ type Service interface {
 	// Count returns how many entries a session holds, including retired ones;
 	// the number surfaced to the user and the observability tools.
 	Count(ctx context.Context, sessionID string) (int, error)
+	// Forget removes what was distilled from any of the messages, which the
+	// user took back.
+	Forget(ctx context.Context, sessionID string, messageIDs []string) error
 }
 
 type service struct {
@@ -216,6 +219,25 @@ func (s *service) UndoDecay(ctx context.Context, sessionID, checkpointID string)
 		restored += len(e.Retires)
 	}
 	return restored, nil
+}
+
+func (s *service) Forget(ctx context.Context, sessionID string, messageIDs []string) error {
+	unlock := s.lockSession(sessionID)
+	defer unlock()
+
+	current, err := s.Ledger(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	for _, e := range current.Entries {
+		if !slices.ContainsFunc(e.Sources, func(id string) bool { return slices.Contains(messageIDs, id) }) {
+			continue
+		}
+		if err := s.q.DeleteLedgerEntry(ctx, e.ID); err != nil {
+			return fmt.Errorf("ledger forget: %w", err)
+		}
+	}
+	return nil
 }
 
 // staleMarkers lists coverage markers beyond the newest markerKeep, oldest

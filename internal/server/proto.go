@@ -22,6 +22,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 )
 
@@ -1032,6 +1033,30 @@ func (c *controllerV1) handleDeleteWorkspaceAgentSessionSummarizePreview(w http.
 	w.WriteHeader(http.StatusOK)
 }
 
+// handleGetWorkspaceAgentSessionUndo previews an undo.
+func (c *controllerV1) handleGetWorkspaceAgentSessionUndo(w http.ResponseWriter, r *http.Request) {
+	preview, err := c.backend.UndoPreview(r.Context(), r.PathValue("id"), r.PathValue("sid"), r.URL.Query().Get("message_id"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, preview)
+}
+
+// handlePostWorkspaceAgentSessionUndo takes back what the agent did.
+func (c *controllerV1) handlePostWorkspaceAgentSessionUndo(w http.ResponseWriter, r *http.Request) {
+	req, ok := decodeJSON[undo.Request](c, w, r)
+	if !ok {
+		return
+	}
+	result, err := c.backend.Undo(r.Context(), r.PathValue("id"), r.PathValue("sid"), req)
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, result)
+}
+
 // handleDeleteWorkspaceAgentSessionSummarize undoes a session compaction.
 func (c *controllerV1) handleDeleteWorkspaceAgentSessionSummarize(w http.ResponseWriter, r *http.Request) {
 	if err := c.backend.RestoreSummarizeSession(r.Context(), r.PathValue("id"), r.PathValue("sid")); err != nil {
@@ -1217,7 +1242,8 @@ func (c *controllerV1) handleError(w http.ResponseWriter, r *http.Request, err e
 		errors.Is(err, backend.ErrInvalidModel),
 		errors.Is(err, config.ErrNoLogin):
 		status = http.StatusBadRequest
-	case errors.Is(err, agent.ErrNoCompaction), errors.Is(err, agent.ErrNothingToCompact):
+	case errors.Is(err, agent.ErrNoCompaction), errors.Is(err, agent.ErrNothingToCompact),
+		errors.Is(err, undo.ErrNothing), errors.Is(err, undo.ErrCompacted):
 		// 400, not 409: undoing answers 409 while the session is busy, and
 		// clients turn that into "wait and try again", which never helps a
 		// session with nothing to undo or to compact.

@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/home"
 	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Kremo/internal/subagents"
 )
 
 var namedArgPattern = regexp.MustCompile(`\$([A-Z][A-Z0-9_]*)`)
@@ -20,7 +22,11 @@ var namedArgPattern = regexp.MustCompile(`\$([A-Z][A-Z0-9_]*)`)
 const (
 	userCommandPrefix    = "user:"
 	projectCommandPrefix = "project:"
+	agentCommandPrefix   = "agent:"
 )
+
+// ErrInvalidID means an id does not name a file in a commands folder.
+var ErrInvalidID = errors.New("invalid command name")
 
 // Argument represents a command argument with its metadata.
 type Argument struct {
@@ -58,7 +64,40 @@ type commandSource struct {
 // LoadCustomCommands loads custom commands from multiple sources including
 // XDG config directory, home directory, and project directory.
 func LoadCustomCommands(cfg *config.Config) ([]CustomCommand, error) {
-	return loadAll(buildCommandSources(cfg))
+	commands, err := loadAll(buildCommandSources(cfg))
+	return append(commands, fromAgents(subagents.Load(cfg))...), err
+}
+
+// fromAgents makes a command of each agent of the user, which hands it a task.
+func fromAgents(agents []subagents.Agent) []CustomCommand {
+	commands := make([]CustomCommand, 0, len(agents))
+	for _, agent := range agents {
+		id := agentCommandPrefix + agent.Name
+		content := "agent: " + agent.Name + "\n\n$TASK"
+		commands = append(commands, CustomCommand{ID: id, Name: id, Content: content, Arguments: extractArgNames(content)})
+	}
+	return commands
+}
+
+// File returns where the command with an id is or would be kept, along with
+// every other place one with that id can come from.
+func File(cfg *config.Config, id string) ([]string, error) {
+	var files []string
+	for _, source := range buildCommandSources(cfg) {
+		name, ok := strings.CutPrefix(id, source.prefix)
+		if !ok {
+			continue
+		}
+		path := filepath.Join(strings.Split(name, ":")...)
+		if name == "" || !filepath.IsLocal(path) || strings.ContainsAny(name, `/\`) {
+			return nil, ErrInvalidID
+		}
+		files = append(files, filepath.Join(source.path, path+".md"))
+	}
+	if len(files) == 0 {
+		return nil, ErrInvalidID
+	}
+	return files, nil
 }
 
 // FromSkillCatalog converts user-invocable catalog entries into custom

@@ -39,6 +39,14 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   Kemchyk keeps working behind the lock.
 - **Yours to set up.** Themes in both, colour-blind ones included, and in the
   desktop app interface language, text size, chat width, sounds, sleep and more.
+- **Plan first.** In *Plan* mode Kemchyk studies the project, changes nothing and
+  waits until you agree.
+- **Undo.** Roll back any step: the files, the messages, or both. Your text
+  returns to the editor, so you can change it and send it again
+  ([sessions](docs/advanced/01-sessions.md#undoing-a-step)).
+- **Your own commands and agents,** as Markdown files, called with `/`
+  ([how](docs/configuration/09-agents.md)).
+- **For scripts.** `kremo run --output-format json` prints the result as JSON.
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,
   authorized bug bounty work and more.

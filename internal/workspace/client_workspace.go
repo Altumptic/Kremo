@@ -40,6 +40,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/sshaskpass"
 	"github.com/Altumptic/Kremo/internal/terminal"
 	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/Altumptic/Kremo/internal/usage"
 	"github.com/Altumptic/Kremo/internal/version"
 	"github.com/google/uuid"
@@ -410,7 +411,7 @@ func (w *ClientWorkspace) ListMessages(ctx context.Context, sessionID string) ([
 	if err != nil {
 		return nil, err
 	}
-	return protoToMessages(msgs), nil
+	return MessagesFromProto(msgs), nil
 }
 
 func (w *ClientWorkspace) ListUserMessages(ctx context.Context, sessionID string) ([]message.Message, error) {
@@ -418,7 +419,7 @@ func (w *ClientWorkspace) ListUserMessages(ctx context.Context, sessionID string
 	if err != nil {
 		return nil, err
 	}
-	return protoToMessages(msgs), nil
+	return MessagesFromProto(msgs), nil
 }
 
 func (w *ClientWorkspace) ListAllUserMessages(ctx context.Context) ([]message.Message, error) {
@@ -426,7 +427,7 @@ func (w *ClientWorkspace) ListAllUserMessages(ctx context.Context) ([]message.Me
 	if err != nil {
 		return nil, err
 	}
-	return protoToMessages(msgs), nil
+	return MessagesFromProto(msgs), nil
 }
 
 // -- Agent --
@@ -607,6 +608,14 @@ func (w *ClientWorkspace) AgentConfirmSummarize(ctx context.Context, sessionID s
 
 func (w *ClientWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, checkpointID string) error {
 	return w.client.AgentDiscardSummarizeSession(ctx, w.workspaceID(), sessionID, checkpointID)
+}
+
+func (w *ClientWorkspace) UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error) {
+	return w.client.UndoPreview(ctx, w.workspaceID(), sessionID, messageID)
+}
+
+func (w *ClientWorkspace) Undo(ctx context.Context, sessionID string, req undo.Request) (undo.Result, error) {
+	return w.client.Undo(ctx, w.workspaceID(), sessionID, req)
 }
 
 func (w *ClientWorkspace) AgentRestoreSummarize(ctx context.Context, sessionID string) error {
@@ -2269,7 +2278,8 @@ func protoToMessage(m proto.Message) message.Message {
 	return msg
 }
 
-func protoToMessages(msgs []proto.Message) []message.Message {
+// MessagesFromProto converts messages as the server sends them.
+func MessagesFromProto(msgs []proto.Message) []message.Message {
 	out := make([]message.Message, len(msgs))
 	for i, m := range msgs {
 		out[i] = protoToMessage(m)

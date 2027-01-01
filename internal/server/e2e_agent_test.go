@@ -22,6 +22,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -217,13 +218,20 @@ func (c *scriptedCoordinator) CancelAll() {
 	}
 }
 
-func (c *scriptedCoordinator) IsBusy() bool                                    { return false }
-func (c *scriptedCoordinator) IsSessionBusy(string) bool                       { return false }
-func (c *scriptedCoordinator) QueuedPrompts(string) int                        { return 0 }
-func (c *scriptedCoordinator) QueuedPromptsList(string) []string               { return nil }
-func (c *scriptedCoordinator) ClearQueue(string)                               {}
-func (c *scriptedCoordinator) AddNote(string, string)                          {}
-func (c *scriptedCoordinator) RestoreSummarize(context.Context, string) error  { return nil }
+func (c *scriptedCoordinator) IsBusy() bool                                   { return false }
+func (c *scriptedCoordinator) IsSessionBusy(string) bool                      { return false }
+func (c *scriptedCoordinator) QueuedPrompts(string) int                       { return 0 }
+func (c *scriptedCoordinator) QueuedPromptsList(string) []string              { return nil }
+func (c *scriptedCoordinator) ClearQueue(string)                              {}
+func (c *scriptedCoordinator) AddNote(string, string)                         {}
+func (c *scriptedCoordinator) RestoreSummarize(context.Context, string) error { return nil }
+func (*scriptedCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (*scriptedCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
 func (c *scriptedCoordinator) Summarize(context.Context, string, string) error { return nil }
 func (c *scriptedCoordinator) Model() agent.Model                              { return agent.Model{} }
 

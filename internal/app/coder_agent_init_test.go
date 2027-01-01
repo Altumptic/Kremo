@@ -10,6 +10,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Kremo/internal/undo"
 	"github.com/stretchr/testify/require"
 )
 
@@ -43,7 +44,14 @@ func (c *initFakeCoordinator) QueuedPromptsList(string) []string               {
 func (c *initFakeCoordinator) ClearQueue(string)                               {}
 func (c *initFakeCoordinator) Summarize(context.Context, string, string) error { return nil }
 func (c *initFakeCoordinator) RestoreSummarize(context.Context, string) error  { return nil }
-func (c *initFakeCoordinator) Model() agent.Model                              { return agent.Model{} }
+func (c *initFakeCoordinator) UndoPreview(context.Context, string, string) (undo.Preview, error) {
+	return undo.Preview{}, nil
+}
+
+func (c *initFakeCoordinator) Undo(context.Context, string, undo.Request) (undo.Result, error) {
+	return undo.Result{}, nil
+}
+func (c *initFakeCoordinator) Model() agent.Model { return agent.Model{} }
 
 func (c *initFakeCoordinator) SetSessionModel(context.Context, string, config.SelectedModel) error {
 	return nil

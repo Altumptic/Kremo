@@ -4,12 +4,14 @@ import type { Tab } from "../lib/storage";
 import { useKremo } from "../state/KremoStore";
 import { tr } from "../lib/i18n";
 import { modelName } from "../lib/models";
+import { effortOf } from "../lib/effort";
+import { Segmented } from "./common";
 
 /** Drawing thousands of models at once is slow, and nobody reads them. */
 const SHOWN = 150;
 
 export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
-  const { config, activeModel, setModel } = useKremo();
+  const { config, agent, activeModel, setModel, setEffort } = useKremo();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -40,6 +42,8 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
   let room = SHOWN;
   const slash = activeModel.indexOf("/");
   const label = modelName(config, activeModel.slice(0, Math.max(0, slash)), activeModel.slice(slash + 1));
+  const effort = activeModel ? effortOf(agent?.model, agent?.model_cfg) : null;
+  const level = effort?.options.find(([id]) => id === effort.now)?.[1];
 
   const move = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -63,10 +67,11 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
       >
         <Cpu size={14} />
         <span>{label || (total ? tr("Choose a model", "Вибрати модель") : tr("Add a provider", "Додати провайдера"))}</span>
+        {level && <em title={tr("Reasoning effort", "Глибина міркувань")}>{level}</em>}
         {total > 0 && <ChevronDown size={13} />}
       </button>
       {open && (
-        <div className="menu">
+        <div className="menu menu-models">
           {total > 8 && (
             <input
               autoFocus
@@ -109,6 +114,17 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
             )}
             {groups.length === 0 && <div className="menu-title">{tr("No model matches.", "Такої моделі немає.")}</div>}
           </div>
+          {effort && (
+            <div className="menu-effort">
+              <div className="menu-title">{tr("Reasoning effort", "Глибина міркувань")}</div>
+              <Segmented
+                label={tr("Reasoning effort", "Глибина міркувань")}
+                value={effort.now}
+                options={effort.options}
+                onChange={(id) => void setEffort(effort.pick(id))}
+              />
+            </div>
+          )}
           <button className="menu-item menu-foot" onClick={() => go("providers")}>
             {tr("Manage providers", "Керувати провайдерами")}
           </button>

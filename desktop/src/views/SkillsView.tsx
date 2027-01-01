@@ -7,9 +7,11 @@ import { loadState, updateState, type SkillDraft } from "../lib/storage";
 import type { SkillInfo } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
-import { EmptyState, ErrorNotice, Loading, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Segmented, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
 import { skillText } from "../lib/ukrainian";
+import { AgentsTab } from "./AgentsTab";
+import { CommandsTab } from "./CommandsTab";
 
 const blank = (): SkillDraft => ({
   name: "",
@@ -24,7 +26,7 @@ interface Row {
   off: boolean;
 }
 
-export const SkillsView: React.FC<ViewProps> = ({ active }) => {
+const SkillsTab: React.FC<{ active: boolean }> = ({ active }) => {
   const { workspaceId, config, skillsTick, refreshConfig } = useKremo();
   const { notify, confirm } = useUi();
   const [draft, setDraft] = useState<SkillDraft>(() => loadState().skillDraft ?? blank());
@@ -162,10 +164,6 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
 
   return (
     <>
-      <ViewHeader
-        title={tr("Skills", "Навички")}
-        subtitle={tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик застосовує, коли цього потребує завдання. Кожна навичка — це файл SKILL.md.")}
-      />
       {error && <ErrorNotice message={error} onRetry={() => void load()} />}
       <div className="split-2">
         <div className="card gap-3">
@@ -256,6 +254,48 @@ export const SkillsView: React.FC<ViewProps> = ({ active }) => {
             ),
           )}
         </div>
+      </div>
+    </>
+  );
+};
+
+type Tab = "skills" | "commands" | "agents";
+
+/** What the user teaches Kemchyk: skills, commands and helpers. */
+export const SkillsView: React.FC<ViewProps> = ({ active }) => {
+  const [tab, setTab] = useState<Tab>("skills");
+  const about: Record<Tab, string> = {
+    skills: tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик застосовує, коли цього потребує завдання. Кожна навичка — це файл SKILL.md."),
+    commands: tr("Requests you repeat often. Call them in the chat with a slash.", "Запити, які ви часто повторюєте. Викликайте їх у чаті через скісну риску."),
+    agents: tr("Helpers with instructions of their own. Kemchyk hands them parts of the work, or you call one with a slash.", "Помічники з власними інструкціями. Кемчик доручає їм частину роботи, або ви викликаєте їх через скісну риску."),
+  };
+  return (
+    <>
+      <ViewHeader
+        title={tr("Skills", "Навички")}
+        subtitle={about[tab]}
+        actions={
+          <Segmented<Tab>
+            label={tr("What to show", "Що показати")}
+            value={tab}
+            options={[
+              ["skills", tr("Skills", "Навички")],
+              ["commands", tr("Commands", "Команди")],
+              ["agents", tr("Helpers", "Помічники")],
+            ]}
+            onChange={setTab}
+          />
+        }
+      />
+      {/* All stay in place, so that a draft survives a look at another one. */}
+      <div hidden={tab !== "skills"}>
+        <SkillsTab active={active && tab === "skills"} />
+      </div>
+      <div hidden={tab !== "commands"}>
+        <CommandsTab active={active && tab === "commands"} />
+      </div>
+      <div hidden={tab !== "agents"}>
+        <AgentsTab active={active && tab === "agents"} />
       </div>
     </>
   );

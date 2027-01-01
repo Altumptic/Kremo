@@ -5,6 +5,7 @@ import {
   Lock,
   PanelLeft,
   PanelRight,
+  Pencil,
   PictureInPicture2,
   Plug,
   Plus,
@@ -14,6 +15,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { askRollback } from "./lib/rollback";
 import * as bridge from "./lib/bridge";
 import { isBusy } from "./lib/chatState";
 import { tr } from "./lib/i18n";
@@ -64,8 +66,8 @@ const panelCovers = () => window.matchMedia("(max-width: 860px)").matches;
 
 export default function App() {
   const {
-    phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, passcode,
-    lockScreen, place: where,
+    phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, renameSession, passcode,
+    lockScreen, place: where, setWorkMode, compact,
   } = useKremo();
   const { notify, confirm } = useUi();
   const { autoLock } = useSettings();
@@ -84,6 +86,8 @@ export default function App() {
   });
   const [intro, setIntro] = useState(() => !loadState().greeted);
   const [allChats, setAllChats] = useState(false);
+  /** The chat whose name is being written. */
+  const [naming, setNaming] = useState("");
 
   const open = useCallback((next: Tab) => {
     setTab(next);
@@ -165,6 +169,21 @@ export default function App() {
   const NAV = nav();
   const actions: PaletteAction[] = [
     { id: "new", label: tr("New chat", "Новий чат"), hint: "Ctrl+N", run: newChat },
+    {
+      id: "plan",
+      label: tr("Plan mode", "Режим «План»"),
+      run: () => {
+        open("chat");
+        void setWorkMode("plan");
+      },
+    },
+    ...(tab === "chat" && sessionId
+      ? [
+          { id: "rollback", label: tr("Roll back the last step", "Відкотити останній крок"), run: askRollback },
+          { id: "compact", label: tr("Compact the chat", "Стиснути чат"), run: () => void compact() },
+          { id: "rename", label: tr("Rename the chat", "Перейменувати чат"), run: () => { setSidebar(true); setNaming(sessionId); } },
+        ]
+      : []),
     ...NAV.map((n) => ({ id: n.id, label: `${tr("Open", "Відкрити")}: ${n.label}`, run: () => open(n.id) })),
     { id: "settings", label: tr("Settings", "Налаштування"), hint: "Ctrl+,", run: () => setSettingsOpen(true) },
     { id: "sidebar", label: tr("Toggle sidebar", "Показати або сховати бічну панель"), hint: "Ctrl+B", run: toggleSidebar },
@@ -316,12 +335,35 @@ export default function App() {
             );
             const busy = isBusy(chat, s.id);
             const active = tab === "chat" && s.id === sessionId;
+            if (naming === s.id) {
+              return (
+                <input
+                  key={s.id}
+                  className="input side-chat-name"
+                  aria-label={tr("Chat name", "Назва чату")}
+                  autoFocus
+                  defaultValue={s.title}
+                  onFocus={(e) => e.target.select()}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === "Escape") e.currentTarget.value = s.title;
+                    if (e.key === "Escape" || e.key === "Enter") e.currentTarget.blur();
+                  }}
+                  onBlur={(e) => {
+                    const title = e.target.value.trim();
+                    setNaming("");
+                    if (title && title !== s.title) void renameSession(s.id, title);
+                  }}
+                />
+              );
+            }
             return (
               <div key={s.id} className={`side-chat ${active ? "active" : ""}`}>
                 <button
                   className="side-chat-open"
                   aria-current={active ? "page" : undefined}
                   title={s.title}
+                  onDoubleClick={() => setNaming(s.id)}
                   onClick={() => {
                     selectSession(s.id);
                     open("chat");
@@ -335,6 +377,14 @@ export default function App() {
                   ) : (
                     <time>{ago(stamp(s))}</time>
                   )}
+                </button>
+                <button
+                  className="side-chat-delete side-chat-rename"
+                  title={tr("Rename", "Перейменувати")}
+                  aria-label={`${tr("Rename", "Перейменувати")} ${s.title}`}
+                  onClick={() => setNaming(s.id)}
+                >
+                  <Pencil size={13} />
                 </button>
                 <button
                   className="side-chat-delete"
