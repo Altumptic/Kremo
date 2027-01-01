@@ -7,6 +7,8 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"charm.land/fang/v2"
 	"github.com/Altumptic/Kremo/internal/config"
@@ -157,11 +159,21 @@ func printError(w io.Writer, styles fang.Styles, err error) {
 	if !strings.HasSuffix(text, ".") && !strings.Contains(text, "\n") {
 		text += "."
 	}
-	_, _ = io.WriteString(w, styles.ErrorHeader.SetString("ПОМИЛКА").String()+"\n"+styles.ErrorText.Render(text)+"\n\n")
+	_, _ = io.WriteString(w, styles.ErrorHeader.SetString("ПОМИЛКА").String()+"\n"+styles.ErrorText.UnsetTransform().Render(upperFirst(text))+"\n\n")
 	if isUsageError(err) {
 		hint := styles.ErrorText.UnsetWidth()
 		_, _ = io.WriteString(w, hint.Render("Довідка:")+styles.Program.Flag.Render(" kremo --help")+"\n\n")
 	}
+}
+
+// upperFirst starts a sentence. Fang's own way would also change letters
+// after a hyphen and lower the rest of the word: MCP-сервер.
+func upperFirst(s string) string {
+	r, n := utf8.DecodeRuneInString(s)
+	if n == 0 {
+		return s
+	}
+	return string(unicode.ToUpper(r)) + s[n:]
 }
 
 // isUsageError reports whether err is about how the command was typed.

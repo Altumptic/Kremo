@@ -4,9 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/brand"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/spf13/cobra"
 )
 
@@ -52,21 +51,7 @@ kremo update-providers embedded
 			return err
 		}
 
-		// NOTE(@andreynering): This style is more-or-less copied from Fang's
-		// error message, adapted for success.
-		headerStyle := lipgloss.NewStyle().
-			Foreground(lipgloss.Color("#f4f0ea")).
-			Background(brand.Red).
-			Bold(true).
-			Padding(0, 1).
-			Margin(1).
-			MarginLeft(2).
-			SetString("SUCCESS")
-		textStyle := lipgloss.NewStyle().
-			MarginLeft(2).
-			SetString(fmt.Sprintf("%s provider updated successfully.", updateProvidersSource))
-
-		fmt.Printf("%s\n%s\n\n", headerStyle.Render(), textStyle.Render())
+		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("The list of providers is updated."))
 		return nil
 	},
 }

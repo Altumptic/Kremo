@@ -146,11 +146,14 @@ func runMCPList(cmd *cobra.Command, _ []string) error {
 func runMCPSearch(cmd *cobra.Command, args []string) error {
 	query := strings.Join(args, " ")
 	found := mcpregistry.Featured(query)
+	// Without the registry the recommended servers are still worth showing.
+	var failed error
 	if query != "" {
 		page, err := newMCPRegistry().Search(cmd.Context(), query, "")
-		if err != nil {
+		if err != nil && (mcpJSON || len(found) == 0) {
 			return err
 		}
+		failed = err
 		found = append(found, page.Servers...)
 	}
 	if mcpJSON {
@@ -172,7 +175,7 @@ func runMCPSearch(cmd *cobra.Command, args []string) error {
 		mcpRow(out, 34, name, i18n.T(s.Description))
 	}
 	fmt.Fprintf(out, "\n%s\n", i18n.T("Connect one: kremo mcp add <name>"))
-	return nil
+	return failed
 }
 
 // findMCP looks a name up among the proven servers and in the registry.

@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -102,7 +103,15 @@ func (c *Client) Search(ctx context.Context, query, cursor string) (Page, error)
 	}
 	req.Header.Set("Accept", "application/json")
 	rsp, err := c.HTTP.Do(req)
+	if err != nil && ctx.Err() == nil {
+		// A connection that failed once usually succeeds at once after.
+		rsp, err = c.HTTP.Do(req)
+	}
 	if err != nil {
+		if failed := (*url.Error)(nil); errors.As(err, &failed) {
+			// The whole address says nothing to the user.
+			err = failed.Err
+		}
 		return Page{}, fmt.Errorf("could not reach the MCP registry: %w", err)
 	}
 	defer rsp.Body.Close()

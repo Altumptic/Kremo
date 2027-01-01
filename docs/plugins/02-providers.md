@@ -95,8 +95,8 @@ provider add example \
 
 </code-group>
 
-Then run `kremo login example`, or just pick one of its models in the model
-dialog and Kremo will ask you to sign in. Until you do, the provider shows up
+Then pick one of its models in the model dialog and Kremo will ask you to sign
+in. Until you do, the provider shows up
 in the picker but isn't treated as set up.
 
 A few things happen for you:

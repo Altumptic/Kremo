@@ -57,10 +57,8 @@ the project the editor has open. In Zed's `settings.json`:
 JetBrains IDEs read the same `agent_servers`, without `type`, from
 `~/.jetbrains/acp.json`. Add flags such as `--normal` or `--yolo` to `args` to
 pick the permission mode. Stdout carries the protocol alone: logs go to Kremo's
-log file, and with `--debug` to stderr too. Sign in with `kremo login`, or
-from an editor that can run Kremo in a terminal, which runs
-`kremo acp login <platform>`. In
-[client/server mode](../server/index.md), `kremo acp` works through the
+log file, and with `--debug` to stderr too. Add a provider key in Kremo first.
+In [client/server mode](../server/index.md), `kremo acp` works through the
 server, so the editor's threads share the project with the TUI windows on it.
 
 ## `kremo logs`

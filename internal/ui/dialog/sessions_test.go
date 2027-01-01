@@ -42,7 +42,7 @@ func TestSessionItemRefreshesRelativeTime(t *testing.T) {
 
 	// The same session, a few minutes later.
 	item.UpdatedAt = time.Now().Add(-3 * time.Minute).Unix()
-	require.Contains(t, item.Render(60), "3 minutes ago")
+	require.Contains(t, item.Render(60), "3m ago")
 }
 
 // TestSessionsHelpKeepsEsc verifies the sessions help line uses distinct

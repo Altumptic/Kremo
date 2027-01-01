@@ -110,7 +110,7 @@ seconds in the config.
 
 ### Flags
 
-These flags work on `kremo`, `kremo run`, `kremo login`, and `kremo logout`. The
+These flags work on `kremo`, `kremo run` and `kremo logout`. The
 last column says what they do on `kremo server`.
 
 | Flag               | On a client                                                                                         | On `kremo server`                              |

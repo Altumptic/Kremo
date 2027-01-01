@@ -1,16 +1,17 @@
 package dialog
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/Altumptic/Kremo/internal/i18n"
 	"github.com/Altumptic/Kremo/internal/session"
 	"github.com/Altumptic/Kremo/internal/ui/common"
 	"github.com/Altumptic/Kremo/internal/ui/list"
 	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/dustin/go-humanize"
 	"github.com/rivo/uniseg"
 	"github.com/sahilm/fuzzy"
 )
@@ -80,7 +81,21 @@ func (s *SessionItem) Cursor() *tea.Cursor {
 
 // InfoText returns the secondary text shown on the right of the item.
 func (s *SessionItem) InfoText() string {
-	return humanize.Time(time.Unix(s.UpdatedAt, 0))
+	return timeAgo(time.Since(time.Unix(s.UpdatedAt, 0)))
+}
+
+// timeAgo says how long ago something was, in the language of the interface.
+func timeAgo(since time.Duration) string {
+	switch {
+	case since < time.Minute:
+		return i18n.T("just now")
+	case since < time.Hour:
+		return fmt.Sprintf(i18n.T("%dm ago"), int(since.Minutes()))
+	case since < 24*time.Hour:
+		return fmt.Sprintf(i18n.T("%dh ago"), int(since.Hours()))
+	default:
+		return fmt.Sprintf(i18n.T("%dd ago"), int(since.Hours()/24))
+	}
 }
 
 // SetHideInfo controls whether the timestamp info column is shown. The

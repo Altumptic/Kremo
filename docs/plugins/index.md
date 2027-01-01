@@ -41,7 +41,7 @@ model add example/code-1 --name "Code 1"
 </code-group>
 
 Providers you sign in to work too. Declare the OAuth server with the
-`--oauth-*` flags and `kremo login example` takes care of the rest, including
+`--oauth-*` flags and pick one of its models: Kremo takes care of the rest, including
 refreshing tokens. Plugins can also report how much of a plan's quota is left,
 which `kremo usage` and the sidebar show.
 

@@ -15,8 +15,7 @@ explains what each family does.
 
 A provider authenticates with `--api-key` unless the `--oauth-*` flags
 declare a flow. Any `--oauth-*` flag marks the provider as one that signs
-in, which is what makes `kremo login <id>` work for a provider Kremo does
-not ship:
+in when you pick one of its models, even if Kremo does not ship it:
 
 <code-group>
 
@@ -372,6 +371,6 @@ model add example/code-1 --name "Code 1" --price-input "$price"
 ```
 
 A provider that declares an OAuth flow is a sign-in candidate until
-`kremo login <id>` stores its token: it appears in the model picker but is
+you sign in and Kremo stores its token: it appears in the model picker but is
 not treated as a configured provider, so Kremo asks you to authenticate
 rather than selecting it with no credential.

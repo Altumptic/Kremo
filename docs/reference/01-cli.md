@@ -11,7 +11,6 @@ ones that don't:
 | Command        | With `KREMO_CLIENT_SERVER=1`                                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `kremo`        | Connects to the server, and starts one if needed.                                                                     |
-| `kremo login`  | Same as `kremo`.                                                                                                      |
 | `kremo run`    | Uses the server only if one is already running. Otherwise it runs locally, so a one-off prompt leaves nothing behind. |
 | `kremo logout` | Same as `kremo`.                                                                                                      |
 | `kremo logs`   | Shows the logs of the server and its clients too, together with the project's.                                        |

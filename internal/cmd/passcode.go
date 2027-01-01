@@ -158,8 +158,7 @@ func askCurrent() (string, error) {
 }
 
 func stringErr(err error) string {
-	s := err.Error()
-	return strings.ToUpper(s[:1]) + s[1:] + "."
+	return upperFirst(err.Error()) + "."
 }
 
 func readPasscode(prompt string) (string, error) {

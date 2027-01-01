@@ -51,3 +51,9 @@ func TestMCPCommand(t *testing.T) {
 	_, err = do("remove", "files")
 	require.ErrorContains(t, err, "files")
 }
+
+func TestUpperFirst(t *testing.T) {
+	for in, want := range map[string]string{"MCP-сервер x": "MCP-сервер x", "чату немає": "Чату немає", "": ""} {
+		require.Equal(t, want, upperFirst(in))
+	}
+}
