@@ -13,6 +13,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/agent/notify"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
@@ -608,6 +609,14 @@ func (w *ClientWorkspace) AgentConfirmSummarize(ctx context.Context, sessionID s
 
 func (w *ClientWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, checkpointID string) error {
 	return w.client.AgentDiscardSummarizeSession(ctx, w.workspaceID(), sessionID, checkpointID)
+}
+
+func (w *ClientWorkspace) Activity(ctx context.Context, all bool, days int) (activity.Report, error) {
+	return w.client.Activity(ctx, w.workspaceID(), all, days)
+}
+
+func (w *ClientWorkspace) ChatUsage(ctx context.Context, sessionID string) (activity.Chat, error) {
+	return w.client.ChatUsage(ctx, w.workspaceID(), sessionID)
 }
 
 func (w *ClientWorkspace) UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error) {

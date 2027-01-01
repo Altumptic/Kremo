@@ -37,3 +37,12 @@ models.dev, used under the MIT License:
 The Altum typeface in `desktop/src/fonts` is built upon Commissioner and
 licensed under the SIL Open Font License 1.1, see
 [Altum-OFL.txt](desktop/src/fonts/Altum-OFL.txt).
+
+The desktop app shows the logos of providers and connectors so that they are
+easy to recognize. The drawings come from
+[Simple Icons](https://simpleicons.org) and
+[SVG Logos](https://github.com/gilbarbara/logos), both under CC0 1.0, and from
+[Lobe Icons](https://github.com/lobehub/lobe-icons), Copyright (c) 2023 LobeHub,
+under the MIT License, whose terms are those quoted above. The marks belong to
+their owners. Showing one does not mean that its owner made, endorses or is
+affiliated with Kremo.

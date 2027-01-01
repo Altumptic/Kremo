@@ -305,6 +305,10 @@ type Styles struct {
 	}
 
 	// ModelInfo (model name, provider, reasoning, token/cost summary)
+	// Activity colors the days of the activity calendar, from an empty one
+	// to the busiest.
+	Activity [5]lipgloss.Style
+
 	ModelInfo struct {
 		Icon                 lipgloss.Style // Model icon (◇)
 		Name                 lipgloss.Style // Model name text

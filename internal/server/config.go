@@ -14,6 +14,8 @@ var settableConfigKeys = []string{
 	"options.default_mode",
 	"options.language",
 	"options.notifications",
+	"options.orchestrator",
+	"options.strata",
 	"options.tui.active_theme",
 	"options.tui.mouse",
 	"options.tui.transparent",
@@ -27,6 +29,15 @@ var removableProviderFields = []string{
 	"oauth",
 }
 
+// removableModelSlots are the optional model choices, which fall back to another model once removed.
+var removableModelSlots = []string{
+	"models.base",
+	"models.peak",
+	"models.ridge",
+	"models.summit",
+	"models.worker",
+}
+
 // settableKey reports whether config/set may write key.
 func settableKey(key string) bool {
 	return slices.Contains(settableConfigKeys, key)
@@ -34,7 +45,7 @@ func settableKey(key string) bool {
 
 // removableKey reports whether config/remove may delete key.
 func removableKey(key string) bool {
-	if settableKey(key) {
+	if settableKey(key) || slices.Contains(removableModelSlots, key) {
 		return true
 	}
 	_, field, ok := config.ParseProviderPath(key)

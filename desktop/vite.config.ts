@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { brandsPlugin } from "./brands.plugin.ts";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), brandsPlugin()],
   clearScreen: false,
   server: {
     port: 1420,

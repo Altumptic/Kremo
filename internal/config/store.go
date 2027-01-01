@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -786,6 +787,13 @@ func (s *ConfigStore) RemoveConfigField(scope Scope, key string) error {
 	})
 	if err != nil {
 		return err
+	}
+	if slot, ok := strings.CutPrefix(key, "models."); ok {
+		// The choice made in this instance goes too, or the reload below
+		// would bring it back.
+		s.writeMu.Lock()
+		delete(s.overrides.Models, SelectedModelType(slot))
+		s.writeMu.Unlock()
 	}
 
 	if err := s.autoReload(context.Background()); err != nil {

@@ -252,6 +252,9 @@ type AgentMessage struct {
 	ClientID    string       `json:"client_id,omitempty"`
 	Prompt      string       `json:"prompt"`
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Strata asks for a level for this message alone. Without it the
+	// configured one runs.
+	Strata *config.StrataRequest `json:"strata,omitempty"`
 }
 
 // SessionNote is something the host application tells a session's agent,

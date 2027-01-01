@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Check, ChevronRight, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { ConnectProvider, OWN, type Draft } from "../components/ConnectProvider";
 import { api } from "../lib/api";
+import { ProviderIcon } from "../components/BrandIcon";
 import { catalogMatches, family } from "../lib/catalog";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
@@ -90,6 +91,7 @@ const Connected: React.FC<{
       <div className="provider-head">
         <button className="provider-open" aria-expanded={open} onClick={onOpen}>
           <ChevronRight size={15} />
+          <ProviderIcon id={id} name={p.name} url={p.base_url} />
           <span className="provider-name">
             <strong>{p.name || id}</strong>
             <span className="muted small one-line">
@@ -255,6 +257,7 @@ export const ProvidersView: React.FC<ViewProps> = ({ active }) => {
 
   const card = (p: CatalogProvider, models: string[] = []) => (
     <button key={p.id} className={`offer ${has(p.id) ? "is-connected" : ""}`} title={p.base_url} onClick={() => choose(p.id, fromCatalog(p))}>
+      <ProviderIcon id={p.id} name={p.name} url={p.base_url} />
       <strong>{p.name}</strong>
       <span>
         {has(p.id) ? (
@@ -354,6 +357,7 @@ export const ProvidersView: React.FC<ViewProps> = ({ active }) => {
               <div className="offers">
                 {running.map((s) => (
                   <button key={s.id} className="offer is-live" title={s.base_url} onClick={() => choose(s.id, fromServer(s))}>
+                    <ProviderIcon id={s.id} name={s.name} />
                     <strong>
                       <i className="dot dot-ok" /> {s.name}
                     </strong>

@@ -53,6 +53,8 @@ String Keys:
                                    turtle)
   default-mode string              mode Kremo starts in: normal, auto,
                                    yolo, sysadmin, or plan (default normal)
+  strata string                    level every message runs at: off, base,
+                                   ridge, peak, or summit (default off)
   language string                  language the agent answers in: auto, en, or
                                    uk (default auto)
   attribution-trailer-style string attribution trailer: none, co-authored-by,
@@ -164,6 +166,8 @@ Option keys are kebab-case in `kremorc` and snake_case under `options` in
 | `option provider-auto-update false`  | `options.disable_provider_auto_update: true` |
 | `option default-providers false`     | `options.disable_default_providers: true`   |
 | `option subagents false`             | `options.disable_subagents: true`           |
+| `option orchestrator true`           | `options.orchestrator: true`                |
+| `option strata`                      | `options.strata`                            |
 | `option attribution-generated-with`  | `options.attribution.generated_with`        |
 | `option attribution-trailer-style`   | `options.attribution.trailer_style`         |
 | `option data-directory`              | `options.data_directory`                    |

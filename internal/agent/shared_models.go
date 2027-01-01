@@ -215,6 +215,9 @@ func (c *coordinator) lastReplyModel(ctx context.Context, sessionID string) (con
 	if err != nil {
 		return config.SelectedModel{}, fmt.Errorf("failed to read the session's last reply: %w", err)
 	}
+	if finish := msg.FinishPart(); finish != nil && finish.Chat != nil {
+		return config.SelectedModel{Provider: finish.Chat.Provider, Model: finish.Chat.Model}, nil
+	}
 	if msg.Provider == "" || msg.Model == "" {
 		return config.SelectedModel{}, nil
 	}

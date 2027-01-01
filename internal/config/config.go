@@ -61,7 +61,21 @@ func (s SelectedModelType) String() string {
 const (
 	SelectedModelTypeLarge SelectedModelType = "large"
 	SelectedModelTypeSmall SelectedModelType = "small"
+	// SelectedModelTypeWorker is the model subagents run on while the
+	// orchestrator is on.
+	SelectedModelTypeWorker SelectedModelType = "worker"
 )
+
+// Valid reports whether s is a slot a model can be chosen for. Every Strata
+// level has one of its own.
+func (s SelectedModelType) Valid() bool {
+	switch s {
+	case SelectedModelTypeLarge, SelectedModelTypeSmall, SelectedModelTypeWorker:
+		return true
+	}
+	_, ok := StrataLevelOf(s)
+	return ok
+}
 
 const (
 	AgentCoder string = "coder"
@@ -616,6 +630,8 @@ type Options struct {
 	CacheWarmingInterval *int                 `json:"cache_warming_interval,omitempty" jsonschema:"description=Seconds a tool must run before each cache warming request. Keep it below the provider's cache lifetime.,default=240,example=240,example=3000"`
 	SavePlans            *bool                `json:"save_plans,omitempty" jsonschema:"description=Save each finished plan from the plan agent as a Markdown file in .kremo/plans,default=true"`
 	CompactPrompt        *bool                `json:"compact_prompt,omitempty" jsonschema:"description=Use the compact coder system prompt\\, which keeps the core rules and drops the extended guidance to save context on every request. Models with a context window of 64K tokens or less also go without a few optional tools. Set to false for the full prompt.,default=true"`
+	Orchestrator         bool                 `json:"orchestrator,omitempty" jsonschema:"description=Let the chat's model plan and check while subagents do the work on the cheaper worker model (models.worker\\, or models.small when it is not set),default=false"`
+	Strata               StrataLevel          `json:"strata,omitempty" jsonschema:"description=How much model\\, context and tooling every message gets. base is a light model with one tool for quick questions\\, ridge is for daily coding\\, peak thinks hard and checks its work\\, summit has no limits and verifies with subagents. off leaves every message to the chat's model with all tools. models.base\\, models.ridge\\, models.peak and models.summit give a level a model of its own.,enum=off,enum=base,enum=ridge,enum=peak,enum=summit,default=off"`
 	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Kremo starts in. auto does routine work inside the project and asks about the rest\\, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.,enum=normal,enum=auto,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
 }
 

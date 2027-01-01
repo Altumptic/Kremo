@@ -4,7 +4,9 @@ import { BookOpen, FilePlus2, ListChecks, Plug, Plus, Scissors, SquareSlash, Und
 import { api } from "./api";
 import { tr } from "./i18n";
 import { fillArguments } from "./slash";
+import { STRATA, strataHint, strataNumber } from "./strata";
 import { skillText } from "./ukrainian";
+import { StrataMark } from "../components/StrataPicker";
 import { useKremo } from "../state/KremoStore";
 import type { CommandArgument, CustomCommand, McpPrompt, SkillInfo } from "./types";
 
@@ -29,7 +31,7 @@ export const commandName = (id: string): string => id.replace(/^(user|project):/
 
 /** Null typed: nothing is being chosen, so nothing is read either. */
 export function useCommands(typed: string | null, actions: Actions): SlashCommand[] {
-  const { workspaceId, selectSession, setWorkMode, compact, sessionId, chat } = useKremo();
+  const { workspaceId, selectSession, setWorkMode, setOption, strata, compact, sessionId, chat } = useKremo();
   const [custom, setCustom] = useState<CustomCommand[]>([]);
   const [prompts, setPrompts] = useState<McpPrompt[]>([]);
   const [skills, setSkills] = useState<SkillInfo[]>([]);
@@ -56,6 +58,15 @@ export function useCommands(typed: string | null, actions: Actions): SlashComman
     const all: SlashCommand[] = [
       { name: "new", hint: tr("Start a new chat", "Почати новий чат"), icon: <Plus size={14} />, run: () => selectSession("") },
       { name: "plan", hint: tr("Plan first, change nothing", "Спершу скласти план, нічого не змінюючи"), icon: <ListChecks size={14} />, run: () => void setWorkMode("plan") },
+      ...STRATA.map((level) => ({
+        name: level,
+        hint: `${strataNumber(level)}: ${strataHint(level)}`,
+        icon: <StrataMark level={level} size={14} />,
+        run: () => void setOption("strata", level),
+      })),
+      ...(strata?.level
+        ? [{ name: "strata-off", hint: tr("Work without a Strata level", "Працювати без рівня Strata"), icon: <StrataMark size={14} />, run: () => void setOption("strata", "off") }]
+        : []),
       ...(started
         ? [
             { name: "undo", hint: tr("Roll back the last step: files, messages or both", "Відкотити останній крок: файли, повідомлення або все"), icon: <Undo2 size={14} />, run: rollback },
@@ -98,5 +109,5 @@ export function useCommands(typed: string | null, actions: Actions): SlashComman
     // What starts with it first, then what has it anywhere.
     const at = (c: SlashCommand) => c.name.toLowerCase().indexOf(typed);
     return all.filter((c) => at(c) >= 0).sort((a, b) => Number(at(a) > 0) - Number(at(b) > 0));
-  }, [typed, custom, prompts, skills, started, workspaceId, actions, selectSession, setWorkMode, compact]);
+  }, [typed, custom, prompts, skills, started, workspaceId, actions, selectSession, setWorkMode, setOption, strata, compact]);
 }

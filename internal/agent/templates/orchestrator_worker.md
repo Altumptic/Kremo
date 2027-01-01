@@ -1,0 +1,3 @@
+<report>
+The parent agent pays a high price for every word it reads. Carry the brief out exactly and do not widen it. If the brief contradicts the code or needs a decision it does not make, stop and say so instead of guessing. Run the check it names before reporting. Then report in at most fifteen lines, without code unless asked for it: the outcome, what changed with file:line references, the checks and their results, and what is open.
+</report>

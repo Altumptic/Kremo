@@ -328,14 +328,18 @@ func newPickerTestModels() *Models {
 }
 
 // TestModelsNarrowKeepsContext verifies that on a narrow screen the model
-// picker keeps the Large/Small switch (with short labels) and ellipsizes
-// the placeholder instead of cutting it mid-word.
+// picker keeps the switch of model types (with short labels, or only the
+// current one) and ellipsizes the placeholder instead of cutting it mid-word.
 func TestModelsNarrowKeepsContext(t *testing.T) {
 	t.Parallel()
 	text := strings.Join(drawFits(t, newPickerTestModels(), 40, 30), "\n")
 	require.Contains(t, text, "Large")
-	require.Contains(t, text, "Small")
 	require.Contains(t, text, "…")
+
+	text = strings.Join(drawFits(t, newPickerTestModels(), 56, 30), "\n")
+	for _, label := range []string{"Large", "Small", "Worker"} {
+		require.Contains(t, text, label)
+	}
 
 	text = strings.Join(drawFits(t, newPickerTestModels(), 100, 30), "\n")
 	require.Contains(t, text, "Large Task")

@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
@@ -413,8 +414,31 @@ func (c *controllerV1) handleGetKremoMCPCatalog(w http.ResponseWriter, r *http.R
 			return
 		}
 		page = found
+		mcpIcons().Learn(page)
 	}
 	jsonEncode(w, page)
+}
+
+// mcpIcons fetches and keeps the pictures of registry entries.
+var mcpIcons = sync.OnceValue(func() *mcpregistry.Icons {
+	return &mcpregistry.Icons{Dir: filepath.Join(config.GlobalCacheDir(), "mcp-icons")}
+})
+
+// KremoMCPIcon is the picture of a registry entry.
+type KremoMCPIcon struct {
+	// Data is a data address, for an image that may not load anything else.
+	Data string `json:"data"`
+}
+
+// handleGetKremoMCPIcon returns the picture of an entry a search has found.
+func (c *controllerV1) handleGetKremoMCPIcon(w http.ResponseWriter, r *http.Request) {
+	data, err := mcpIcons().Get(r.Context(), r.URL.Query().Get("entry"))
+	if err != nil {
+		slog.Debug("No icon for an MCP server", "error", err)
+		jsonError(w, http.StatusNotFound, mcpregistry.ErrNoIcon.Error())
+		return
+	}
+	jsonEncode(w, KremoMCPIcon{Data: data})
 }
 
 // handleGetKremoMCPFeatured lists the MCP servers known to work.

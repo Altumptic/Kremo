@@ -47,6 +47,10 @@ events before it have the type `start`, `text`, `tool_call` or `tool_result`.
 A run that fails exits with an error code in every format. A run that never
 started, for example because of a wrong model name, prints only the error.
 
+`--strata` runs the prompt at a [Strata level](/configuration/strata), `base`,
+`ridge`, `peak` or `summit`, whatever the settings say. `off` runs it without
+one. `--model` and `--reasoning-effort` win over what the level would take.
+
 ## `kremo server`
 
 Run Kremo as a shared backend that multiple clients can attach to. See

@@ -206,6 +206,11 @@ func (c *coordinator) agentTool(ctx context.Context, parentAgentID string) (fant
 					return fantasy.NewTextErrorResponse(fmt.Sprintf("agent %q can't start: %s", params.Agent, refusal)), nil
 				}
 				own.provider = agent.Model().ModelCfg.Provider
+			} else if _, ok := c.workerSelection(); ok {
+				worker, _, _, refusal := c.overrideDispatchAgent(ctx, own.access, readOnly, AgentDispatchParams{}, sessionID)
+				if worker != nil && refusal == "" {
+					agent = worker
+				}
 			}
 
 			return c.runSubAgentMaybeBackground(ctx, AgentToolName, subAgentParams{

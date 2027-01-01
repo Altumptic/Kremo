@@ -126,8 +126,8 @@ func (b *Backend) UpdatePreferredModel(workspaceID string, scope config.Scope, m
 	if err != nil {
 		return err
 	}
-	if modelType != config.SelectedModelTypeLarge && modelType != config.SelectedModelTypeSmall {
-		return fmt.Errorf("%w: model_type must be %q or %q", ErrInvalidModel, config.SelectedModelTypeLarge, config.SelectedModelTypeSmall)
+	if !modelType.Valid() {
+		return fmt.Errorf("%w: model_type must be large, small, worker, base, ridge, peak or summit", ErrInvalidModel)
 	}
 	if model.Provider == "" || model.Model == "" {
 		return fmt.Errorf("%w: provider and model are required", ErrInvalidModel)

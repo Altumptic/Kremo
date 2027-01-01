@@ -813,6 +813,14 @@
 .composer-picks .picker {
   flex: 0 1 auto;
 }
+/* Names need the room more than the arrows do. A level's name is never cut:
+   the long ones beside it give way. */
+.composer-picks .chip > .lucide-chevron-down {
+  display: none;
+}
+.composer-picks .picker-strata {
+  flex: none;
+}
 .composer-bar {
   display: flex;
   align-items: center;
@@ -1140,6 +1148,34 @@
 .about img {
   width: 128px;
   height: 128px;
+}
+.app-icon {
+  flex: none;
+  display: block;
+}
+/* Tiles of the color of the page still need an edge. */
+.app-icon rect {
+  stroke: var(--border);
+  stroke-width: 12;
+  paint-order: stroke;
+}
+.app-icons {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+.app-icons .theme {
+  text-align: center;
+}
+.app-icons .theme-name {
+  justify-content: center;
+}
+.app-icons .app-icon {
+  border-radius: 23%;
+}
+.app-icons .theme[aria-checked="true"] .app-icon {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .about .btn {
   margin-top: 12px;
@@ -1555,13 +1591,15 @@
 }
 .offers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
   gap: 8px;
   margin-top: 12px;
 }
 .offer {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 12px;
   min-width: 0;
   padding: 11px 14px;
   border-radius: var(--round-m);
@@ -1569,11 +1607,16 @@
   text-align: left;
   transition: background var(--fast);
 }
+.offer > .brand,
+.offer > .stitch-sign {
+  grid-row: span 2;
+  align-self: center;
+}
 .offer:hover {
   background: var(--raised);
 }
 .offer strong,
-.offer > span {
+.offer > span:not(.brand) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1584,7 +1627,7 @@
 .offer strong .dot {
   margin-right: 5px;
 }
-.offer > span {
+.offer > span:not(.brand) {
   color: var(--fg-muted);
   font-size: 12.5px;
 }
@@ -2195,6 +2238,24 @@
   font-weight: 500;
 }
 
+/* Logos keep their own colors, so they stand on paper in every theme. */
+.brand {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--round-m);
+  background: #f6f3ee;
+  color: #0f0f10;
+}
+.brand img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}
+.brand.is-waiting {
+  background: var(--raised);
+}
+
 /* MCP servers */
 .stitch-sign {
   flex: none;
@@ -2571,4 +2632,166 @@
 .files-menu span {
   flex: none;
   max-width: 60%;
+}
+.meter {
+  display: flex;
+  align-items: center;
+}
+.meter-saved {
+  padding: 4px 8px;
+  border-radius: var(--pill);
+  color: var(--ok);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.meter-saved:hover {
+  background: var(--hover);
+}
+.meter-text dl {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.meter-text dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+.meter-text dt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meter-text dt small {
+  margin-left: 6px;
+  color: var(--fg-muted);
+}
+.meter-text dd {
+  flex: none;
+  margin: 0;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.meter-text dd b {
+  margin-left: 6px;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Activity */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  margin: 0 0 28px;
+}
+.facts dt {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.calendar {
+  overflow-x: auto;
+}
+.calendar svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  border-radius: var(--round-s);
+  touch-action: pan-x pan-y;
+}
+.calendar text {
+  fill: var(--fg-muted);
+  font-size: 11px;
+}
+.day {
+  fill: none;
+  stroke: var(--hover);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.day-1 {
+  stroke: color-mix(in oklab, var(--accent) 38%, var(--hover));
+}
+.day-2 {
+  stroke: color-mix(in oklab, var(--accent) 62%, var(--hover));
+}
+.day-3 {
+  stroke: var(--accent);
+}
+.day-4 {
+  stroke: color-mix(in oklab, var(--accent) 68%, var(--fg));
+}
+.day-chosen {
+  fill: none;
+  stroke: var(--fg-secondary);
+  stroke-width: 1.5;
+}
+.calendar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 16px 0 36px;
+}
+.calendar-foot p {
+  flex: 1;
+  min-width: 260px;
+  color: var(--fg-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.calendar-foot strong {
+  display: block;
+  color: var(--fg);
+  font-weight: 550;
+}
+.calendar-foot strong::first-letter {
+  text-transform: uppercase;
+}
+.calendar-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.ranking h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ranking ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranking li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / calc(var(--share) * 100%) 2px no-repeat,
+    linear-gradient(var(--border), var(--border)) 0 100% / 100% 2px no-repeat;
+}
+.ranking li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ranking li small {
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.ranking li b {
+  min-width: 56px;
+  font-weight: 550;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

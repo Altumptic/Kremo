@@ -3,6 +3,10 @@ package i18n
 // ukErrors holds the errors of the commands. The core writes them, so they are
 // found by the format that made them, with whatever values are inside.
 var ukErrors = map[string]string{
+	"--days must be from 1 to %d":                                        "--days має бути від 1 до %d",
+	"context window of %d tokens too small to continue after compacting": "контекстного вікна на %d токенів замало, навіть після стискання чату",
+	"--by must be tokens, cost or requests":                              "--by має бути tokens, cost або requests",
+	"failed to read the usage: %w":                                       "не вдалося прочитати статистику: %w",
 	// Undoing and compacting a chat.
 	"there is nothing to undo in this chat":                              "у цьому чаті немає чого відкочувати",
 	"this part of the chat is compacted; bring back the full chat first": "цю частину чату стиснуто, спершу поверніться до точки",
@@ -13,6 +17,7 @@ var ukErrors = map[string]string{
 	"unknown output format %q; use text, json or stream-json":            "невідомий формат виводу %q; доступні: text, json і stream-json",
 
 	// What was typed.
+	"unknown strata level %q: use base, ridge, peak, summit, or off": "невідомий рівень Strata %q: доступні base, ridge, peak, summit або off",
 	"unknown flag: --%s":                                  "невідома опція: --%s",
 	"unknown shorthand flag: %q in -%s":                   "невідома опція: %q у -%s",
 	"unknown command %q for %q":                           "невідома команда %q для %q",

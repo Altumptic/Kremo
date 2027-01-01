@@ -34,6 +34,10 @@ import type {
   DaemonInfo,
   KremoConfig,
   LockState,
+  OptionKey,
+  Orchestrator,
+  Strata,
+  StrataLevel,
   PermissionMode,
   PermissionRequest,
   QuestionRequest,
@@ -72,6 +76,10 @@ interface Store {
   /** Sets the other folders of the project. */
   setRoots: (roots: string[]) => void;
   config: KremoConfig | null;
+  /** Null until the core has told. */
+  orchestrator: Orchestrator | null;
+  /** Null until the core has told. */
+  strata: Strata | null;
   agent: AgentInfo | null;
   activeModel: string;
   streamConnected: boolean;
@@ -120,7 +128,11 @@ interface Store {
   setWorkMode: (mode: WorkMode) => Promise<boolean>;
   applyProviderChange: () => Promise<void>;
   /** Changes a preference the agent itself follows. */
-  setOption: (key: "language" | "default_mode", value: string) => Promise<void>;
+  setOption: (key: OptionKey, value: string | boolean) => Promise<void>;
+  /** Gives the subagents a model of their own, which turns the orchestrator on. */
+  setWorker: (model: SelectedModel) => Promise<void>;
+  /** Gives a Strata level a model of its own. Null takes it away. */
+  setLevelModel: (level: StrataLevel, model: SelectedModel | null) => Promise<void>;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -147,9 +159,11 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [place, setPlace] = useState<OpenPlace>({ path: "", whole: false, roots: [] });
   /** Workspaces the user left while the agent worked there. */
   const [away, setAway] = useState<string[]>([]);
-  const { awake, awakeScreen, quitOnClose, ui } = useSettings();
+  const { awake, awakeScreen, icon, quitOnClose, ui } = useSettings();
   const [config, setConfig] = useState<KremoConfig | null>(null);
   const [agent, setAgent] = useState<AgentInfo | null>(null);
+  const [orchestrator, setOrchestrator] = useState<Orchestrator | null>(null);
+  const [strata, setStrata] = useState<Strata | null>(null);
   const [storedModel] = useState(() => loadState().activeModel);
   const [chat, dispatch] = useReducer(chatReducer, initialChatState);
   const [sessionId, setSessionId] = useState("");
@@ -191,19 +205,29 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [role],
   );
 
+  /** Reads the settings with all that depends on them. */
+  const readConfig = useCallback(async (wid: string, unless?: () => boolean) => {
+    const [cfg, info, split, levels] = await Promise.all([
+      api.getConfig(wid),
+      api.getAgent(wid),
+      api.orchestrator(wid),
+      api.strata(wid),
+    ]);
+    if (unless?.()) return;
+    setConfig(cfg);
+    setAgent(info);
+    setOrchestrator(split);
+    setStrata(levels);
+  }, []);
+
   const refreshConfig = useCallback(async () => {
     if (!workspaceId) return;
     try {
-      const [cfg, info] = await Promise.all([
-        api.getConfig(workspaceId),
-        api.getAgent(workspaceId),
-      ]);
-      setConfig(cfg);
-      setAgent(info);
+      await readConfig(workspaceId);
     } catch (e) {
       report(tr("Could not read the configuration", "Не вдалося прочитати налаштування"), e);
     }
-  }, [workspaceId, report]);
+  }, [workspaceId, readConfig, report]);
 
   const refreshSessions = useCallback(
     async (wid: string) => {
@@ -221,6 +245,8 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     setSessionId("");
     setConfig(null);
     setAgent(null);
+    setOrchestrator(null);
+    setStrata(null);
     setWorkspaceId("");
     setStreamConnected(false);
     setAttempt((n) => n + 1);
@@ -376,10 +402,8 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             setSkillsTick((n) => n + 1);
             break;
           case "config_changed":
-            void Promise.all([api.getConfig(id), api.getAgent(id)]).then(
-              ([cfg, agentInfo]) => {
-                setConfig(cfg);
-                setAgent(agentInfo);
+            void readConfig(id).then(
+              () => {
                 setMcpTick((n) => n + 1);
                 setSkillsTick((n) => n + 1);
               },
@@ -428,14 +452,8 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
 
       // Fails without a configured provider, which the UI handles.
       await api.initAgent(id).catch(() => undefined);
-      const [cfg, agentInfo, sessions] = await Promise.all([
-        api.getConfig(id),
-        api.getAgent(id),
-        refreshSessions(id),
-      ]);
+      const [sessions] = await Promise.all([refreshSessions(id), readConfig(id, () => cancelled)]);
       if (cancelled) return;
-      setConfig(cfg);
-      setAgent(agentInfo);
       const remembered = loadState()[sessionKey(role)][at.path];
       const initial = role === "main" && settings().startPage === "new"
         ? ""
@@ -598,6 +616,9 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   useEffect(() => {
     if (role === "main") void bridge.quitOnClose(quitOnClose).catch(() => undefined);
   }, [role, quitOnClose]);
+  useEffect(() => {
+    if (role === "main") void bridge.setAppIcon(icon).catch(() => undefined);
+  }, [role, icon]);
 
   useEffect(() => {
     if (role === "main") void bridge.setLanguage(ui === "uk").catch(() => undefined);
@@ -847,7 +868,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   );
 
   const setOption = useCallback(
-    async (key: "language" | "default_mode", value: string) => {
+    async (key: OptionKey, value: string | boolean) => {
       if (!workspaceId) return;
       try {
         await api.setOption(workspaceId, key, value);
@@ -855,6 +876,33 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
         if (key === "default_mode") await api.setMode(workspaceId, value as PermissionMode);
       } catch (e) {
         report(tr("Could not save the setting", "Не вдалося зберегти налаштування"), e);
+      }
+      await refreshConfig();
+    },
+    [workspaceId, refreshConfig, report],
+  );
+
+  const setWorker = useCallback(
+    async (model: SelectedModel) => {
+      if (!workspaceId) return;
+      try {
+        await api.setModel(workspaceId, model, "worker");
+      } catch (e) {
+        report(tr("Could not switch the worker model", "Не вдалося змінити модель-виконавця"), e);
+        return;
+      }
+      await setOption("orchestrator", true);
+    },
+    [workspaceId, setOption, report],
+  );
+
+  const setLevelModel = useCallback(
+    async (level: StrataLevel, model: SelectedModel | null) => {
+      if (!workspaceId) return;
+      try {
+        await (model ? api.setModel(workspaceId, model, level) : api.resetModel(workspaceId, level));
+      } catch (e) {
+        report(tr("Could not change the model of the level", "Не вдалося змінити модель рівня"), e);
       }
       await refreshConfig();
     },
@@ -955,13 +1003,17 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       setWorkMode,
       applyProviderChange,
       setOption,
+      setWorker,
+      setLevelModel,
+      orchestrator,
+      strata,
     }),
     [
       phase, daemon, workspaceId, place, openPlace, setRoots, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
       send, shell, renameSession, compact, undo, cancel, unqueue, resolvePermission, answerQuestion, dismissQuestion, setModel,
       setEffort, setWorkMode,
-      applyProviderChange, setOption,
+      applyProviderChange, setOption, setWorker, setLevelModel, orchestrator, strata,
     ],
   );
 

@@ -154,6 +154,8 @@ export interface ModelInfo {
   id: string;
   name?: string;
   context_window?: number;
+  /** Dollars per million tokens. */
+  pricing?: { input?: number; output?: number };
   reasoning?: {
     thinking?: "always" | "never" | "toggleable" | "";
     effort_levels?: { value: string; display: string }[] | null;
@@ -214,6 +216,8 @@ export interface McpOffer {
   publisher?: string;
   website?: string;
   featured?: boolean;
+  /** The registry has a picture for it, which the core fetches. */
+  has_icon?: boolean;
   type: McpTransport;
   command?: string;
   args?: string[];
@@ -238,12 +242,83 @@ export type AgentLanguage = "auto" | "en" | "uk";
 export interface KremoConfig {
   providers?: Record<string, ProviderConfig> | null;
   mcp?: Record<string, McpConfig> | null;
-  models?: { large?: SelectedModel; small?: SelectedModel } | null;
+  models?: { large?: SelectedModel; small?: SelectedModel; worker?: SelectedModel } | null;
   options?: {
     disabled_skills?: string[] | null;
     language?: AgentLanguage;
     default_mode?: string;
   } | null;
+}
+
+export type OptionKey = "language" | "default_mode" | "orchestrator" | "strata";
+
+export type StrataLevel = "base" | "ridge" | "peak" | "summit";
+
+/** A Strata level as it would run now. */
+export interface StrataLevelInfo {
+  level: StrataLevel;
+  /** Zero means no limit. */
+  limits: { context_tokens: number; output_tokens: number };
+  model: SelectedModel;
+  /** The model was picked for this level. */
+  chosen: boolean;
+  /** The picked one can't be used now, so another stands in for it. */
+  unavailable?: boolean;
+}
+
+export interface Strata {
+  /** Empty when messages run without a level. */
+  level: StrataLevel | "";
+  levels: StrataLevelInfo[];
+}
+
+/** How work is split between the chat's model and a cheaper one. */
+export interface Orchestrator {
+  enabled: boolean;
+  worker: SelectedModel;
+  /** False while the worker is the small model for want of a choice. */
+  chosen: boolean;
+  /** Why it does nothing although it is on. */
+  problem?: "same_model" | "unavailable";
+}
+
+/** What requests used. Tokens leave out those read from the cache. */
+export interface Totals {
+  requests: number;
+  tokens: number;
+  input: number;
+  output: number;
+  cache_read: number;
+  cost: number;
+}
+
+export interface UsagePart extends Totals {
+  kind?: "chat" | "helper" | "service";
+  provider: string;
+  model: string;
+}
+
+export interface ChatUsage {
+  total: Totals;
+  parts: UsagePart[] | null;
+  /** How much more the helpers would have cost on the chat's own model. */
+  saved: number;
+}
+
+export interface ActivityReport {
+  /** The first and the last day, as 2027-01-31. */
+  from: string;
+  to: string;
+  /** Only the days with something in them. */
+  days: (Totals & { date: string })[] | null;
+  total: Totals;
+  models: UsagePart[] | null;
+  projects: (Totals & { path: string })[] | null;
+  streak: number;
+  longest_streak: number;
+  saved: number;
+  /** Projects that could not be read. */
+  unread?: string[] | null;
 }
 
 export interface AgentInfo {

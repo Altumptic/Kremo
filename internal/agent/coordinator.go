@@ -21,6 +21,7 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
+	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/agent/hyper"
 	"github.com/Altumptic/Kremo/internal/agent/notify"
 	"github.com/Altumptic/Kremo/internal/agent/prompt"
@@ -203,6 +204,7 @@ type coordinator struct {
 	questions    question.Service
 	terminal     terminal.Service
 	history      history.Service
+	activity     *activity.Service
 	filetracker  filetracker.Service
 	lspManager   *lsp.Manager
 	mcp          *mcp.Manager
@@ -284,6 +286,9 @@ type coordinator struct {
 	prompts      map[string]*prompt.Prompt
 	promptKeys   map[string]string
 	promptKeysMu sync.Mutex
+	// strataPrompts holds the prompts the light Strata levels have of their
+	// own. Guarded by promptKeysMu.
+	strataPrompts map[config.StrataLevel]keyedPrompt
 
 	// promptTexts is every prompt's text, read once at startup.
 	promptTexts map[string]string
@@ -348,6 +353,8 @@ type CoordinatorOptions struct {
 	Ledger ledger.Service
 	// ShellEnv overrides the environment of every command the agents' tools run.
 	ShellEnv []string
+	// Activity logs what every request used. Nil keeps no log.
+	Activity *activity.Service
 }
 
 func NewCoordinator(ctx context.Context, opts CoordinatorOptions) (Coordinator, error) {
@@ -388,6 +395,7 @@ func NewCoordinator(ctx context.Context, opts CoordinatorOptions) (Coordinator, 
 		dispatched:      csync.NewMap[string, *dispatchedAgent](),
 		backgroundAfter: subAgentBackgroundAfter,
 		ledger:          opts.Ledger,
+		activity:        opts.Activity,
 	}
 	if c.runComplete != nil {
 		c.planComplete = &planRunCompletePublisher{
@@ -575,6 +583,7 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 	if err != nil {
 		return nil, err
 	}
+	strata, model := c.strataTurn(ctx, agentName, model, attachments)
 	if err := c.updateAgentModels(ctx, agent, agentName, model); err != nil {
 		return nil, fmt.Errorf("failed to update models: %w", err)
 	}
@@ -585,6 +594,7 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 	if model.ModelCfg.MaxTokens != 0 {
 		maxTokens = model.ModelCfg.MaxTokens
 	}
+	maxTokens = strata.maxOutput(maxTokens)
 
 	providerCfg, ok := c.cfg.Config().Providers.Get(model.ModelCfg.Provider)
 	if !ok {
@@ -635,6 +645,7 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 			HiddenUserMessage: message.HiddenUserMessage(ctx),
 			Attachments:       attachments,
 			Model:             model,
+			Strata:            strata,
 			MaxOutputTokens:   maxTokens,
 			ProviderOptions:   mergedOptions,
 			Temperature:       temp,
@@ -1115,9 +1126,9 @@ func (c *coordinator) mainPrompt(agentCfg config.Agent) (*prompt.Prompt, error) 
 }
 
 // promptKey fingerprints the settings a user may change mid-session that
-// the system prompt depends on: the agent's language and the skills it
-// lists, which the config's disabled list and the repository overrides
-// decide.
+// the system prompt depends on: the agent's language, the orchestrator, and
+// the skills it lists, which the config's disabled list and the repository
+// overrides decide.
 func (c *coordinator) promptKey(ctx context.Context) string {
 	var configDisabled []string
 	opts := c.cfg.Config().Options
@@ -1126,11 +1137,12 @@ func (c *coordinator) promptKey(ctx context.Context) string {
 	}
 	repoDisabled, _ := c.sessions.SkillsDisabled(ctx)
 	repoEnabled, _ := c.sessions.SkillsEnabled(ctx)
-	return fmt.Sprint(opts.GetLanguage(), configDisabled, repoDisabled, repoEnabled)
+	worker, orchestrated := c.workerSelection()
+	return fmt.Sprint(opts.GetLanguage(), configDisabled, repoDisabled, repoEnabled, orchestrated, worker.Provider, worker.Model)
 }
 
-// refreshPrompt rebuilds the agent's system prompt when the language or
-// the skill toggles changed since it was last built, so a change applies
+// refreshPrompt rebuilds the agent's system prompt when the language,
+// the orchestrator or the skill toggles changed since it was last built, so a change applies
 // from the next turn. Otherwise the prompt is left alone, keeping the provider's
 // prompt cache warm.
 func (c *coordinator) refreshPrompt(ctx context.Context, agent SessionAgent, name string) error {
@@ -1145,8 +1157,7 @@ func (c *coordinator) refreshPrompt(ctx context.Context, agent SessionAgent, nam
 	if c.promptKeys[name] == key {
 		return nil
 	}
-	model := agent.Model()
-	systemPrompt, err := p.Build(ctx, model.Model.Provider(), model.Model.Model(), c.cfg, c.omittedTools(model)...)
+	systemPrompt, err := c.systemPrompt(ctx, p, c.cfg.Config().Agents[name], false, agent.Model())
 	if err != nil {
 		return err
 	}
@@ -1215,6 +1226,7 @@ func (c *coordinator) buildAgentWithModels(ctx context.Context, ready *errgroup.
 		QueueChanged:           queueChanged,
 		Hooks:                  c.hookRunner,
 		ShellEnv:               c.shellEnv,
+		OnUsage:                c.usageRecorder(isSubAgent),
 		titles:                 &c.titles,
 		Ledger:                 c.ledger,
 		ObserveMemory:          c.observesMemory(isSubAgent),
@@ -1238,7 +1250,7 @@ func (c *coordinator) buildAgentWithModels(ctx context.Context, ready *errgroup.
 	initCtx := context.WithoutCancel(ctx)
 
 	ready.Go(func() error {
-		systemPrompt, err := prompt.Build(initCtx, large.Model.Provider(), large.Model.Model(), c.cfg, c.omittedTools(large)...)
+		systemPrompt, err := c.systemPrompt(initCtx, prompt, agent, isSubAgent, large)
 		if err != nil {
 			return err
 		}

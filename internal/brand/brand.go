@@ -16,8 +16,8 @@ var Red = lipgloss.Color("#c81e2b")
 // Quiet is text of less weight, in the terminal's own colour.
 var Quiet = lipgloss.NewStyle().Faint(true)
 
-// Mascot is Kemchyk on the tile of the application icon, an SVG that takes the
-// size of its box. It is brand/icon/icon-small.svg without a fixed size.
+// Mascot is the ghost on the tile of the application icon, an SVG that takes the
+// size of its box. It is brand/icon/dark.svg.
 //
 //go:embed mascot.svg
 var Mascot template.HTML

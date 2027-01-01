@@ -186,6 +186,7 @@ var safeFields = map[string]bool{
 	"config.Options.Language":                     true,
 	"config.Options.Notifications":                true,
 	"config.Options.Prompts":                      true,
+	"config.Options.Strata":                       true,
 	"config.ProviderConfig.AWSAuthRefresh":        true,
 	"config.ProviderConfig.BaseURL":               true,
 	"config.ProviderConfig.ID":                    true,

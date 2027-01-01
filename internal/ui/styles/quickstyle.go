@@ -1077,6 +1077,11 @@ func quickStyle(o quickStyleOpts) Styles {
 	s.Sidebar.WorkingDir = lipgloss.NewStyle().Foreground(o.fgMoreSubtle)
 
 	// ModelInfo
+	s.Activity[0] = lipgloss.NewStyle().Foreground(o.bgMostVisible)
+	for i, share := range []float64{0.3, 0.5, 0.75, 1} {
+		s.Activity[i+1] = lipgloss.NewStyle().Foreground(blendTint(o.primary, o.bgBase, share))
+	}
+
 	s.ModelInfo.Icon = lipgloss.NewStyle().Foreground(o.fgMostSubtle)
 	s.ModelInfo.Name = lipgloss.NewStyle().Foreground(o.fgBase)
 	s.ModelInfo.Provider = lipgloss.NewStyle().Foreground(o.fgMoreSubtle)

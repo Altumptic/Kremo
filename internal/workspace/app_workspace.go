@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/agent/hyper"
 	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
@@ -275,6 +276,14 @@ func (w *AppWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, che
 		return errors.New("agent coordinator not initialized")
 	}
 	return w.app.Agent().DiscardSummarize(ctx, sessionID, checkpointID)
+}
+
+func (w *AppWorkspace) Activity(ctx context.Context, all bool, days int) (activity.Report, error) {
+	return w.app.ActivityReport(ctx, all, days)
+}
+
+func (w *AppWorkspace) ChatUsage(ctx context.Context, sessionID string) (activity.Chat, error) {
+	return w.app.Activity.Chat(ctx, sessionID)
 }
 
 func (w *AppWorkspace) UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error) {

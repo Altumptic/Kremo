@@ -1,6 +1,11 @@
 # Kremo
 
-<p align="center"><img width="220" alt="Kemchyk, the agent of Kremo, in an embroidered belt" src="brand/kremo.webp" /></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg" />
+    <img width="420" alt="Kremo" src="brand/logo-light.svg" />
+  </picture>
+</p>
 
 <p align="center">A local-first AI coding assistant for your terminal and desktop,
 by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
@@ -8,6 +13,11 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 <p align="center"><b>NO-TELEMETRY · LOCAL-FIRST · FAIL-CLOSED</b></p>
 
 ![The desktop app: Kemchyk has fixed two bugs and shows the changes](docs/img/desktop.png)
+
+| | |
+| --- | --- |
+| ![Four Strata levels to choose from](docs/img/desktop-strata.png) | ![A year of activity by day and model](docs/img/desktop-activity.png) |
+| ![The catalog of MCP servers](docs/img/desktop-connectors.png) | ![Themes and three app icons](docs/img/desktop-icons.png) |
 
 ![The terminal: Kemchyk asks before it changes a file](docs/img/terminal-permission.png)
 
@@ -38,7 +48,7 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   your chats and keys are [encrypted on disk](docs/advanced/09-passcode.md).
   Kemchyk keeps working behind the lock.
 - **Yours to set up.** Themes in both, colour-blind ones included, and in the
-  desktop app interface language, text size, chat width, sounds, sleep and more.
+  desktop app three app icons to choose from, interface language, text size, chat width, sounds, sleep and more.
 - **Plan first.** In *Plan* mode Kemchyk studies the project, changes nothing and
   waits until you agree.
 - **Undo.** Roll back any step: the files, the messages, or both. Your text
@@ -46,6 +56,15 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   ([sessions](docs/advanced/01-sessions.md#undoing-a-step)).
 - **Your own commands and agents,** as Markdown files, called with `/`
   ([how](docs/configuration/09-agents.md)).
+- **Four Strata levels.** BASE for a quick question, RIDGE for daily coding,
+  PEAK for hard bugs and audits, SUMMIT for whole systems. Each sets the model,
+  the thinking, the context and the tools, with
+  [any provider](docs/configuration/11-strata.md).
+- **A brain and a worker.** The [orchestrator](docs/configuration/10-orchestrator.md)
+  lets a strong model plan and check while a cheaper one of your choice does the
+  work, and shows what that saved.
+- **Activity.** A [calendar](docs/reference/04-activity.md) of tokens, cost and
+  requests by day, model and project, in both and as `kremo activity`.
 - **For scripts.** `kremo run --output-format json` prints the result as JSON.
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,
@@ -57,6 +76,15 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 - **LSP, skills, hooks and plugins.**
 - **No telemetry.** The provider catalog is embedded; nothing is fetched unless
   you ask for it.
+
+## Install
+
+Windows: take the installer from
+[Releases](https://github.com/Altumptic/Kremo/releases/latest). It has the
+desktop app and, beside it, `kremo.exe` for the terminal. For Linux and macOS
+there is the terminal app. Nothing is signed yet, so Windows and macOS ask before the first start:
+compare the file with `SHA256SUMS` first.
+[More](docs/01-installation.md).
 
 ## Build
 
@@ -71,7 +99,7 @@ The desktop app and notes for users coming from Crush are in
 
 ## Status
 
-Early. There are no signed releases yet, and the Strata 1.2 self-assessment is
+Early. Releases are not signed yet, and the Strata 1.2 self-assessment is
 pending ([checklist](STRATA-CHECKLIST.md)). Security reports:
 [SECURITY.md](SECURITY.md).
 

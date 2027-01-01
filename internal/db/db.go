@@ -45,6 +45,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.createSessionStmt, err = db.PrepareContext(ctx, createSession); err != nil {
 		return nil, fmt.Errorf("error preparing query CreateSession: %w", err)
 	}
+	if q.createUsageStmt, err = db.PrepareContext(ctx, createUsage); err != nil {
+		return nil, fmt.Errorf("error preparing query CreateUsage: %w", err)
+	}
 	if q.deleteFileStmt, err = db.PrepareContext(ctx, deleteFile); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteFile: %w", err)
 	}
@@ -219,6 +222,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.updateSessionTitleAndUsageStmt, err = db.PrepareContext(ctx, updateSessionTitleAndUsage); err != nil {
 		return nil, fmt.Errorf("error preparing query UpdateSessionTitleAndUsage: %w", err)
 	}
+	if q.usageOfSessionStmt, err = db.PrepareContext(ctx, usageOfSession); err != nil {
+		return nil, fmt.Errorf("error preparing query UsageOfSession: %w", err)
+	}
+	if q.usageSinceStmt, err = db.PrepareContext(ctx, usageSince); err != nil {
+		return nil, fmt.Errorf("error preparing query UsageSince: %w", err)
+	}
 	return &q, nil
 }
 
@@ -257,6 +266,11 @@ func (q *Queries) Close() error {
 	if q.createSessionStmt != nil {
 		if cerr := q.createSessionStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing createSessionStmt: %w", cerr)
+		}
+	}
+	if q.createUsageStmt != nil {
+		if cerr := q.createUsageStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing createUsageStmt: %w", cerr)
 		}
 	}
 	if q.deleteFileStmt != nil {
@@ -549,6 +563,16 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing updateSessionTitleAndUsageStmt: %w", cerr)
 		}
 	}
+	if q.usageOfSessionStmt != nil {
+		if cerr := q.usageOfSessionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing usageOfSessionStmt: %w", cerr)
+		}
+	}
+	if q.usageSinceStmt != nil {
+		if cerr := q.usageSinceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing usageSinceStmt: %w", cerr)
+		}
+	}
 	return err
 }
 
@@ -595,6 +619,7 @@ type Queries struct {
 	createLedgerEntryStmt                *sql.Stmt
 	createMessageStmt                    *sql.Stmt
 	createSessionStmt                    *sql.Stmt
+	createUsageStmt                      *sql.Stmt
 	deleteFileStmt                       *sql.Stmt
 	deleteFileEditStmt                   *sql.Stmt
 	deleteLedgerEntryStmt                *sql.Stmt
@@ -653,6 +678,8 @@ type Queries struct {
 	updateMessageStmt                    *sql.Stmt
 	updateSessionStmt                    *sql.Stmt
 	updateSessionTitleAndUsageStmt       *sql.Stmt
+	usageOfSessionStmt                   *sql.Stmt
+	usageSinceStmt                       *sql.Stmt
 }
 
 func (q *Queries) WithTx(tx *sql.Tx) *Queries {
@@ -666,6 +693,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		createLedgerEntryStmt:                q.createLedgerEntryStmt,
 		createMessageStmt:                    q.createMessageStmt,
 		createSessionStmt:                    q.createSessionStmt,
+		createUsageStmt:                      q.createUsageStmt,
 		deleteFileStmt:                       q.deleteFileStmt,
 		deleteFileEditStmt:                   q.deleteFileEditStmt,
 		deleteLedgerEntryStmt:                q.deleteLedgerEntryStmt,
@@ -724,5 +752,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		updateMessageStmt:                    q.updateMessageStmt,
 		updateSessionStmt:                    q.updateSessionStmt,
 		updateSessionTitleAndUsageStmt:       q.updateSessionTitleAndUsageStmt,
+		usageOfSessionStmt:                   q.usageOfSessionStmt,
+		usageSinceStmt:                       q.usageSinceStmt,
 	}
 }

@@ -129,6 +129,9 @@ func (b *Backend) runAgent(ws *Workspace, coord agent.Coordinator, msg proto.Age
 	if msg.ClientID != "" {
 		ctx = agent.WithClientID(ctx, msg.ClientID)
 	}
+	if msg.Strata != nil {
+		ctx = agent.WithStrata(ctx, *msg.Strata)
+	}
 	ctx = agent.WithRunCompleteMarker(ctx)
 
 	if channel != "" {

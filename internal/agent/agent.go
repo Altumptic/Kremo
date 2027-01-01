@@ -97,7 +97,9 @@ type SessionAgentCall struct {
 	Report *message.SubAgentReport
 	// Model is the large model the options below were built for. Run pins
 	// an unset one to the current model on entry.
-	Model            Model
+	Model Model
+	// Strata is the level the turn runs at. Nil means none.
+	Strata           *strataTurn
 	ProviderOptions  fantasy.ProviderOptions
 	Attachments      []message.Attachment
 	MaxOutputTokens  int64
@@ -259,6 +261,8 @@ type sessionAgent struct {
 	notify      pubsub.Publisher[notify.Notification]
 	runComplete pubsub.Publisher[notify.RunComplete]
 	hooks       *hooks.Runner
+	// onUsage is told what every request used. Nil in tests.
+	onUsage func(model Model, sessionID string, usage fantasy.Usage, cost float64, service bool)
 	// shellEnv is applied per run, as dispatched runs start from a fresh context.
 	shellEnv []string
 	// ledger is the session memory store; nil when observation is off.
@@ -274,6 +278,9 @@ type sessionAgent struct {
 	// notes are what the host told the agent since its last turn, by
 	// session, to add to the next prompt. They are not chat messages.
 	notes *csync.Map[string, []string]
+	// takenOut names the tools each session took out with more_tools. They
+	// stay out for as long as the session is open.
+	takenOut *csync.Map[string, []string]
 	// titles tracks in-flight title generation so CancelAll can drain it.
 	titles *titleTracker
 
@@ -362,6 +369,8 @@ type SessionAgentOptions struct {
 	Hooks *hooks.Runner
 	// ShellEnv overrides the environment of every command the agent's tools run.
 	ShellEnv []string
+	// OnUsage is told what every request used and cost. Nil keeps no log.
+	OnUsage func(model Model, sessionID string, usage fantasy.Usage, cost float64, service bool)
 	// titles is shared by a coordinator's agents so one drain covers all.
 	titles *titleTracker
 }
@@ -387,10 +396,12 @@ func NewSessionAgent(
 		runComplete:            opts.RunComplete,
 		hooks:                  opts.Hooks,
 		shellEnv:               opts.ShellEnv,
+		onUsage:                opts.OnUsage,
 		ledger:                 opts.Ledger,
 		observeMemory:          opts.ObserveMemory,
 		messageQueue:           newMessageQueue(opts.QueueChanged),
 		notes:                  csync.NewMap[string, []string](),
+		takenOut:               csync.NewMap[string, []string](),
 		activeRequests:         csync.NewMap[string, *sessionLease](),
 		pendingPreviews:        csync.NewMap[string, string](),
 		titles:                 cmp.Or(opts.titles, new(titleTracker)),
@@ -923,8 +934,12 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 	// Copy mutable fields under lock to avoid races with SetTools.
 	foreignMCP := a.foreignMCPServers(call.SessionID)
 	agentTools := withoutMCPServers(filterToolsForChannel(a.tools.Copy(), call.Channel, a.mcp.GetStates()), foreignMCP)
+	shelf := a.strataShelf(call)
+	if shelf != nil {
+		agentTools = shelf.tools(a.filterDisabledMCPTools(ctx, agentTools))
+	}
 	largeModel := call.Model
-	systemPrompt := withSessionPrompt(a.systemPrompt.Get(), sc)
+	systemPrompt := withSessionPrompt(call.Strata.systemPrompt(a.systemPrompt.Get()), sc)
 	promptPrefix := largeModel.SystemPromptPrefix
 	var cacheWarmEvery time.Duration
 	var spillDir string
@@ -937,14 +952,15 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 	}
 	serverInstructions := make(map[string]string)
 	for name, server := range a.mcp.GetStates() {
-		if server.State != mcp.StateConnected || foreignMCP[name] {
+		if server.State != mcp.StateConnected || foreignMCP[name] || !shelf.hasServer(agentTools, name) {
 			continue
 		}
 		serverInstructions[name] = server.Client.InitializeResult().Instructions
 	}
 	systemPrompt += mcpInstructions(serverInstructions)
 
-	resultLimit := toolResultLimit(int64(largeModel.CatwalkCfg.ContextWindow))
+	resultLimit := call.Strata.toolResultLimit(toolResultLimit(int64(largeModel.CatwalkCfg.ContextWindow)))
+	trimmer := call.Strata.trimmer(agentTools)
 	agentTools = markLastToolForCache(capToolResults(agentTools, spillDir, resultLimit), a.getCacheControlOptions())
 
 	agent := fantasy.NewAgent(
@@ -977,7 +993,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 
 	// Add the user message to the session. The context sent ahead of the
 	// prompt is stored with it so later requests replay the same text.
-	modelContext := hostContextPrompt(call.HostContext) + notesPrompt(a.takeNotes(call.SessionID))
+	modelContext := hostContextPrompt(call.HostContext) + notesPrompt(a.takeNotes(call.SessionID)) + a.strataFragments(genCtx, call, sc.Roots)
 	_, err = a.createUserMessage(ctx, call, modelContext)
 	if err != nil {
 		return turnOutcome{err: err}
@@ -993,8 +1009,14 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 		slog.Debug("Pruned stale tool output from the request",
 			"session_id", call.SessionID, "tokens", pruned)
 	}
+	view, state := call.Strata.fitHistory(view, currentSession.Todos, call.Strata.historyBudget(agentTools, systemPrompt, modelContext+call.modelPrompt()))
 	history, files := a.preparePrompt(view, largeModel.CatwalkCfg.Capabilities.Vision, largeModel.CatwalkCfg.Capabilities.Audio, call.Attachments...)
-	history = append(a.todoReminder(currentSession.Todos), history...)
+	if state != "" {
+		history = append([]fantasy.Message{fantasy.NewUserMessage(state)}, history...)
+	}
+	if call.Strata.has(tools.TodosToolName, agentTools) {
+		history = append(a.todoReminder(currentSession.Todos), history...)
+	}
 
 	startTime := time.Now()
 	a.eventPromptSent(call.SessionID, call.Model)
@@ -1057,10 +1079,10 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 			// Use latest tools (updated by SetTools when MCP tools
 			// change), filtered for the session's channel and minus MCP
 			// servers disabled for this repository.
-			prepared.Tools = reportToolStarts(a.filterDisabledMCPTools(
+			prepared.Tools = reportToolStarts(shelf.tools(a.filterDisabledMCPTools(
 				callContext,
 				withoutMCPServers(filterToolsForChannel(a.tools.Copy(), call.Channel, a.mcp.GetStates()), foreignMCP),
-			), startToolCall)
+			)), startToolCall)
 			prepared.Tools = markLastToolForCache(capToolResults(prepared.Tools, spillDir, resultLimit), a.getCacheControlOptions())
 			if call.DisableTools {
 				prepared.DisableAllTools = true
@@ -1097,7 +1119,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 			}
 
 			prepared.Messages = applyFoldedPromptInsertions(options.Messages, foldedPromptInsertions)
-			prepared.Messages = uniqueMessageToolCallIDs(prepared.Messages)
+			prepared.Messages = trimmer.trim(uniqueMessageToolCallIDs(prepared.Messages))
 			for i := range prepared.Messages {
 				prepared.Messages[i].ProviderOptions = nil
 			}
@@ -1268,6 +1290,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 				}
 			}
 			currentAssistant.AddFinish(finishReason, finishMessage, finishDetails)
+			currentAssistant.SetFinishChat(call.Strata.chatModel())
 			setPrismModel(currentAssistant, extractPrismModel(stepResult.ProviderMetadata))
 			currentAssistant.PrismHypercreditSavings, currentAssistant.PrismDollarSavings = extractPrismSavings(stepResult.ProviderMetadata)
 			sessionLock.Lock()
@@ -1959,6 +1982,7 @@ func (a *sessionAgent) generateTitle(ctx context.Context, sessionID string, user
 	if model.FlatRate {
 		cost = 0
 	}
+	a.recordUsage(model, sessionID, resp.TotalUsage, cost, true)
 
 	promptTokens := contextTokens(resp.TotalUsage)
 	completionTokens := resp.TotalUsage.OutputTokens
@@ -2129,17 +2153,28 @@ func (a *sessionAgent) billUsage(model Model, sessionID string, usage fantasy.Us
 	cost := usageCost(model.CatwalkCfg.Pricing, usage)
 
 	if estimated {
+		a.recordUsage(model, sessionID, usage, 0, false)
 		return 0
 	}
 	a.eventTokensUsed(sessionID, model, usage, cost)
-	if model.FlatRate {
-		return 0
-	}
 	// Prefer the cost the provider reported (e.g. OpenRouter).
 	if overrideCost != nil {
-		return *overrideCost
+		cost = *overrideCost
 	}
+	if model.FlatRate {
+		cost = 0
+	}
+	a.recordUsage(model, sessionID, usage, cost, false)
 	return cost
+}
+
+// recordUsage passes a request on to the usage log. service marks Kremo's
+// own work, such as titles.
+func (a *sessionAgent) recordUsage(model Model, sessionID string, usage fantasy.Usage, cost float64, service bool) {
+	if a.onUsage == nil || usageIsZero(usage) && cost == 0 {
+		return
+	}
+	a.onUsage(model, sessionID, usage, cost, service)
 }
 
 // contextTokens returns the size of the prompt the provider processed for

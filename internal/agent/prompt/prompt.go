@@ -41,6 +41,10 @@ type Prompt struct {
 	// Build time: which skills the repository disabled and which it
 	// re-enabled over the config. Nil means no overrides.
 	skillOverrides func(ctx context.Context) (disabled, enabled []string)
+
+	// contextLimit cuts the context files to this many bytes together. Zero
+	// keeps them whole.
+	contextLimit int
 }
 
 type PromptDat struct {
@@ -115,6 +119,35 @@ func WithWorkingDir(workingDir string) Option {
 	return func(p *Prompt) {
 		p.workingDir = workingDir
 	}
+}
+
+// WithContextLimit keeps the context files to limit bytes together, the
+// project's own first. One that is cut says where the rest is.
+func WithContextLimit(limit int) Option {
+	return func(p *Prompt) {
+		p.contextLimit = limit
+	}
+}
+
+// limitContextFiles cuts files to what is left of room and returns the room
+// that remains.
+func limitContextFiles(files []ContextFile, room int) ([]ContextFile, int) {
+	out := make([]ContextFile, 0, len(files))
+	for _, file := range files {
+		if len(file.Content) <= room {
+			room -= len(file.Content)
+			out = append(out, file)
+			continue
+		}
+		kept := strings.ToValidUTF8(file.Content[:max(room, 0)], "")
+		if i := strings.LastIndexByte(kept, '\n'); i > 0 {
+			kept = kept[:i]
+		}
+		room = 0
+		file.Content = strings.TrimSpace(kept + "\n[Cut to save context. Read the file for the rest when the task touches it.]")
+		out = append(out, file)
+	}
+	return out, room
 }
 
 // WithSkillOverrides supplies the repository-scoped skill toggle state,
@@ -313,6 +346,11 @@ func (p *Prompt) promptData(ctx context.Context, provider, model string, store *
 
 		ContextFiles:       loadContextFiles(cfg.Options.ContextPaths, store),
 		GlobalContextFiles: loadContextFiles(cfg.Options.GlobalContextPaths, store),
+	}
+	if p.contextLimit > 0 {
+		room := p.contextLimit
+		data.ContextFiles, room = limitContextFiles(data.ContextFiles, room)
+		data.GlobalContextFiles, _ = limitContextFiles(data.GlobalContextFiles, room)
 	}
 	if isGit && p.needsGitStatus {
 		var err error

@@ -1,12 +1,15 @@
 // Typed endpoints of the Go core. Every call throws ApiError on failure.
 import { rawRequest } from "./bridge";
 import type {
+  ActivityReport,
   AgentInfo,
   Attachment,
   McpConfig,
   McpOffer,
   CatalogProvider,
+  ChatUsage,
   CustomCommand,
+  Orchestrator,
   McpPrompt,
   FileContent,
   GitChanges,
@@ -23,8 +26,11 @@ import type {
   PingResult,
   Project,
   QuestionResponse,
+  OptionKey,
   SelectedModel,
   Session,
+  Strata,
+  StrataLevel,
   SkillInfo,
   OwnAgent,
   TerminalInfo,
@@ -126,7 +132,7 @@ export const api = {
   getConfig: (w: string) => call<KremoConfig>("GET", `${ws(w)}/config`),
 
   /** The core accepts only its own list of preference keys here. */
-  setOption: (w: string, key: "language" | "default_mode", value: string) =>
+  setOption: (w: string, key: OptionKey, value: string | boolean) =>
     call<void>("POST", `${ws(w)}/config/set`, {
       scope: SCOPE_GLOBAL,
       key: `options.${key}`,
@@ -144,12 +150,23 @@ export const api = {
   initAgent: (w: string) =>
     call<void>("POST", `${ws(w)}/agent/init`, { interactive: false, ask_questions: true }),
   updateAgent: (w: string) => call<void>("POST", `${ws(w)}/agent/update`),
-  setModel: (w: string, model: SelectedModel) =>
+  /** The chat's model, or the one its subagents or a Strata level run on. */
+  setModel: (w: string, model: SelectedModel, type: "large" | "worker" | StrataLevel = "large") =>
     call<void>("POST", `${ws(w)}/config/model`, {
       scope: SCOPE_GLOBAL,
-      model_type: "large",
+      model_type: type,
       model,
     }),
+
+  /** Gives a level the chat's model again, or the light one. */
+  resetModel: (w: string, type: StrataLevel) =>
+    call<void>("POST", `${ws(w)}/config/remove`, { scope: SCOPE_GLOBAL, key: `models.${type}` }),
+
+  strata: (w: string) => call<Strata>("GET", `${ws(w)}/strata`),
+  orchestrator: (w: string) => call<Orchestrator>("GET", `${ws(w)}/orchestrator`),
+
+  activity: (w: string, all: boolean) => call<ActivityReport>("GET", `${ws(w)}/activity?all=${all}`),
+  chatUsage: (w: string, sid: string) => call<ChatUsage>("GET", `${ws(w)}/sessions/${seg(sid)}/usage`),
 
   /** Refused while an agent works anywhere in the folder. */
   setMainAgent: (w: string, agent: "coder" | "plan") =>
@@ -249,6 +266,7 @@ export const api = {
   featuredMcp: (w: string) => call<McpOffer[]>("GET", `${ws(w)}/kremo/mcp/featured`),
   searchMcp: (w: string, query: string, cursor = "") =>
     call<{ servers: McpOffer[]; next?: string }>("GET", `${ws(w)}/kremo/mcp/registry?query=${seg(query)}&cursor=${seg(cursor)}`),
+  mcpIcon: (w: string, id: string) => call<{ data: string }>("GET", `${ws(w)}/kremo/mcp/icon?entry=${seg(id)}`),
   /** Lasts until the person has signed in, or given up. */
   signInMcp: (w: string, name: string) => call<void>("POST", `${ws(w)}/mcp/auth`, { name }),
   mcpSignInUrl: (w: string, name: string) =>

@@ -290,7 +290,7 @@ func (o *optionItem) ID() string {
 func (o *optionItem) Render(width int) string {
 	info := ""
 	if o.isCurrent {
-		info = "current"
+		info = i18n.T("current")
 	}
 	return o.render(defaultListItemStyles(o.t), o.option.Title, info, width)
 }

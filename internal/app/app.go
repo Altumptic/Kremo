@@ -18,6 +18,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/agent/notify"
 	"github.com/Altumptic/Kremo/internal/agent/tools"
@@ -67,10 +68,12 @@ type UpdateAvailableMsg struct {
 type CatalogsRefreshedMsg struct{}
 
 type App struct {
-	Sessions    session.Service
-	Messages    message.Service
-	Ledger      ledger.Service
-	History     history.Service
+	Sessions session.Service
+	Messages message.Service
+	Ledger   ledger.Service
+	History  history.Service
+	// Activity is the log of what every request used.
+	Activity    *activity.Service
 	Permissions permission.Service
 	Questions   question.Service
 	Terminal    terminal.Service
@@ -183,6 +186,7 @@ func New(ctx context.Context, conn *sql.DB, store *config.ConfigStore, skillsMgr
 		Messages:    messages,
 		Ledger:      ledger.NewService(q),
 		History:     files,
+		Activity:    activity.NewService(conn),
 		Permissions: permSvc,
 		Questions:   question.NewService(),
 		Terminal:    terminal.NewService(),
@@ -957,6 +961,7 @@ func (app *App) initCoderAgentWith(ctx context.Context, interactive, askQuestion
 		Ledger:       app.Ledger,
 		SessionRoots: app.SessionRoots,
 		ShellEnv:     app.shellEnv,
+		Activity:     app.Activity,
 	})
 	if err != nil {
 		slog.Error("Failed to create coder agent", "err", err)

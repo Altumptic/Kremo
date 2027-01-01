@@ -1,5 +1,6 @@
 mod api;
 mod browser;
+mod icon;
 mod shell;
 mod sidecar;
 mod sse;
@@ -38,6 +39,7 @@ pub fn run() {
             shell::keep_awake,
             shell::quit_on_close,
             shell::set_language,
+            icon::set_app_icon,
         ]);
     let mut builder = tauri::Builder::default();
     // A second launch shows the window that is already there. This has to come
@@ -85,8 +87,6 @@ pub fn run() {
         })
         .setup(move |app| {
             fit_to_screen(app.handle());
-            #[cfg(windows)]
-            sharp_icon(app.handle());
 
             // Register the global Alt+Space shortcut for the quick widget.
             // It fails when another application already owns the keys.
@@ -109,7 +109,7 @@ pub fn run() {
                 quit: quit_item,
             });
 
-            let mut tray_builder = TrayIconBuilder::new()
+            let mut tray_builder = TrayIconBuilder::with_id(icon::TRAY)
                 .menu(&menu)
                 .tooltip("Kremo")
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -138,10 +138,12 @@ pub fn run() {
                     }
                 });
 
-            if let Some(icon) = app.default_window_icon() {
-                tray_builder = tray_builder.icon(icon.clone());
+            let chosen = icon::chosen(app.handle());
+            if let Some(image) = icon::tray_image(chosen) {
+                tray_builder = tray_builder.icon(image);
             }
             let _ = tray_builder.build(app)?;
+            icon::show(app.handle(), chosen);
 
             Ok(())
         })
@@ -188,35 +190,5 @@ fn fit_to_screen(app: &tauri::AppHandle) {
         );
         let _ = window.set_size(size);
         let _ = window.center();
-    }
-}
-
-/// Gives the window the icons drawn for the scale of its screen. Tauri sets a
-/// single 32 pixel one, which the taskbar blurs on scaled screens.
-#[cfg(windows)]
-fn sharp_icon(app: &tauri::AppHandle) {
-    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-    use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, SM_CXICON,
-        SM_CXSMICON, WM_SETICON,
-    };
-    // The number tauri-build stores the icon of the program under.
-    const APP_ICON: usize = 32512;
-    let Some(Ok(hwnd)) = app.get_window("main").map(|w| w.hwnd()) else {
-        return;
-    };
-    // SAFETY: the window belongs to this thread, and the icons live as long as
-    // the program does.
-    unsafe {
-        let dpi = GetDpiForWindow(hwnd.0);
-        for (kind, metric) in [(ICON_BIG, SM_CXICON), (ICON_SMALL, SM_CXSMICON)] {
-            let size = GetSystemMetricsForDpi(metric, dpi);
-            let module = GetModuleHandleW(std::ptr::null());
-            let icon = LoadImageW(module, APP_ICON as *const u16, IMAGE_ICON, size, size, LR_DEFAULTCOLOR);
-            if !icon.is_null() {
-                SendMessageW(hwnd.0, WM_SETICON, kind as usize, icon as isize);
-            }
-        }
     }
 }

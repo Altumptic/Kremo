@@ -53,6 +53,7 @@ export const keepAwake = (system: boolean, screen: boolean) =>
   invoke<void>("keep_awake", { system, screen });
 /** The tray menu speaks the language of the interface. */
 export const setLanguage = (ukrainian: boolean) => invoke<void>("set_language", { ukrainian });
+export const setAppIcon = (name: string) => invoke<void>("set_app_icon", { name });
 export const quitOnClose = (quit: boolean) => invoke<void>("quit_on_close", { quit });
 
 export const minimizeWindow = () => getCurrentWindow().minimize();

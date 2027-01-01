@@ -25,6 +25,7 @@ import { FolderPicker } from "../components/FolderPicker";
 import { MessageList } from "../components/MessageList";
 import { ModelPicker } from "../components/ModelPicker";
 import { ModePicker } from "../components/ModePicker";
+import { StrataPicker } from "../components/StrataPicker";
 import { PromptStack } from "../components/Prompts";
 import { RollbackDialog } from "../components/RollbackDialog";
 import { StitchBand, StitchGhost } from "../components/StitchCanvas";
@@ -444,6 +445,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
               />
               <FolderPicker />
               <ModePicker />
+              <StrataPicker />
               <ModelPicker go={go} />
             </div>
             <ContextMeter busy={busy} />

@@ -274,6 +274,9 @@ type (
 
 // UI represents the main user interface model.
 type UI struct {
+	// chatUsage is what the open chat used, as last loaded.
+	chatUsage chatUsageMsg
+
 	com          *common.Common
 	session      *session.Session
 	sessionFiles []SessionFile
@@ -1260,6 +1263,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.setState(uiChat, m.focus)
 		m.session = msg.session
+		cmds = append(cmds, m.loadChatUsage(msg.session.ID))
 		m.sessionLoad.applied = true
 		m.sidebarOffset = 0
 		m.sessionFiles = msg.files
@@ -1405,6 +1409,12 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			break
 		}
 		msg.picker.Load(msg.sessions, m.currentSessionID())
+	case activityLoadedMsg:
+		if d, ok := m.dialog.Dialog(dialog.ActivityID).(*dialog.Activity); ok {
+			d.SetReport(msg.all, msg.report, msg.err)
+		}
+	case chatUsageMsg:
+		m.setChatUsage(msg)
 	case pubsub.Event[session.Session]:
 		if msg.Type == pubsub.DeletedEvent {
 			if m.session != nil && m.session.ID == msg.Payload.ID {
@@ -1418,6 +1428,9 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			prevHasInProgress := hasInProgressTodo(m.session.Todos)
 			prevPillsHeight := m.pillsAreaHeight()
 			m.updateHyperCredits()
+			if m.session.Cost != msg.Payload.Cost {
+				cmds = append(cmds, m.loadChatUsage(msg.Payload.ID))
+			}
 			m.session = &msg.Payload
 			if !prevHasInProgress && hasInProgressTodo(m.session.Todos) {
 				m.todoIsSpinning = true
@@ -2886,6 +2899,23 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 			m.notifyBackend = selectNotificationBackend(m.caps, cfg)
 		}
 		m.dialog.CloseDialog(dialog.NotificationsID)
+	case dialog.ActionSetOrchestrator:
+		cmds = append(cmds, m.setOrchestrator(msg.On))
+		m.dialog.CloseDialog(dialog.OrchestratorID)
+	case dialog.ActionChooseWorker:
+		m.dialog.CloseDialog(dialog.OrchestratorID)
+		cmds = append(cmds, m.openWorkerModels())
+	case dialog.ActionSetStrata:
+		cmds = append(cmds, m.setStrata(msg.Level))
+		m.dialog.CloseDialog(dialog.StrataID)
+	case dialog.ActionResetStrataModel:
+		cmds = append(cmds, m.resetStrataModel(msg.Level))
+		m.dialog.CloseDialog(dialog.StrataID)
+	case dialog.ActionChooseStrataModel:
+		m.dialog.CloseDialog(dialog.StrataID)
+		cmds = append(cmds, m.openStrataModels(msg.Level))
+	case dialog.ActionLoadActivity:
+		cmds = append(cmds, m.loadActivity(msg.All))
 	case dialog.ActionSelectLanguage:
 		if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.language", string(msg.Language)); err != nil {
 			cmds = append(cmds, util.ReportError(err))
@@ -3625,6 +3655,20 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 		}
 	}
 
+	if msg.ModelType == config.SelectedModelTypeWorker {
+		m.dialog.CloseDialog(dialog.APIKeyInputID)
+		m.dialog.CloseDialog(dialog.OAuthID)
+		m.dialog.CloseDialog(dialog.ModelsID)
+		return tea.Batch(append(cmds, m.setOrchestrator(true))...)
+	}
+
+	if level, ok := config.StrataLevelOf(msg.ModelType); ok {
+		m.dialog.CloseDialog(dialog.APIKeyInputID)
+		m.dialog.CloseDialog(dialog.OAuthID)
+		m.dialog.CloseDialog(dialog.ModelsID)
+		return tea.Batch(append(cmds, m.setStrata(level))...)
+	}
+
 	note := m.nextMessageNote()
 	cmds = append(cmds, m.updateAgentModelCmd(func() tea.Msg {
 		if err := m.com.Workspace.UpdateAgentModel(context.TODO()); err != nil {
@@ -3632,7 +3676,7 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 		}
 
 		var (
-			modelType = stringext.Capitalize(string(msg.ModelType))
+			modelType = i18n.T(stringext.Capitalize(string(msg.ModelType)))
 			modelName = msg.Model.Model
 		)
 		if catwalkModel := cfg.GetModel(msg.Model.Provider, msg.Model.Model); catwalkModel != nil && catwalkModel.Name != "" {
@@ -6647,6 +6691,12 @@ func (m *UI) openDialog(id string) tea.Cmd {
 		}
 	case dialog.LanguageID:
 		m.openLanguageDialog()
+	case dialog.OrchestratorID:
+		m.openOrchestratorDialog()
+	case dialog.StrataID:
+		m.openStrataDialog()
+	case dialog.ActivityID:
+		cmds = append(cmds, m.openActivityDialog())
 	case dialog.MCPTogglesID:
 		if cmd := m.openMCPTogglesDialog(); cmd != nil {
 			cmds = append(cmds, cmd)

@@ -11,7 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
@@ -187,6 +189,26 @@ func TestSendMessageDropsClientSuppliedChannel(t *testing.T) {
 	c := captureClient(t, srv)
 	require.NoError(t, c.SendMessage(context.Background(), "ws1", "sess1", "", "hello"))
 	require.NotContains(t, string(body), "channel")
+}
+
+func TestSendMessageCarriesStrata(t *testing.T) {
+	t.Parallel()
+
+	var got proto.AgentMessage
+	srv := clienttest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = proto.AgentMessage{}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer srv.Close()
+	c := captureClient(t, srv)
+
+	require.NoError(t, c.SendMessage(t.Context(), "ws1", "sess1", "", "hello"))
+	require.Nil(t, got.Strata)
+
+	want := config.StrataRequest{Set: true, Level: config.StrataPeak, KeepModel: true}
+	require.NoError(t, c.SendMessage(agent.WithStrata(t.Context(), want), "ws1", "sess1", "", "hello"))
+	require.Equal(t, &want, got.Strata)
 }
 
 func TestSendMessageAcceptsStatusOK(t *testing.T) {

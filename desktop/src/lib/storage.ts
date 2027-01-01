@@ -5,7 +5,7 @@ import { containsSecret } from "./secrets";
 export const STORAGE_KEY = "kremo.ui";
 export const STORAGE_VERSION = 2;
 
-export const TABS = ["chat", "providers", "mcp", "skills", "qr"] as const;
+export const TABS = ["chat", "providers", "mcp", "skills", "activity", "qr"] as const;
 export type Tab = (typeof TABS)[number];
 
 export const THEMES = [
@@ -24,6 +24,8 @@ export type ThemeChoice = ThemeId | "system";
 /** Preferences with a fixed set of values. The first one is the default. */
 export const CHOICES = {
   lang: ["system", "en", "uk"],
+  /** The icon of the app. The shell keeps a copy for the next start. */
+  icon: ["dark", "light", "red"],
   textSize: ["normal", "small", "large"],
   chatWidth: ["normal", "narrow", "wide"],
   motion: ["full", "calm"],
@@ -112,6 +114,8 @@ export interface UiState extends Prefs {
   panelOpen: boolean;
   panelTab: PanelTab;
   panelWidth: number;
+  /** The entry of the registry a connected server came from, by its name. */
+  mcpOffers: Record<string, string>;
   /** The greeting of the first launch was shown. */
   greeted: boolean;
   skillDraft: SkillDraft | null;
@@ -132,6 +136,7 @@ export const defaultState = (): UiState => ({
   panelOpen: true,
   panelTab: "home",
   panelWidth: 400,
+  mcpOffers: {},
   greeted: false,
   skillDraft: null,
   ...defaultPrefs(),
@@ -212,6 +217,7 @@ export function parseState(json: string | null): UiState {
       typeof data.panelWidth === "number" && Number.isFinite(data.panelWidth)
         ? Math.min(PANEL_MAX, Math.max(PANEL_MIN, data.panelWidth))
         : base.panelWidth,
+    mcpOffers: stringMap(data.mcpOffers),
     greeted: bool(data.greeted, base.greeted),
     skillDraft: isObj(skill)
       ? {

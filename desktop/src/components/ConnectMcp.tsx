@@ -11,9 +11,9 @@ import { tr } from "../lib/i18n";
 import type { McpConfig, McpOffer, McpTestResult, McpTransport } from "../lib/types";
 import { say } from "../lib/ukrainian";
 import { useKremo } from "../state/KremoStore";
+import { OfferIcon } from "./BrandIcon";
 import { Segmented } from "./common";
 import { Frame } from "./Frame";
-import { StitchSign } from "./Vyshyvanka";
 
 type Saved = (name: string, signIn: boolean) => void;
 
@@ -54,7 +54,7 @@ export const ConnectOffer: React.FC<{ offer: McpOffer; taken: string[]; onClose:
       onSubmit={() => void save()}
       title={
         <div className="mcp-title">
-          <StitchSign name={offer.id ?? offer.name} size={44} />
+          <OfferIcon offer={offer} size={44} />
           <div>
             <h3>{offer.title}</h3>
             {offer.publisher && <span className="muted small">{offer.publisher}</span>}

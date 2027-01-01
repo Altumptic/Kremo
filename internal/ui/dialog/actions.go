@@ -115,6 +115,18 @@ type (
 		Instructions string
 	}
 
+	// ActionSetOrchestrator turns the orchestrator on or off.
+	ActionSetOrchestrator struct{ On bool }
+	// ActionChooseWorker opens the choice of the orchestrator's worker model.
+	ActionChooseWorker struct{}
+	// ActionSetStrata changes the Strata level messages run at.
+	ActionSetStrata struct{ Level config.StrataLevel }
+	// ActionChooseStrataModel opens the choice of a level's own model.
+	ActionChooseStrataModel struct{ Level config.StrataLevel }
+	// ActionResetStrataModel takes a level's own model away.
+	ActionResetStrataModel struct{ Level config.StrataLevel }
+	// ActionLoadActivity loads the activity of this project or of all.
+	ActionLoadActivity struct{ All bool }
 	// ActionUndo asks what to take back of the latest step.
 	ActionUndo struct {
 		SessionID string

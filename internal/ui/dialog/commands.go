@@ -457,6 +457,9 @@ func (c *Commands) defaultCommands() []*CommandItem {
 		NewCommandItem(c.com.Styles, "new_session", i18n.T("New Session"), "ctrl+n", ActionNewSession{}).WithAliases("clear"),
 		NewCommandItem(c.com.Styles, "switch_session", i18n.T("Sessions"), "ctrl+s", ActionOpenDialog{SessionsID}),
 		NewCommandItem(c.com.Styles, "switch_model", i18n.T("Switch Model"), "alt+p", ActionOpenDialog{ModelsID}),
+		NewCommandItem(c.com.Styles, "strata", i18n.T("Strata Level"), "", ActionOpenDialog{StrataID}).WithAliases("base", "ridge", "peak", "summit", "level", "рівень"),
+		NewCommandItem(c.com.Styles, "orchestrator", i18n.T("Orchestrator"), "", ActionOpenDialog{OrchestratorID}).WithAliases("worker", "brain", "виконавець", "мозок", "економія"),
+		NewCommandItem(c.com.Styles, "activity", i18n.T("Activity"), "", ActionOpenDialog{ActivityID}).WithAliases("usage", "stats", "tokens", "токени", "статистика", "витрати"),
 	}
 
 	// Only show compact command if there's an active session

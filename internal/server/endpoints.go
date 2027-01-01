@@ -3,7 +3,9 @@ package server
 import (
 	"strings"
 
+	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/apigen"
+	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/mcpregistry"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/subagents"
@@ -102,6 +104,41 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Responds(undo.Result{}).
 			Fails(400, 404, 409, 500).
 			Handle(c.handlePostWorkspaceAgentSessionUndo),
+		apigen.Get("/v1/workspaces/{id}/activity").
+			Summary("Get what was used by day").
+			Description("Adds up the requests to models by day, model and project. Days are those of the server's time zone, and only days with activity are listed. Tokens leave out those read from the cache.").
+			Tags("activity").
+			PathParam("id", "Workspace ID").
+			QueryParam("all", "true adds every other project opened with Kremo").
+			QueryParam("days", "How many days back to look, today included; 371 when left out").
+			Responds(activity.Report{}).
+			Fails(400, 404, 500).
+			Handle(c.handleGetWorkspaceActivity),
+		apigen.Get("/v1/workspaces/{id}/sessions/{sid}/usage").
+			Summary("Get what a session used").
+			Description("Adds up the requests of a session and its subagents by model, and estimates what the subagents' cheaper models saved.").
+			Tags("activity").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			Responds(activity.Chat{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceSessionUsage),
+		apigen.Get("/v1/workspaces/{id}/orchestrator").
+			Summary("Get the orchestrator").
+			Description("Tells whether subagents run on the worker model, which one it is, and why it is not used when it is not. Turn the orchestrator on with the config key `options.orchestrator`, and pick the worker as the preferred model of type `worker`.").
+			Tags("agent").
+			PathParam("id", "Workspace ID").
+			Responds(config.Orchestrator{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceOrchestrator),
+		apigen.Get("/v1/workspaces/{id}/strata").
+			Summary("Get the Strata levels").
+			Description("Tells which level messages run at, and the model, effort and limits every level has now. Choose a level with the config key `options.strata`, give one a model of its own as the preferred model of the type `base`, `ridge`, `peak` or `summit`, or ask for a level for one message with its `strata` field.").
+			Tags("agent").
+			PathParam("id", "Workspace ID").
+			Responds(config.Strata{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceStrata),
 		apigen.Delete("/v1/clients/{client_id}").
 			Summary("Retire a client").
 			Description("Releases every claim the client holds.").
@@ -1344,6 +1381,15 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Responds(mcpregistry.Page{}).
 			Fails(502).
 			Handle(c.handleGetKremoMCPCatalog),
+
+		apigen.Get("/v1/workspaces/{id}/kremo/mcp/icon").
+			Summary("Get the picture of a server found in the MCP registry").
+			Tags("kremo").
+			PathParam("id", "Workspace ID").
+			QueryParam("entry", "The server's id in the registry").
+			Responds(KremoMCPIcon{}).
+			Fails(404).
+			Handle(c.handleGetKremoMCPIcon),
 
 		apigen.Delete("/v1/workspaces/{id}/kremo/mcp/{name}").
 			Summary("Delete an MCP server").

@@ -262,7 +262,7 @@ func (r *ReasoningItem) ID() string {
 func (r *ReasoningItem) Render(width int) string {
 	info := ""
 	if r.isCurrent {
-		info = "current"
+		info = i18n.T("current")
 	}
 	return r.render(defaultListItemStyles(r.t), r.title, info, width)
 }

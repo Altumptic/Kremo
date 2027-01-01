@@ -156,7 +156,7 @@ func (c *coordinator) runSubAgentWithOutcome(ctx context.Context, params subAgen
 
 	turn, err := c.runSubAgentTurn(ctx, params.Agent, call)
 	if err != nil {
-		return subAgentRun{resp: fantasy.NewTextErrorResponse(fmt.Sprintf("Failed to generate response: %s", err))}, nil
+		return subAgentRun{resp: fantasy.NewTextErrorResponse(fmt.Sprintf("Failed to generate response: %s", err) + c.workerFailure(params.Agent, err))}, nil
 	}
 
 	resumable := params.Tool != tools.AgenticFetchToolName

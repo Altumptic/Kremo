@@ -98,3 +98,18 @@ type Session struct {
 	PrevSummaryMessageID    sql.NullString `json:"prev_summary_message_id"`
 	PrevSummaryCutMessageID sql.NullString `json:"prev_summary_cut_message_id"`
 }
+
+type UsageLog struct {
+	ID               int64   `json:"id"`
+	CreatedAt        int64   `json:"created_at"`
+	SessionID        string  `json:"session_id"`
+	Kind             string  `json:"kind"`
+	Provider         string  `json:"provider"`
+	Model            string  `json:"model"`
+	InputTokens      int64   `json:"input_tokens"`
+	OutputTokens     int64   `json:"output_tokens"`
+	CacheReadTokens  int64   `json:"cache_read_tokens"`
+	CacheWriteTokens int64   `json:"cache_write_tokens"`
+	Cost             float64 `json:"cost"`
+	ChatCost         float64 `json:"chat_cost"`
+}

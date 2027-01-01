@@ -10,7 +10,7 @@ import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Segmented, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { ConnectOffer, OwnServer } from "../components/ConnectMcp";
-import { StitchSign } from "../components/Vyshyvanka";
+import { OfferIcon, ServerIcon } from "../components/BrandIcon";
 import { tr } from "../lib/i18n";
 import { say } from "../lib/ukrainian";
 
@@ -31,7 +31,7 @@ const Offer: React.FC<{ offer: McpOffer; connected: boolean; onOpen: () => void 
   const access = accessOf(offer);
   return (
     <button className={`mcp-offer ${connected ? "is-connected" : ""}`} title={lineOf(offer)} onClick={onOpen}>
-      <StitchSign name={offer.id ?? offer.name} />
+      <OfferIcon offer={offer} />
       <span className="mcp-offer-text">
         <strong>{offer.title}</strong>
         <span>{say(offer.description ?? "")}</span>
@@ -200,6 +200,16 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
     if (needsSignIn) void signIn(name);
   };
 
+  // The entry of the registry gives the server its icon.
+  const savedOffer = (name: string, needsSignIn: boolean) => {
+    const id = offer?.id;
+    updateState((s) => {
+      const { [name]: _, ...rest } = s.mcpOffers;
+      return { mcpOffers: id ? { ...rest, [name]: id } : rest };
+    });
+    saved(name, needsSignIn);
+  };
+
   const reconnect = (server: string) =>
     act(server, tr(`Could not connect ${server}`, `Не вдалося підключити ${server}`), async () => {
       const r = await api.reconnectMcp(workspaceId, server);
@@ -264,7 +274,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
             const waits = signing.includes(server);
             return (
               <div key={server} className={`item mcp-item ${off ? "is-off" : ""}`}>
-                <StitchSign name={server} />
+                <ServerIcon name={server} config={cfg} />
                 <div className="mcp-item-text">
                   <div className="flex-row flex-wrap">
                     <strong>{server}</strong>
@@ -382,7 +392,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
         </div>
       </details>
 
-      {offer && <ConnectOffer key={offer.id ?? offer.name} offer={offer} taken={names} onClose={() => setOffer(null)} onSaved={saved} />}
+      {offer && <ConnectOffer key={offer.id ?? offer.name} offer={offer} taken={names} onClose={() => setOffer(null)} onSaved={savedOffer} />}
       {own && <OwnServer key={own.edit?.name ?? ""} edit={own.edit} taken={names} onClose={() => setOwn(null)} onSaved={saved} />}
     </div>
   );

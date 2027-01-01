@@ -6,6 +6,7 @@ import (
 	"image"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/help"
@@ -27,7 +28,31 @@ type ModelType int
 const (
 	ModelTypeLarge ModelType = iota
 	ModelTypeSmall
+	ModelTypeWorker
+	// The types below choose the model of one Strata level. Tab doesn't go
+	// through them: the Strata dialog opens the list for the level it is on.
+	ModelTypeBase
+	ModelTypeRidge
+	ModelTypePeak
+	ModelTypeSummit
 )
+
+// StrataModelType returns the type that chooses the model of a level.
+func StrataModelType(level config.StrataLevel) (ModelType, bool) {
+	i := slices.Index(config.StrataLevels, level)
+	return ModelTypeBase + ModelType(i), i >= 0
+}
+
+// strataLevel returns the level a type chooses the model of, or none.
+func (mt ModelType) strataLevel() config.StrataLevel {
+	if i := int(mt - ModelTypeBase); i >= 0 && i < len(config.StrataLevels) {
+		return config.StrataLevels[i]
+	}
+	return config.StrataOff
+}
+
+// modelTypes lists the model types in the order tab goes through them.
+var modelTypes = []ModelType{ModelTypeLarge, ModelTypeSmall, ModelTypeWorker}
 
 // String returns the string representation of the [ModelType].
 func (mt ModelType) String() string {
@@ -36,7 +61,12 @@ func (mt ModelType) String() string {
 		return i18n.T("Large Task")
 	case ModelTypeSmall:
 		return i18n.T("Small Task")
+	case ModelTypeWorker:
+		return i18n.T("Worker")
 	default:
+		if level := mt.strataLevel(); level != config.StrataOff {
+			return level.Title()
+		}
 		return i18n.T("Unknown")
 	}
 }
@@ -48,8 +78,10 @@ func (mt ModelType) Config() config.SelectedModelType {
 		return config.SelectedModelTypeLarge
 	case ModelTypeSmall:
 		return config.SelectedModelTypeSmall
+	case ModelTypeWorker:
+		return config.SelectedModelTypeWorker
 	default:
-		return ""
+		return mt.strataLevel().ModelSlot()
 	}
 }
 
@@ -60,7 +92,12 @@ func (mt ModelType) Placeholder() string {
 		return i18n.T(largeModelInputPlaceholder)
 	case ModelTypeSmall:
 		return i18n.T(smallModelInputPlaceholder)
+	case ModelTypeWorker:
+		return i18n.T(workerModelInputPlaceholder)
 	default:
+		if level := mt.strataLevel(); level != config.StrataOff {
+			return fmt.Sprintf(i18n.T("Choose a model for %s"), level.Title())
+		}
 		return ""
 	}
 }
@@ -69,6 +106,7 @@ const (
 	onboardingModelInputPlaceholder = "Find your fave"
 	largeModelInputPlaceholder      = "Choose a model for large, complex tasks"
 	smallModelInputPlaceholder      = "Choose a model for small, simple tasks"
+	workerModelInputPlaceholder     = "Choose a cheaper model that does the work"
 )
 
 // ModelsID is the identifier for the model selection dialog.
@@ -237,14 +275,14 @@ func (m *Models) HandleMsg(msg tea.Msg) Action {
 				ReAuthenticate: isEdit,
 			}
 		case key.Matches(msg, m.keyMap.Tab):
-			if m.isOnboarding {
+			if m.isOnboarding || m.modelType.strataLevel() != config.StrataOff {
 				break
 			}
-			if m.modelType == ModelTypeLarge {
-				m.modelType = ModelTypeSmall
-			} else {
-				m.modelType = ModelTypeLarge
+			step := 1
+			if msg.String() == "shift+tab" {
+				step = len(modelTypes) - 1
 			}
+			m.modelType = modelTypes[(int(m.modelType)+step)%len(modelTypes)]
 			if err := m.setProviderItems(); err != nil {
 				return ActionCmd{util.ReportError(err)}
 			}
@@ -324,34 +362,45 @@ func (m *Models) Cursor() *tea.Cursor {
 	return InputCursor(m.com.Styles, m.input.Cursor())
 }
 
-// modelTypeRadioView returns the radio view for model type selection,
-// using the short "Large"/"Small" labels when the full ones would not fit
-// beside the title in width columns.
+// SetModelType opens the list for another type of model.
+func (m *Models) SetModelType(modelType ModelType) error {
+	m.modelType = modelType
+	return m.setProviderItems()
+}
+
+// modelTypeRadioView returns the radio view for model type selection, using
+// the short labels when the full ones would not fit beside the title in width
+// columns.
 func (m *Models) modelTypeRadioView(width int) string {
-	full := m.renderModelTypeRadio(ModelTypeLarge.String(), ModelTypeSmall.String())
+	if m.modelType.strataLevel() != config.StrataOff {
+		return m.com.Styles.Radio.Label.Render(m.modelType.String())
+	}
+	full := m.renderModelTypeRadio(ModelTypeLarge.String(), ModelTypeSmall.String(), ModelTypeWorker.String())
 	if lipgloss.Width(full) <= width {
 		return full
 	}
-	return m.renderModelTypeRadio(i18n.T("Large"), i18n.T("Small"))
+	short := m.renderModelTypeRadio(i18n.T("Large"), i18n.T("Small"), ModelTypeWorker.String())
+	if lipgloss.Width(short) <= width {
+		return short
+	}
+	// With no room for the choice, at least the current type is named.
+	t := m.com.Styles
+	name := map[ModelType]string{ModelTypeLarge: i18n.T("Large"), ModelTypeSmall: i18n.T("Small"), ModelTypeWorker: i18n.T("Worker")}[m.modelType]
+	return t.Radio.On.Padding(0, 1).Render() + t.Radio.Label.Render(name)
 }
 
-func (m *Models) renderModelTypeRadio(largeLabel, smallLabel string) string {
+// renderModelTypeRadio renders one radio button for each of modelTypes.
+func (m *Models) renderModelTypeRadio(labels ...string) string {
 	t := m.com.Styles
-	textStyle := t.Radio.Label
-	largeRadioStyle := t.Radio.Off
-	smallRadioStyle := t.Radio.Off
-	if m.modelType == ModelTypeLarge {
-		largeRadioStyle = t.Radio.On
-	} else {
-		smallRadioStyle = t.Radio.On
+	buttons := make([]string, len(labels))
+	for i, label := range labels {
+		radio := t.Radio.Off
+		if modelTypes[i] == m.modelType {
+			radio = t.Radio.On
+		}
+		buttons[i] = radio.Padding(0, 1).Render() + t.Radio.Label.Render(label)
 	}
-
-	largeRadio := largeRadioStyle.Padding(0, 1).Render()
-	smallRadio := smallRadioStyle.Padding(0, 1).Render()
-
-	return fmt.Sprintf("%s%s  %s%s",
-		largeRadio, textStyle.Render(largeLabel),
-		smallRadio, textStyle.Render(smallLabel))
+	return strings.Join(buttons, "  ")
 }
 
 // Draw implements [Dialog].
@@ -398,6 +447,9 @@ func (m *Models) ShortHelp() []key.Binding {
 	}
 	edit := m.keyMap.Edit
 	edit.SetEnabled(m.isSelectedConfigured())
+	if m.modelType.strataLevel() != config.StrataOff {
+		return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, edit)
+	}
 	return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, m.keyMap.Tab, edit)
 }
 

@@ -163,9 +163,18 @@ type Finish struct {
 	Time    int64        `json:"time"`
 	Message string       `json:"message,omitempty"`
 	Details string       `json:"details,omitempty"`
+	// Chat is the chat's own model, set when the turn ran on another one
+	// that its Strata level has, so the chat goes on with its own later.
+	Chat *ChatModel `json:"chat,omitempty"`
 }
 
 func (Finish) isPart() {}
+
+// ChatModel names a model of a provider.
+type ChatModel struct {
+	Provider string `json:"provider"`
+	Model    string `json:"model"`
+}
 
 // ShellCommand stores a bang-mode shell command and its output as a
 // distinct content part so it can be reconstructed on session restore.
@@ -711,6 +720,17 @@ func (m *Message) AddFinishAt(reason FinishReason, message, details string, at i
 		}
 	}
 	m.Parts = append(m.Parts, Finish{Reason: reason, Time: at, Message: message, Details: details})
+}
+
+// SetFinishChat records on a finished message which model its chat is on.
+func (m *Message) SetFinishChat(chat *ChatModel) {
+	for i, part := range m.Parts {
+		if finish, ok := part.(Finish); ok {
+			finish.Chat = chat
+			m.Parts[i] = finish
+			return
+		}
+	}
 }
 
 func (m *Message) AddImageURL(url, detail string) {

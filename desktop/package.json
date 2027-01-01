@@ -24,6 +24,9 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/simple-icons": "^1.2.108",
+    "@lobehub/icons-static-svg": "^1.107.0",
     "@tauri-apps/cli": "^2.2.0",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.3.4",

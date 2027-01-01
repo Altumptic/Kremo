@@ -67,6 +67,9 @@ type Server struct {
 	Inputs    []Input           `json:"inputs,omitempty"`
 	// SignIn marks a server the user signs in to in a browser.
 	SignIn bool `json:"sign_in,omitempty"`
+	// HasIcon tells that the entry names a picture of its own, see [Icons].
+	HasIcon bool `json:"has_icon,omitempty"`
+	icon    string
 }
 
 // Page is one answer to a search.
@@ -213,6 +216,7 @@ type (
 		Repository  struct {
 			URL string `json:"url"`
 		} `json:"repository"`
+		Icons    []icon      `json:"icons"`
 		Remotes  []transport `json:"remotes"`
 		Packages []pkg       `json:"packages"`
 	}
@@ -234,8 +238,9 @@ func (e entry) server() (Server, bool) {
 	s := Server{
 		ID: e.Name, Name: configName(e.Name), Title: strings.TrimSpace(e.Title),
 		Description: strings.TrimSpace(e.Description), Publisher: publisher(e.Name),
-		Website: webPage(e.WebsiteURL, e.Repository.URL),
+		Website: webPage(e.WebsiteURL, e.Repository.URL), icon: bestIcon(e.Icons),
 	}
+	s.HasIcon = s.icon != ""
 	if s.Title == "" {
 		_, last, _ := strings.Cut(e.Name, "/")
 		s.Title = cmp.Or(last, e.Name)

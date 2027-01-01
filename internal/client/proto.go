@@ -12,10 +12,13 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/activity"
+	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/proto"
@@ -673,7 +676,13 @@ func (c *Client) SetMainAgent(ctx context.Context, id, agentID string) error {
 // There is no channel parameter on purpose: the channel binding of a
 // run is set server-side by the channel injection path, never sent
 // from a client.
+//
+// A Strata level put on ctx with agent.WithStrata goes along.
 func (c *Client) SendMessage(ctx context.Context, id string, sessionID, runID, prompt string, attachments ...message.Attachment) error {
+	var strata *config.StrataRequest
+	if req := agent.StrataFromContext(ctx); req != (config.StrataRequest{}) {
+		strata = &req
+	}
 	rsp, err := c.post(ctx, fmt.Sprintf("/workspaces/%s/agent", id), nil, jsonBody(proto.AgentMessage{
 		HiddenUserMessage: message.HiddenUserMessage(ctx),
 		SessionID:         sessionID,
@@ -681,6 +690,7 @@ func (c *Client) SendMessage(ctx context.Context, id string, sessionID, runID, p
 		ClientID:          c.clientID,
 		Prompt:            prompt,
 		Attachments:       proto.AttachmentsFromMessage(attachments),
+		Strata:            strata,
 	}), http.Header{"Content-Type": []string{"application/json"}})
 	if err != nil {
 		return fmt.Errorf("failed to send message to agent: %w", err)
@@ -805,6 +815,40 @@ func (c *Client) AgentDiscardSummarizeSession(ctx context.Context, id, sessionID
 	defer rsp.Body.Close()
 	if err := checkStatus(rsp); err != nil {
 		return fmt.Errorf("failed to discard checkpoint: %w", err)
+	}
+	return nil
+}
+
+// Activity adds up what was used by day, over the last days or a year.
+func (c *Client) Activity(ctx context.Context, id string, all bool, days int) (activity.Report, error) {
+	query := url.Values{"all": []string{strconv.FormatBool(all)}}
+	if days > 0 {
+		query.Set("days", strconv.Itoa(days))
+	}
+	var report activity.Report
+	err := c.usageJSON(ctx, fmt.Sprintf("/workspaces/%s/activity", id), query, &report)
+	return report, err
+}
+
+// ChatUsage adds up what a chat and its subagents used.
+func (c *Client) ChatUsage(ctx context.Context, id, sessionID string) (activity.Chat, error) {
+	var usage activity.Chat
+	err := c.usageJSON(ctx, fmt.Sprintf("/workspaces/%s/sessions/%s/usage", id, sessionID), nil, &usage)
+	return usage, err
+}
+
+// usageJSON reads what a usage endpoint answers into out.
+func (c *Client) usageJSON(ctx context.Context, path string, query url.Values, out any) error {
+	rsp, err := c.get(ctx, path, query, nil)
+	if err != nil {
+		return fmt.Errorf("failed to read the usage: %w", err)
+	}
+	defer rsp.Body.Close()
+	if err := checkStatus(rsp); err != nil {
+		return fmt.Errorf("failed to read the usage: %w", err)
+	}
+	if err := json.NewDecoder(rsp.Body).Decode(out); err != nil {
+		return fmt.Errorf("failed to read the usage: %w", err)
 	}
 	return nil
 }

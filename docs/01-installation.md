@@ -1,11 +1,34 @@
 ---
 title: Installation
-summary: Build Kremo from source.
-description: Build the Kremo CLI with the Go toolchain and the desktop app with Tauri.
+summary: Install Kremo or build it from source.
+description: Install Kremo from a release, or build the CLI with the Go toolchain and the desktop app with Tauri.
 tags: Installation, Go, Tauri, source
 ---
 
-Kremo has no published packages or signed releases yet. Build it from source.
+Take a file of the [latest release](https://github.com/Altumptic/Kremo/releases/latest):
+
+| System  | File                                      | What you get                               |
+| ------- | ----------------------------------------- | ------------------------------------------ |
+| Windows | `Kremo_<version>_x64-setup.exe`           | The desktop app and the terminal app       |
+| Windows | `Kremo_<version>_x64_en-US.msi`           | The same, for installing on many computers |
+| Windows | `kremo_<version>_windows_x64.zip`         | The terminal app alone                     |
+| Linux   | `kremo_<version>_linux_<x64 or arm64>.tar.gz` | The terminal app                       |
+| macOS   | `kremo_<version>_macos_<x64 or arm64>.tar.gz` | The terminal app                       |
+
+The files are not signed yet, so Windows SmartScreen and macOS Gatekeeper warn
+about an unknown author. Compare the file with `SHA256SUMS` of the release
+before you start it:
+
+```powershell
+Get-FileHash .\Kremo_0.1.0_x64-setup.exe
+```
+
+The installer puts `kremo.exe` beside the desktop app, in
+`%LOCALAPPDATA%\Kremo`. Add that folder to `PATH` to start it from any terminal.
+The desktop app needs Microsoft's WebView2, which Windows 11 has. The installer
+adds it where it is missing. Your settings and chats stay when you remove Kremo.
+
+Or build it from source.
 
 ## Terminal app
 

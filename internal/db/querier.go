@@ -17,6 +17,7 @@ type Querier interface {
 	CreateLedgerEntry(ctx context.Context, arg CreateLedgerEntryParams) (int64, error)
 	CreateMessage(ctx context.Context, arg CreateMessageParams) (Message, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
+	CreateUsage(ctx context.Context, arg CreateUsageParams) error
 	DeleteFile(ctx context.Context, id string) error
 	DeleteFileEdit(ctx context.Context, id int64) error
 	DeleteLedgerEntry(ctx context.Context, id string) error
@@ -99,6 +100,10 @@ type Querier interface {
 	// session cannot clobber a rename or the channel the coordinator just set.
 	UpdateSession(ctx context.Context, arg UpdateSessionParams) (Session, error)
 	UpdateSessionTitleAndUsage(ctx context.Context, arg UpdateSessionTitleAndUsageParams) error
+	UsageOfSession(ctx context.Context, sessionID string) ([]UsageOfSessionRow, error)
+	// Quarters of an hour are the coarsest slots that every time zone's days are
+	// made of.
+	UsageSince(ctx context.Context, createdAt int64) ([]UsageSinceRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

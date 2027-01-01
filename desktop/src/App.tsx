@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
+  CalendarDays,
   Cpu,
   Lock,
   PanelLeft,
@@ -36,6 +37,7 @@ import { SettingsDialog, type Section } from "./components/SettingsDialog";
 import { WindowControls } from "./components/WindowControls";
 import type { ViewProps } from "./components/common";
 import { SidePanel } from "./panel/SidePanel";
+import { ActivityView } from "./views/ActivityView";
 import { ChatView } from "./views/ChatView";
 import { McpView } from "./views/McpView";
 import { ProvidersView } from "./views/ProvidersView";
@@ -46,6 +48,7 @@ const nav = (): { id: Exclude<Tab, "chat">; label: string; icon: React.ReactNode
   { id: "providers", label: tr("Providers", "Провайдери"), icon: <Cpu size={16} /> },
   { id: "mcp", label: tr("MCP servers", "MCP-сервери"), icon: <Plug size={16} /> },
   { id: "skills", label: tr("Skills", "Навички"), icon: <BookOpen size={16} /> },
+  { id: "activity", label: tr("Activity", "Активність"), icon: <CalendarDays size={16} /> },
   { id: "qr", label: tr("QR cards", "QR-картки"), icon: <QrCode size={16} /> },
 ];
 
@@ -54,6 +57,7 @@ const VIEWS: Record<Tab, React.FC<ViewProps>> = {
   providers: ProvidersView,
   mcp: McpView,
   skills: SkillsView,
+  activity: ActivityView,
   qr: QrStudioView,
 };
 

@@ -181,6 +181,17 @@ func handleOption(ctx context.Context, args []string, stdin io.Reader, stdout, s
 		return nil
 	}
 
+	if key == "strata" {
+		switch val {
+		case "off", "base", "ridge", "peak", "summit":
+		default:
+			return usage(stderr, fmt.Sprintf("option: strata expects off, base, ridge, peak, or summit, got %q", val))
+		}
+		o["strata"] = val
+		slog.Info("Option set in shell config", "key", key, "value", val)
+		return nil
+	}
+
 	spec, ok := optionSpecs[key]
 	if !ok {
 		return usage(stderr, fmt.Sprintf("option: unknown key %q", key))
@@ -273,6 +284,7 @@ var optionSpecs = map[string]optionSpec{
 	"pinentry-integrated": {jsonKey: "pinentry_integrated", kind: optBool},
 	"save-plans":          {jsonKey: "save_plans", kind: optBool},
 	"compact-prompt":      {jsonKey: "compact_prompt", kind: optBool},
+	"orchestrator":        {jsonKey: "orchestrator", kind: optBool},
 	"redact-secrets":      {jsonKey: "redact_secrets", kind: optBool},
 
 	"cache-warming": {jsonKey: "cache_warming", kind: optBool},

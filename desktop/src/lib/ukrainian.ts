@@ -10,6 +10,7 @@ const rules: Rule[] = [
   [/^Provider Request Failed$/i, "Провайдер не виконав запит"],
   [/^Provider stopped the response$/, "Провайдер обірвав відповідь"],
   [/^The provider ended this response before it was complete.*$/, "Провайдер завершив відповідь завчасно. Спробуйте ще раз або виберіть іншу модель."],
+  [/^context window of (\d+) tokens too small to continue after compacting$/, "Контекстного вікна на $1 токенів замало, навіть після стискання чату."],
   [/^Context window too small$/, "Замале контекстне вікно"],
   [
     /^Even right after compacting, the conversation fills this model's (\d+)-token context window\..*$/,

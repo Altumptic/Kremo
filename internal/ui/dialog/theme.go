@@ -694,7 +694,7 @@ func (r *ThemeItem) ID() string {
 // InfoText returns the secondary text shown on the right of the item.
 func (r *ThemeItem) InfoText() string {
 	if r.isCurrent {
-		return "current"
+		return i18n.T("current")
 	}
 	return ""
 }

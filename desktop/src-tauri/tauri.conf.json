@@ -51,6 +51,20 @@
     "active": true,
     "targets": "all",
     "externalBin": ["binaries/kremo"],
+    "publisher": "Altumptic",
+    "homepage": "https://github.com/Altumptic/Kremo",
+    "copyright": "Altumptic. Based on Crush by Charmbracelet.",
+    "category": "DeveloperTool",
+    "shortDescription": "A local-first AI coding assistant",
+    "licenseFile": "../../LICENSE.md",
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp",
+        "languages": ["English", "Ukrainian"]
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

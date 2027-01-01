@@ -1152,6 +1152,23 @@
           "description": "Use the compact coder system prompt, which keeps the core rules and drops the extended guidance to save context on every request. Models with a context window of 64K tokens or less also go without a few optional tools. Set to false for the full prompt.",
           "default": true
         },
+        "orchestrator": {
+          "type": "boolean",
+          "description": "Let the chat's model plan and check while subagents do the work on the cheaper worker model (models.worker, or models.small when it is not set)",
+          "default": false
+        },
+        "strata": {
+          "type": "string",
+          "enum": [
+            "off",
+            "base",
+            "ridge",
+            "peak",
+            "summit"
+          ],
+          "description": "How much model, context and tooling every message gets. base is a light model with one tool for quick questions, ridge is for daily coding, peak thinks hard and checks its work, summit has no limits and verifies with subagents. off leaves every message to the chat's model with all tools. models.base, models.ridge, models.peak and models.summit give a level a model of its own.",
+          "default": "off"
+        },
         "default_mode": {
           "type": "string",
           "enum": [

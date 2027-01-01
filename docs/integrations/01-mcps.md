@@ -17,6 +17,12 @@ type. A server that needs a key asks for it, and one that needs an account opens
 its page in your browser. **Your own server** takes a command or an address, or
 the settings of Claude, Cursor, VS Code or OpenCode, pasted as they are.
 
+Each server shows the logo of its service, from the ones that come with the app
+or the one its author gave in the registry. Where there is none, it gets an
+embroidered pattern of its own.
+
+![The catalog in the desktop app](../img/desktop-connectors.png)
+
 In the terminal:
 
 ```bash

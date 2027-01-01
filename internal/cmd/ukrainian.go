@@ -478,6 +478,10 @@ Kremo не торкається. Після @ можна вказати гілк
 потребує вільного місця на диску для її копії. Запускайте, коли проєкт не
 відкрито в іншому Kremo.`,
 	},
+	"kremo activity": {
+		"Показати календар токенів і витрат за днями",
+		"Показати календар: скільки використано кожного дня, які моделі й проєкти найактивніші. Витрати видалених чатів теж враховано.",
+	},
 	"kremo stats": {
 		"Показати статистику використання",
 		"Створити й показати статистику використання: токени, вартість і активність.",
@@ -530,20 +534,28 @@ var ukFlags = map[string]string{
 	"Output as JSON":                                                                                                    "Вивести у форматі JSON",
 	"Model to use. Accepts 'model' or 'provider/model' to disambiguate models with the same name across providers":      "Модель. Пишіть «модель» або «провайдер/модель», якщо в кількох провайдерів є модель з однією назвою",
 	"Hide spinner": "Сховати індикатор роботи",
+	"Strata level for this prompt: base, ridge, peak, summit, or off. Without it the level from the settings runs":                                         "Рівень Strata для цього запиту: base, ridge, peak, summit або off. Без нього працює рівень із налаштувань",
 	"Reasoning effort for the model (e.g. low, medium, high). Levels depend on the model; unsupported values are rejected with the accepted values listed": "Скільки моделі думати (наприклад, low, medium, high). Рівні залежать від моделі, для хибного значення Kremo покаже доступні",
 	"Small model to use. If not provided, uses the default small model for the provider":                                                                   "Мала модель. Якщо не вказати, береться типова мала модель провайдера",
 	"Show logs": "Показувати журнал",
 	"Allow a TCP host other machines can reach, or a ws:// bridge on another machine (traffic is not encrypted)": "Дозволити адресу TCP, доступну з інших комп’ютерів, або міст ws:// на іншому комп’ютері (дані не шифруються)",
 	"Dial out to a bridge tunnel URL (ws or wss) instead of listening":                                           "Самому підключитися до мосту за адресою ws або wss, а не чекати на підключення",
 	"Server host  (HTTP, TCP or Unix socket)":                                                                    "Адреса сервера (HTTP, TCP або сокет Unix)",
+	"Count every project opened with Kremo":                                                                      "Врахувати всі проєкти, які відкривали в Kremo",
+	"How many days back to look":                                                                                 "За скільки останніх днів показати",
+	"What to measure days by: tokens, cost or requests":                                                          "Чим міряти дні: tokens (токени), cost (витрати) чи requests (запити)",
+	"Print the data as JSON":                                                                                     "Вивести дані у форматі JSON",
 	"Aggregate stats from all known projects (from projects.json)":                                               "Статистика всіх відомих проєктів (з projects.json)",
 	"Crawl a directory recursively for all kremo projects and aggregate stats":                                   "Знайти всі проєкти Kremo в теці та її підтеках і скласти спільну статистику",
 }
 
 // ukComments holds the Ukrainian comments of the examples.
 var ukComments = map[string]string{
-	"# See what is connected": "# Показати, що підключено",
-	"# Find a server":         "# Знайти сервер",
+	"# This project over the last year": "# Цей проєкт за останній рік",
+	"# Every project, by cost":          "# Усі проєкти, за витратами",
+	"# As data for a script":            "# Дані для скрипту",
+	"# See what is connected":           "# Показати, що підключено",
+	"# Find a server":                   "# Знайти сервер",
 	"# Connect a recommended one, or one from the registry by its full name":  "# Підключити рекомендований або сервер з реєстру за повною назвою",
 	"# Connect a server of your own":                                          "# Підключити власний сервер",
 	"# Disconnect a server":                                                   "# Відключити сервер",
@@ -586,6 +598,7 @@ var ukComments = map[string]string{
 	"# Run in quiet mode (hide the spinner)":                                  "# Без індикатора роботи",
 	"# Run in verbose mode (show logs)":                                       "# З журналом роботи",
 	"# Use a specific reasoning effort":                                       "# Вказати, скільки моделі думати",
+	"# Choose a Strata level: base, ridge, peak, summit, or off":              "# Вибрати рівень Strata: base, ridge, peak, summit або off",
 	"# Levels depend on the model, unsupported values are rejected":           "# Рівні залежать від моделі, для хибного значення",
 	"# with the accepted values listed":                                       "# Kremo покаже доступні",
 	"# Update Catwalk providers remotely (default)":                           "# Оновити список провайдерів Catwalk з інтернету (типово)",

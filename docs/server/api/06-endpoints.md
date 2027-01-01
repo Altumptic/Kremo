@@ -34,6 +34,9 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | `GET`    | `{id}/events`                     | The event stream. Needs `client_id`. Resumes from `Last-Event-ID`.      |
 | `POST`   | `{id}/current-session`            | Tells the server which session you're looking at. Needs `client_id`.    |
 | `GET`    | `{id}/config`                     | The workspace's resolved config, with secrets redacted.                 |
+| `GET`    | `{id}/orchestrator`               | Whether subagents run on a worker model, and on which.                  |
+| `GET`    | `{id}/strata`                     | The Strata level messages run at, and the model and limits of each.     |
+| `GET`    | `{id}/activity`                   | Use by day, model and project. `?all=true` counts every project, `?days=` from 1 to 3660. |
 | `GET`    | `{id}/providers`                  | The providers available in the workspace.                               |
 | `GET`    | `{id}/providers/{provider}/usage` | The quota a provider's plan reports, read with the server's credential. |
 | `GET`    | `{id}/hyper/credits`              | The remaining Hyper credits, read with the server's credential.         |
@@ -76,6 +79,7 @@ server just goes without the usage meter and Hyper balance.
 | `PUT`    | `{id}/sessions/{sid}`                   | Renames a session. Body: `{"title": "..."}`, not empty.    |
 | `DELETE` | `{id}/sessions/{sid}`                   | Stops what the agent is doing in a session and deletes it. |
 | `GET`    | `{id}/sessions/{sid}/messages`          | The session's messages.                                    |
+| `GET`    | `{id}/sessions/{sid}/usage`             | Tokens and cost by model, subagents included.              |
 | `GET`    | `{id}/sessions/{sid}/messages/user`     | Only the user's messages.                                  |
 | `GET`    | `{id}/sessions/{sid}/history`           | Versions of the files the agent changed.                   |
 | `GET`    | `{id}/sessions/{sid}/filetracker/files` | Files the agent has read.                                  |
@@ -159,7 +163,7 @@ how to show it and type into it.
 | ------ | ---------------------------- | ---------------------------------------------------------------------- |
 | `POST` | `{id}/config/set`            | Sets one of the preferences listed below. Any other key returns `403`. |
 | `POST` | `{id}/config/remove`         | Removes one of the keys listed below. Any other key returns `403`.     |
-| `POST` | `{id}/config/model`          | Sets the preferred model.                                              |
+| `POST` | `{id}/config/model`          | Sets the `large`, `small` or `worker` model, or the one of a Strata level: `base`, `ridge`, `peak`, `summit`. |
 | `POST` | `{id}/config/compact`        | Turns compact mode on or off.                                          |
 | `POST` | `{id}/config/provider-key`   | Sets a provider's API key.                                             |
 | `POST` | `{id}/config/import-copilot` | Imports GitHub Copilot credentials.                                    |
@@ -170,12 +174,15 @@ how to show it and type into it.
 - `options.default_mode`
 - `options.language` (`auto`, `en`, or `uk`; anything else returns `400`)
 - `options.notifications`
+- `options.orchestrator`
+- `options.strata` (`off`, `base`, `ridge`, `peak`, or `summit`)
 - `options.tui.active_theme`
 - `options.tui.mouse`
 - `options.tui.transparent`
 
-`config/remove` accepts those keys too, and a provider's login fields, which
-is how logging out works: `providers.<id>.api_key`, `providers.<id>.oauth`,
+`config/remove` accepts those keys too, the models of the worker and the Strata
+levels (`models.worker`, `models.base` and so on), and a provider's login
+fields, which is how logging out works: `providers.<id>.api_key`, `providers.<id>.oauth`,
 `providers.<id>.chatgpt_models`, and `providers.<id>.grok_models`.
 
 Anything else, such as a provider's `base_url`, headers, or usage endpoint,

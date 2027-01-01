@@ -601,7 +601,7 @@ func (c *coordinator) reopen(entry *dispatchedAgent, prompt string, agent Sessio
 	c.runDispatched(runCtx, entry, gen, func(ctx context.Context) (fantasy.ToolResponse, error) {
 		turn, err := c.runSubAgentTurn(ctx, agent, agentCall)
 		if err != nil {
-			return fantasy.NewTextErrorResponse(fmt.Sprintf("Subagent failed: %s", err)), nil
+			return fantasy.NewTextErrorResponse(fmt.Sprintf("Subagent failed: %s", err) + c.workerFailure(agent, err)), nil
 		}
 		resp, _ := c.subAgentTurnResponse(ctx, agent, entry.SessionID, entry.Label, true, turn)
 		return resp, nil

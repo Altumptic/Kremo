@@ -705,3 +705,92 @@
   margin-top: 4px;
   color: var(--fg-secondary);
 }
+
+/* Strata levels */
+.menu-strata {
+  width: min(420px, 82vw);
+}
+.menu-strata .menu-item {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.menu-strata .menu-item > span {
+  flex: 1;
+  white-space: normal;
+}
+.menu-strata .menu-item > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.menu-strata strong {
+  display: block;
+  font-weight: 550;
+}
+.menu-strata strong em {
+  margin-left: 4px;
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+}
+.menu-strata small {
+  display: block;
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+.menu-strata .strata-runs {
+  color: var(--fg-secondary);
+}
+.menu-strata .is-warning {
+  color: var(--danger);
+}
+.menu-strata [aria-checked="true"] strong {
+  color: var(--accent-text);
+}
+.strata-mark {
+  flex: none;
+}
+.strata-mark path {
+  fill: currentColor;
+  opacity: 0.22;
+}
+.strata-mark .is-filled {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+/* Orchestrator */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.split-head strong {
+  display: block;
+  font-weight: 550;
+}
+.split-head small {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.split-head .is-warning {
+  color: var(--danger);
+}
+.chip .chip-worker {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

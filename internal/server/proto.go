@@ -795,6 +795,15 @@ func (c *controllerV1) handlePostWorkspaceAgent(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	if msg.Strata != nil {
+		level, ok := config.ParseStrataLevel(string(msg.Strata.Level))
+		if !ok {
+			jsonError(w, http.StatusBadRequest, "strata level must be base, ridge, peak, summit, or off")
+			return
+		}
+		msg.Strata.Level = level
+	}
+
 	// The run's lifetime is detached from the prompting client's HTTP
 	// request: SendMessage validates and accepts the prompt, dispatches
 	// the run on a goroutine bound to the workspace context, and returns

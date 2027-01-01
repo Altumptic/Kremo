@@ -265,6 +265,7 @@ func (a *sessionAgent) failTurn(ctx context.Context, call SessionAgentCall, assi
 	}
 	assistant.FinishThinking()
 	assistant.AddFinish(turnFailure(err, call.Model, canceled))
+	assistant.SetFinishChat(call.Strata.chatModel())
 	writeCtx, cancel := finalWrites(ctx)
 	defer cancel()
 	if updateErr := a.messages.Update(writeCtx, *assistant); updateErr != nil {

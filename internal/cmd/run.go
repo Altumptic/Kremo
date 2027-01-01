@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"charm.land/log/v2"
+	"github.com/Altumptic/Kremo/internal/agent"
 	"github.com/Altumptic/Kremo/internal/client"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/event"
@@ -60,6 +61,9 @@ kremo run --verbose "Generate a README for this project"
 # with the accepted values listed
 kremo run --reasoning-effort high "What is the meaning of life?"
 
+# Choose a Strata level: base, ridge, peak, summit, or off
+kremo run --strata peak "Find out why the login test fails now and then"
+
 # Continue a previous session
 kremo run --session {session-id} "Follow up on your last response"
 
@@ -81,6 +85,10 @@ kremo run --output-format json "How many tests are there?"
 			useLast, _         = cmd.Flags().GetBool("continue")
 			outputFormat, _    = cmd.Flags().GetString("output-format")
 		)
+		strata, err := strataRequest(cmd)
+		if err != nil {
+			return err
+		}
 
 		report, err := runreport.New(os.Stdout, outputFormat)
 		if err != nil {
@@ -89,7 +97,7 @@ kremo run --output-format json "How many tests are there?"
 
 		// Stop on Ctrl+C, SIGTERM and SIGHUP: Execute cancels the command's
 		// context on each of them (see terminationSignals).
-		ctx := cmd.Context()
+		ctx := agent.WithStrata(cmd.Context(), strata)
 
 		prompt := strings.Join(args, " ")
 
@@ -201,10 +209,28 @@ func init() {
 	runCmd.Flags().StringP("model", "m", "", "Model to use. Accepts 'model' or 'provider/model' to disambiguate models with the same name across providers")
 	runCmd.Flags().String("small-model", "", "Small model to use. If not provided, uses the default small model for the provider")
 	runCmd.Flags().String("reasoning-effort", "", "Reasoning effort for the model (e.g. low, medium, high). Levels depend on the model; unsupported values are rejected with the accepted values listed")
+	runCmd.Flags().String("strata", "", "Strata level for this prompt: base, ridge, peak, summit, or off. Without it the level from the settings runs")
 	runCmd.Flags().StringP("session", "s", "", "Continue a previous session by ID")
 	runCmd.Flags().BoolP("continue", "C", false, "Continue the most recent session")
 	runCmd.Flags().StringP("output-format", "o", runreport.FormatText, "Output format: text, json (one object at the end) or stream-json (one event per line)")
 	runCmd.MarkFlagsMutuallyExclusive("session", "continue")
+}
+
+// strataRequest reads the level to run at. A model or an effort named on the
+// command line beats the one the level would take.
+func strataRequest(cmd *cobra.Command) (config.StrataRequest, error) {
+	req := config.StrataRequest{
+		Set:        cmd.Flags().Changed("strata"),
+		KeepModel:  cmd.Flags().Changed("model"),
+		KeepEffort: cmd.Flags().Changed("reasoning-effort"),
+	}
+	value, _ := cmd.Flags().GetString("strata")
+	level, ok := config.ParseStrataLevel(value)
+	if !ok || (req.Set && strings.TrimSpace(value) == "") {
+		return req, fmt.Errorf("unknown strata level %q: use base, ridge, peak, summit, or off", value)
+	}
+	req.Level = level
+	return req, nil
 }
 
 // useCoderAgent makes sure a headless run codes. The server shares one agent

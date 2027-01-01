@@ -249,7 +249,7 @@ option reset <list-key>    # clear a list option back to empty
   `auto-summarize`, `provider-auto-update`,
   `default-providers`, `subagents`. Example: `option metrics false` disables
   metrics; `option subagents false` stops agents from starting subagents.
-- **String keys**: `data-directory`, `initialize-as`, `notifications`, `language` (`auto`, `en`, or `uk`: the language the agent answers in), `default-mode` (`normal`, `yolo`, `sysadmin`, or `plan`: the mode Kremo starts in).
+- **String keys**: `data-directory`, `initialize-as`, `notifications`, `language` (`auto`, `en`, or `uk`: the language the agent answers in), `default-mode` (`normal`, `yolo`, `sysadmin`, or `plan`: the mode Kremo starts in), `strata` (`off`, `base`, `ridge`, `peak`, or `summit`: how much model, context and tooling every message gets; `model base|ridge|peak|summit <provider>/<id>` gives a level a model of its own).
 - **Auto-summarize threshold**: `option auto-summarize-threshold N` (1-99)
   summarizes the conversation once N% of the model's context window is used.
   Unset, Kremo summarizes with 20k tokens left on windows over 200k tokens,

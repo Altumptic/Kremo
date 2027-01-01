@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"reflect"
 	"slices"
 	"strings"
@@ -30,6 +31,10 @@ func (c *coordinator) resolveModelOverride(params AgentDispatchParams, parentMod
 		return config.SelectedModel{}, false, "provider is given without model; pass model as well"
 	case model == "":
 		// Reasoning alone rides the subagent's default selection.
+		if worker, ok := c.workerSelection(); ok {
+			sel = worker
+			break
+		}
 		sub := c.subAgentModels().Large
 		if sub.Model == nil {
 			return config.SelectedModel{}, false, "no subagent model is configured"
@@ -149,7 +154,7 @@ func modelDisplayName(m Model) string {
 }
 
 // overrideDispatchAgent resolves the model a dispatch runs on: its override,
-// else the parent session's. A nil agent means the shared subagent already
+// else the orchestrator's worker model, else the parent session's. A nil agent means the shared subagent already
 // runs on it; otherwise the entry keeps the dedicated agent so reopens stay
 // on the same model. hasOverride reports an override the call asked for.
 // readOnly builds the variant a read-only parent gets.
@@ -161,6 +166,13 @@ func (c *coordinator) overrideDispatchAgent(ctx context.Context, access string, 
 	sel, hasOverride, refusal = c.resolveModelOverride(params, parent)
 	if refusal != "" {
 		return nil, sel, hasOverride, refusal
+	}
+	if worker, ok := c.workerSelection(); ok && !hasOverride {
+		if agent, refusal = c.overrideTaskAgent(ctx, access, readOnly, worker); refusal == "" {
+			return agent, worker, false, ""
+		}
+		// A worker model that can't be set up must not stop the work.
+		slog.Warn("Worker model can't be used, subagents follow the chat's model", "provider", worker.Provider, "model", worker.Model, "reason", refusal)
 	}
 	if !hasOverride {
 		if def, ok := c.cfg.Config().Models[config.SelectedModelTypeLarge]; ok && reflect.DeepEqual(parent.ModelCfg, def) {

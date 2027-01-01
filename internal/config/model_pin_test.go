@@ -68,6 +68,31 @@ func TestModelSelectionSurvivesPeerWrite(t *testing.T) {
 	require.Equal(t, "claude-3", large.Model)
 }
 
+// TestRemovedModelSelectionStaysRemoved takes away a model chosen in this
+// instance: the reload must not bring the choice back.
+func TestRemovedModelSelectionStaysRemoved(t *testing.T) {
+	dir := t.TempDir()
+	configPath := filepath.Join(dir, "kremo.json")
+
+	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
+	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	resetProviderState()
+	t.Cleanup(resetProviderState)
+
+	require.NoError(t, os.WriteFile(configPath, []byte(twoProviderConfig("openai", "gpt-4")), 0o600))
+	store, err := Load(t.Context(), dir, dir, false)
+	require.NoError(t, err)
+	store.globalDataPath = configPath
+	store.CaptureStalenessSnapshot([]string{configPath})
+
+	slot := StrataPeak.ModelSlot()
+	require.NoError(t, store.UpdatePreferredModel(ScopeGlobal, slot, SelectedModel{Provider: "anthropic", Model: "claude-3"}))
+	require.Contains(t, store.Config().Models, slot)
+
+	require.NoError(t, store.RemoveConfigField(ScopeGlobal, "models.peak"))
+	require.NotContains(t, store.Config().Models, slot)
+}
+
 // TestModelSelectionYieldsToDiskWhenUnchosen verifies the other half of the
 // rule: a model type this instance never selected still follows the config
 // file, so external edits and `kremo login` defaults keep working.

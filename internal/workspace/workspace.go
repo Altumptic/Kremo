@@ -11,6 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
+	"github.com/Altumptic/Kremo/internal/activity"
 	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
 	"github.com/Altumptic/Kremo/internal/commands"
 	"github.com/Altumptic/Kremo/internal/compaction"
@@ -198,6 +199,11 @@ type Workspace interface {
 	// AgentRestoreSummarize undoes the session's most recent compaction,
 	// bringing back the messages its checkpoint replaced.
 	AgentRestoreSummarize(ctx context.Context, sessionID string) error
+	// Activity adds up what was used by day, in this project or in every
+	// one. Zero days is a year.
+	Activity(ctx context.Context, all bool, days int) (activity.Report, error)
+	// ChatUsage adds up what a chat and its subagents used.
+	ChatUsage(ctx context.Context, sessionID string) (activity.Chat, error)
 	// UndoPreview tells what Undo would take back since a message of the
 	// user, the latest one when messageID is empty.
 	UndoPreview(ctx context.Context, sessionID, messageID string) (undo.Preview, error)

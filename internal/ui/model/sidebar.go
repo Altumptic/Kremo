@@ -22,7 +22,7 @@ import (
 // modelInfo renders the current model information including reasoning
 // settings and context usage/cost for the sidebar.
 func (m *UI) modelInfo(width int) string {
-	model := m.selectedLargeModel()
+	model := m.strataModel(m.selectedLargeModel())
 	reasoningInfo := ""
 	providerName := ""
 
@@ -63,7 +63,14 @@ func (m *UI) modelInfo(width int) string {
 	if model != nil {
 		modelName = model.CatwalkCfg.Name
 	}
-	return common.ModelInfo(m.com.Styles, modelName, providerName, reasoningInfo, modelContext, width, m.hyperCredits, m.usageForCurrentModel())
+	info := common.ModelInfo(m.com.Styles, modelName, providerName, reasoningInfo, modelContext, width, m.hyperCredits, m.usageForCurrentModel())
+	if level := m.strataInfo(width); level != "" {
+		info = lipgloss.JoinVertical(lipgloss.Left, info, level)
+	}
+	if worker := m.orchestratorInfo(width); worker != "" {
+		info = lipgloss.JoinVertical(lipgloss.Left, info, worker)
+	}
+	return info
 }
 
 // sidebarFilesKey identifies the inputs of a rendered sidebar files section.

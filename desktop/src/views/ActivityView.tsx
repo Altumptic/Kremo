@@ -1,0 +1,168 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { count, dayName, money, short, show, type Metric } from "../lib/activity";
+import { api } from "../lib/api";
+import { errorMessage } from "../lib/errors";
+import { tr } from "../lib/i18n";
+import { modelName } from "../lib/models";
+import { baseName } from "../lib/time";
+import type { ActivityReport, Totals } from "../lib/types";
+import { Calendar, Legend } from "../components/Calendar";
+import { EmptyState, ErrorNotice, Loading, Segmented, ViewHeader, type ViewProps } from "../components/common";
+import { useKremo } from "../state/KremoStore";
+
+type Scope = "project" | "all";
+
+const SHOWN = 8;
+
+const Ranking: React.FC<{ title: string; metric: Metric; rows: (Totals & { name: string; hint: string })[] }> = ({
+  title,
+  metric,
+  rows,
+}) => {
+  const top = Math.max(...rows.map((r) => r[metric]), 0);
+  return (
+    <section className="ranking">
+      <h3>{title}</h3>
+      <ol>
+        {rows.slice(0, SHOWN).map((r) => (
+          <li key={r.hint} title={r.hint} style={{ "--share": top ? r[metric] / top : 0 } as React.CSSProperties}>
+            <span>{r.name}</span>
+            <small>{metric === "cost" ? short(r.tokens) : money(r.cost)}</small>
+            <b>{show(metric, r)}</b>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};
+
+/** What Kemchyk used, by day. */
+export const ActivityView: React.FC<ViewProps> = ({ active }) => {
+  const { workspaceId, config, chat } = useKremo();
+  const [scope, setScope] = useState<Scope>("project");
+  const [metric, setMetric] = useState<Metric>("tokens");
+  const [report, setReport] = useState<ActivityReport | null>(null);
+  const [day, setDay] = useState("");
+  const [error, setError] = useState("");
+  const asked = useRef(0);
+
+  const load = useCallback(async () => {
+    if (!workspaceId) return;
+    const turn = ++asked.current;
+    try {
+      const next = await api.activity(workspaceId, scope === "all");
+      if (turn !== asked.current) return;
+      setReport(next);
+      setDay((d) => (d && d <= next.to ? d : next.to));
+      setError("");
+    } catch (e) {
+      if (turn === asked.current) setError(`${tr("Could not add up the activity", "Не вдалося порахувати активність")}: ${errorMessage(e)}`);
+    }
+  }, [workspaceId, scope]);
+
+  const spent = chat.sessions.reduce((n, s) => n + (s.cost ?? 0), 0);
+  useEffect(() => {
+    if (active) void load();
+  }, [active, load, spent]);
+
+  const on = report?.days?.find((d) => d.date === day);
+  const facts: [string, string, string?][] = report
+    ? [
+        [
+          tr("Tokens", "Токени"),
+          short(report.total.tokens),
+          tr(
+            `Besides, ${short(report.total.cache_read)} were read from the cache, which costs much less.`,
+            `Ще ${short(report.total.cache_read)} прочитано з кешу, а це значно дешевше.`,
+          ),
+        ],
+        [tr("Spent", "Витрачено"), money(report.total.cost)],
+        ...(report.saved >= 0.01
+          ? [[
+              tr("Saved by the orchestrator", "Заощадив оркестратор"),
+              `≈${money(report.saved)}`,
+              tr("How much more the helpers would have cost on the chats' own models.", "На стільки дорожче помічники обійшлися б на моделях самих чатів."),
+            ] as [string, string, string]]
+          : []),
+        [tr("Active", "Активно"), count(report.days?.length ?? 0, ["day", "days"], ["день", "дні", "днів"])],
+        [tr("In a row", "Поспіль"), count(report.streak, ["day", "days"], ["день", "дні", "днів"])],
+        [tr("Record", "Рекорд"), count(report.longest_streak, ["day", "days"], ["день", "дні", "днів"])],
+      ]
+    : [];
+
+  return (
+    <div>
+      <ViewHeader
+        title={tr("Activity", "Активність")}
+        subtitle={tr("How much Kemchyk worked each day of the last year.", "Скільки Кемчик працював кожного дня за останній рік.")}
+        actions={
+          <Segmented
+            label={tr("Whose activity", "Чия активність")}
+            value={scope}
+            options={[
+              ["project", tr("This project", "Цей проєкт")],
+              ["all", tr("All projects", "Усі проєкти")],
+            ]}
+            onChange={setScope}
+          />
+        }
+      />
+      {error && <ErrorNotice message={error} onRetry={() => void load()} />}
+      {!report && !error && <Loading label={tr("Adding up", "Рахую")} />}
+      {report && !report.days?.length && (
+        <EmptyState title={tr("No activity yet", "Активності ще немає")}>
+          {tr("Write to Kemchyk, and today gets its first stitch.", "Напишіть Кемчику, і сьогоднішній день отримає перший стібок.")}
+        </EmptyState>
+      )}
+      {report && (report.days?.length ?? 0) > 0 && day && (
+        <>
+          <dl className="facts">
+            {facts.map(([name, value, hint]) => (
+              <div key={name} title={hint}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Calendar report={report} metric={metric} selected={day} onSelect={setDay} />
+          <div className="calendar-foot">
+            <p>
+              <strong>{dayName(day)}</strong>
+              {on
+                ? `${count(on.requests, ["request", "requests"], ["запит", "запити", "запитів"])}, ${tr(`${short(on.tokens)} tokens`, `токенів: ${short(on.tokens)}`)}, ${money(on.cost)}`
+                : tr("No activity", "Активності не було")}
+            </p>
+            <Legend />
+            <Segmented
+              label={tr("Measure days by", "Чим міряти дні")}
+              value={metric}
+              options={[
+                ["tokens", tr("Tokens", "Токени")],
+                ["cost", tr("Cost", "Витрати")],
+                ["requests", tr("Requests", "Запити")],
+              ]}
+              onChange={setMetric}
+            />
+          </div>
+          <div className="split-2">
+            <Ranking
+              title={tr("Models", "Моделі")}
+              metric={metric}
+              rows={(report.models ?? []).map((m) => ({ ...m, name: modelName(config, m.provider, m.model), hint: `${m.provider}/${m.model}` }))}
+            />
+            {scope === "all" && (
+              <Ranking
+                title={tr("Projects", "Проєкти")}
+                metric={metric}
+                rows={(report.projects ?? []).map((p) => ({ ...p, name: baseName(p.path), hint: p.path }))}
+              />
+            )}
+          </div>
+          {(report.unread?.length ?? 0) > 0 && (
+            <p className="small muted">{`${tr("Could not be read", "Не вдалося прочитати")}: ${report.unread?.join(", ")}`}</p>
+          )}
+        </>
+      )}
+    </div>
+  );
+};

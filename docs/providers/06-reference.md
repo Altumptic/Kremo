@@ -2,7 +2,7 @@
 title: Provider and Model Commands
 summary: The provider and model commands manage providers and models from your kremorc.
 description: Reference the provider and model commands, with flags for provider types, custom providers, models, reasoning tiers, sampling, and the large and small slots.
-tags: Command Reference, provider, model, provider add, model large, model small
+tags: Command Reference, provider, model, provider add, model large, model small, model worker
 ---
 
 ## Command Reference
@@ -252,10 +252,14 @@ Usage:
   model rm <provider>/<id>
 ```
 
-#### `model large`, `model small`
+#### `model large`, `model small`, `model worker`
 
-Set the large or small model slot. `large` is the main coding model; `small`
-handles lighter background work, such as naming sessions. With no model
+`model base`, `model ridge`, `model peak` and `model summit` take the same
+arguments and give a [Strata level](/configuration/strata) a model of its own.
+
+Set a model slot. `large` is the main coding model; `small` handles lighter
+background work, such as naming sessions; `worker` does the work that the
+[orchestrator](/configuration/orchestrator) hands over. With no model
 argument, print the current selection as `<provider>/<id>`, which you can use
 in `$(model large)`.
 
@@ -263,6 +267,7 @@ in `$(model large)`.
 Usage:
   model large [<provider>/<id>] [flags]
   model small [<provider>/<id>] [flags]
+  model worker [<provider>/<id>] [flags]
 
 Flags:
       --think                       enable thinking mode

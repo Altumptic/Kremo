@@ -27,11 +27,12 @@ import { agentName, tr } from "../lib/i18n";
 import { fullAccess, modeOf, modes } from "../lib/modes";
 import { resetPrefs, setPrefs, THEME_INFO, useSettings } from "../lib/settings";
 import { chime } from "../lib/signal";
-import type { CHOICES, SWITCHES } from "../lib/storage";
+import { CHOICES, type SWITCHES } from "../lib/storage";
 import type { AgentLanguage, PermissionMode, Permissions as Allowed } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { Segmented, Toggle } from "./common";
+import { AppIcon } from "./Kemchyk";
 import { Passcode } from "./Passcode";
 import { StitchMark } from "./Vyshyvanka";
 
@@ -420,6 +421,41 @@ const Support: React.FC = () => {
   );
 };
 
+/** The icons that come with the app, for its window, the taskbar and the tray. */
+const AppIcons: React.FC = () => {
+  const { icon } = useSettings();
+  const names = {
+    dark: tr("Dark", "Темна"),
+    light: tr("Light", "Світла"),
+    red: tr("Red", "Червона"),
+  };
+  return (
+    <>
+      <h3 id="app-icon">{tr("App icon", "Іконка програми")}</h3>
+      <div className="app-icons" role="radiogroup" aria-labelledby="app-icon">
+        {CHOICES.icon.map((name) => (
+          <button
+            key={name}
+            className="theme"
+            role="radio"
+            aria-checked={icon === name}
+            onClick={() => setPrefs({ icon: name })}
+          >
+            <AppIcon size={72} name={name} />
+            <span className="theme-name">{names[name]}</span>
+          </button>
+        ))}
+      </div>
+      <p className="muted small">
+        {tr(
+          "Changes the window, the taskbar, the tray and the shortcuts of Kremo.",
+          "Змінює вікно, панель завдань, трей і ярлики Kremo.",
+        )}
+      </p>
+    </>
+  );
+};
+
 const Appearance: React.FC = () => {
   const { theme } = useSettings();
   return (
@@ -457,6 +493,7 @@ const Appearance: React.FC = () => {
           </button>
         ))}
       </div>
+      <AppIcons />
       <h3>{tr("Comfort", "Зручність")}</h3>
       <div className="rows">
         <Choice

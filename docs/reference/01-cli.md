@@ -25,6 +25,6 @@ can create a `.kremo` folder there.
 
 `kremo session` goes through the server if one is already running, like
 `kremo run`, and otherwise reads the project database straight from disk. Only
-`kremo session vacuum` doesn't work in client/server mode. `kremo stats` always
-reads the databases from disk, so it works whether a server is running or not.
+`kremo session vacuum` doesn't work in client/server mode. `kremo stats` and
+`kremo activity` always read the databases from disk, so they work whether a server is running or not.
 
