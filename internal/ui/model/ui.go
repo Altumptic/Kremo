@@ -3674,6 +3674,9 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 	}
 
 	note := m.nextMessageNote()
+	if sessionID != "" {
+		note = m.takeOverNote(msg.Model)
+	}
 	cmds = append(cmds, m.updateAgentModelCmd(func() tea.Msg {
 		if err := m.com.Workspace.UpdateAgentModel(context.TODO()); err != nil {
 			return util.ReportError(err)()
@@ -6196,8 +6199,22 @@ func (m *UI) isAgentBusy() bool {
 	return m.bang.busy() || m.agentBusyCache.val
 }
 
-// nextMessageNote tells the user a model change made mid-run skips the
-// running turn.
+// takeOverNote tells the user when a model picked for a chat mid-run goes on
+// with the running turn.
+func (m *UI) takeOverNote(picked config.SelectedModel) string {
+	cfg := m.com.Config()
+	answers := picked
+	if level := cfg.StrataLevel(); level != config.StrataOff {
+		answers = cfg.StrataLevelInfo(level, picked).Model
+	}
+	if m.isAgentBusy() && answers.Provider == picked.Provider && answers.Model == picked.Model {
+		return i18n.T(" (takes over after the current step)")
+	}
+	return m.nextMessageNote()
+}
+
+// nextMessageNote tells the user a change of a model's settings made mid-run
+// skips the running turn.
 func (m *UI) nextMessageNote() string {
 	if m.isAgentBusy() {
 		return i18n.T(" (applies to your next message)")

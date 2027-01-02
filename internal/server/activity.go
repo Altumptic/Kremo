@@ -65,7 +65,7 @@ func (c *controllerV1) handleGetWorkspaceOrchestrator(w http.ResponseWriter, r *
 
 // handleGetWorkspaceStrata tells what every Strata level runs on.
 func (c *controllerV1) handleGetWorkspaceStrata(w http.ResponseWriter, r *http.Request) {
-	state, err := c.backend.Strata(r.PathValue("id"))
+	state, err := c.backend.Strata(r.Context(), r.PathValue("id"), r.URL.Query().Get("session_id"))
 	if err != nil {
 		c.handleError(w, r, err)
 		return

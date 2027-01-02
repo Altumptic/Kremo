@@ -48,7 +48,8 @@ option strata ridge
 
 </code-group>
 
-A change applies from the next message.
+A change of level applies from the next message. A change of the model that
+answers applies at once: see [switching models](../providers/index.md#switching-models-in-a-chat).
 
 ## Models
 

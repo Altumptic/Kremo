@@ -32,6 +32,7 @@ import {
   visibleMessages,
   withoutNotes,
   type ToolResultData,
+  changesModel,
 } from "../lib/parts";
 import { isPlan } from "../lib/plan";
 import { asides, firstLine, splitThinking } from "../lib/thinking";
@@ -284,7 +285,7 @@ const MessageCard = memo(
     results: Map<string, ToolResultData>;
     /** The name of the model that answered. */
     model?: string;
-    /** First and last message of one side's turn. */
+    /** First and last message of one side's turn, or of a model's part of it. */
     opens: boolean;
     closes: boolean;
     /** Absent while nothing can be rolled back. */
@@ -434,7 +435,7 @@ export const MessageList: React.FC<{
                   message={m}
                   results={results}
                   model={m.model && modelName(config, m.provider, m.model)}
-                  opens={side(shown[i - 1]) !== side(m)}
+                  opens={side(shown[i - 1]) !== side(m) || changesModel(shown[i - 1], m)}
                   onRollback={onRollback}
                   closes={!footer && side(shown[i + 1]) !== side(m)}
                 />

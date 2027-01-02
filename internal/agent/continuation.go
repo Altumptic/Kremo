@@ -17,6 +17,9 @@ const (
 	// continuationNudged follows a reply that was only a tool call written
 	// as text, so nothing ran.
 	continuationNudged
+	// continuationHandedOver follows the user moving the chat to another
+	// model while the turn still had work to do.
+	continuationHandedOver
 )
 
 // textToolCallNudge is the prompt of a nudged call.
@@ -48,6 +51,14 @@ const maxFirstStepCompactions = 2
 func (c SessionAgentCall) nudge() SessionAgentCall {
 	next := c.continueAs(continuationNudged)
 	next.continuation.nudged = true
+	next.Attachments = nil
+	return next
+}
+
+// handOver returns the call to queue once the user moved its chat to another
+// model midway. What was attached is in the transcript already.
+func (c SessionAgentCall) handOver() SessionAgentCall {
+	next := c.continueAs(continuationHandedOver)
 	next.Attachments = nil
 	return next
 }
@@ -86,6 +97,8 @@ func (c SessionAgentCall) modelPrompt() string {
 		return textToolCallNudge
 	case continuationResumed:
 		return fmt.Sprintf("The previous session was interrupted because it got too long, the initial user request was: `%s`", c.Prompt)
+	case continuationHandedOver:
+		return fmt.Sprintf("The user moved this chat to you from another model in the middle of a task. The messages above are the work done so far, and its results hold. Don't repeat it, and go on from where it stopped until the task is finished. The task was: `%s`", c.Prompt)
 	default:
 		return c.Prompt
 	}

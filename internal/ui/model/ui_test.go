@@ -472,6 +472,11 @@ func TestModelSettingsChangeWhileAgentBusy(t *testing.T) {
 	require.Equal(t, "high", ws.cfg.Models[config.SelectedModelTypeLarge].ReasoningEffort,
 		"the effort is saved for the next message instead of being refused")
 	require.Equal(t, " (applies to your next message)", u.nextMessageNote())
+
+	picked := config.SelectedModel{Provider: "anthropic", Model: "claude"}
+	require.Equal(t, " (takes over after the current step)", u.takeOverNote(picked))
+	u.agentBusyCache.set(false)
+	require.Empty(t, u.takeOverNote(picked))
 }
 
 func TestDefaultKeyMapHasShiftTab(t *testing.T) {

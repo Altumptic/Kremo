@@ -2,6 +2,7 @@
 import { daysIn } from "./activity";
 import { rawRequest } from "./bridge";
 import type {
+  ChatAgent,
   ActivityReport,
   AgentInfo,
   Attachment,
@@ -172,7 +173,8 @@ export const api = {
   resetModel: (w: string, type: StrataLevel) =>
     call<void>("POST", `${ws(w)}/config/remove`, { scope: SCOPE_GLOBAL, key: `models.${type}` }),
 
-  strata: (w: string) => call<Strata>("GET", `${ws(w)}/strata`),
+  /** What the levels run on in a chat, or in a new one without its ID. */
+  strata: (w: string, sid: string) => call<Strata>("GET", `${ws(w)}/strata${sid ? `?session_id=${seg(sid)}` : ""}`),
   orchestrator: (w: string) => call<Orchestrator>("GET", `${ws(w)}/orchestrator`),
 
   /** A calendar year, or the one that ends today when it is zero. */
@@ -221,7 +223,10 @@ export const api = {
   clearQueue: (w: string, sid: string) =>
     call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/prompts/clear`),
   getAgentSession: (w: string, sid: string) =>
-    call<{ is_busy: boolean }>("GET", `${ws(w)}/agent/sessions/${seg(sid)}`),
+    call<ChatAgent>("GET", `${ws(w)}/agent/sessions/${seg(sid)}`),
+  /** Moves a chat to another model, in the middle of a task too. */
+  setSessionModel: (w: string, sid: string, model: SelectedModel) =>
+    call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/model`, { model }),
   /** Lasts until the summary is written. */
   compact: (w: string, sid: string) =>
     call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/summarize`),

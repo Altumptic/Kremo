@@ -590,6 +590,7 @@ var uk = map[string]string{
 	"The current model does not support audio attachments":                                                       "Ця модель не розуміє звуку",
 	" is empty, so nothing was attached":                                                                         " порожній, тож нічого не додано",
 	" (applies to your next message)":                                                                            " (діятиме з наступного повідомлення)",
+	" (takes over after the current step)":                                                                       " (підхопить роботу після поточного кроку)",
 	"Ready!":                                                                                                     "Слухаю!",
 	"Ready...":                                                                                                   "Слухаю...",
 	"Ready?":                                                                                                     "Почнемо?",

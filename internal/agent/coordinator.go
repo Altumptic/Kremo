@@ -582,37 +582,36 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 	// its model settings, and the model refresh below must all target the
 	// same agent even if SetMainAgent swaps the main agent mid-flight.
 	agent, agentName := c.activeAgent()
-	model, err := c.modelForSession(ctx, sessionID)
+	// The level is the one the message was sent at, whatever model it ends on.
+	level := c.strataRequest(ctx)
+	follow := &modelFollower{
+		selection: func(ctx context.Context) (config.SelectedModel, error) {
+			sel, _, err := c.sessionSelection(ctx, sessionID)
+			if err != nil {
+				return config.SelectedModel{}, err
+			}
+			return strataSelection(c.cfg.Config(), level, sel), nil
+		},
+	}
+	follow.fill = func(ctx context.Context, call SessionAgentCall) (SessionAgentCall, error) {
+		call, err := c.fillCall(WithStrata(ctx, level), agent, agentName, call)
+		if err == nil {
+			follow.running.Store(&call.Model)
+		}
+		return call, err
+	}
+	// Pins the model first, so that the selection is the chat's own.
+	if _, err := c.modelForSession(ctx, sessionID); err != nil {
+		return nil, err
+	}
+	on, err := follow.selection(ctx)
 	if err != nil {
 		return nil, err
 	}
-	strata, model := c.strataTurn(ctx, agentName, model, attachments)
-	if err := c.updateAgentModels(ctx, agent, agentName, model); err != nil {
-		return nil, fmt.Errorf("failed to update models: %w", err)
-	}
-	if err := c.refreshPrompt(ctx, agent, agentName); err != nil {
-		slog.Error("Failed to rebuild system prompt", "error", err)
-	}
-	maxTokens := model.CatwalkCfg.DefaultMaxTokens
-	if model.ModelCfg.MaxTokens != 0 {
-		maxTokens = model.ModelCfg.MaxTokens
-	}
-	maxTokens = strata.maxOutput(maxTokens)
-
-	providerCfg, ok := c.cfg.Config().Providers.Get(model.ModelCfg.Provider)
-	if !ok {
-		return nil, errModelProviderNotConfigured
-	}
-
-	mergedOptions, temp, topP, topK, freqPenalty, presPenalty := mergeCallOptions(model, providerCfg)
-
-	// Inject session_id for OpenRouter sticky routing (no-op for other providers).
-	injectOpenrouterSessionID(mergedOptions, sessionID)
-
-	if err := c.refreshTokenIfExpired(ctx, providerCfg); err != nil {
-		// NOTE(@andreynering): We don't return here because the event handling to ask the user to reauthenticate
-		// depends on the flow below. If refresh fails, proceed with the token we have.
-		slog.Error("Failed to refresh OAuth2 token. Proceeding with existing token.", "error", err)
+	follow.on = on
+	filled, err := follow.fill(ctx, SessionAgentCall{SessionID: sessionID, Attachments: attachments})
+	if err != nil {
+		return nil, err
 	}
 
 	// Report the end of this turn when it ends: agent.Run returns only after
@@ -637,37 +636,75 @@ func (c *coordinator) run(ctx context.Context, accept *AcceptedRun, report *mess
 	channel := ChannelFromContext(ctx)
 	c.syncSessionChannel(ctx, sessionID, channel)
 	run := func() (*fantasy.AgentResult, error) {
-		return agent.Run(ctx, SessionAgentCall{
-			SessionID:         sessionID,
-			RunID:             runID,
-			ClientID:          clientIDFromContext(ctx),
-			Channel:           channel,
-			Prompt:            prompt,
-			HostContext:       c.hostContext.Get(),
-			Report:            report,
-			HiddenUserMessage: message.HiddenUserMessage(ctx),
-			Attachments:       attachments,
-			Model:             model,
-			Strata:            strata,
-			MaxOutputTokens:   maxTokens,
-			ProviderOptions:   mergedOptions,
-			Temperature:       temp,
-			TopP:              topP,
-			TopK:              callTopK(providerCfg, topK),
-			FrequencyPenalty:  freqPenalty,
-			PresencePenalty:   presPenalty,
-			OnComplete:        onComplete,
-			Accepted:          accept,
-			OnAuthRefresh:     c.makeAuthRefreshCallback(providerCfg),
-		})
+		call := filled
+		call.RunID = runID
+		call.ClientID = clientIDFromContext(ctx)
+		call.Channel = channel
+		call.Prompt = prompt
+		call.HostContext = c.hostContext.Get()
+		call.Report = report
+		call.HiddenUserMessage = message.HiddenUserMessage(ctx)
+		call.OnComplete = onComplete
+		call.Accepted = accept
+		call.follow = follow
+		return agent.Run(ctx, call)
 	}
 	accept.awaitTurn(ctx)
 	beforeLoaded := c.skillTracker.LoadedNames()
 	result, originalErr := run()
 	logTurnSkillUsage(sessionID, prompt, c.skillsMgr.ActiveSkills(), c.skillTracker, beforeLoaded)
 
-	c.askToSignInAgain(originalErr, model)
+	c.askToSignInAgain(originalErr, follow.model(filled.Model))
 	return result, originalErr
+}
+
+// fillCall sets on a call the model that its session is on, and all that
+// depends on it: the level, the limits, the options, and the agent's tools and
+// prompt.
+func (c *coordinator) fillCall(ctx context.Context, agent SessionAgent, agentName string, call SessionAgentCall) (SessionAgentCall, error) {
+	chat, err := c.modelForSession(ctx, call.SessionID)
+	if err != nil {
+		return call, err
+	}
+	strata, model := c.strataTurn(ctx, agentName, chat, call.Attachments)
+	if err := c.updateAgentModels(ctx, agent, agentName, model); err != nil {
+		return call, fmt.Errorf("failed to update models: %w", err)
+	}
+	if err := c.refreshPrompt(ctx, agent, agentName); err != nil {
+		slog.Error("Failed to rebuild system prompt", "error", err)
+	}
+	maxTokens := model.CatwalkCfg.DefaultMaxTokens
+	if model.ModelCfg.MaxTokens != 0 {
+		maxTokens = model.ModelCfg.MaxTokens
+	}
+
+	providerCfg, ok := c.cfg.Config().Providers.Get(model.ModelCfg.Provider)
+	if !ok {
+		return call, errModelProviderNotConfigured
+	}
+
+	mergedOptions, temp, topP, topK, freqPenalty, presPenalty := mergeCallOptions(model, providerCfg)
+
+	// Inject session_id for OpenRouter sticky routing (no-op for other providers).
+	injectOpenrouterSessionID(mergedOptions, call.SessionID)
+
+	if err := c.refreshTokenIfExpired(ctx, providerCfg); err != nil {
+		// NOTE(@andreynering): We don't return here because the event handling to ask the user to reauthenticate
+		// depends on the flow below. If refresh fails, proceed with the token we have.
+		slog.Error("Failed to refresh OAuth2 token. Proceeding with existing token.", "error", err)
+	}
+
+	call.Model = model
+	call.Strata = strata
+	call.MaxOutputTokens = strata.maxOutput(maxTokens)
+	call.ProviderOptions = mergedOptions
+	call.Temperature = temp
+	call.TopP = topP
+	call.TopK = callTopK(providerCfg, topK)
+	call.FrequencyPenalty = freqPenalty
+	call.PresencePenalty = presPenalty
+	call.OnAuthRefresh = c.makeAuthRefreshCallback(providerCfg)
+	return call, nil
 }
 
 // syncSessionChannel reconciles the session's persisted channel binding with

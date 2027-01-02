@@ -154,6 +154,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Description("Tells which level messages run at, and the model, effort and limits every level has now. Choose a level with the config key `options.strata`, give one a model of its own as the preferred model of the type `base`, `ridge`, `peak` or `summit`, or ask for a level for one message with its `strata` field.").
 			Tags("agent").
 			PathParam("id", "Workspace ID").
+			QueryParam("session_id", "Chat whose model the levels without one of their own run on; a new chat's when left out").
 			Responds(config.Strata{}).
 			Fails(404, 500).
 			Handle(c.handleGetWorkspaceStrata),

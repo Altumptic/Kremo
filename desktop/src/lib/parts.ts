@@ -138,3 +138,10 @@ export function headLines(text: string, max: number): { lines: string[]; hidden:
   const lines = text.split("\n");
   return { lines: lines.slice(0, max), hidden: Math.max(0, lines.length - max) };
 }
+
+/** Whether another model goes on from the message before. */
+export const changesModel = (before: Message | undefined, m: Message): boolean =>
+  before?.role === "assistant" &&
+  m.role === "assistant" &&
+  Boolean(before.model && m.model) &&
+  `${before.provider}/${before.model}` !== `${m.provider}/${m.model}`;

@@ -40,8 +40,8 @@ func (b *Backend) Orchestrator(workspaceID string) (config.Orchestrator, error) 
 }
 
 // Strata tells which level messages run at, and what every level would run
-// on in a workspace.
-func (b *Backend) Strata(workspaceID string) (config.Strata, error) {
+// on in a chat of a workspace, or in a new one without a session ID.
+func (b *Backend) Strata(ctx context.Context, workspaceID, sessionID string) (config.Strata, error) {
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return config.Strata{}, err
@@ -51,6 +51,11 @@ func (b *Backend) Strata(workspaceID string) (config.Strata, error) {
 	if coord := ws.Coordinator(); coord != nil {
 		if m := coord.Model().ModelCfg; m.Model != "" {
 			chat = m
+		}
+		if sessionID != "" {
+			if m, err := coord.SessionModel(ctx, sessionID); err == nil {
+				chat = m.ModelCfg
+			}
 		}
 	}
 	return cfg.Strata(chat), nil

@@ -54,6 +54,7 @@ func TestOrchestratorAndActivity(t *testing.T) {
 	require.Equal(t, http.StatusOK, do("GET", base+"/strata", "", &strata))
 	require.Equal(t, config.StrataOff, strata.Level)
 	require.Len(t, strata.Levels, len(config.StrataLevels))
+	require.Equal(t, http.StatusOK, do("GET", base+"/strata?session_id=new", "", &strata), "a chat unknown so far is on the default")
 	require.Equal(t, http.StatusNotFound, do("GET", "/v1/workspaces/gone/strata", "", nil))
 	require.Equal(t, http.StatusBadRequest, do("POST", base+"/agent", `{"session_id":"s","prompt":"hi","strata":{"set":true,"level":"highest"}}`, nil))
 

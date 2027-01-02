@@ -63,6 +63,20 @@ Also note that Iskro can support nearly any provider, including
 [Local Models](/providers/local). For more info see
 [Custom Providers](/providers/custom).
 
+## Switching models in a chat
+
+Pick another model whenever you like, in the app or in the terminal. The chat
+stays the same: the new model gets the whole conversation, what was done in it
+and the same notes, and goes on from there.
+
+- **In the middle of a task** it takes over after the current step, without
+  repeating what is done.
+- **Messages that wait in the queue** go to the new model too.
+- **Other chats** keep the model they were on. New ones start on the one you
+  picked last.
+- **When the provider of a chat's model is removed,** the chat goes on with the
+  model of new chats.
+
 ### By the Way
 
 Is there a provider you’d like to see in Iskro? Is there an existing model that needs an update?

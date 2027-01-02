@@ -1,6 +1,6 @@
 [package]
 name = "iskro-desktop"
-version = "0.2.0"
+version = "0.2.1"
 description = "Iskro by Altumptic — a local-first AI coding assistant"
 authors = ["Altumptic"]
 edition = "2021"

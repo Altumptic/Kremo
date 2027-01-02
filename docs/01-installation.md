@@ -20,7 +20,7 @@ about an unknown author. Compare the file with `SHA256SUMS` of the release
 before you start it:
 
 ```powershell
-Get-FileHash .\Iskro_0.2.0_x64-setup.exe
+Get-FileHash .\Iskro_0.2.1_x64-setup.exe
 ```
 
 The installer puts `iskro.exe` beside the desktop app, in

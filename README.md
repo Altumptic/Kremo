@@ -36,6 +36,8 @@ lights, and the name of the agent that does the work.
 - **Or no key at all.** The desktop app finds Ollama, LM Studio, llama.cpp,
   vLLM, KoboldCpp and other servers running on your computer. Any model they
   have works, uncensored ones included.
+- **Another model at any moment.** Switch in the middle of a task, and the new
+  model goes on from the last step with the same chat and memory.
 - **Where you want it.** One folder, a project of several folders, or the whole
   computer.
 - **Vatra.** The agent you talk to. It answers in English or Ukrainian: by

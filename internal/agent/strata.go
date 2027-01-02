@@ -85,25 +85,14 @@ type strataTurn struct {
 // it runs on in a chat on the given one.
 func (c *coordinator) strataTurn(ctx context.Context, agentName string, chat Model, attachments []message.Attachment) (*strataTurn, Model) {
 	cfg := c.cfg.Config()
-	req := StrataFromContext(ctx)
-	level := cfg.StrataLevel()
-	if req.Set {
-		level = req.Level
-	}
+	req := c.strataRequest(ctx)
+	level := req.Level
 	if level == config.StrataOff {
 		return nil, chat
 	}
 
 	model := chat
-	sel := chat.ModelCfg
-	if !req.KeepModel {
-		sel = cfg.StrataLevelInfo(level, chat.ModelCfg).Model
-	}
-	if req.KeepEffort {
-		sel.ReasoningEffort, sel.Think = chat.ModelCfg.ReasoningEffort, chat.ModelCfg.Think
-	} else {
-		sel = cfg.ApplyStrata(level, sel)
-	}
+	sel := strataSelection(cfg, req, chat.ModelCfg)
 	if built, err := c.selectionModel(sel, false); err == nil {
 		model = built
 	} else {
@@ -129,6 +118,33 @@ func (c *coordinator) strataTurn(ctx context.Context, agentName string, chat Mod
 		turn.prompt, turn.extra = c.strataPrompt(ctx, level, cfg.Agents[agentName], model)
 	}
 	return turn, model
+}
+
+// strataRequest returns the level asked for with a message, or else the
+// configured one.
+func (c *coordinator) strataRequest(ctx context.Context) config.StrataRequest {
+	req := StrataFromContext(ctx)
+	if !req.Set {
+		req.Set, req.Level = true, c.cfg.Config().StrataLevel()
+	}
+	return req
+}
+
+// strataSelection returns the model that a level puts in the place of the
+// chat's.
+func strataSelection(cfg *config.Config, req config.StrataRequest, chat config.SelectedModel) config.SelectedModel {
+	if req.Level == config.StrataOff {
+		return chat
+	}
+	sel := chat
+	if !req.KeepModel {
+		sel = cfg.StrataLevelInfo(req.Level, chat).Model
+	}
+	if req.KeepEffort {
+		sel.ReasoningEffort, sel.Think = chat.ReasoningEffort, chat.Think
+		return sel
+	}
+	return cfg.ApplyStrata(req.Level, sel)
 }
 
 // strataPrompt returns the system prompt a level has of its own, or what it

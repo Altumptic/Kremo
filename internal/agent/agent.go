@@ -151,6 +151,8 @@ type SessionAgentCall struct {
 	// stepLimit, when non-nil, is set once the turn has used its MaxSteps
 	// budget. It is a pointer so it survives continuations of the call.
 	stepLimit *atomic.Bool
+	// follow, when non-nil, keeps the call on the model its chat is on.
+	follow *modelFollower
 	// continuation is set when Iskro queued this call again on its own.
 	continuation continuation
 }
@@ -910,6 +912,8 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 	// The setting may have changed while the call was queued.
 	ctx, genCtx = a.withRedaction(ctx), a.withRedaction(genCtx)
 	call.Attachments = hideAttachmentSecrets(ctx, call.Attachments)
+	// So may the model of the chat, which also hands a task over midway.
+	call = call.follow.apply(genCtx, call)
 
 	sc, _ := a.sessionContext(call.SessionID)
 	genCtx = context.WithValue(genCtx, tools.SessionIDContextKey, call.SessionID)
@@ -1012,7 +1016,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 			"session_id", call.SessionID, "tokens", pruned)
 	}
 	view, state := call.Strata.fitHistory(view, currentSession.Todos, call.Strata.historyBudget(agentTools, systemPrompt, modelContext+call.modelPrompt()))
-	history, files := a.preparePrompt(view, largeModel.CatwalkCfg.Capabilities.Vision, largeModel.CatwalkCfg.Capabilities.Audio, call.Attachments...)
+	history, files := a.preparePrompt(foreignHistory(view, largeModel.ModelCfg), largeModel.CatwalkCfg.Capabilities.Vision, largeModel.CatwalkCfg.Capabilities.Audio, call.Attachments...)
 	if state != "" {
 		history = append([]fantasy.Message{fantasy.NewUserMessage(state)}, history...)
 	}
@@ -1027,6 +1031,8 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 	var stepMessages []fantasy.Message
 	var foldedPromptInsertions []foldedPromptInsertion
 	var shouldSummarize bool
+	// handOver is set when the chat was moved to another model meanwhile.
+	var handOver bool
 	// stepsSeen counts this stream's completed steps against MaxSteps.
 	var stepsSeen int
 	// compactedOnFirstStep and tooSmall describe why the stream stopped
@@ -1345,6 +1351,10 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 			func(steps []fantasy.StepResult) bool {
 				return call.MaxSteps > 0 && call.continuation.stepsTaken+len(steps) >= call.MaxSteps
 			},
+			func([]fantasy.StepResult) bool {
+				handOver = call.follow.moved(genCtx)
+				return handOver
+			},
 		},
 	})
 
@@ -1414,6 +1424,11 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 		len(currentAssistant.ToolCalls()) == 0 && textToolCall(currentAssistant.Content().Text, toolNames(agentTools)) {
 		slog.Info("Reply was a tool call written as text; asking the model to make the call", "session_id", call.SessionID)
 		next = new(call.nudge())
+	}
+	// Only a step that asked for tools has work left to hand over.
+	if err == nil && next == nil && handOver && !outOfSteps && currentAssistant != nil &&
+		currentAssistant.FinishReason() == message.FinishReasonToolUse {
+		next = new(call.handOver())
 	}
 	if err == nil && next != nil {
 		err = a.enqueue(genCtx, *next)

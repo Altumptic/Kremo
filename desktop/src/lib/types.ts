@@ -351,6 +351,9 @@ export interface AgentInfo {
   main_agent?: string;
 }
 
+/** What answers in one chat, which keeps its model when the default changes. */
+export type ChatAgent = Pick<AgentInfo, "is_busy" | "model" | "model_cfg">;
+
 /** A value a command asks for before it runs. */
 export interface CommandArgument {
   id: string;

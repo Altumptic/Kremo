@@ -178,11 +178,12 @@ func (c *coordinator) sessionSelection(ctx context.Context, sessionID string) (s
 	c.sessionModelsMu.Lock()
 	sel, ok := c.sessionModels[sessionID]
 	c.sessionModelsMu.Unlock()
-	if ok {
+	cfg := c.cfg.Config()
+	// A chat must not be stuck on a model whose provider was removed.
+	if ok && cfg.IsModelAvailable(sel.Provider, sel.Model) {
 		return sel, true, nil
 	}
 
-	cfg := c.cfg.Config()
 	def, configured := cfg.Models[config.SelectedModelTypeLarge]
 	if !configured {
 		return config.SelectedModel{}, false, fmt.Errorf("%s %w", config.SelectedModelTypeLarge, errModelNotSelected)

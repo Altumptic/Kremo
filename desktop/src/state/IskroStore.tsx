@@ -21,14 +21,17 @@ import {
 } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
+import { modelName } from "../lib/models";
 import type { WorkMode } from "../lib/modes";
 import { parseEvent, type AppEvent } from "../lib/protocol";
 import { describePlace, joinRoots } from "../lib/places";
 import { settings, useSettings } from "../lib/settings";
 import { signal } from "../lib/signal";
 import { keepDraftsPrivate, loadState, STORAGE_KEY, updateState } from "../lib/storage";
+import { strataNow } from "../lib/strata";
 import { baseName } from "../lib/time";
 import type {
+  ChatAgent,
   AgentInfo,
   Attachment,
   DaemonInfo,
@@ -166,9 +169,10 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   const [away, setAway] = useState<string[]>([]);
   const { awake, awakeScreen, icon, quitOnClose, ui } = useSettings();
   const [config, setConfig] = useState<IskroConfig | null>(null);
-  const [agent, setAgent] = useState<AgentInfo | null>(null);
+  const [defaultAgent, setAgent] = useState<AgentInfo | null>(null);
   const [orchestrator, setOrchestrator] = useState<Orchestrator | null>(null);
   const [strata, setStrata] = useState<Strata | null>(null);
+  const [chatAgent, setChatAgent] = useState<ChatAgent | null>(null);
   const [storedModel] = useState(() => loadState().activeModel);
   const [chat, dispatch] = useReducer(chatReducer, initialChatState);
   const [sessionId, setSessionId] = useState("");
@@ -191,6 +195,14 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   chatRef.current = chat;
   const sessionRef = useRef(sessionId);
   sessionRef.current = sessionId;
+  /** The agent on the model of the open chat. */
+  const agent = useMemo(
+    () =>
+      defaultAgent && chatAgent?.model_cfg?.model
+        ? { ...defaultAgent, model: chatAgent.model, model_cfg: chatAgent.model_cfg }
+        : defaultAgent,
+    [defaultAgent, chatAgent],
+  );
   const sendingRef = useRef(false);
 
   const report = useCallback(
@@ -210,20 +222,32 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [role],
   );
 
+  /** Reads what the open chat runs on, which may not be the default. */
+  const readChat = useCallback(async (wid: string, unless?: () => boolean) => {
+    const sid = sessionRef.current;
+    const [own, levels] = await Promise.all([
+      sid ? api.getAgentSession(wid, sid).catch(() => null) : null,
+      api.strata(wid, sid),
+    ]);
+    // Another chat was opened meanwhile, and is read on its own.
+    if (unless?.() || sessionRef.current !== sid) return;
+    setChatAgent(own);
+    setStrata(levels);
+  }, []);
+
   /** Reads the settings with all that depends on them. */
   const readConfig = useCallback(async (wid: string, unless?: () => boolean) => {
-    const [cfg, info, split, levels] = await Promise.all([
+    const [cfg, info, split] = await Promise.all([
       api.getConfig(wid),
       api.getAgent(wid),
       api.orchestrator(wid),
-      api.strata(wid),
+      readChat(wid, unless),
     ]);
     if (unless?.()) return;
     setConfig(cfg);
     setAgent(info);
     setOrchestrator(split);
-    setStrata(levels);
-  }, []);
+  }, [readChat]);
 
   const refreshConfig = useCallback(async () => {
     if (!workspaceId) return;
@@ -252,6 +276,7 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     setAgent(null);
     setOrchestrator(null);
     setStrata(null);
+    setChatAgent(null);
     setWorkspaceId("");
     setStreamConnected(false);
     setAttempt((n) => n + 1);
@@ -593,6 +618,11 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     setMcpTick((n) => n + 1);
   }, [syncTick, workspaceId, refreshSessions, refreshConfig, report]);
 
+  useEffect(() => {
+    if (!workspaceId) return;
+    void readChat(workspaceId).catch((e) => report(tr("Could not read the chat's model", "Не вдалося дізнатися модель чату"), e));
+  }, [workspaceId, sessionId, readChat, report]);
+
   // A lost end-of-run event must not leave a session "running" for good: two
   // idle answers in a row clear it.
   const busyKey = busySessionIds(chat).join(",");
@@ -882,18 +912,44 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     await refreshConfig();
   }, [workspaceId, refreshConfig]);
 
+  /** Moves the open chat to a model and makes it the one of new chats. */
+  const pickModel = useCallback(
+    async (model: SelectedModel) => {
+      const sid = sessionRef.current;
+      const ready = agent?.is_ready;
+      // First the chat: a model that can't run is refused here, and nothing
+      // has changed. Before the first provider there is no agent to ask.
+      if (sid && ready) await api.setSessionModel(workspaceId, sid, model);
+      await api.setModel(workspaceId, model);
+      await applyProviderChange();
+      if (sid && !ready) {
+        await api.setSessionModel(workspaceId, sid, model);
+        await refreshConfig();
+      }
+    },
+    [workspaceId, agent?.is_ready, applyProviderChange, refreshConfig],
+  );
+
   const setModel = useCallback(
     async (model: SelectedModel) => {
       if (!workspaceId) return;
       try {
-        await api.setModel(workspaceId, model);
-        await applyProviderChange();
-        notify("success", `${tr("Model", "Модель")}: ${model.provider}/${model.model}`);
+        await pickModel(model);
+        const name = modelName(config, model.provider, model.model);
+        // A level with a model of its own goes on with that one.
+        const level = strataNow(strata)?.model;
+        const answers = !level || (level.provider === agent?.model_cfg?.provider && level.model === agent?.model_cfg?.model);
+        notify(
+          "success",
+          answers && isBusy(chatRef.current, sessionRef.current)
+            ? tr(`${name} takes over after the current step`, `${name} підхопить роботу після поточного кроку`)
+            : `${tr("Model", "Модель")}: ${name}`,
+        );
       } catch (e) {
         report(tr("Could not switch the model", "Не вдалося змінити модель"), e);
       }
     },
-    [workspaceId, applyProviderChange, notify, report],
+    [workspaceId, config, agent, strata, pickModel, notify, report],
   );
 
   const setOption = useCallback(
@@ -938,18 +994,17 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, refreshConfig, report],
   );
 
+  const selected = agent?.model_cfg?.model ? agent.model_cfg : config?.models?.large;
   const setEffort = useCallback(
     async (patch: Partial<SelectedModel>) => {
-      const now = config?.models?.large ?? agent?.model_cfg;
-      if (!workspaceId || !now) return;
+      if (!workspaceId || !selected) return;
       try {
-        await api.setModel(workspaceId, { ...now, ...patch });
+        await pickModel({ ...selected, ...patch });
       } catch (e) {
         report(tr("Could not change the reasoning effort", "Не вдалося змінити глибину міркувань"), e);
       }
-      await applyProviderChange();
     },
-    [workspaceId, config, agent, applyProviderChange, report],
+    [workspaceId, selected, pickModel, report],
   );
 
   const planning = agent?.main_agent === "plan";
@@ -972,7 +1027,6 @@ export const IskroProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [workspaceId, planning, config, refreshConfig, setOption, report],
   );
 
-  const selected = agent?.model_cfg?.model ? agent.model_cfg : config?.models?.large;
   const activeModel = selected?.model
     ? `${selected.provider}/${selected.model}`
     : config

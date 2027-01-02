@@ -177,7 +177,7 @@ func (a *sessionAgent) runSummarize(ctx context.Context, largeModel Model, sessi
 		region = view[:len(region)]
 	}
 
-	aiMsgs, _ := a.preparePrompt(region, largeModel.CatwalkCfg.Capabilities.Vision, largeModel.CatwalkCfg.Capabilities.Audio)
+	aiMsgs, _ := a.preparePrompt(foreignHistory(region, largeModel.ModelCfg), largeModel.CatwalkCfg.Capabilities.Vision, largeModel.CatwalkCfg.Capabilities.Audio)
 	// Anthropic binds signed thinking to the system prompt and tools it was
 	// written under, and this request has its own prompt and no tools, so it
 	// rejects the blocks. Only signed thinking goes: providers such as Kimi
