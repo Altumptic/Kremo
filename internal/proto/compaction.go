@@ -1,6 +1,6 @@
 package proto
 
-import "github.com/Altumptic/Kremo/internal/compaction"
+import "github.com/Altumptic/Iskro/internal/compaction"
 
 // SummarizePreviewFromCompaction converts a staged checkpoint for the wire.
 func SummarizePreviewFromCompaction(p compaction.Preview) SummarizePreview {

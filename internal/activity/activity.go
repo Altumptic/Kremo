@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/db"
+	"github.com/Altumptic/Iskro/internal/db"
 )
 
 // Kind says what a request was made for.
@@ -21,7 +21,7 @@ const (
 	KindChat Kind = "chat"
 	// KindHelper is a subagent of a chat.
 	KindHelper Kind = "helper"
-	// KindService is Kremo's own work, such as titles and summaries.
+	// KindService is Iskro's own work, such as titles and summaries.
 	KindService Kind = "service"
 )
 

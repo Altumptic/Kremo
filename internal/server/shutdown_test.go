@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -73,7 +73,7 @@ func TestHealth_UnavailableWhileClosing(t *testing.T) {
 }
 
 // TestServe_WaitsForSelfShutdown guards against Serve returning, and so
-// `kremo server` exiting, while a self-initiated shutdown is still tearing
+// `iskro server` exiting, while a self-initiated shutdown is still tearing
 // down a workspace.
 func TestServe_WaitsForSelfShutdown(t *testing.T) {
 	t.Parallel()

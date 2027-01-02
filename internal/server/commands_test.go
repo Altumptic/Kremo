@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,7 +19,7 @@ func TestWorkspaceCommands(t *testing.T) {
 	configHome := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configHome)
 	h := newE2EHarness(t)
-	dataDir := filepath.Join(h.workspace.Path, ".kremo")
+	dataDir := filepath.Join(h.workspace.Path, ".iskro")
 	h.workspace.Cfg = config.NewTestStoreAt(h.workspace.Path, &config.Config{
 		Options: &config.Options{DataDirectory: dataDir},
 	})
@@ -42,7 +42,7 @@ func TestWorkspaceCommands(t *testing.T) {
 	require.JSONEq(t, `[]`, body, "no commands is an empty list, not null")
 
 	for path, content := range map[string]string{
-		filepath.Join(configHome, "kremo", "commands", "review.md"): "Review the last commit.",
+		filepath.Join(configHome, "iskro", "commands", "review.md"): "Review the last commit.",
 		filepath.Join(dataDir, "commands", "git", "fix.md"):         "Fix $ISSUE in $FILE_2, then close $ISSUE.",
 		filepath.Join(dataDir, "commands", "notes.txt"):             "Not a command.",
 	} {

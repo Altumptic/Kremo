@@ -6,8 +6,12 @@ type Rule = [RegExp, string | ((...parts: string[]) => string)];
 
 const rules: Rule[] = [
   [
-    /^(?:.*: )?data directory already in use by another kremo process.*$/s,
-    "Цю теку вже відкрито в іншому вікні Kremo або в терміналі. Закрийте його або виберіть іншу теку.",
+    /^(?:.*: )?data directory already in use by another iskro process.*$/s,
+    "Цю теку вже відкрито в іншому вікні Iskro або в терміналі. Закрийте його або виберіть іншу теку.",
+  ],
+  [
+    /^.*an older Iskro, still called Kremo, is open.*$/s,
+    "У цій теці ще працює старіша версія, яка називалася Kremo. Закрийте її та відкрийте теку знову.",
   ],
   // Why a run stopped.
   [/^Provider Error$/i, "Помилка провайдера"],
@@ -25,7 +29,7 @@ const rules: Rule[] = [
   [/^Copilot model not enabled$/, "Модель не ввімкнено в Copilot"],
   [/^Failed after (\d+) attempts\. (.*)$/s, (n, rest) => `Невдалих спроб: ${n}. ${ukrainian(rest)}`],
   [/^User canceled request$/, "Ви зупинили роботу"],
-  [/^Interrupted$/, "Роботу перервано: Kremo закрили, поки Кемчик працював."],
+  [/^Interrupted$/, "Роботу перервано: Iskro закрили, поки Ватра працювала."],
   [/^Unauthorized$/i, "Немає доступу"],
   [/^Forbidden$/i, "Доступ заборонено"],
   [/^Bad request$/i, "Провайдер не прийняв запит"],
@@ -120,7 +124,7 @@ const rules: Rule[] = [
   [/^(failed to (?:restore|remove) (.+?): .*)$/, "Не вдалося повернути файл $2"],
   [/^this session has nothing to compact yet.*$/, "У цьому чаті ще немає чого стискати"],
   [/^this session has no compaction to undo.*$/, "Цей чат не стискали"],
-  [/^(agent is busy with a run|session is currently processing another request)$/, "Кемчик ще працює. Дочекайтеся відповіді або зупиніть його"],
+  [/^(agent is busy with a run|session is currently processing another request)$/, "Ватра ще працює. Дочекайтеся відповіді або зупиніть її"],
   [/^agent not found.*$/, "Помічника не знайдено"],
   [/^command not found$/, "Команду не знайдено"],
   [/^invalid (agent|command) name.*$/, "У назві можна вживати латинські літери, цифри, _ і -"],
@@ -143,21 +147,21 @@ const rules: Rule[] = [
   [/^failed to read$/i, "не вдалося прочитати"],
 
   // The native part.
-  [/^Request to the Kremo core failed$/, "Ядро Kremo не відповіло"],
+  [/^Request to the Iskro core failed$/, "Ядро Iskro не відповіло"],
   [/^Failed to read the response$/, "Не вдалося прочитати відповідь"],
-  [/^(Core|Stream) state is unavailable\.$/, "Ядро Kremo ще не готове."],
+  [/^(Core|Stream) state is unavailable\.$/, "Ядро Iskro ще не готове."],
   [/^Invalid address$/, "Неправильна адреса"],
   [/^This address cannot be opened here\.$/, "Цю адресу тут відкрити не можна."],
   [/^The main window is gone\.$/, "Головне вікно вже закрито."],
   [/^This browser is not on the list\.$/, "Цього браузера немає в списку."],
   [/^Only web pages open in a browser\.$/, "У браузері відкриваються лише вебсторінки."],
   [/^Could not start the browser$/, "Не вдалося запустити браузер"],
-  [/^The Kremo core binary was not found next to the app\.$/, "Поруч із програмою немає файлу ядра Kremo. Перевстановіть програму."],
-  [/^Failed to start the Kremo core .*$/s, "Не вдалося запустити ядро Kremo"],
-  [/^This program is not a Kremo core\.$/, "Ця програма не є ядром Kremo."],
+  [/^The Iskro core binary was not found next to the app\.$/, "Поруч із програмою немає файлу ядра Iskro. Перевстановіть програму."],
+  [/^Failed to start the Iskro core .*$/s, "Не вдалося запустити ядро Iskro"],
+  [/^This program is not an Iskro core\.$/, "Ця програма не є ядром Iskro."],
   [/^The port must be from 1024 to 65535\.$/, "Порт має бути від 1024 до 65535."],
-  [/^The Kremo core was stopped\.$/, "Ядро Kremo зупинено."],
-  [/^The Kremo core exited \((.*)\)\. See the Kremo log for details\.$/, "Ядро Kremo завершило роботу ($1). Подробиці в журналі Kremo."],
+  [/^The Iskro core was stopped\.$/, "Ядро Iskro зупинено."],
+  [/^The Iskro core exited \((.*)\)\. See the Iskro log for details\.$/, "Ядро Iskro завершило роботу ($1). Подробиці в журналі Iskro."],
   [/^Failed to (?:bind a|read the) loopback port$/, "Не вдалося відкрити локальний порт"],
 ];
 
@@ -191,9 +195,9 @@ const skills: Record<string, string> = {
   "fast-work": "Пришвидшує велику роботу: зміни в багатьох файлах, довгі збірки й тести, широкі пошуки. Перевіряє не менше, ніж зазвичай.",
   "interface-design": "Створює та оформлює все, на що дивляться люди: сайти, екрани програм, компоненти й термінальні інтерфейси.",
   jq: "Вибирає, фільтрує та перебудовує дані JSON: відповіді API, файли налаштувань, журнали.",
-  "kremo-config": "Допомагає налаштувати Kremo: провайдерів, моделі, LSP, MCP-сервери, хуки, навички й дозволи.",
-  "kremo-hooks": "Створює й налагоджує хуки Kremo, які перевіряють, змінюють або зупиняють дії Кемчика.",
+  "iskro-config": "Допомагає налаштувати Iskro: провайдерів, моделі, LSP, MCP-сервери, хуки, навички й дозволи.",
+  "iskro-hooks": "Створює й налагоджує хуки Iskro, які перевіряють, змінюють або зупиняють дії Ватри.",
 };
 
-/** The description of a skill that came with Kremo. */
+/** The description of a skill that came with Iskro. */
 export const skillText = (name: string, description = ""): string => (uiLang() === "uk" && skills[name]) || description;

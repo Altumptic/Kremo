@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	uistyles "github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	uistyles "github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
 
@@ -71,7 +71,7 @@ func TestSkillStatusItemsExcludesDisabledSkills(t *testing.T) {
 	ui := &UI{
 		com: &common.Common{
 			Styles:    &st,
-			Workspace: &testWorkspace{cfg: &config.Config{Options: &config.Options{DisabledSkills: []string{"go-doc", "kremo-config"}}}},
+			Workspace: &testWorkspace{cfg: &config.Config{Options: &config.Options{DisabledSkills: []string{"go-doc", "iskro-config"}}}},
 		},
 		skillStates: []*skills.SkillState{
 			{Name: "go-doc", Path: "/tmp/go-doc/SKILL.md", State: skills.StateNormal},
@@ -82,7 +82,7 @@ func TestSkillStatusItemsExcludesDisabledSkills(t *testing.T) {
 
 	for _, item := range items {
 		require.NotEqual(t, "go-doc", item.name)
-		require.NotEqual(t, "kremo-config", item.name)
+		require.NotEqual(t, "iskro-config", item.name)
 	}
 }
 

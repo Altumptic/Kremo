@@ -11,7 +11,7 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -145,7 +145,7 @@ data: {"response":{"candidates":[{"content":{"parts":[{"text":"b"}]},"finishReas
 	require.Len(t, events, 2, "each upstream event yields one rewritten event")
 
 	// The first chunk is not the end of the turn, so its cumulative usage is
-	// withheld: kremo sums token counts across chunks.
+	// withheld: iskro sums token counts across chunks.
 	require.Nil(t, events[0]["usageMetadata"])
 	require.Equal(t, "a", firstText(t, events[0]))
 

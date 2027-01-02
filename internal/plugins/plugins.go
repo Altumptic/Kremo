@@ -2,7 +2,7 @@
 //
 // A plugin is a Bash script that declares providers and tools with the same
 // builtins a
-// kremorc uses, and the config loader executes every non-hidden *.sh it finds
+// iskrorc uses, and the config loader executes every non-hidden *.sh it finds
 // in a plugins directory. This package is the installer half: it fetches a
 // repository, records the exact commit each installed file came from, and
 // keeps that record in a hidden lock file beside the scripts.
@@ -32,10 +32,10 @@ const (
 	// PluginExt is the only extension the loader is willing to run.
 	PluginExt = ".sh"
 
-	// ProjectConfigDirName is the working directory's Kremo config folder and
+	// ProjectConfigDirName is the working directory's Iskro config folder and
 	// PluginDirName the folder inside it that the loader scans. Both mirror
 	// internal/config, which owns the loading half.
-	ProjectConfigDirName = ".kremo"
+	ProjectConfigDirName = ".iskro"
 	PluginDirName        = "plugins"
 
 	// ManifestVersion is the lock file format this package reads and writes.

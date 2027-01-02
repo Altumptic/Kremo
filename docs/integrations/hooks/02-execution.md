@@ -1,11 +1,11 @@
 ---
 title: Execution model
-summary: Run lifecycle hooks through Kremo's embedded POSIX shell on macOS, Linux, and Windows.
+summary: Run lifecycle hooks through Iskro's embedded POSIX shell on macOS, Linux, and Windows.
 description: Understand hook execution, shebang dispatch, PowerShell handling, environment markers, config paths, matchers, MCP names, event types, parallel aggregation, and timeouts.
 tags: Execution model, Configuration, Events, Building Hooks
 ---
 
-Hooks run through Kremo's embedded POSIX shell (`mvdan.cc/sh`) — the same
+Hooks run through Iskro's embedded POSIX shell (`mvdan.cc/sh`) — the same
 interpreter the `bash` tool uses. Inline commands and shebang-less scripts
 execute in-process; scripts with a `#!` shebang dispatch to the named
 interpreter via `os/exec`. This contract is identical on macOS, Linux, and
@@ -25,20 +25,20 @@ What this means in practice:
   `#!/usr/bin/env bash` scripts work on Windows the same way they do on
   Unix. CRLF line endings in the shebang line are tolerated.
 - **Permissive shebang fallback**: if the absolute path in a shebang
-  doesn't exist (e.g. `#!/bin/bash` on Windows), Kremo falls back to a
+  doesn't exist (e.g. `#!/bin/bash` on Windows), Iskro falls back to a
   `PATH` lookup of the base name (`bash`) before giving up. A debug-level
   log records the fallback. If the interpreter isn't on `PATH` either, the
   hook fails cleanly as a non-blocking warning and the agent proceeds as
   "no opinion" (or, for a `PreToolUse` hook with `on_error` set to `deny`,
   the tool call is denied; see [Failure handling](#failure-handling)).
-- **Environment**: every hook sees `KREMO=1`, `AGENT=kremo`, and
-  `AI_AGENT=kremo` on top of the `KREMO_*` hook-specific variables. These
+- **Environment**: every hook sees `ISKRO=1`, `AGENT=iskro`, and
+  `AI_AGENT=iskro` on top of the `ISKRO_*` hook-specific variables. These
   three markers are guaranteed and match what the `bash` tool sets, so
   scripts that detect "am I being run by an AI agent?" behave the same in
   both contexts.
-- **Timeout behavior**: when a hook exceeds its timeout, Kremo cancels the
+- **Timeout behavior**: when a hook exceeds its timeout, Iskro cancels the
   context and waits a short grace period (~1s) for the interpreter to
-  yield. If the hook still hasn't returned, Kremo abandons it, logs a
+  yield. If the hook still hasn't returned, Iskro abandons it, logs a
   warning, and treats the result as "no opinion" so the agent can proceed
   (unless the hook sets `on_error` to `deny`; see
   [Failure handling](#failure-handling)).
@@ -47,13 +47,13 @@ What this means in practice:
 
 ## Configuration
 
-Hooks can be added to your `kremorc` (or `.kremorc`) at both the global and
+Hooks can be added to your `iskrorc` (or `.iskrorc`) at both the global and
 project level, with project level hooks taking precedence. Each hook is one
 `hook add` line:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 # name: friendly name shown in the TUI; matcher: regex tested against the
 # tool name; timeout: seconds, default 30; on-error: allow (default) or
 # deny, see "Failure handling".
@@ -68,7 +68,7 @@ hook add TurnEnd \
   --command 'afplay /System/Library/Sounds/Glass.aiff'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -95,27 +95,27 @@ hook add TurnEnd \
 <callout type="warn">
 The `command` is resolved relative to your **current working directory** —
 not relative to the config file. Relative paths like `./hooks/whatever.sh`
-work fine in project-level `.kremorc` because the project root is also
-your working directory. For **global** config (`~/.config/kremo/`),
+work fine in project-level `.iskrorc` because the project root is also
+your working directory. For **global** config (`~/.config/iskro/`),
 however, you must use either an absolute path or an inline command:
 
 <code-group>
 
-```bash title="kremorc"
-# Global ~/.config/kremo/kremorc with absolute path
+```bash title="iskrorc"
+# Global ~/.config/iskro/iskrorc with absolute path
 hook add PreToolUse \
-  --command "/home/you/.config/kremo/hooks/no-haskell.sh"
+  --command "/home/you/.config/iskro/hooks/no-haskell.sh"
 
 # Or use an inline command:
 # hook add PreToolUse \
 #   --command "echo '{\"decision\":\"allow\"}'"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
-      { "command": "/home/you/.config/kremo/hooks/no-haskell.sh" }
+      { "command": "/home/you/.config/iskro/hooks/no-haskell.sh" }
     ]
   }
 }
@@ -129,7 +129,7 @@ wins when rewriting input, but first deny wins when blocking.
 
 ## Events
 
-Kremo supports 13 hook events. Event names are case-insensitive and accept
+Iskro supports 13 hook events. Event names are case-insensitive and accept
 snake_case (`PreToolUse`, `pre_tool_use`, `PRETOOLUSE` all work). An unknown
 event name is a config error.
 
@@ -158,7 +158,7 @@ outside `[a-zA-Z0-9_-]` become `_`, and a name that had to be cleaned or
 shortened to 64 characters ends in `__` and a short hash (`docker.io`'s `list`
 becomes something like `mcp__docker_io__list__1a2b3c`). Earlier releases used
 `mcp_<server>_<tool>`. Matchers written against that old spelling keep matching
-tools whose names didn't need cleaning. `tool_name` and `KREMO_TOOL_NAME` carry
+tools whose names didn't need cleaning. `tool_name` and `ISKRO_TOOL_NAME` carry
 only the new name.
 
 **Scope**: tool events fire for every agent, subagents (the task tool,
@@ -222,31 +222,31 @@ Hooks are keyed by event name. Only `command` is required:
 
 ## Building Hooks
 
-When a hook fires, Kremo:
+When a hook fires, Iskro:
 
 1. Filters hooks whose `matcher` regex matches the tool name (no matcher = match
    all).
 2. Deduplicates by `command` (identical commands run once).
-3. Runs all matching hooks **in parallel** through Kremo's embedded POSIX
+3. Runs all matching hooks **in parallel** through Iskro's embedded POSIX
    shell (see [Execution model](/integrations/hooks/execution)).
 4. Waits for all to finish (or time out), then aggregates results **in config
    order**: deny wins over allow, allow wins over none; `updated_input` patches
    shallow-merge in order.
 5. Applies the result **before** permission checks. If the aggregated decision
    is `deny`, the tool call is blocked and you never see a permission prompt
-   for it. If it's `allow`, Kremo treats that as affirmative pre-approval and
+   for it. If it's `allow`, Iskro treats that as affirmative pre-approval and
    also skips the prompt. Silence (no decision) falls through to the normal
    permission flow.
 
 Note that you can omit `matcher` and match in your shell script instead,
-however you'll incur some additional overhead as Kremo will still parse and
+however you'll incur some additional overhead as Iskro will still parse and
 run each hook.
 
 ### Multiple Hooks
 
 Hooks run in parallel, but their results compose in config order. Whichever hook
 finishes first doesn't get to "win" by virtue of timing; composition is
-deterministic based on the order hooks appear in `kremorc`.
+deterministic based on the order hooks appear in `iskrorc`.
 
 When multiple hooks match the same tool call:
 
@@ -263,7 +263,7 @@ When multiple hooks match the same tool call:
 
 ### Timeouts
 
-If a hook exceeds its timeout, Kremo cancels its context and treats the
+If a hook exceeds its timeout, Iskro cancels its context and treats the
 result as a non-blocking error so the tool call proceeds. The default
 timeout is 30 seconds. Shebang-dispatched subprocesses are killed through
 `exec.CommandContext`; in-process hooks get a short grace period to yield
@@ -278,6 +278,6 @@ stdout. By default a failure is a logged, non-blocking error and the tool call
 proceeds, as in Claude Code.
 
 A `PreToolUse` hook that is a security guard can opt in to failing closed with
-`on_error`: `"deny"` (kremorc: `--on-error deny`) denies the tool call whenever
+`on_error`: `"deny"` (iskrorc: `--on-error deny`) denies the tool call whenever
 the hook fails, with a reason starting `hook failed:`. `"allow"` (or omitting
 the field) keeps the default. `on_error` has no effect on other events.

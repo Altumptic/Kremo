@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // resolveTimeout bounds how long a single ResolveValue call may spend

@@ -3,7 +3,7 @@ package shellconfig
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
@@ -11,7 +11,7 @@ import (
 // specially, plus quotes it must leave alone.
 const trickyValue = `p@$$w0rd $(echo nope) ` + "`id`" + ` ${HOME} "q" 'x' \n \`
 
-// TestTemplateFieldsSurviveExpansion checks that kremorc values reach
+// TestTemplateFieldsSurviveExpansion checks that iskrorc values reach
 // consumers verbatim even though the loader shell-expands these fields.
 func TestTemplateFieldsSurviveExpansion(t *testing.T) {
 	t.Setenv("V", trickyValue)

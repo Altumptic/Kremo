@@ -8,13 +8,13 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 	"github.com/charmbracelet/x/ansi"
 )
 

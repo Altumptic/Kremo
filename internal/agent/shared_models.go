@@ -10,7 +10,7 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // ModelSet is the large and small model an agent sends requests through.

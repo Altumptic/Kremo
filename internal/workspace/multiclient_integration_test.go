@@ -12,15 +12,15 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/server"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/server"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,7 +61,7 @@ func (r *runtimeServer) newClient(t *testing.T, path string) *client.Client {
 	// claim it holds and tears the workspace down at once, closing the
 	// pooled DB connection. Without this a test that leaves clients
 	// attached (the SSE cache tests never shut theirs down) keeps the
-	// workspace, and its open kremo.db, alive past t.TempDir cleanup,
+	// workspace, and its open iskro.db, alive past t.TempDir cleanup,
 	// which Windows cannot remove while the file is locked.
 	t.Cleanup(func() { _ = c.RetireClient(context.Background()) })
 	return c
@@ -224,13 +224,13 @@ func TestClientWorkspace_GlobalTogglesRefreshCaches(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			xdgIsolate(t)
-			t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+			t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 			// The command does not exist, so startup only records an
 			// error and no MCP server ever runs.
-			globalCfg := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "kremo", "kremo.json")
+			globalCfg := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "iskro", "iskro.json")
 			require.NoError(t, os.MkdirAll(filepath.Dir(globalCfg), 0o755))
 			require.NoError(t, os.WriteFile(globalCfg, fmt.Appendf(nil,
-				`{"mcp": {%q: {"type": "stdio", "command": "kremo-toggle-probe-missing"}}}`, name), 0o644))
+				`{"mcp": {%q: {"type": "stdio", "command": "iskro-toggle-probe-missing"}}}`, name), 0o644))
 
 			rt := newRuntimeServer(t)
 			cwd, dataDir := t.TempDir(), t.TempDir()
@@ -339,7 +339,7 @@ func TestClientWorkspaceListsTheProjectsFiles(t *testing.T) {
 	wsProto, err := remote.CreateWorkspace(t.Context(), proto.Workspace{Path: project, DataDir: t.TempDir()})
 	require.NoError(t, err)
 	// Nothing listens at this address.
-	local, err := client.NewClient(project, "unix", filepath.Join(elsewhere, "kremo.sock"))
+	local, err := client.NewClient(project, "unix", filepath.Join(elsewhere, "iskro.sock"))
 	require.NoError(t, err)
 
 	for _, tc := range []struct {

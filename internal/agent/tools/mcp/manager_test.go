@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
@@ -122,7 +122,7 @@ func blockingSession(t *testing.T, entered chan<- struct{}, release <-chan struc
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = serverSession.Close() })
 	ctx, cancel := context.WithCancel(context.Background())
-	clientSession, err := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil).Connect(ctx, clientTransport, nil)
+	clientSession, err := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil).Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 	return &ClientSession{ClientSession: clientSession, cancel: cancel}
 }

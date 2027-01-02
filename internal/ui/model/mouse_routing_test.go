@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

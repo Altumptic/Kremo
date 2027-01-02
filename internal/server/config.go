@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // settableConfigKeys are the TUI preferences config/set accepts; anything else could route a credential or run code on the server.
@@ -82,7 +82,7 @@ func (c *controllerV1) handlePostWorkspaceConfigSet(w http.ResponseWriter, r *ht
 		return
 	}
 
-	// An unknown language would keep Kremo from starting the next time.
+	// An unknown language would keep Iskro from starting the next time.
 	if req.Key == "options.language" {
 		lang, ok := req.Value.(string)
 		if !ok || !config.Language(lang).Valid() {

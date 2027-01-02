@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +25,7 @@ func TestChannelRoutable(t *testing.T) {
 		"declared": map[string]any{"type": "http", "url": "http://127.0.0.1:0/mcp"},
 	}})
 	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(wd, "kremo.json"), cfgJSON, 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(wd, "iskro.json"), cfgJSON, 0o644))
 	cfg, err := config.Init(t.Context(), wd, "", false)
 	require.NoError(t, err)
 	cfg.UpdateOverrides(func(o *config.RuntimeOverrides) { o.EnabledChannels = []string{"flag", "undeclared"} })

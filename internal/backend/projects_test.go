@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/projects"
+	"github.com/Altumptic/Iskro/internal/projects"
 	"github.com/stretchr/testify/require"
 )
 
@@ -14,10 +14,10 @@ import (
 // recording the projects it opens in projects.json, as local mode does.
 func TestCreateWorkspace_RegistersProject(t *testing.T) {
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 	cwd := t.TempDir()
-	dataDir := filepath.Join(cwd, ".kremo")
+	dataDir := filepath.Join(cwd, ".iskro")
 
 	b := New(context.Background(), nil, "", func() {})
 	b.SetCreateGrace(2 * time.Second)

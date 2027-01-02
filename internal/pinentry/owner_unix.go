@@ -12,7 +12,7 @@ import (
 	"sync"
 )
 
-// ownTerminal is the terminal device Kremo draws on, e.g. /dev/ttys003,
+// ownTerminal is the terminal device Iskro draws on, e.g. /dev/ttys003,
 // or "" when it has none (a server, a test).
 var ownTerminal = sync.OnceValue(func() string {
 	out, err := exec.Command("ps", "-o", "tty=", "-p", strconv.Itoa(os.Getpid())).Output()
@@ -26,7 +26,7 @@ var ownTerminal = sync.OnceValue(func() string {
 	return filepath.Join("/dev", name)
 })
 
-// onOwnTerminal reports whether the process pid has Kremo's terminal open,
+// onOwnTerminal reports whether the process pid has Iskro's terminal open,
 // which a terminal pinentry does while it draws on it. gpg-agent starts
 // pinentry detached, so its controlling terminal says nothing; its open
 // files do.

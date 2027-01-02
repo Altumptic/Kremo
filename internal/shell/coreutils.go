@@ -4,7 +4,7 @@ import (
 	"charm.land/turtle/shcoreutils"
 )
 
-// CoreutilsMode selects how core utilities run in Kremo shells.
+// CoreutilsMode selects how core utilities run in Iskro shells.
 type CoreutilsMode string
 
 const (
@@ -22,7 +22,7 @@ const (
 
 // coreutilsHandler builds the Turtle coreutils middleware for mode, or nil
 // when mode is off. An empty or unknown mode means no workspace config is
-// available (kremorc execution, standalone helpers) and runs Turtle.
+// available (iskrorc execution, standalone helpers) and runs Turtle.
 func coreutilsHandler(mode CoreutilsMode) execMiddleware {
 	switch mode {
 	case CoreutilsOff:

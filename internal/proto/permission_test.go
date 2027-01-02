@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 
@@ -172,9 +172,9 @@ func TestPermissionRequestParamsTypeAssertable(t *testing.T) {
 		{
 			name:     "mcp",
 			toolName: "mcp_github_create_issue",
-			params:   `{"repo":"Altumptic/Kremo"}`,
+			params:   `{"repo":"Altumptic/Iskro"}`,
 			assert: func(t *testing.T, got any) {
-				require.Equal(t, `{"repo":"Altumptic/Kremo"}`, got)
+				require.Equal(t, `{"repo":"Altumptic/Iskro"}`, got)
 			},
 		},
 	}

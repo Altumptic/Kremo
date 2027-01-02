@@ -10,13 +10,13 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
 

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // Manager owns per-workspace skill discovery state: the latest discovery

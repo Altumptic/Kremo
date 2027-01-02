@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Altumptic/Kremo/internal/imagetype"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/imagetype"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -23,7 +23,7 @@ const (
 )
 
 // toolResultFromCall folds the content blocks of an MCP reply into the one
-// result Kremo carries, keeping at most one image and one audio payload.
+// result Iskro carries, keeping at most one image and one audio payload.
 func toolResultFromCall(result *mcp.CallToolResult) ToolResult {
 	var text []string
 	var image, audio mediaPayload

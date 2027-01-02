@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

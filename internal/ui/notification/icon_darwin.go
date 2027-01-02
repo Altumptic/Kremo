@@ -4,8 +4,8 @@ package notification
 
 import _ "embed"
 
-// Icon is the PNG data for the Kremo icon, used for OSC 99 notifications.
+// Icon is the PNG data for the Iskro icon, used for OSC 99 notifications.
 // Native macOS notifications don't support custom icons via beeep, but OSC 99 does.
 //
-//go:embed kremo-icon.png
+//go:embed iskro-icon.png
 var Icon []byte

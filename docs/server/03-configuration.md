@@ -9,19 +9,19 @@ tags: The server's environment, Addresses, Options, Files, Security
 
 The server gets its environment from the terminal that started it, and it reads
 that environment once. Everything that runs inside the server uses it: your
-config (including any `$VARIABLES` in your [`kremorc`](/configuration)),
+config (including any `$VARIABLES` in your [`iskrorc`](/configuration)),
 LSPs, MCP servers, and the commands the agent runs.
 
-That has a catch. Say you start Kremo in one terminal, then open a second
-terminal, activate a Python virtualenv, and start Kremo there too. The agent in
+That has a catch. Say you start Iskro in one terminal, then open a second
+terminal, activate a Python virtualenv, and start Iskro there too. The agent in
 the second window still runs commands with the first terminal's `PATH`. In the
 same way, an API key you export after the server started won't reach the server.
-The same goes for `KREMO_DATA_DIR`: the server uses its own value, not the one
+The same goes for `ISKRO_DATA_DIR`: the server uses its own value, not the one
 in your terminal. Use `--data-dir` if you need a different data directory for
 one project.
 
-So when you change an environment variable Kremo depends on, restart the server.
-Close your Kremo windows and wait for it to exit, or stop it yourself.
+So when you change an environment variable Iskro depends on, restart the server.
+Close your Iskro windows and wait for it to exit, or stop it yourself.
 
 The one exception is shell commands you run from the TUI prompt with `!`. They
 get the environment of the window that opened the workspace, on top of the
@@ -33,8 +33,8 @@ server's.
 
 | Scheme     | Example                       | Notes                                         |
 | ---------- | ----------------------------- | --------------------------------------------- |
-| `unix://`  | `unix:///tmp/kremo.sock`      | The default on macOS and Linux                |
-| `npipe://` | `npipe:////./pipe/kremo.sock` | The default on Windows                        |
+| `unix://`  | `unix:///tmp/iskro.sock`      | The default on macOS and Linux                |
+| `npipe://` | `npipe:////./pipe/iskro.sock` | The default on Windows                        |
 | `tcp://`   | `tcp://127.0.0.1:8080`        | Open unless you set a [token](#tokens)        |
 | `http://`  | `http://127.0.0.1:8080`       | Same as `tcp://`                              |
 
@@ -42,31 +42,31 @@ Clients only start servers on their own for Unix sockets and named pipes. With
 TCP, start the server yourself before you connect. Clients also skip the version
 check from [Upgrading](/server/operations#upgrading) on TCP.
 
-The default socket is called `kremo-<uid>.sock`, where `<uid>` is your user ID.
+The default socket is called `iskro-<uid>.sock`, where `<uid>` is your user ID.
 Every terminal you open has to find the same one, so where it goes doesn't
 depend on `$TMPDIR` or `$HOME`, which an SSH login, tmux, or `sudo` can set
 differently. It goes in `$XDG_RUNTIME_DIR` if that's set, or else in
 `/run/user/<uid>`, as long as the directory belongs to you, has mode `0700`, and
 the socket path fits in 104 bytes, the longest a Unix socket can be on macOS.
-Otherwise, which is the usual case on macOS, it goes in `/tmp/kremo-<uid>`.
-Kremo creates `/tmp/kremo-<uid>` with mode `0700`, and the server won't start if
+Otherwise, which is the usual case on macOS, it goes in `/tmp/iskro-<uid>`.
+Iskro creates `/tmp/iskro-<uid>` with mode `0700`, and the server won't start if
 it already exists but isn't a directory of yours with mode `0700`. On Windows,
-the default is the named pipe `\\.\pipe\kremo-<user SID>.sock`.
+the default is the named pipe `\\.\pipe\iskro-<user SID>.sock`.
 
 Older versions put the socket in `$TMPDIR` on macOS, so the first time you run
-an upgraded Kremo there, it starts a new server rather than reusing one an older
+an upgraded Iskro there, it starts a new server rather than reusing one an older
 version started. The old one exits once its windows close.
 
-`kremo server --help` shows the default address. To get the default socket path
+`iskro server --help` shows the default address. To get the default socket path
 in a shell:
 
 ```bash
 uid=$(id -u)
-sock="/tmp/kremo-$uid/kremo-$uid.sock"
+sock="/tmp/iskro-$uid/iskro-$uid.sock"
 for dir in "$XDG_RUNTIME_DIR" "/run/user/$uid"; do
   case "$dir" in /*) ;; *) continue ;; esac
   mode=$(stat -c %a "$dir" 2>/dev/null || stat -f %Lp "$dir" 2>/dev/null)
-  cand="${dir%/}/kremo-$uid.sock"
+  cand="${dir%/}/iskro-$uid.sock"
   if [ -d "$dir" ] && [ -O "$dir" ] && [ "$mode" = 700 ] && [ ${#cand} -le 104 ]; then
     sock="$cand"
     break
@@ -81,15 +81,15 @@ The mode itself and its three timeouts can also go in your config:
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 option experimental client-server true
 option experimental server-ready-timeout 30
 option experimental server-idle-timeout 60
 option experimental server-detach-grace 10
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "experimental": {
@@ -110,10 +110,10 @@ seconds in the config.
 
 ### Flags
 
-These flags work on `kremo`, `kremo run` and `kremo logout`. The
-last column says what they do on `kremo server`.
+These flags work on `iskro`, `iskro run` and `iskro logout`. The
+last column says what they do on `iskro server`.
 
-| Flag               | On a client                                                                                         | On `kremo server`                              |
+| Flag               | On a client                                                                                         | On `iskro server`                              |
 | ------------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `--host`, `-H`     | Which server to use. See [Addresses](#addresses). A server the client starts gets the same address. | Where to listen.                               |
 | `--debug`, `-d`    | Turns on debug logging for the workspace and for this client. Only the first window counts.         | Turns on debug logging for the server.         |
@@ -121,7 +121,7 @@ last column says what they do on `kremo server`.
 | `--cwd`, `-c`      | The project directory to open.                                                                      | Not used.                                      |
 | `--yolo`, `-y`, `--sysadmin` | The workspace's permission mode: `-y` for yolo, `-yy` or `--sysadmin` for sysadmin. Only the first window counts. | Not used. |
 
-`kremo server` also takes `--allow-remote`, which lets it listen on a TCP
+`iskro server` also takes `--allow-remote`, which lets it listen on a TCP
 address that isn't loopback. Read [Security](#security) first. With `--dial`,
 it connects out to a bridge instead of listening. See
 [Dialing out to a bridge](/server/operations#dialing-out-to-a-bridge).
@@ -134,20 +134,20 @@ workspace keeps the settings it was opened with. See
 
 | Variable                     | Default          | Read by | What it does                                                                               |
 | ---------------------------- | ---------------- | ------- | ------------------------------------------------------------------------------------------ |
-| `KREMO_CLIENT_SERVER`        | off              | client  | Turns client/server mode on. Takes `1` or `true`.                                          |
-| `KREMO_SERVER_READY_TIMEOUT` | `2m`, or `10s`   | client  | How long a client waits for a server: `2m` for one it just started, `10s` for one already running. Takes a duration like `30s` or `2m`. |
-| `KREMO_SERVER_IDLE_TIMEOUT`  | `60`             | server  | Seconds the server stays up after its last workspace closes. `0` means exit right away.    |
-| `KREMO_SERVER_DETACH_GRACE`  | `10`             | server  | Seconds the server waits for a client that dropped off to come back. `0` means don't wait. |
-| `KREMO_SERVER_AUTH_TOKEN`    | not set          | both    | Makes a TCP server require this token, and clients send it. See [Tokens](#tokens).         |
-| `KREMO_SERVER_DIAL_TOKEN`    | not set          | server  | The token `kremo server --dial` sends to the bridge. Required with `--dial`.               |
-| `KREMO_DATA_DIR`             | `.kremo`         | server  | Where project data goes when the client doesn't pass `--data-dir`.                         |
-| `KREMO_SKIP_DATADIR_LOCK`    | off              | server  | Turns off the project lock file. Only for filesystems that don't support file locks.       |
-| `KREMO_CACHE_DIR`            | `~/.cache/kremo` | both    | Where the server folders go. See [Files](#files).                                          |
-| `XDG_CACHE_HOME`             | not set          | both    | When `KREMO_CACHE_DIR` isn't set, the cache goes in `$XDG_CACHE_HOME/kremo`.               |
+| `ISKRO_CLIENT_SERVER`        | off              | client  | Turns client/server mode on. Takes `1` or `true`.                                          |
+| `ISKRO_SERVER_READY_TIMEOUT` | `2m`, or `10s`   | client  | How long a client waits for a server: `2m` for one it just started, `10s` for one already running. Takes a duration like `30s` or `2m`. |
+| `ISKRO_SERVER_IDLE_TIMEOUT`  | `60`             | server  | Seconds the server stays up after its last workspace closes. `0` means exit right away.    |
+| `ISKRO_SERVER_DETACH_GRACE`  | `10`             | server  | Seconds the server waits for a client that dropped off to come back. `0` means don't wait. |
+| `ISKRO_SERVER_AUTH_TOKEN`    | not set          | both    | Makes a TCP server require this token, and clients send it. See [Tokens](#tokens).         |
+| `ISKRO_SERVER_DIAL_TOKEN`    | not set          | server  | The token `iskro server --dial` sends to the bridge. Required with `--dial`.               |
+| `ISKRO_DATA_DIR`             | `.iskro`         | server  | Where project data goes when the client doesn't pass `--data-dir`.                         |
+| `ISKRO_SKIP_DATADIR_LOCK`    | off              | server  | Turns off the project lock file. Only for filesystems that don't support file locks.       |
+| `ISKRO_CACHE_DIR`            | `~/.cache/iskro` | both    | Where the server folders go. See [Files](#files).                                          |
+| `XDG_CACHE_HOME`             | not set          | both    | When `ISKRO_CACHE_DIR` isn't set, the cache goes in `$XDG_CACHE_HOME/iskro`.               |
 | `XDG_RUNTIME_DIR`            | not set          | both    | Where the default socket goes. See [Addresses](#addresses).                                |
 
-If a value doesn't make sense, Kremo quietly uses the default. Watch the units:
-`KREMO_SERVER_READY_TIMEOUT` needs one, like `30s`, but the other two timeouts
+If a value doesn't make sense, Iskro quietly uses the default. Watch the units:
+`ISKRO_SERVER_READY_TIMEOUT` needs one, like `30s`, but the other two timeouts
 take a plain number of seconds, like `30`.
 
 The server reads its variables once, when it starts. When a client starts the
@@ -156,35 +156,35 @@ there before the server is running.
 
 ## Files
 
-Each server address gets its own folder in Kremo's cache directory. The cache
-directory is `~/.cache/kremo`, or `%LOCALAPPDATA%\kremo\cache` on Windows. Set
-`$KREMO_CACHE_DIR` to use a different folder. If that isn't set but
-`$XDG_CACHE_HOME` is, the cache goes in `$XDG_CACHE_HOME/kremo`. The folder is
-named after the address, like `server-unix____tmp_kremo-dev.sock`, and holds:
+Each server address gets its own folder in Iskro's cache directory. The cache
+directory is `~/.cache/iskro`, or `%LOCALAPPDATA%\iskro\cache` on Windows. Set
+`$ISKRO_CACHE_DIR` to use a different folder. If that isn't set but
+`$XDG_CACHE_HOME` is, the cache goes in `$XDG_CACHE_HOME/iskro`. The folder is
+named after the address, like `server-unix____tmp_iskro-dev.sock`, and holds:
 
 | File                       | What it is                                                                  |
 | -------------------------- | --------------------------------------------------------------------------- |
-| `kremo.log`                | The server's log.                                                           |
+| `iskro.log`                | The server's log.                                                           |
 | `client.log`               | What clients log while they connect. After that, they log to the project.   |
 | `stdout.log`, `stderr.log` | Output of a server that a client started. Check these if it fails to start. |
 | `start.lock`               | Keeps two clients from starting two servers at once.                        |
 
-The log is JSON, one entry per line. When it reaches 10 MB, Kremo starts a new
+The log is JSON, one entry per line. When it reaches 10 MB, Iskro starts a new
 file. To follow it:
 
 ```bash
-tail -F ~/.cache/kremo/server-*/kremo.log
+tail -F ~/.cache/iskro/server-*/iskro.log
 ```
 
 If you changed the cache directory, use that path instead.
 
-While a project is open, the server also holds a lock file, `kremo.lock`, in the
-project's data directory (`.kremo` by default). It stops a second server from
-opening the same project. Kremo in local mode doesn't use this lock.
+While a project is open, the server also holds a lock file, `iskro.lock`, in the
+project's data directory (`.iskro` by default). It stops a second server from
+opening the same project. Iskro in local mode doesn't use this lock.
 
 ## Security
 
-Anyone the server lets in can do anything you can do in Kremo: read your config,
+Anyone the server lets in can do anything you can do in Iskro: read your config,
 talk to the agent, and run commands on your machine as you.
 
 With a Unix socket, only you can connect. On Linux, macOS and FreeBSD the server
@@ -203,7 +203,7 @@ the port can connect, including other people's processes on the same machine.
 ### Tokens
 
 A token is a password for a TCP server. It's optional: there is none until you
-set `KREMO_SERVER_AUTH_TOKEN`. Once you do, the server turns away every client
+set `ISKRO_SERVER_AUTH_TOKEN`. Once you do, the server turns away every client
 that doesn't send the same token.
 
 Make a token once:
@@ -215,20 +215,20 @@ openssl rand -hex 32
 Then set it wherever you run the server or a client:
 
 ```bash
-export KREMO_SERVER_AUTH_TOKEN=<your token>
+export ISKRO_SERVER_AUTH_TOKEN=<your token>
 
 # In one terminal
-kremo server --host tcp://127.0.0.1:8080
+iskro server --host tcp://127.0.0.1:8080
 
 # In another
-kremo --host tcp://127.0.0.1:8080
+iskro --host tcp://127.0.0.1:8080
 ```
 
 A token has to be at least 16 characters. The server won't start with a shorter
 or empty one, so a mistake in a script can't leave it open. To change the token,
 restart the server with a new one.
 
-Set the variable in your shell, not in your Kremo config. Clients don't look for
+Set the variable in your shell, not in your Iskro config. Clients don't look for
 it there, and the config's variables reach every command the agent runs. If a
 TCP server finds the token only in the config, it won't start.
 
@@ -243,10 +243,10 @@ machine is to leave it on `127.0.0.1` and use an SSH tunnel:
 
 ```bash
 ssh -L 8080:127.0.0.1:8080 devbox
-kremo --host tcp://127.0.0.1:8080
+iskro --host tcp://127.0.0.1:8080
 ```
 
-`kremo server` refuses a TCP address that isn't loopback, like `0.0.0.0`,
+`iskro server` refuses a TCP address that isn't loopback, like `0.0.0.0`,
 `:8080`, or a LAN address, unless you pass `--allow-remote`. Only do that with
 a token, and on a network you trust, such as a VPN.
 

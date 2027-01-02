@@ -1,7 +1,7 @@
 // Package gateway runs a provider's traffic through the jq programs its
 // configuration declares: requests and responses are rewritten in process,
 // which lets a plugin adapt a provider whose wire format differs from what
-// the SDK speaks without any provider-specific code in Kremo.
+// the SDK speaks without any provider-specific code in Iskro.
 package gateway
 
 import (
@@ -16,8 +16,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/jq"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/jq"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // maxBody bounds incoming request and unary response bodies.

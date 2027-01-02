@@ -5,26 +5,26 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/list"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
 // BenchmarkResizeSession reproduces the resize re-render path over a real
-// session's messages. Point KREMO_BENCH_SESSION at a full session id and
-// KREMO_BENCH_DATADIR at the kremo data dir (defaults to ./.kremo).
+// session's messages. Point ISKRO_BENCH_SESSION at a full session id and
+// ISKRO_BENCH_DATADIR at the iskro data dir (defaults to ./.iskro).
 //
-//	KREMO_BENCH_SESSION=e6368d820207a406 go test ./internal/ui/chat/ \
+//	ISKRO_BENCH_SESSION=e6368d820207a406 go test ./internal/ui/chat/ \
 //	  -run x -bench BenchmarkResizeSession -benchtime 20x -cpuprofile /tmp/cpu.out
 func BenchmarkResizeSession(b *testing.B) {
-	sessionID := os.Getenv("KREMO_BENCH_SESSION")
+	sessionID := os.Getenv("ISKRO_BENCH_SESSION")
 	if sessionID == "" {
-		b.Skip("set KREMO_BENCH_SESSION to a full session id")
+		b.Skip("set ISKRO_BENCH_SESSION to a full session id")
 	}
-	dataDir := os.Getenv("KREMO_BENCH_DATADIR")
+	dataDir := os.Getenv("ISKRO_BENCH_DATADIR")
 	if dataDir == "" {
-		dataDir = ".kremo"
+		dataDir = ".iskro"
 	}
 
 	ctx := context.Background()

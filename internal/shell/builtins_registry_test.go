@@ -13,15 +13,15 @@ import (
 // via RegisterBuiltin is dispatched through the stateless Run path, receiving
 // the full args slice and the I/O streams from the interpreter context.
 func TestRegisterBuiltin_DispatchedThroughRun(t *testing.T) {
-	RegisterBuiltin("kremotest-echo", func(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	RegisterBuiltin("iskrotest-echo", func(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		io.WriteString(stdout, "builtin:"+args[1])
 		return nil
 	})
-	t.Cleanup(func() { delete(builtins, "kremotest-echo") })
+	t.Cleanup(func() { delete(builtins, "iskrotest-echo") })
 
 	var stdout bytes.Buffer
 	err := Run(t.Context(), RunOptions{
-		Command: "kremotest-echo hello",
+		Command: "iskrotest-echo hello",
 		Cwd:     t.TempDir(),
 		Stdout:  &stdout,
 	})
@@ -38,27 +38,27 @@ func TestRegisterBuiltin_DispatchedThroughRun(t *testing.T) {
 // the stated design intent of builtinHandler sitting ahead of the exec layer.
 func TestRegisterBuiltin_OverridesPATHBinary(t *testing.T) {
 	dir := t.TempDir()
-	// Put a fake "kremotest-shadowed" binary on PATH that would print
+	// Put a fake "iskrotest-shadowed" binary on PATH that would print
 	// "from-path" if it ran.
 	binDir := filepath.Join(dir, "bin")
 	if err := os.MkdirAll(binDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(binDir, "kremotest-shadowed")
+	script := filepath.Join(binDir, "iskrotest-shadowed")
 	if err := os.WriteFile(script, []byte("#!/bin/sh\necho from-path\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
-	RegisterBuiltin("kremotest-shadowed", func(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	RegisterBuiltin("iskrotest-shadowed", func(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		io.WriteString(stdout, "from-builtin")
 		return nil
 	})
-	t.Cleanup(func() { delete(builtins, "kremotest-shadowed") })
+	t.Cleanup(func() { delete(builtins, "iskrotest-shadowed") })
 
 	var stdout bytes.Buffer
 	err := Run(t.Context(), RunOptions{
-		Command: "kremotest-shadowed",
+		Command: "iskrotest-shadowed",
 		Cwd:     dir,
 		Env:     os.Environ(),
 		Stdout:  &stdout,

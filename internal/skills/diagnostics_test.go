@@ -59,7 +59,7 @@ func TestDiscoverWithStates_MissingPath(t *testing.T) {
 	t.Parallel()
 
 	// A clearly nonexistent path should not panic; it may log an error.
-	skills, _ := DiscoverWithStates([]string{"/nonexistent/kremo/skills/path"})
+	skills, _ := DiscoverWithStates([]string{"/nonexistent/iskro/skills/path"})
 	require.Empty(t, skills)
 }
 

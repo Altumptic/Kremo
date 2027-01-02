@@ -9,7 +9,7 @@ import { tr } from "../lib/i18n";
 import { openFile, openLink } from "../lib/links";
 import { sizeOf, type FileRef } from "../lib/media";
 import { useSettings } from "../lib/settings";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 /** Opens what a text refers to: a file in the side panel, a folder outside. */
@@ -159,7 +159,7 @@ export const MediaBody: React.FC<{ file: bridge.FileInfo; tools?: React.ReactNod
 
 /** A file of this computer in the chat. missing tells when it is not there. */
 export const LocalMedia: React.FC<{ path: string; alt: string; missing?: boolean }> = ({ path, alt, missing = false }) => {
-  const { place } = useKremo();
+  const { place } = useIskro();
   const { notify } = useUi();
   const info = useFileInfo(path, place.path);
   if (!info) {

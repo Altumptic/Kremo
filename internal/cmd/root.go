@@ -25,28 +25,28 @@ import (
 	tea "charm.land/bubbletea/v2"
 	fang "charm.land/fang/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/lock"
-	kremolog "github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/projects"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/exitbanner"
-	ui "github.com/Altumptic/Kremo/internal/ui/model"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/vault"
-	"github.com/Altumptic/Kremo/internal/version"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/lock"
+	iskrolog "github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/projects"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/exitbanner"
+	ui "github.com/Altumptic/Iskro/internal/ui/model"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/vault"
+	"github.com/Altumptic/Iskro/internal/version"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
@@ -65,16 +65,16 @@ var resumeToken string
 
 // spawnedServerEnv marks a server that a client process started on its
 // behalf. Such a server shuts itself down once idle so it cannot outlive
-// the client; a server started explicitly with `kremo server` has no such
+// the client; a server started explicitly with `iskro server` has no such
 // marker and keeps running. The variable is set on the child environment by
 // [detachedServerCmd] and read by the server command.
-const spawnedServerEnv = "KREMO_SPAWNED_SERVER"
+const spawnedServerEnv = "ISKRO_SPAWNED_SERVER"
 
 func init() {
 	rootCmd.PersistentFlags().StringP("cwd", "c", "", "Current working directory")
-	rootCmd.PersistentFlags().StringP("data-dir", "D", "", "Custom kremo data directory")
+	rootCmd.PersistentFlags().StringP("data-dir", "D", "", "Custom iskro data directory")
 	rootCmd.PersistentFlags().BoolP("debug", "d", false, "Debug")
-	rootCmd.PersistentFlags().StringVarP(&clientHost, "host", "H", server.DefaultHost(), "Connect to a specific kremo server host (for advanced users)")
+	rootCmd.PersistentFlags().StringVarP(&clientHost, "host", "H", server.DefaultHost(), "Connect to a specific iskro server host (for advanced users)")
 	rootCmd.Flags().BoolP("help", "h", false, "Help")
 	rootCmd.PersistentFlags().CountP("yolo", "y", "Skip permission prompts: -y to stop being asked and block dangerous commands, -yy or --sysadmin to allow them too")
 	rootCmd.PersistentFlags().Bool("sysadmin", false, "Skip permission prompts and allow dangerous commands, same as -yy")
@@ -108,16 +108,16 @@ func init() {
 		memoryCmd,
 		sessionCmd,
 	)
-	// Kremo signs in to nothing, but credentials carried over from an
+	// Iskro signs in to nothing, but credentials carried over from an
 	// earlier install still need a way out.
 	logoutCmd.Hidden = true
 	rootCmd.AddCommand(logoutCmd)
 }
 
 var rootCmd = &cobra.Command{
-	Use:   "kremo",
-	Short: "Kremo by Altumptic — local autonomous AI coding assistant",
-	Long:  "Kremo (Altumptic) is a 100% local, BYOK terminal-first AI coding assistant with zero accounts and zero telemetry.",
+	Use:   "iskro",
+	Short: "Iskro by Altumptic — local autonomous AI coding assistant",
+	Long:  "Iskro (Altumptic) is a 100% local, BYOK terminal-first AI coding assistant with zero accounts and zero telemetry.",
 	PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 		// The root command without a terminal only prints a hint and exits.
 		// cmd.Root() stands in for rootCmd, which can't refer to itself.
@@ -138,45 +138,45 @@ var rootCmd = &cobra.Command{
 	},
 	Example: `
 # Run in interactive mode
-kremo
+iskro
 
 # Run non-interactively
-kremo run "Summarize this repository"
+iskro run "Summarize this repository"
 
 # Run non-interactively with pipes and redirection
-cat README.md | kremo run "improve clarity" > IMPROVED_README.md
+cat README.md | iskro run "improve clarity" > IMPROVED_README.md
 
 # Run with debug logging in a specific directory
-kremo --debug --cwd /path/to/project
+iskro --debug --cwd /path/to/project
 
 # Run in yolo mode (skip permission prompts, block dangerous commands)
-kremo -y
+iskro -y
 
 # Run in sysadmin mode (skip prompts and allow dangerous commands too)
-kremo -yy
-kremo --sysadmin
+iskro -yy
+iskro --sysadmin
 
 # Ask for permission again, even when default_mode is yolo or sysadmin
-kremo --normal
+iskro --normal
 
 # Run with custom data directory
-kremo --data-dir /path/to/custom/.kremo
+iskro --data-dir /path/to/custom/.iskro
 
 # Start fresh, without reading any config, plugins, skills, or sessions
-kremo --clean
+iskro --clean
 
 # Continue a previous session
-kremo --session {session-id}
+iskro --session {session-id}
 
 # Continue the most recent session
-kremo --continue
+iskro --continue
   `,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// Bail out before loading config or reporting anything when there is
 		// no terminal to draw on, e.g. package manager validators that run
 		// the binary with redirected streams and no console.
 		if !hasTerminal(term.IsTerminal, os.Stdin.Fd(), os.Stdout.Fd()) {
-			fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Kremo needs an interactive terminal. Use `kremo run` for non-interactive use."))
+			fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Iskro needs an interactive terminal. Use `iskro run` for non-interactive use."))
 			return nil
 		}
 
@@ -231,7 +231,7 @@ kremo --continue
 		if err != nil {
 			event.Error(err)
 			slog.Error("TUI run error", "error", err)
-			return errors.New("Kremo encountered an unexpected error. Please check the stacktrace above and local logs.") //nolint:staticcheck
+			return errors.New("Iskro encountered an unexpected error. Please check the stacktrace above and local logs.") //nolint:staticcheck
 		}
 		var banner config.ExitBanner
 		if cfg := com.Config(); cfg != nil {
@@ -248,11 +248,11 @@ var heartbit = lipgloss.NewStyle().Foreground(lipgloss.Color("#D63642")).SetStri
     ▪ ◆ ▪ ◆███◆ ▪ ◆ ▪
        ▪ ◇ ▪◆▪ ◇ ▪
           ▪ ◆ ▪
-   KREMO · ALTUMPTIC
+   ISKRO · ALTUMPTIC
 `)
 
 // printSessionResume prints the exit banner after the TUI exits, including the
-// session title and the hint to resume it with `kremo -s <id>`. The banner
+// session title and the hint to resume it with `iskro -s <id>`. The banner
 // style decides how much of that is shown; see config.ExitBanner.
 func printSessionResume(model *ui.UI, theme *styles.Styles, banner config.ExitBanner) {
 	if model.Locked() {
@@ -267,21 +267,21 @@ func printSessionResume(model *ui.UI, theme *styles.Styles, banner config.ExitBa
 }
 
 // takeResumeToken returns the terminal's Program Resume Protocol token and
-// removes it from the environment. The terminal gave it to Kremo alone: the
-// tools, hooks, MCP servers, and server Kremo starts must not inherit it, or
-// they could be resumed in Kremo's place.
+// removes it from the environment. The terminal gave it to Iskro alone: the
+// tools, hooks, MCP servers, and server Iskro starts must not inherit it, or
+// they could be resumed in Iskro's place.
 func takeResumeToken() string {
 	token := os.Getenv(ansi.ProgramResumeTokenEnv)
 	_ = os.Unsetenv(ansi.ProgramResumeTokenEnv)
 	return token
 }
 
-// resumeCommand returns the command a terminal runs to bring Kremo back after
+// resumeCommand returns the command a terminal runs to bring Iskro back after
 // it restarts, without the session, which the UI adds. It keeps the flags
 // that say where sessions live, so the session is found again, and the
 // prompt overrides, so the agent behaves the same. It drops --yolo,
 // --sysadmin, and --channels on purpose: a terminal resumes without asking
-// the user, so a resumed Kremo must not skip permission prompts or act on
+// the user, so a resumed Iskro must not skip permission prompts or act on
 // outside events unless the user opts in again.
 func resumeCommand(cmd *cobra.Command) []string {
 	exe := os.Args[0]
@@ -318,7 +318,7 @@ const defaultVersionTemplate = `{{with .DisplayName}}{{printf "%s " .}}{{end}}{{
 
 // hasTerminal reports whether the TUI has a terminal to attach to. Either
 // stdin or stdout being a terminal is enough: when only stdout is (as in
-// `echo foo | kremo`), Bubble Tea reopens the controlling TTY for input.
+// `echo foo | iskro`), Bubble Tea reopens the controlling TTY for input.
 func hasTerminal(isTerminal func(uintptr) bool, stdin, stdout uintptr) bool {
 	return isTerminal(stdin) || isTerminal(stdout)
 }
@@ -391,17 +391,17 @@ func supportsProgressBar() bool {
 }
 
 // useClientServer reports whether to use the client/server architecture
-// without reading the config: when the KREMO_CLIENT_SERVER environment
+// without reading the config: when the ISKRO_CLIENT_SERVER environment
 // variable enables it, or when --host names a server to connect to.
 func useClientServer(cmd *cobra.Command) bool {
 	return cmd.Flags().Changed("host") || clientServerEnabled(nil)
 }
 
 // clientServerEnabled reports whether the client/server architecture is
-// on. The KREMO_CLIENT_SERVER environment variable decides when set;
+// on. The ISKRO_CLIENT_SERVER environment variable decides when set;
 // otherwise options.experimental.client_server does.
 func clientServerEnabled(opts *config.ExperimentalOptions) bool {
-	if v := os.Getenv("KREMO_CLIENT_SERVER"); v != "" {
+	if v := os.Getenv("ISKRO_CLIENT_SERVER"); v != "" {
 		on, _ := strconv.ParseBool(v)
 		return on
 	}
@@ -417,7 +417,7 @@ func clientServerEnabled(opts *config.ExperimentalOptions) bool {
 // environment or --host chose the mode, is the config read a second,
 // lighter way.
 func clientServerMode(cmd *cobra.Command) (bool, *config.ConfigStore, error) {
-	if cmd.Flags().Changed("host") || os.Getenv("KREMO_CLIENT_SERVER") != "" {
+	if cmd.Flags().Changed("host") || os.Getenv("ISKRO_CLIENT_SERVER") != "" {
 		if !useClientServer(cmd) {
 			return false, nil, nil
 		}
@@ -504,7 +504,7 @@ func setupWorkspace(cmd *cobra.Command) (workspace.Workspace, func(), error) {
 const sysadminModeWarning = "Warning: sysadmin mode is active. Every command is auto-approved, and the block list that catches dangerous commands at run time is switched off."
 
 // requestedPermissionMode returns the permission mode the command line asks
-// for, or "" when it leaves the choice to options.default_mode. `kremo run`
+// for, or "" when it leaves the choice to options.default_mode. `iskro run`
 // never takes yolo or sysadmin from default_mode, just as it never starts in
 // plan mode: default_mode only shapes interactive sessions, so a headless run
 // skips prompts and the dangerous command block list only when -y, -yy, or
@@ -580,8 +580,8 @@ func setupLocalWorkspace(cmd *cobra.Command, store *config.ConfigStore) (workspa
 		return nil, nil, err
 	}
 
-	logFile := filepath.Join(cfg.Options.DataDirectory, "logs", "kremo.log")
-	kremolog.Setup(logFile, debug)
+	logFile := filepath.Join(cfg.Options.DataDirectory, "logs", "iskro.log")
+	iskrolog.Setup(logFile, debug)
 
 	// Discover skills once before app.New. Local mode hosts a single
 	// workspace per process, so WithGlobalMirror keeps the package
@@ -739,8 +739,8 @@ func connectToServer(cmd *cobra.Command) (*client.Client, *proto.Workspace, func
 	}
 
 	if ws.Config != nil {
-		logFile := filepath.Join(ws.Config.Options.DataDirectory, "logs", "kremo.log")
-		if err := kremolog.SetFile(logFile); err != nil {
+		logFile := filepath.Join(ws.Config.Options.DataDirectory, "logs", "iskro.log")
+		if err := iskrolog.SetFile(logFile); err != nil {
 			slog.Warn("Failed to close the client startup log", "error", err)
 		}
 	}
@@ -851,7 +851,7 @@ func replaceExitingServer(cmd *cobra.Command, hostURL *url.URL) error {
 		return err
 	}
 	if err := spawnAndWaitReady(cmd, hostURL); err != nil {
-		return fmt.Errorf("failed to initialize kremo server: %v", err)
+		return fmt.Errorf("failed to initialize iskro server: %v", err)
 	}
 	return nil
 }
@@ -906,7 +906,7 @@ func ensureServer(cmd *cobra.Command, hostURL *url.URL) error {
 	// server may write (see serverLogFile). connectToServer moves the log
 	// to the workspace once it is known.
 	debug, _ := cmd.Flags().GetBool("debug")
-	kremolog.Setup(clientLogFile(hostURL), debug)
+	iskrolog.Setup(clientLogFile(hostURL), debug)
 
 	switch hostURL.Scheme {
 	case "unix", "npipe":
@@ -946,7 +946,7 @@ func ensureServer(cmd *cobra.Command, hostURL *url.URL) error {
 
 		if needsStart {
 			if err := spawnAndWaitReady(cmd, hostURL); err != nil {
-				return fmt.Errorf("failed to initialize kremo server: %v", err)
+				return fmt.Errorf("failed to initialize iskro server: %v", err)
 			}
 			return nil
 		}
@@ -958,7 +958,7 @@ func ensureServer(cmd *cobra.Command, hostURL *url.URL) error {
 				slog.Warn("Server is shutting down; replacing it", "error", err)
 				return replaceExitingServer(cmd, hostURL)
 			}
-			return fmt.Errorf("failed to initialize kremo server: %v", err)
+			return fmt.Errorf("failed to initialize iskro server: %v", err)
 		}
 	}
 
@@ -967,7 +967,7 @@ func ensureServer(cmd *cobra.Command, hostURL *url.URL) error {
 
 // spawnAndWaitReady serializes the spawn-and-wait-for-readiness sequence
 // across concurrent clients via an exclusive flock on
-// $XDG_CACHE_HOME/kremo/server-<safeHost>/start.lock.
+// $XDG_CACHE_HOME/iskro/server-<safeHost>/start.lock.
 //
 // After acquiring the lock it re-probes readiness so that a client that
 // blocked while another client was spawning can skip its own spawn and
@@ -1039,7 +1039,7 @@ func perHostServerDir(hostURL *url.URL) (string, error) {
 // refuses to rename a file another process holds open, which stops the
 // server's logging.
 func serverLogFile(hostURL *url.URL) string {
-	return filepath.Join(config.GlobalCacheDir(), "server-"+safeHostName(hostURL), "kremo.log")
+	return filepath.Join(config.GlobalCacheDir(), "server-"+safeHostName(hostURL), "iskro.log")
 }
 
 // clientLogFile returns the log file clients of the server at hostURL write
@@ -1058,7 +1058,7 @@ func safeHostName(hostURL *url.URL) string {
 }
 
 // serverReadyTimeout returns the total budget for the readiness probe.
-// Overridable via KREMO_SERVER_READY_TIMEOUT (parsed as a Go duration).
+// Overridable via ISKRO_SERVER_READY_TIMEOUT (parsed as a Go duration).
 //
 // Without an override, a server this client has just spawned gets far
 // longer than one it found running: it binds only after loading its config,
@@ -1069,7 +1069,7 @@ func serverReadyTimeout(spawned bool) time.Duration {
 	if spawned {
 		def = 2 * time.Minute
 	}
-	v := os.Getenv("KREMO_SERVER_READY_TIMEOUT")
+	v := os.Getenv("ISKRO_SERVER_READY_TIMEOUT")
 	if v == "" {
 		return def
 	}
@@ -1276,9 +1276,9 @@ func (s *spawnedServer) exited() bool {
 // exitError reports that the server exited before it was ready, along with
 // the last lines it wrote to stderr, which say why.
 func (s *spawnedServer) exitError() error {
-	err := errors.New("kremo server exited before it was ready")
+	err := errors.New("iskro server exited before it was ready")
 	if s.err != nil {
-		err = fmt.Errorf("kremo server exited before it was ready: %v", s.err)
+		err = fmt.Errorf("iskro server exited before it was ready: %v", s.err)
 	}
 	data, _ := os.ReadFile(s.stderrPath)
 	var lines []string
@@ -1295,7 +1295,7 @@ func (s *spawnedServer) exitError() error {
 	return fmt.Errorf("%w; last lines of %s:\n%s", err, s.stderrPath, strings.Join(lines, "\n"))
 }
 
-// startDetachedServer launches `kremo server` detached from this process.
+// startDetachedServer launches `iskro server` detached from this process.
 // It is a variable so tests can observe spawns without starting a server.
 var startDetachedServer = func(cmd *cobra.Command, hostURL *url.URL) (*spawnedServer, error) {
 	exe, err := os.Executable()
@@ -1310,7 +1310,7 @@ var startDetachedServer = func(cmd *cobra.Command, hostURL *url.URL) (*spawnedSe
 
 	// Pass the parsed host rather than the flag as typed, so a relative
 	// socket path reaches the server already resolved against the directory
-	// kremo was started in, not against --cwd.
+	// iskro was started in, not against --cwd.
 	cmdArgs := []string{"server"}
 	if clientHost != server.DefaultHost() {
 		cmdArgs = append(cmdArgs, "--host", hostURL.Scheme+"://"+hostURL.Host+hostURL.Path)
@@ -1341,7 +1341,7 @@ var startDetachedServer = func(cmd *cobra.Command, hostURL *url.URL) (*spawnedSe
 		return c
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to start kremo server: %v", err)
+		return nil, fmt.Errorf("failed to start iskro server: %v", err)
 	}
 
 	// Wait on the process rather than releasing it, so the readiness wait
@@ -1376,7 +1376,7 @@ func detachedServerCmd(exe, dir string, args ...string) *exec.Cmd {
 }
 
 func shouldEnableMetrics(cfg *config.Config) bool {
-	if v, _ := strconv.ParseBool(os.Getenv("KREMO_DISABLE_METRICS")); v {
+	if v, _ := strconv.ParseBool(os.Getenv("ISKRO_DISABLE_METRICS")); v {
 		return false
 	}
 	if v, _ := strconv.ParseBool(os.Getenv("DO_NOT_TRACK")); v {
@@ -1499,7 +1499,7 @@ func ResolveCwd(cmd *cobra.Command) (string, error) {
 }
 
 // resolveFlagPaths makes the relative paths in --host and --prompt
-// absolute against the directory kremo was started in, which is what they
+// absolute against the directory iskro was started in, which is what they
 // mean on the command line. It runs before anything changes into --cwd.
 func resolveFlagPaths(cmd *cobra.Command) error {
 	if strings.HasPrefix(clientHost, "unix://") {
@@ -1546,7 +1546,7 @@ func resolveClientCwd(cmd *cobra.Command) (string, error) {
 	return abs, nil
 }
 
-func createDotKremoDir(dir string) error {
+func createDotIskroDir(dir string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("failed to create data directory: %q %w", dir, err)
 	}
@@ -1567,7 +1567,7 @@ func createDotKremoDir(dir string) error {
 //go:embed gitignore/old
 var oldGitIgnore string
 
-const prevGitIgnore = "# This file is automatically generated by Kremo.\n*\n!skills/\n!skills/**\n"
+const prevGitIgnore = "# This file is automatically generated by Iskro.\n*\n!skills/\n!skills/**\n"
 
 //go:embed gitignore/default
 var defaultGitIgnore string

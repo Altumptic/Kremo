@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// continuationKind says why Kremo queued a call again on its own, rather
+// continuationKind says why Iskro queued a call again on its own, rather
 // than the user sending it.
 type continuationKind int
 
@@ -22,7 +22,7 @@ const (
 // textToolCallNudge is the prompt of a nudged call.
 const textToolCallNudge = "Your last reply wrote a tool call as plain text, so nothing ran. Make the tool call itself, then continue the task."
 
-// continuation is what a call carries when Kremo queues it again.
+// continuation is what a call carries when Iskro queues it again.
 type continuation struct {
 	kind continuationKind
 	// stepsTaken counts the model steps earlier continuations of this call
@@ -39,7 +39,7 @@ type continuation struct {
 }
 
 // maxFirstStepCompactions is how many compactions in a row may stop a
-// request on its first step before Kremo concludes the context window
+// request on its first step before Iskro concludes the context window
 // cannot hold the prompt, tools, and a summary.
 const maxFirstStepCompactions = 2
 

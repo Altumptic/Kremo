@@ -7,17 +7,17 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/projects"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/projects"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/stretchr/testify/require"
 )
 
 func TestPasscodeCoversEverythingStored(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(root, "data"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(root, "config"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(root, "data"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(root, "config"))
 	vault.Reset()
 	t.Cleanup(func() {
 		db.ResetPool()
@@ -34,13 +34,13 @@ func TestPasscodeCoversEverythingStored(t *testing.T) {
 		_, err = db.New(conn).CreateSession(t.Context(), db.CreateSessionParams{ID: "1", Title: "secret chat"})
 		require.NoError(t, err)
 		require.NoError(t, projects.Register(dir, dir))
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "kremo.json"), []byte(settings), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "iskro.json"), []byte(settings), 0o600))
 	}
 	require.NoError(t, db.Release(closedDir))
 
 	stored := []string{config.GlobalConfigData(), projects.Path()}
 	for _, dir := range []string{openDir, closedDir} {
-		stored = append(stored, filepath.Join(dir, "kremo.db"), filepath.Join(dir, "kremo.json"))
+		stored = append(stored, filepath.Join(dir, "iskro.db"), filepath.Join(dir, "iskro.json"))
 	}
 	readable := func() (n int) {
 		for _, path := range stored {

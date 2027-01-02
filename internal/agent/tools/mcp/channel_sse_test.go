@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
@@ -110,7 +110,7 @@ func TestChannelStreamableStandaloneSSEOpens(t *testing.T) {
 
 	sub := mgr.broker.Subscribe(ctx)
 	gate := newChannelGate(mgr.broker)
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo", Version: "test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro", Version: "test"}, nil)
 	transport := &channelTransport{
 		inner: &mcp.StreamableClientTransport{Endpoint: srv.URL + "/mcp"},
 		name:  name,
@@ -170,7 +170,7 @@ func TestChannelSSEFilterLeavesNonChannelEventsForSDK(t *testing.T) {
 
 	gate := newChannelGate(pubsub.NewBroker[Event]())
 	gotLogging := make(chan struct{}, 1)
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo", Version: "test"}, &mcp.ClientOptions{
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro", Version: "test"}, &mcp.ClientOptions{
 		//nolint:staticcheck // SA1019: only non-channel notification the SDK dispatches without extra capability negotiation
 		LoggingMessageHandler: func(context.Context, *mcp.LoggingMessageRequest) {
 			gotLogging <- struct{}{}

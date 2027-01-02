@@ -17,7 +17,7 @@ import (
 // terminal closing after Ctrl+C) killing the server mid-teardown. It runs
 // in a child process, since a fatal SIGHUP would kill the test binary.
 func TestAwaitStopSIGHUPAfterStop(t *testing.T) {
-	const childEnv = "KREMO_TEST_SIGHUP_AFTER_STOP"
+	const childEnv = "ISKRO_TEST_SIGHUP_AFTER_STOP"
 	if os.Getenv(childEnv) == "1" {
 		ctx, cancel := context.WithCancel(t.Context())
 		cancel()

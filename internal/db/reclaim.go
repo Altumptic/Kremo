@@ -63,7 +63,7 @@ func convertToIncrementalVacuum(ctx context.Context, conn *sql.Conn) error {
 
 // Reclaim returns the space freed by deleted rows to the file system.
 // SQLite never shrinks a database on its own: deleted rows only put their
-// pages on a free list, so deleting sessions would leave kremo.db as large as
+// pages on a free list, so deleting sessions would leave iskro.db as large as
 // before. It releases the free pages and truncates the WAL, which otherwise
 // keeps the size it grew to.
 //

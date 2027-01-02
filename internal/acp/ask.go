@@ -7,11 +7,11 @@ import (
 
 	acp "github.com/coder/acp-go-sdk"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/question"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/question"
 )
 
 const (
@@ -29,7 +29,7 @@ var permissionOptions = []acp.PermissionOption{
 }
 
 // track records the cancel of a client request in flight for a prompt that
-// Kremo may also resolve on its own. It reports false when one is in
+// Iskro may also resolve on its own. It reports false when one is in
 // flight already.
 func (a *agent) track(id string, cancel context.CancelFunc) bool {
 	a.mu.Lock()

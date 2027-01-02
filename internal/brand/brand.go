@@ -1,4 +1,4 @@
-// Package brand holds the artwork of the pages Kremo shows in a browser.
+// Package brand holds the artwork of the pages Iskro shows in a browser.
 package brand
 
 import (

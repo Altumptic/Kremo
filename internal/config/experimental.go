@@ -29,7 +29,7 @@ func (e *ExperimentalOptions) GetClientServer() bool {
 
 // ExportEnv sets the environment variable behind each configured option,
 // leaving any variable that is already set alone so the environment keeps
-// priority over the config. Processes Kremo spawns, such as the server,
+// priority over the config. Processes Iskro spawns, such as the server,
 // inherit the result.
 func (e *ExperimentalOptions) ExportEnv() {
 	if e == nil {
@@ -41,15 +41,15 @@ func (e *ExperimentalOptions) ExportEnv() {
 		}
 	}
 	if e.ClientServer != nil {
-		setDefault("KREMO_CLIENT_SERVER", strconv.FormatBool(*e.ClientServer))
+		setDefault("ISKRO_CLIENT_SERVER", strconv.FormatBool(*e.ClientServer))
 	}
 	if e.ServerReadyTimeout != nil {
-		setDefault("KREMO_SERVER_READY_TIMEOUT", strconv.Itoa(*e.ServerReadyTimeout)+"s")
+		setDefault("ISKRO_SERVER_READY_TIMEOUT", strconv.Itoa(*e.ServerReadyTimeout)+"s")
 	}
 	if e.ServerIdleTimeout != nil {
-		setDefault("KREMO_SERVER_IDLE_TIMEOUT", strconv.Itoa(*e.ServerIdleTimeout))
+		setDefault("ISKRO_SERVER_IDLE_TIMEOUT", strconv.Itoa(*e.ServerIdleTimeout))
 	}
 	if e.ServerDetachGrace != nil {
-		setDefault("KREMO_SERVER_DETACH_GRACE", strconv.Itoa(*e.ServerDetachGrace))
+		setDefault("ISKRO_SERVER_DETACH_GRACE", strconv.Itoa(*e.ServerDetachGrace))
 	}
 }

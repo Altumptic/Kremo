@@ -33,10 +33,10 @@ import { chime } from "../lib/signal";
 import { CHOICES, type SWITCHES } from "../lib/storage";
 import { baseName } from "../lib/time";
 import type { AgentLanguage, MemoryNotes, PermissionMode, Permissions as Allowed } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { Segmented, Toggle } from "./common";
-import { AppIcon } from "./Kemchyk";
+import { AppIcon, FoxFace } from "./Fox";
 import { Passcode } from "./Passcode";
 import { StitchMark } from "./Vyshyvanka";
 
@@ -52,7 +52,7 @@ const sections = () =>
     { id: "signals", label: tr("Notifications", "Сповіщення"), icon: <Bell size={15} /> },
     { id: "passcode", label: tr("Passcode", "Код доступу"), icon: <LockKeyhole size={15} /> },
     { id: "keys", label: tr("Shortcuts", "Клавіші"), icon: <Keyboard size={15} /> },
-    { id: "about", label: tr("About", "Про Kremo"), icon: <Info size={15} /> },
+    { id: "about", label: tr("About", "Про Iskro"), icon: <Info size={15} /> },
     { id: "support", label: tr("Support the author", "Підтримати автора"), icon: <HeartHandshake size={15} /> },
   ] as const;
 export type Section = ReturnType<typeof sections>[number]["id"];
@@ -129,7 +129,7 @@ const Miniature: React.FC<{ theme: string }> = ({ theme }) => (
 );
 
 const General: React.FC = () => {
-  const { config, setOption } = useKremo();
+  const { config, setOption } = useIskro();
   const { confirm, notify } = useUi();
 
   const reset = async () => {
@@ -158,14 +158,14 @@ const General: React.FC = () => {
         ]}
       />
       <Row
-        title={tr("Kemchyk answers in", "Мова відповідей Кемчика")}
+        title={tr("Vatra answers in", "Мова відповідей Ватри")}
         hint={tr(
           "Auto: Ukrainian when you write in Ukrainian, English otherwise. Also applies in the terminal.",
           "Авто: українською, якщо ви пишете українською, в інших випадках англійською. Діє й у терміналі.",
         )}
       >
         <Segmented<AgentLanguage>
-          label={tr("Kemchyk answers in", "Мова відповідей Кемчика")}
+          label={tr("Vatra answers in", "Мова відповідей Ватри")}
           value={config?.options?.language || "auto"}
           options={[
             ["auto", tr("Auto", "Авто")],
@@ -177,7 +177,7 @@ const General: React.FC = () => {
       </Row>
       <Choice
         name="startPage"
-        title={tr("Open Kremo with", "Відкривати Kremo")}
+        title={tr("Open Iskro with", "Відкривати Iskro")}
         options={[
           ["last", tr("Last chat", "З останнім чатом")],
           ["new", tr("New chat", "З новим чатом")],
@@ -212,10 +212,10 @@ const Application: React.FC = () => {
       <Choice
         name="awake"
         title={tr("Keep the computer awake", "Не давати комп’ютеру заснути")}
-        hint={tr("So that a long task does not stop halfway. Also behind the screen lock.", "Щоб довге завдання не зупинилося на півдорозі. Діє й тоді, коли екран Kremo заблоковано.")}
+        hint={tr("So that a long task does not stop halfway. Also behind the screen lock.", "Щоб довге завдання не зупинилося на півдорозі. Діє й тоді, коли екран Iskro заблоковано.")}
         options={[
           ["off", tr("No", "Ні")],
-          ["working", tr("While Kemchyk works", "Поки працює Кемчик")],
+          ["working", tr("While Vatra works", "Поки працює Ватра")],
           ["always", tr("Always", "Завжди")],
         ]}
       />
@@ -228,15 +228,15 @@ const Application: React.FC = () => {
       )}
       <Switch
         name="quitOnClose"
-        title={tr("Closing the window quits Kremo", "Завершувати Kremo разом із вікном")}
-        hint={tr("Off: it stays by the clock and Kemchyk goes on working.", "Вимкнено: Kremo залишається біля годинника, а Кемчик працює далі.")}
+        title={tr("Closing the window quits Iskro", "Завершувати Iskro разом із вікном")}
+        hint={tr("Off: it stays by the clock and Vatra goes on working.", "Вимкнено: Iskro залишається біля годинника, а Ватра працює далі.")}
       />
     </div>
   );
 };
 
 const PermissionsSection: React.FC = () => {
-  const { config, setOption, workspaceId } = useKremo();
+  const { config, setOption, workspaceId } = useIskro();
   const { confirm, notify } = useUi();
   const mode = modeOf(config?.options?.default_mode).id;
   /** These modes never ask, so there is nothing to allow. */
@@ -270,8 +270,8 @@ const PermissionsSection: React.FC = () => {
 
   const rows: [keyof Allowed, string, string][] = [
     ["edit", tr("Change files", "Змінювати файли"), tr("In the project and outside it.", "У проєкті й поза ним.")],
-    ["read", tr("Read files outside the project", "Читати файли поза проєктом"), tr("Inside the project he always may.", "У самому проєкті це дозволено завжди.")],
-    ["web", tr("Read web pages and search", "Читати сторінки й шукати в інтернеті"), tr("The addresses he opens can carry what he has read.", "Разом з адресами, які він відкриває, назовні може потрапити прочитане.")],
+    ["read", tr("Read files outside the project", "Читати файли поза проєктом"), tr("Inside the project it always may.", "У самому проєкті це дозволено завжди.")],
+    ["web", tr("Read web pages and search", "Читати сторінки й шукати в інтернеті"), tr("The addresses it opens can carry what it has read.", "Разом з адресами, які вона відкриває, назовні може потрапити прочитане.")],
   ];
 
   return (
@@ -288,7 +288,7 @@ const PermissionsSection: React.FC = () => {
           </button>
         ))}
       </div>
-      <h3>{tr("Kemchyk may without asking", "Що Кемчику можна без дозволу")}</h3>
+      <h3>{tr("Vatra may without asking", "Що Ватрі можна без дозволу")}</h3>
       <div className="rows">
         {rows.map(([key, title, hint]) => (
           <Row key={key} title={title} hint={hint}>
@@ -301,7 +301,7 @@ const PermissionsSection: React.FC = () => {
           ? tr("In this mode everything here is allowed already.", "У цьому режимі все це вже дозволено.")
           : tr(
               "Other commands ask first. In the request itself you can allow the same kind of command until the end of the chat.",
-              "На решту команд Кемчик просить дозволу. У самому запиті можна дозволити такі самі команди до кінця чату.",
+              "На решту команд Ватра просить дозволу. У самому запиті можна дозволити такі самі команди до кінця чату.",
             )}
       </p>
     </>
@@ -309,7 +309,7 @@ const PermissionsSection: React.FC = () => {
 };
 
 const BrowserSection: React.FC = () => {
-  const { config, workspaceId, refreshConfig } = useKremo();
+  const { config, workspaceId, refreshConfig } = useIskro();
   const { notify } = useUi();
   const [browsers, setBrowsers] = useState<bridge.Browsers | null>(null);
   const [busy, setBusy] = useState(false);
@@ -341,7 +341,7 @@ const BrowserSection: React.FC = () => {
       if (drives && moved) {
         await drive(next.chosen, true);
         if (!browserServer(next.chosen)) {
-          notify("info", tr("Kemchyk no longer controls a browser: this one cannot be driven.", "Кемчик більше не керує браузером: вибраний цього не підтримує."));
+          notify("info", tr("Vatra no longer controls a browser: this one cannot be driven.", "Ватра більше не керує браузером: вибраний цього не підтримує."));
         }
       }
     } catch (e) {
@@ -371,7 +371,7 @@ const BrowserSection: React.FC = () => {
         : taken && !ours
           ? tr('An MCP server named "browser" of your own is in the way.', 'Заважає ваш власний MCP-сервер із назвою «browser».')
           : tr(
-              "He clicks, types and reads pages there, in a separate profile without your sign-ins. Needs Node.js; the first start downloads the control server.",
+              "It clicks, types and reads pages there, in a separate profile without your sign-ins. Needs Node.js; the first start downloads the control server.",
               "Він клацає, вводить текст і читає сторінки в окремому профілі, без ваших облікових записів. Потрібен Node.js. Під час першого запуску завантажиться сервер керування.",
             );
 
@@ -381,14 +381,14 @@ const BrowserSection: React.FC = () => {
         <Choice
           name="links"
           title={tr("Open links in", "Відкривати посилання")}
-          hint={tr("Links Kemchyk writes in a chat.", "Посилання, які Кемчик пише в чаті.")}
+          hint={tr("Links Vatra writes in a chat.", "Посилання, які Ватра пише в чаті.")}
           options={[
             ["panel", tr("Side panel", "У правій панелі")],
             ["browser", tr("My browser", "У моєму браузері")],
           ]}
         />
-        <Row title={tr("Kemchyk controls the browser", "Кемчик керує браузером")} hint={why}>
-          <Toggle label={tr("Kemchyk controls the browser", "Кемчик керує браузером")} checked={drives} disabled={busy || (!drives && (!server || (Boolean(taken) && !ours)))} onChange={(on) => void toggle(on)} />
+        <Row title={tr("Vatra controls the browser", "Ватра керує браузером")} hint={why}>
+          <Toggle label={tr("Vatra controls the browser", "Ватра керує браузером")} checked={drives} disabled={busy || (!drives && (!server || (Boolean(taken) && !ours)))} onChange={(on) => void toggle(on)} />
         </Row>
       </div>
       <h3>{tr("My browser", "Мій браузер")}</h3>
@@ -418,13 +418,13 @@ const Support: React.FC = () => {
   const { notify } = useUi();
   return (
     <section className="about">
-      <img src="/kremo-ghost.png" alt="" />
+      <FoxFace size={112} />
       <div>
         <h3>Altumptic (the fear078)</h3>
         <p>
           {tr(
-            "Kremo is free and stays that way, with nothing held back for those who pay. If Kemchyk saves you time, you can buy his author a coffee.",
-            "Kremo безкоштовний і таким залишиться, без платних можливостей. Якщо Кемчик заощаджує вам час, можете пригостити його автора кавою.",
+            "Iskro is free and stays that way, with nothing held back for those who pay. If Vatra saves you time, you can buy its author a coffee.",
+            "Iskro безкоштовний і таким залишиться, без платних можливостей. Якщо Ватра заощаджує вам час, можете пригостити її автора кавою.",
           )}
         </p>
         <button className="btn btn-primary" title={KOFI} onClick={() => void bridge.openInBrowser(KOFI).catch((e) => notify("error", errorMessage(e)))}>
@@ -441,7 +441,7 @@ const AppIcons: React.FC = () => {
   const { icon } = useSettings();
   const names = {
     dark: tr("Dark", "Темна"),
-    light: tr("Light", "Світла"),
+    light: tr("Cream", "Кремова"),
     red: tr("Red", "Червона"),
   };
   return (
@@ -463,8 +463,8 @@ const AppIcons: React.FC = () => {
       </div>
       <p className="muted small">
         {tr(
-          "Changes the window, the taskbar, the tray and the shortcuts of Kremo.",
-          "Змінює вікно, панель завдань, трей і ярлики Kremo.",
+          "Changes the window, the taskbar, the tray and the shortcuts of Iskro.",
+          "Змінює вікно, панель завдань, трей і ярлики Iskro.",
         )}
       </p>
     </>
@@ -539,7 +539,7 @@ const Appearance: React.FC = () => {
             ["calm", tr("Calm", "Спокійна")],
           ]}
         />
-        <Switch name="mascot" title={tr("Kemchyk on a new chat", "Кемчик у новому чаті")} />
+        <Switch name="mascot" title={tr("Fox on a new chat", "Лисиця в новому чаті")} />
       </div>
     </>
   );
@@ -574,7 +574,7 @@ const Chat: React.FC = () => {
       <Choice
         name="thoughts"
         title={tr("Thought process", "Хід думок")}
-        hint={tr("Hide: what he says on the way to a step folds into one line too.", "Сховати: те, що він пише дорогою до кроку, теж згортається в один рядок.")}
+        hint={tr("Hide: what it says on the way to a step folds into one line too.", "Сховати: те, що вона пише дорогою до кроку, теж згортається в один рядок.")}
         options={[
           ["hidden", tr("Hide", "Сховати")],
           ["closed", tr("Folded", "Згорнуто")],
@@ -599,9 +599,9 @@ const Chat: React.FC = () => {
   );
 };
 
-/** What Kemchyk keeps in mind from one chat to the next. */
+/** What Vatra keeps in mind from one chat to the next. */
 const Memory: React.FC = () => {
-  const { config, setOption, workspaceId, place } = useKremo();
+  const { config, setOption, workspaceId, place } = useIskro();
   const { notify } = useUi();
   const [notes, setNotes] = useState<MemoryNotes | null>(null);
   const on = !config?.options?.disable_memory;
@@ -644,7 +644,7 @@ const Memory: React.FC = () => {
       <div className="rows">
         <Row
           title={tr("Remember between chats", "Пам’ятати між чатами")}
-          hint={tr("Tell him to remember something, and every later chat starts with it. Kept on this computer. Also applies in the terminal.", "Попросіть щось запам’ятати, і кожен наступний чат почнеться з цього. Зберігається на цьому комп’ютері. Діє й у терміналі.")}
+          hint={tr("Tell Vatra to remember something, and every later chat starts with it. Kept on this computer. Also applies in the terminal.", "Попросіть щось запам’ятати, і кожен наступний чат почнеться з цього. Зберігається на цьому комп’ютері. Діє й у терміналі.")}
         >
           <Toggle label={tr("Remember between chats", "Пам’ятати між чатами")} checked={on} onChange={(next) => void setOption("disable_memory", !next)} />
         </Row>
@@ -660,7 +660,7 @@ const Signals: React.FC = () => (
     <Choice
       name="soundWhen"
       title={tr("Sound", "Звук")}
-      hint={tr("When Kemchyk finishes or needs an answer.", "Коли Кемчик закінчив або чекає на вашу відповідь.")}
+      hint={tr("When Vatra finishes or needs an answer.", "Коли Ватра закінчила або чекає на вашу відповідь.")}
       options={[
         ["always", tr("Always", "Завжди")],
         ["away", tr("In other windows", "В інших вікнах")],
@@ -682,7 +682,7 @@ const Signals: React.FC = () => (
 );
 
 const Shortcuts: React.FC = () => {
-  const { daemon } = useKremo();
+  const { daemon } = useIskro();
   const taken = daemon?.shortcut_ok === false;
   const keys: [string, string, string?][] = [
     [tr("New chat", "Новий чат"), "Ctrl N"],
@@ -698,8 +698,8 @@ const Shortcuts: React.FC = () => {
       "Alt Space",
       taken
         ? tr(
-            "Another app owns this shortcut right now. Close it and restart Kremo to use it.",
-            "Цю комбінацію вже використовує інша програма. Закрийте її й перезапустіть Kremo.",
+            "Another app owns this shortcut right now. Close it and restart Iskro to use it.",
+            "Цю комбінацію вже використовує інша програма. Закрийте її й перезапустіть Iskro.",
           )
         : tr("Works from any app.", "Працює з будь-якої програми."),
     ],
@@ -738,9 +738,9 @@ const PasscodeSection: React.FC<Links> = ({ onClose }) => (
   />
 );
 
-/** The folder Kemchyk works in, with a way to another one. */
+/** The folder Vatra works in, with a way to another one. */
 const FolderRow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { place, openPlace } = useKremo();
+  const { place, openPlace } = useIskro();
   const { notify } = useUi();
   const change = async () => {
     try {
@@ -766,7 +766,7 @@ const FolderRow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
 /** The local core: its address, its port and its program. */
 const CoreRows: React.FC = () => {
-  const { daemon, chat, phase, restartCore } = useKremo();
+  const { daemon, chat, phase, restartCore } = useIskro();
   const { confirm, notify } = useUi();
   const [choice, setChoice] = useState<bridge.CoreChoice | null>(null);
   const [port, setPort] = useState("");
@@ -784,7 +784,7 @@ const CoreRows: React.FC = () => {
     if (busySessionIds(chat).length > 0) {
       const ok = await confirm({
         title: tr("Restart the core?", "Перезапустити ядро?"),
-        body: tr("Kemchyk is at work, and a restart stops him. The chat stays.", "Кемчик зараз працює, і перезапуск його зупинить. Чат залишиться."),
+        body: tr("Vatra is at work, and a restart stops it. The chat stays.", "Ватра зараз працює, і перезапуск її зупинить. Чат залишиться."),
         confirmLabel: tr("Restart", "Перезапустити"),
       });
       if (!ok) return;
@@ -837,7 +837,7 @@ const CoreRows: React.FC = () => {
           </button>
         </form>
       </Row>
-      <Row title={tr("Program of the core", "Програма ядра")} hint={tr("Your own build of Kremo can take its place.", "Замість нього може працювати ваша власна збірка Kremo.")}>
+      <Row title={tr("Program of the core", "Програма ядра")} hint={tr("Your own build of Iskro can take its place.", "Замість нього може працювати ваша власна збірка Iskro.")}>
         <span className="flex-row row-value">
           <code title={choice?.path}>{choice?.path || tr("came with the app", "з комплекту")}</code>
           {choice?.path && (
@@ -845,7 +845,7 @@ const CoreRows: React.FC = () => {
               {tr("Use the built-in one", "Повернути комплектну")}
             </button>
           )}
-          <button className="btn btn-sm" onClick={() => void apply(() => bridge.pickCore(tr("Choose the program of a Kremo core", "Виберіть програму ядра Kremo")))}>
+          <button className="btn btn-sm" onClick={() => void apply(() => bridge.pickCore(tr("Choose the program of an Iskro core", "Виберіть програму ядра Iskro")))}>
             {tr("Change", "Змінити")}
           </button>
         </span>
@@ -855,31 +855,31 @@ const CoreRows: React.FC = () => {
 };
 
 const About: React.FC<Links> = ({ onClose, onIntro }) => {
-  const { daemon } = useKremo();
+  const { daemon } = useIskro();
   return (
     <>
       <section className="about">
-        <img src="/kremo-ghost.png" alt="" />
+        <FoxFace size={112} />
         <div>
           <h3>{agentName()}</h3>
           <p>
             {tr(
-              "A small ghost in an embroidered shirt who does the work: reads the project, edits files, runs commands and checks what came out. He asks before he changes anything, unless you tell him not to, and speaks English and Ukrainian.",
-              "Маленький привид у вишиванці, який і робить усю роботу: читає проєкт, править файли, запускає команди й перевіряє, що вийшло. Перш ніж щось змінити, питає вас, якщо ви не сказали інакше. Говорить українською й англійською.",
+              "Vatra is a fire lit from a spark, and a fox folded from its flames. It does the work: reads the project, edits files, runs commands and checks what came out. It asks before it changes anything, unless you say otherwise, and speaks English and Ukrainian.",
+              "Ватра — це вогонь, що розгорівся з іскри, і лисиця, складена з язиків полум’я. Уся робота на ній: читає проєкт, править файли, запускає команди й перевіряє, що вийшло. Перш ніж щось змінити, питає вас, якщо ви не сказали інакше. Говорить українською й англійською.",
             )}
           </p>
           <button className="btn btn-sm" onClick={onIntro}>
-            <Play size={12} /> {tr("Meet him again", "Познайомитися ще раз")}
+            <Play size={12} /> {tr("Meet Vatra again", "Познайомитися ще раз")}
           </button>
         </div>
       </section>
       <section className="about-more">
         <div>
-          <h3>Kremo</h3>
+          <h3>Iskro</h3>
           <p>
             {tr(
-              "The home he lives in: this app, a terminal and a quick widget over one local core. You bring the models and keys. Chats stay on your computer, and there is no telemetry.",
-              "Дім, у якому він живе: ця програма, термінал і швидкий віджет на одному локальному ядрі. Моделі й ключі ваші. Чати залишаються на вашому комп’ютері, телеметрії немає.",
+              "Where Vatra lives: this app, a terminal and a quick widget over one local core. You bring the models and keys. Chats stay on your computer, and there is no telemetry.",
+              "Тут Ватра живе: ця програма, термінал і швидкий віджет на одному локальному ядрі. Моделі й ключі ваші. Чати залишаються на вашому комп’ютері, телеметрії немає.",
             )}
           </p>
         </div>
@@ -889,8 +889,8 @@ const About: React.FC<Links> = ({ onClose, onIntro }) => {
           </h3>
           <p>
             {tr(
-              "Studies how things get broken and makes what holds. Three colors, black, white and red, and embroidery for a signature: the hem over the message box, the QR cards and Kemchyk are sewn in cross-stitch.",
-              "Вивчає, як ламають, і робить те, що тримає. Три кольори, чорний, білий і червоний, а замість підпису вишивка: смуга над полем повідомлення, QR-картки й Кемчик вишиті хрестиком.",
+              "Studies how things get broken and makes what holds. Three colors, black, white and red, and embroidery for a signature: the hem over the message box, the QR cards and the fox are sewn in cross-stitch.",
+              "Вивчає, як ламають, і робить те, що тримає. Три кольори, чорний, білий і червоний, а замість підпису вишивка: смуга над полем повідомлення, QR-картки й лисиця вишиті хрестиком.",
             )}
           </p>
         </div>

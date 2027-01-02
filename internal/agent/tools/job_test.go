@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 

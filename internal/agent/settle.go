@@ -9,7 +9,7 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // Replies recorded for a tool call that will never be answered. They are

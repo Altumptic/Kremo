@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -30,7 +30,7 @@ import (
 // holding the workspace busy.
 func TestDeleteSession_StopsRunFirst(t *testing.T) {
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	// The model never finishes its reply.
 	replying := make(chan struct{}, 1)
@@ -51,10 +51,10 @@ func TestDeleteSession_StopsRunFirst(t *testing.T) {
 	cfg := fmt.Sprintf(`{"providers": {"mock": {"type": "openai-compat", "base_url": %q, "api_key": "k",
   "models": [{"id": "m", "context_window": 200000, "default_max_tokens": 128}]}},
   "models": {"large": {"provider": "mock", "model": "m"}, "small": {"provider": "mock", "model": "m"}}}`, provider.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(cfg), 0o644))
 	b := New(t.Context(), nil, "", func() {})
 	t.Cleanup(func() { drainBackend(t, b) })
-	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".kremo"), uuid.NewString()))
+	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".iskro"), uuid.NewString()))
 	require.NoError(t, err)
 	require.NoError(t, b.InitAgent(t.Context(), ws.ID, true))
 
@@ -137,7 +137,7 @@ func TestDeleteSession_WhileUserHoldsTerminal(t *testing.T) {
 		t.Skip("uses sh")
 	}
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
@@ -157,10 +157,10 @@ func TestDeleteSession_WhileUserHoldsTerminal(t *testing.T) {
   "providers": {"mock": {"type": "openai-compat", "base_url": %q, "api_key": "k",
   "models": [{"id": "m", "context_window": 200000, "default_max_tokens": 128}]}},
   "models": {"large": {"provider": "mock", "model": "m"}, "small": {"provider": "mock", "model": "m"}}}`, provider.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(cfg), 0o644))
 	b := New(t.Context(), nil, "", func() {})
 	t.Cleanup(func() { drainBackend(t, b) })
-	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".kremo"), uuid.NewString()))
+	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".iskro"), uuid.NewString()))
 	require.NoError(t, err)
 	require.NoError(t, b.InitAgent(t.Context(), ws.ID, true))
 	require.NoError(t, b.SetPermissionMode(ws.ID, permission.PermissionModeYolo))

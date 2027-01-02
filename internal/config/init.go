@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 )
 
 const (

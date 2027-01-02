@@ -5,9 +5,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/stretchr/testify/require"
 )
 

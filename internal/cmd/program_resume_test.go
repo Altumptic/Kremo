@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
@@ -28,19 +28,19 @@ func TestResumeCommand(t *testing.T) {
 
 	// The absolute path the user ran, such as a Homebrew or Nix link, is kept
 	// rather than resolved to the versioned file behind it.
-	link := filepath.Join(t.TempDir(), "kremo")
+	link := filepath.Join(t.TempDir(), "iskro")
 	clientHost = server.DefaultHost()
 	for arg0, want := range map[string]string{
-		"kremo":     "kremo",
+		"iskro":     "iskro",
 		link:        link,
-		"./kremo":   exe,
-		"bin/kremo": exe,
+		"./iskro":   exe,
+		"bin/iskro": exe,
 	} {
 		os.Args = []string{arg0}
 		require.Equal(t, []string{want}, resumeCommand(&cobra.Command{}), "os.Args[0] = %q", arg0)
 	}
 
-	os.Args = []string{"kremo"}
+	os.Args = []string{"iskro"}
 	c := &cobra.Command{}
 	c.Flags().String("data-dir", "", "")
 	c.Flags().CountP("yolo", "y", "")
@@ -53,7 +53,7 @@ func TestResumeCommand(t *testing.T) {
 	clientHost = "tcp://127.0.0.1:9999"
 	require.Equal(t,
 		[]string{
-			"kremo", "--host", "tcp://127.0.0.1:9999", "--data-dir", filepath.Join(wd, "data"),
+			"iskro", "--host", "tcp://127.0.0.1:9999", "--data-dir", filepath.Join(wd, "data"),
 			"--prompt", "coder=/p/coder.md", "--prompt", "task=/p/task.md",
 		},
 		resumeCommand(c),

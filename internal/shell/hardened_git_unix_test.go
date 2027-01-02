@@ -52,7 +52,7 @@ func TestHardenedGitInterruptKillsChildren(t *testing.T) {
 	}, 2*time.Second, 20*time.Millisecond, "git's child outlived the interrupt")
 }
 
-// Kremo's own git reads must not take optional locks such as the index
+// Iskro's own git reads must not take optional locks such as the index
 // refresh lock, which would make the user's concurrent git fail.
 func TestHardenedGitSkipsOptionalLocks(t *testing.T) {
 	fakeGit(t, "echo \"$GIT_OPTIONAL_LOCKS\"\n")

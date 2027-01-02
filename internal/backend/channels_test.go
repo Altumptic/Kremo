@@ -10,14 +10,14 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/undo"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -240,7 +240,7 @@ func insertChannelWorkspace(t *testing.T, b *Backend, srvName string, enabled bo
 // insertChannelWorkspaceCfg is insertChannelWorkspace with control over both
 // enablement sources: `enabled` opts the server in via the --channels
 // override, `configEnabled` writes channel_enabled: true into the workspace's
-// kremo.json.
+// iskro.json.
 func insertChannelWorkspaceCfg(t *testing.T, b *Backend, srvName string, enabled, configEnabled bool, coord agent.Coordinator, sessions session.Service) *Workspace {
 	t.Helper()
 
@@ -253,7 +253,7 @@ func insertChannelWorkspaceCfg(t *testing.T, b *Backend, srvName string, enabled
 		"mcp": map[string]any{srvName: mcpEntry},
 	})
 	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(wd, "kremo.json"), cfgJSON, 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(wd, "iskro.json"), cfgJSON, 0o644))
 
 	cfg, err := config.Init(t.Context(), wd, "", false)
 	require.NoError(t, err)

@@ -13,11 +13,11 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/lsp/lsptest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/lsp/lsptest"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -454,9 +454,9 @@ func TestRestartReadsCurrentResolver(t *testing.T) {
 	var message atomic.Value
 	message.Store("before")
 	cfg := lsptest.Config(t, "go")
-	cfg.Env[lsptest.DiagnosticEnv] = "$KREMO_TEST_MESSAGE"
+	cfg.Env[lsptest.DiagnosticEnv] = "$ISKRO_TEST_MESSAGE"
 	c := newFakeServerClientWith(t, dir, cfg, func() config.VariableResolver {
-		return config.NewShellVariableResolver(env.NewFromMap(map[string]string{"KREMO_TEST_MESSAGE": message.Load().(string)}))
+		return config.NewShellVariableResolver(env.NewFromMap(map[string]string{"ISKRO_TEST_MESSAGE": message.Load().(string)}))
 	}, os.Environ)
 	diagnostic := func() string {
 		for _, d := range c.GetFileDiagnostics(uri) {

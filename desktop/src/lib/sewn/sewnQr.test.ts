@@ -23,7 +23,7 @@ function read(rows: Rows, threads: Threads): string | undefined {
 }
 
 const provider = JSON.stringify({
-  kremo_provider: { id: "ollama", type: "openai-compat", base_url: "http://localhost:11434/v1" },
+  iskro_provider: { id: "ollama", type: "openai-compat", base_url: "http://localhost:11434/v1" },
 });
 
 describe("sewn QR", () => {

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
-// Formats of the output of kremo run.
+// Formats of the output of iskro run.
 const (
 	FormatText   = "text"
 	FormatJSON   = "json"

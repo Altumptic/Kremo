@@ -3,11 +3,11 @@ package compaction
 import (
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 const (
-	// charsPerToken is Kremo's standing approximation for a token; the
+	// charsPerToken is Iskro's standing approximation for a token; the
 	// provider is authoritative and this only has to be close enough to
 	// place a cut point.
 	charsPerToken = 4

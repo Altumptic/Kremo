@@ -8,8 +8,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 	"golang.org/x/sync/semaphore"
 )

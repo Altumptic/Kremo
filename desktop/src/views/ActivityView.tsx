@@ -9,7 +9,7 @@ import { baseName } from "../lib/time";
 import type { ActivityReport, Totals } from "../lib/types";
 import { Calendar, Legend } from "../components/Calendar";
 import { EmptyState, ErrorNotice, Loading, Segmented, ViewHeader, type ViewProps } from "../components/common";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 type Scope = "project" | "all";
@@ -38,9 +38,9 @@ const Ranking: React.FC<{ title: string; metric: Metric; rows: (Totals & { name:
   );
 };
 
-/** What Kemchyk used, by day. */
+/** What Vatra used, by day. */
 export const ActivityView: React.FC<ViewProps> = ({ active }) => {
-  const { workspaceId, config, chat, setOption } = useKremo();
+  const { workspaceId, config, chat, setOption } = useIskro();
   const { confirm } = useUi();
   const off = config?.options?.disable_activity === true;
   const [scope, setScope] = useState<Scope>("project");
@@ -76,8 +76,8 @@ export const ActivityView: React.FC<ViewProps> = ({ active }) => {
     const ok = await confirm({
       title: tr("Switch the activity off?", "Вимкнути активність?"),
       body: tr(
-        "Kremo stops keeping what requests use and hides this page. What was kept stays on this computer. You can switch it on again in Settings.",
-        "Kremo перестане зберігати, скільки витрачають запити, і сховає цей розділ. Збережене лишиться на цьому комп’ютері. Увімкнути знову можна в налаштуваннях.",
+        "Iskro stops keeping what requests use and hides this page. What was kept stays on this computer. You can switch it on again in Settings.",
+        "Iskro перестане зберігати, скільки витрачають запити, і сховає цей розділ. Збережене лишиться на цьому комп’ютері. Увімкнути знову можна в налаштуваннях.",
       ),
       confirmLabel: tr("Switch off", "Вимкнути"),
     });
@@ -113,7 +113,7 @@ export const ActivityView: React.FC<ViewProps> = ({ active }) => {
     <div>
       <ViewHeader
         title={tr("Activity", "Активність")}
-        subtitle={tr("How much Kemchyk worked each day, from the first one on.", "Скільки Кемчик працював кожного дня, від найпершого.")}
+        subtitle={tr("How much Vatra worked each day, from the first one on.", "Скільки Ватра працювала кожного дня, від найпершого.")}
         actions={!off && (
           <>
           <Segmented
@@ -133,7 +133,7 @@ export const ActivityView: React.FC<ViewProps> = ({ active }) => {
       />
       {off && (
         <EmptyState title={tr("Activity is off", "Активність вимкнено")}>
-          {tr("Kremo does not keep what requests use. What was kept before is still on this computer.", "Kremo не зберігає, скільки витрачають запити. Збережене раніше лишилося на цьому комп’ютері.")}
+          {tr("Iskro does not keep what requests use. What was kept before is still on this computer.", "Iskro не зберігає, скільки витрачають запити. Збережене раніше лишилося на цьому комп’ютері.")}
           <br />
           <button className="btn btn-primary panel-cta" onClick={() => void setOption("disable_activity", false)}>
             {tr("Switch it on", "Увімкнути")}
@@ -144,7 +144,7 @@ export const ActivityView: React.FC<ViewProps> = ({ active }) => {
       {!off && !report && !error && <Loading label={tr("Adding up", "Рахую")} />}
       {!off && report && !report.ever?.days && (
         <EmptyState title={tr("No activity yet", "Активності ще немає")}>
-          {tr("Write to Kemchyk, and today gets its first stitch.", "Напишіть Кемчику, і сьогоднішній день отримає перший стібок.")}
+          {tr("Write to Vatra, and today gets its first stitch.", "Напишіть Ватрі, і сьогоднішній день отримає перший стібок.")}
         </EmptyState>
       )}
       {!off && report && (report.ever?.days ?? 0) > 0 && day && (

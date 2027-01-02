@@ -14,15 +14,15 @@ import (
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/calendar"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/calendar"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 )
 
 var activityCmd = &cobra.Command{
@@ -31,23 +31,23 @@ var activityCmd = &cobra.Command{
 	Long:  "Show a calendar of how much was used each day, with the busiest models and projects. What deleted sessions used stays counted.",
 	Example: `
 # This project over the last year
-kremo activity
+iskro activity
 
 # An earlier year
-kremo activity --year 2026
+iskro activity --year 2026
 
 # Every project, by cost
-kremo activity --all --by cost
+iskro activity --all --by cost
 
 # As data for a script
-kremo activity --all --json
+iskro activity --all --json
   `,
 	Args: cobra.NoArgs,
 	RunE: runActivity,
 }
 
 func init() {
-	activityCmd.Flags().Bool("all", false, "Count every project opened with Kremo")
+	activityCmd.Flags().Bool("all", false, "Count every project opened with Iskro")
 	activityCmd.Flags().Int("days", activity.DefaultDays, "How many days back to look")
 	activityCmd.Flags().Int("year", 0, "Show this calendar year")
 	activityCmd.MarkFlagsMutuallyExclusive("year", "days")
@@ -89,8 +89,8 @@ func runActivity(cmd *cobra.Command, _ []string) error {
 
 	var report activity.Report
 	dir := cfg.Options.DataDirectory
-	// Looking at a folder Kremo never worked in must not leave data there.
-	if _, statErr := os.Stat(filepath.Join(dir, "kremo.db")); statErr == nil {
+	// Looking at a folder Iskro never worked in must not leave data there.
+	if _, statErr := os.Stat(filepath.Join(dir, "iskro.db")); statErr == nil {
 		conn, err := db.Connect(cmd.Context(), dir)
 		if err != nil {
 			return fmt.Errorf("failed to connect to database: %w", err)
@@ -112,7 +112,7 @@ func runActivity(cmd *cobra.Command, _ []string) error {
 		return out.Encode(report)
 	}
 	if cfg.Options.DisableActivity {
-		fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Activity is off: Kremo does not keep what requests use. What was kept before is still on this computer."))
+		fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Activity is off: Iskro does not keep what requests use. What was kept before is still on this computer."))
 	}
 	if report.Ever.Days == 0 {
 		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("No activity yet."))

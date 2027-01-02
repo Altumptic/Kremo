@@ -12,9 +12,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/peercred"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/peercred"
+	"github.com/Altumptic/Iskro/internal/server"
 )
 
 // dialProbeTimeout bounds the dials that check whether a server endpoint is live; a busy pipe is retried until then.
@@ -70,10 +70,10 @@ type errServerNotResponding struct {
 
 func (e errServerNotResponding) Error() string {
 	if e.pid > 0 {
-		return fmt.Sprintf("the Kremo server at %s is not responding (pid %d); resume it (kill -CONT %d) or stop it (kill %d) and try again",
+		return fmt.Sprintf("the Iskro server at %s is not responding (pid %d); resume it (kill -CONT %d) or stop it (kill %d) and try again",
 			e.host, e.pid, e.pid, e.pid)
 	}
-	return fmt.Sprintf("the Kremo server at %s is not responding; resume or stop that kremo server process and try again", e.host)
+	return fmt.Sprintf("the Iskro server at %s is not responding; resume or stop that iskro server process and try again", e.host)
 }
 
 // checkWedged returns [errServerNotResponding] if err timed out while hostURL still accepts connections, else nil.

@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/stretchr/testify/require"
 )
 

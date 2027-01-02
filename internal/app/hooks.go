@@ -7,11 +7,11 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // sessionEndTimeout bounds the SessionEnd hooks so a slow script cannot

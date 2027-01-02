@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/event"
+	"github.com/Altumptic/Iskro/internal/event"
 )
 
 func (a *sessionAgent) eventPromptSent(sessionID string, model Model) {

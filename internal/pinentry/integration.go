@@ -12,14 +12,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/tempdir"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/tempdir"
 )
 
 const (
-	envSocket = "KREMO_PINENTRY_SOCK"
-	envCache  = "KREMO_PINENTRY_CACHE"
-	envTouch  = "KREMO_PINENTRY_TOUCH"
+	envSocket = "ISKRO_PINENTRY_SOCK"
+	envCache  = "ISKRO_PINENTRY_CACHE"
+	envTouch  = "ISKRO_PINENTRY_TOUCH"
 
 	gpgProgramKey = "gpg.program"
 )
@@ -33,7 +33,7 @@ type IntegrationConfig struct {
 	// WrapperPath is the path to the git gpg wrapper script. Empty on
 	// platforms without a POSIX shell (integration is disabled there).
 	WrapperPath string
-	// SocketPath is the KREMO_PINENTRY_SOCK socket path.
+	// SocketPath is the ISKRO_PINENTRY_SOCK socket path.
 	SocketPath string
 
 	// files makes both again when they are gone. Nil when a test brings its
@@ -137,7 +137,7 @@ func DefaultRunner() *Runner {
 }
 
 // GitWrapperEnv returns environment variables that redirect git's gpg
-// program to the Kremo wrapper for Kremo-spawned processes without
+// program to the Iskro wrapper for Iskro-spawned processes without
 // changing any configuration files, after any config entries base already
 // passes to git. Empty when integration is disabled or there is no wrapper
 // script.
@@ -172,7 +172,7 @@ func GitWrapperEnv(base []string) []string {
 }
 
 // userGitConfigCount returns how many GIT_CONFIG_* entries in vars were not
-// added by Kremo. A shell keeps its environment between commands, so vars
+// added by Iskro. A shell keeps its environment between commands, so vars
 // may hold an earlier run's wrapper entry and whatever followed it.
 func userGitConfigCount(vars map[string]string, wrapperPath string) int {
 	count, _ := strconv.Atoi(vars["GIT_CONFIG_COUNT"])
@@ -186,7 +186,7 @@ func userGitConfigCount(vars map[string]string, wrapperPath string) int {
 }
 
 // WrapperRunner returns the git gpg wrapper's runner, which asks the host
-// over its socket, or nil when not spawned by a Kremo host.
+// over its socket, or nil when not spawned by an Iskro host.
 func WrapperRunner() *Runner {
 	sock := os.Getenv(envSocket)
 	if sock == "" {
@@ -202,7 +202,7 @@ func WrapperRunner() *Runner {
 	return r
 }
 
-// WriteGPGWrapper creates a POSIX sh wrapper in dir that invokes the Kremo
+// WriteGPGWrapper creates a POSIX sh wrapper in dir that invokes the Iskro
 // binary's hidden __pinentry-gpg subcommand and returns its path. Git
 // execs gpg.program directly (never through a shell), so a single file
 // path that carries the subcommand is required.

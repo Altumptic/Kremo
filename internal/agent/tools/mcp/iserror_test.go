@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
@@ -57,7 +57,7 @@ func TestRunToolReportsIsError(t *testing.T) {
 	t.Cleanup(func() { _ = serverSession.Close() })
 
 	ctx, cancel := context.WithCancel(context.Background())
-	clientSession, err := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil).Connect(ctx, clientTransport, nil)
+	clientSession, err := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil).Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 	sess := &ClientSession{ClientSession: clientSession, cancel: cancel}
 

@@ -10,7 +10,7 @@ import (
 	"sync"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/lsp"
 )
 
 const LSPRestartToolName = "lsp_restart"

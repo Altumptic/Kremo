@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/skills"
 	"github.com/stretchr/testify/require"
 )
 
@@ -52,7 +52,7 @@ func TestRunNonInteractiveOffersBlockingDelegation(t *testing.T) {
 	require.False(t, sawDetached.Load(), "the headless run offered detached delegation")
 }
 
-// Nobody can answer a permission prompt in kremo run, so a subagent that asks
+// Nobody can answer a permission prompt in iskro run, so a subagent that asks
 // one waits forever. Listing a directory outside the working directory always
 // asks, which makes it a reliable way to provoke that prompt.
 func TestRunNonInteractiveApprovesSubAgentTools(t *testing.T) {
@@ -112,14 +112,14 @@ func TestRunNonInteractiveApprovesSubAgentTools(t *testing.T) {
 		// Deny it so the run still ends before the test cleans up.
 		app.Permissions.Deny(event.Payload)
 		require.NoError(t, <-done)
-		t.Fatalf("session %s asked about %s, and nobody can answer that in kremo run", event.Payload.SessionID, event.Payload.ToolName)
+		t.Fatalf("session %s asked about %s, and nobody can answer that in iskro run", event.Payload.SessionID, event.Payload.ToolName)
 	case err := <-done:
 		require.NoError(t, err)
 	}
 	require.True(t, listed.Load(), "the subagent never listed the directory")
 }
 
-// newRunTestApp builds an App the way kremo run does. Its only provider is
+// newRunTestApp builds an App the way iskro run does. Its only provider is
 // the OpenAI-compatible one at baseURL, and it reads nothing from the
 // developer's own config or data.
 func newRunTestApp(t *testing.T, baseURL string) *App {
@@ -128,11 +128,11 @@ func newRunTestApp(t *testing.T, baseURL string) *App {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(home, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(home, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(home, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(home, ".local", "share", "iskro"))
 
 	workingDir, dataDir := t.TempDir(), t.TempDir()
-	kremoJSON := fmt.Sprintf(`{
+	iskroJSON := fmt.Sprintf(`{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai-compat",
     "base_url": %q, "api_key": "test",
@@ -140,7 +140,7 @@ func newRunTestApp(t *testing.T, baseURL string) *App {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`, baseURL)
-	require.NoError(t, os.WriteFile(filepath.Join(workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	store, err := config.Init(t.Context(), workingDir, dataDir, false)
 	require.NoError(t, err)

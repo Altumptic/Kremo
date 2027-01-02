@@ -6,9 +6,9 @@ import (
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/list"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )

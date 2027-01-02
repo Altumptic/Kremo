@@ -1,7 +1,7 @@
 // Package usage reads the remaining quota a provider reports for a
 // subscription plan. A plugin declares the endpoint and the paths through
 // which the meters are found, so surfacing "how much is left" needs no
-// Kremo code for each new provider.
+// Iskro code for each new provider.
 package usage
 
 import (
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/tidwall/gjson"
 )
 

@@ -3,14 +3,14 @@ package server
 import (
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/apigen"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/mcpregistry"
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/subagents"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/apigen"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/mcpregistry"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/subagents"
+	"github.com/Altumptic/Iskro/internal/undo"
 )
 
 // endpoints is the single source of truth for the v1 API: every entry
@@ -110,7 +110,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Description("Adds up the requests to models by day, model and project. Days are those of the server's time zone, and only days with activity are listed. Tokens leave out those read from the cache.").
 			Tags("activity").
 			PathParam("id", "Workspace ID").
-			QueryParam("all", "true adds every other project opened with Kremo").
+			QueryParam("all", "true adds every other project opened with Iskro").
 			QueryParam("days", "How many days to cover; 371 when left out").
 			QueryParam("until", "The last of them, like 2027-01-31; today when left out").
 			Responds(activity.Report{}).
@@ -167,7 +167,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 
 		apigen.Get("/v1/projects").
 			Summary("List projects").
-			Description("Returns the folders Kremo was used in on the server's machine, the " +
+			Description("Returns the folders Iskro was used in on the server's machine, the " +
 				"latest first, whether or not a workspace is open there. A folder may be gone " +
 				"by now. To open one, create a workspace with its path.").
 			Tags("project").
@@ -231,7 +231,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 		apigen.Post("/v1/workspaces/{id}/theme").
 			Summary("Set host theme").
 			Description("Sets the theme a host application (e.g. an editor "+
-				"running Kremo in a pane) supplies for every client of the "+
+				"running Iskro in a pane) supplies for every client of the "+
 				"workspace, or clears it with a null theme. Palette keys are "+
 				"theme-file keys and syntax keys are code highlighting tokens; "+
 				"unknown keys are ignored, invalid colors and an unknown base "+
@@ -250,7 +250,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 		apigen.Get("/v1/workspaces/{id}/host-context").
 			Summary("Get host context").
 			Description("Returns what the host application (e.g. an editor "+
-				"running Kremo) has in view; empty when none is set.").
+				"running Iskro) has in view; empty when none is set.").
 			Tags("workspaces").
 			PathParam("id", "Workspace ID").
 			Responds(proto.HostContext{}).
@@ -512,7 +512,7 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 		apigen.Post("/v1/workspaces/{id}/sessions/{sid}/auto-approve").
 			Summary("Auto-approve a session's permissions").
 			Description("Grants every permission request the session raises from "+
-				"now on without prompting, as `kremo run` does for its own session. "+
+				"now on without prompting, as `iskro run` does for its own session. "+
 				"Other sessions keep prompting. The approval lasts while the "+
 				"workspace is hosted.").
 			Tags("permissions").
@@ -1343,194 +1343,194 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Fails(400, 404, 500).
 			Handle(c.handlePostWorkspaceSetSkillConfigDisabled),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/permissions").
+		apigen.Get("/v1/workspaces/{id}/iskro/permissions").
 			Summary("What runs without asking").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Responds(KremoPermissions{}).
+			Responds(IskroPermissions{}).
 			Fails(404, 500).
-			Handle(c.handleGetKremoPermissions),
+			Handle(c.handleGetIskroPermissions),
 
-		apigen.Put("/v1/workspaces/{id}/kremo/permissions").
+		apigen.Put("/v1/workspaces/{id}/iskro/permissions").
 			Summary("Set what runs without asking").
 			Description("Written to the global config and in force at once in every open workspace. "+
 				"Commands are not among them: permissions/mode is what lets those run.").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoPermissions{}).
-			Responds(KremoPermissions{}).
+			Accepts(IskroPermissions{}).
+			Responds(IskroPermissions{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePutKremoPermissions),
+			Handle(c.handlePutIskroPermissions),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/catalog").
+		apigen.Get("/v1/workspaces/{id}/iskro/catalog").
 			Summary("List the providers to choose from").
-			Description("Lists the hosted providers Kremo knows, those of Catwalk and of models.dev. "+
+			Description("Lists the hosted providers Iskro knows, those of Catwalk and of models.dev. "+
 				"Creating one with its ID needs only a key, and values for the variables in its address.").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Responds([]KremoCatalogProvider{}).
+			Responds([]IskroCatalogProvider{}).
 			Fails(404, 500).
-			Handle(c.handleGetKremoCatalog),
+			Handle(c.handleGetIskroCatalog),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/providers/local").
+		apigen.Get("/v1/workspaces/{id}/iskro/providers/local").
 			Summary("Find model servers on this computer").
 			Description("Tries the usual addresses of Ollama, LM Studio, llama.cpp and others, and returns "+
 				"every one with whether it answers and the models it has.").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Responds([]KremoLocalServer{}).
+			Responds([]IskroLocalServer{}).
 			Fails(404, 500).
-			Handle(c.handleGetKremoLocalServers),
+			Handle(c.handleGetIskroLocalServers),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/providers").
+		apigen.Post("/v1/workspaces/{id}/iskro/providers").
 			Summary("Create or update a local/BYOK provider").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoProviderRequest{}).
+			Accepts(IskroProviderRequest{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoProvider),
+			Handle(c.handlePostIskroProvider),
 
-		apigen.Delete("/v1/workspaces/{id}/kremo/providers/{provider}").
+		apigen.Delete("/v1/workspaces/{id}/iskro/providers/{provider}").
 			Summary("Delete a provider").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			PathParam("provider", "Provider ID").
 			Fails(400, 404, 500).
-			Handle(c.handleDeleteKremoProvider),
+			Handle(c.handleDeleteIskroProvider),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/providers/ping").
+		apigen.Post("/v1/workspaces/{id}/iskro/providers/ping").
 			Summary("Ping a provider endpoint and discover models").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoPingRequest{}).
-			Responds(KremoPingResponse{}).
+			Accepts(IskroPingRequest{}).
+			Responds(IskroPingResponse{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoProviderPing),
+			Handle(c.handlePostIskroProviderPing),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/mcp").
+		apigen.Post("/v1/workspaces/{id}/iskro/mcp").
 			Summary("Create or update an MCP server").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoMCPRequest{}).
-			Responds(KremoMCPSaved{}).
+			Accepts(IskroMCPRequest{}).
+			Responds(IskroMCPSaved{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoMCP),
+			Handle(c.handlePostIskroMCP),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/mcp/featured").
+		apigen.Get("/v1/workspaces/{id}/iskro/mcp/featured").
 			Summary("List the MCP servers known to work").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			Responds([]mcpregistry.Server{}).
-			Handle(c.handleGetKremoMCPFeatured),
+			Handle(c.handleGetIskroMCPFeatured),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/mcp/registry").
+		apigen.Get("/v1/workspaces/{id}/iskro/mcp/registry").
 			Summary("Search the official MCP registry").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			QueryParam("query", "Part of the server's name").
 			QueryParam("cursor", "Where the previous page ended").
 			Responds(mcpregistry.Page{}).
 			Fails(502).
-			Handle(c.handleGetKremoMCPCatalog),
+			Handle(c.handleGetIskroMCPCatalog),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/mcp/icon").
+		apigen.Get("/v1/workspaces/{id}/iskro/mcp/icon").
 			Summary("Get the picture of a server found in the MCP registry").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			QueryParam("entry", "The server's id in the registry").
-			Responds(KremoMCPIcon{}).
+			Responds(IskroMCPIcon{}).
 			Fails(404).
-			Handle(c.handleGetKremoMCPIcon),
+			Handle(c.handleGetIskroMCPIcon),
 
-		apigen.Delete("/v1/workspaces/{id}/kremo/mcp/{name}").
+		apigen.Delete("/v1/workspaces/{id}/iskro/mcp/{name}").
 			Summary("Delete an MCP server").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			PathParam("name", "MCP server name").
 			Fails(400, 404, 500).
-			Handle(c.handleDeleteKremoMCP),
+			Handle(c.handleDeleteIskroMCP),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/mcp/test").
+		apigen.Post("/v1/workspaces/{id}/iskro/mcp/test").
 			Summary("Test an MCP server command or endpoint").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoMCPTestRequest{}).
-			Responds(KremoMCPTestResponse{}).
+			Accepts(IskroMCPTestRequest{}).
+			Responds(IskroMCPTestResponse{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoMCPTest),
+			Handle(c.handlePostIskroMCPTest),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/mcp/reconnect").
+		apigen.Post("/v1/workspaces/{id}/iskro/mcp/reconnect").
 			Summary("Reconnect a configured MCP server").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoMCPReconnectRequest{}).
+			Accepts(IskroMCPReconnectRequest{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoMCPReconnect),
+			Handle(c.handlePostIskroMCPReconnect),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/logs").
+		apigen.Get("/v1/workspaces/{id}/iskro/logs").
 			Summary("Read recent server log lines").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			QueryParam("lines", "Maximum number of tail lines (default 200, max 1000)").
-			Responds(KremoLogsResponse{}).
+			Responds(IskroLogsResponse{}).
 			Fails(404, 500).
-			Handle(c.handleGetKremoLogs),
+			Handle(c.handleGetIskroLogs),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/skills").
+		apigen.Post("/v1/workspaces/{id}/iskro/skills").
 			Summary("Create or update a local SKILL.md skill").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoSkillRequest{}).
+			Accepts(IskroSkillRequest{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoSkill),
+			Handle(c.handlePostIskroSkill),
 
-		apigen.Delete("/v1/workspaces/{id}/kremo/skills/{name}").
+		apigen.Delete("/v1/workspaces/{id}/iskro/skills/{name}").
 			Summary("Delete a local skill").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			PathParam("name", "Skill name").
 			Fails(400, 404, 500).
-			Handle(c.handleDeleteKremoSkill),
+			Handle(c.handleDeleteIskroSkill),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/commands").
+		apigen.Post("/v1/workspaces/{id}/iskro/commands").
 			Summary("Create or update a custom command").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
-			Accepts(KremoCommandRequest{}).
+			Accepts(IskroCommandRequest{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoCommand),
+			Handle(c.handlePostIskroCommand),
 
-		apigen.Delete("/v1/workspaces/{id}/kremo/commands/{command}").
+		apigen.Delete("/v1/workspaces/{id}/iskro/commands/{command}").
 			Summary("Delete a custom command").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			PathParam("command", "Command ID, such as project:review").
 			Fails(400, 404, 500).
-			Handle(c.handleDeleteKremoCommand),
+			Handle(c.handleDeleteIskroCommand),
 
-		apigen.Get("/v1/workspaces/{id}/kremo/agents").
+		apigen.Get("/v1/workspaces/{id}/iskro/agents").
 			Summary("List the user's own subagents").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			Responds([]subagents.Agent{}).
 			Fails(404, 500).
-			Handle(c.handleGetKremoAgents),
+			Handle(c.handleGetIskroAgents),
 
-		apigen.Post("/v1/workspaces/{id}/kremo/agents").
+		apigen.Post("/v1/workspaces/{id}/iskro/agents").
 			Summary("Create or update a subagent").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			Accepts(subagents.Agent{}).
 			Fails(400, 404, 500).
-			Handle(c.handlePostKremoAgent),
+			Handle(c.handlePostIskroAgent),
 
-		apigen.Delete("/v1/workspaces/{id}/kremo/agents/{name}").
+		apigen.Delete("/v1/workspaces/{id}/iskro/agents/{name}").
 			Summary("Delete a subagent").
-			Tags("kremo").
+			Tags("iskro").
 			PathParam("id", "Workspace ID").
 			PathParam("name", "Agent name").
 			QueryParam("scope", "project (default) or global").
 			Fails(400, 404, 500).
-			Handle(c.handleDeleteKremoAgent),
+			Handle(c.handleDeleteIskroAgent),
 	}
 }

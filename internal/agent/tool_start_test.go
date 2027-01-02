@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/permission"
 	"github.com/stretchr/testify/require"
 )
 

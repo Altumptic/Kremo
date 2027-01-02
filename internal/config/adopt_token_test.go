@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -27,7 +27,7 @@ func noExchange(t *testing.T) func(ctx context.Context, providerID, refreshToken
 func TestAdoptNewerDiskToken_TakesPeerToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 
 	writeTokenToDisk(t, configPath, &oauth.Token{
@@ -54,7 +54,7 @@ func TestAdoptNewerDiskToken_TakesPeerToken(t *testing.T) {
 func TestAdoptNewerDiskToken_IgnoresExpiredPeerToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 
 	writeTokenToDisk(t, configPath, &oauth.Token{
@@ -80,7 +80,7 @@ func TestAdoptNewerDiskToken_IgnoresExpiredPeerToken(t *testing.T) {
 func TestAdoptNewerDiskToken_FollowsRefreshTokenNotExpiry(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newStoreHoldingToken(t, configPath, &oauth.Token{
 		AccessToken:  "at0",
 		RefreshToken: "rt0",
@@ -110,7 +110,7 @@ func TestAdoptNewerDiskToken_FollowsRefreshTokenNotExpiry(t *testing.T) {
 func TestAdoptNewerDiskToken_IgnoresOlderAccessTokenForSameRefreshToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newStoreHoldingToken(t, configPath, &oauth.Token{
 		AccessToken:  "at0",
 		RefreshToken: "rt0",
@@ -135,7 +135,7 @@ func TestAdoptNewerDiskToken_IgnoresOlderAccessTokenForSameRefreshToken(t *testi
 func TestAdoptNewerDiskToken_ReportsUnreadableDisk(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 	writeCorruptTokenToDisk(t, configPath)
 
@@ -160,7 +160,7 @@ var competingToken = &oauth.Token{
 func TestAdoptNewerDiskToken_DoesNotRollBackAConcurrentWrite(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 	writeTokenToDisk(t, configPath, &oauth.Token{
 		AccessToken:  "peer-at",
@@ -185,7 +185,7 @@ func TestAdoptNewerDiskToken_DoesNotRollBackAConcurrentWrite(t *testing.T) {
 func TestAdoptPeerRefreshedToken_DoesNotRollBackAConcurrentWrite(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 	writeTokenToDisk(t, configPath, &oauth.Token{
 		AccessToken:  "peer-at",
@@ -211,7 +211,7 @@ func TestAdoptPeerRefreshedToken_DoesNotRollBackAConcurrentWrite(t *testing.T) {
 func TestAdoptPeerRefreshedToken_RecoversFromRejectedExchange(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 
 	writeTokenToDisk(t, configPath, &oauth.Token{
@@ -238,7 +238,7 @@ func TestAdoptPeerRefreshedToken_RecoversFromRejectedExchange(t *testing.T) {
 func TestAdoptPeerRefreshedToken_ReportsGenuineRevocation(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 
 	adopted, err := store.AdoptPeerRefreshedToken(context.Background(), ScopeGlobal, "hyper")
@@ -252,7 +252,7 @@ func TestAdoptPeerRefreshedToken_ReportsGenuineRevocation(t *testing.T) {
 func TestAdoptPeerRefreshedToken_IgnoresExpiredPeerToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, noExchange(t))
 
 	writeTokenToDisk(t, configPath, &oauth.Token{

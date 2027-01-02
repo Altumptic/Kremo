@@ -12,19 +12,19 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
@@ -927,7 +927,7 @@ func TestFullscreenTerminalKeepsCompactHeader(t *testing.T) {
 	u.drawTerminal(scr)
 	lines := strings.Split(ansi.Strip(scr.Render()), "\n")
 
-	require.Contains(t, lines[0], "KREMO", "the compact header sits on the top row")
+	require.Contains(t, lines[0], "ISKRO", "the compact header sits on the top row")
 	require.NotContains(t, lines[0], "ctrl+d", "the details keystroke is left out")
 	require.True(t, strings.HasPrefix(lines[1], "╭"), "the terminal frame starts below the header")
 

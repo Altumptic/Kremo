@@ -1,5 +1,5 @@
 // Package mcp provides functionality for managing Model Context Protocol (MCP)
-// clients within the Kremo application.
+// clients within the Iskro application.
 package mcp
 
 import (
@@ -12,10 +12,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/config"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -575,7 +575,7 @@ func (mgr *Manager) updateState(name string, state State, err error, client *Cli
 		// A session that has errored is dead to us: close it so the child
 		// process and its stdio pipes are released, and clear its registry
 		// entries so the agent stops advertising capabilities it can no
-		// longer call (without that, kremo_info / the `/mcp` menu and the
+		// longer call (without that, iskro_info / the `/mcp` menu and the
 		// tool list handed to the LLM diverge). Crucially, close exactly the
 		// session that errored (the client argument): if the registry
 		// already holds a DIFFERENT session — a newer, healthy one another
@@ -699,9 +699,9 @@ func (mgr *Manager) createSession(ctx context.Context, name string, m config.MCP
 	}
 	client := mcp.NewClient(
 		&mcp.Implementation{
-			Name:    "kremo",
+			Name:    "iskro",
 			Version: version.Version,
-			Title:   "Kremo",
+			Title:   "Iskro",
 		},
 		opts,
 	)

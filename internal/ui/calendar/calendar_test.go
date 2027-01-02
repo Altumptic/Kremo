@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/activity"
+	"github.com/Altumptic/Iskro/internal/activity"
 )
 
 func report() activity.Report {

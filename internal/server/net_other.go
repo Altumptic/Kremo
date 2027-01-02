@@ -12,7 +12,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/peercred"
+	"github.com/Altumptic/Iskro/internal/peercred"
 )
 
 // geteuid is the uid a unix socket peer must run as; tests replace it.
@@ -50,7 +50,7 @@ func listen(network, address string) (net.Listener, bool, error) {
 }
 
 // listenSocketFile binds the socket file at address restricted to its owner,
-// first removing a stale socket there, all under the socket lock. Kremo
+// first removing a stale socket there, all under the socket lock. Iskro
 // creates the default socket's private directory first (see
 // [prepareSocketDir]).
 func listenSocketFile(address string) (*net.UnixListener, bool, error) {

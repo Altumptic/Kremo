@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -14,21 +14,21 @@ import (
 // folder, which is where a project ships providers.
 func writePlugin(t *testing.T, workDir, name, script string) {
 	t.Helper()
-	dir := filepath.Join(workDir, ".kremo", "plugins")
+	dir := filepath.Join(workDir, ".iskro", "plugins")
 	require.NoError(t, os.MkdirAll(dir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(script), 0o755))
 }
 
 // TestPluginAddsOAuthProvider proves the point of the plugin system: a
-// provider that Kremo does not ship becomes sign-in-able from a Bash
-// script alone, with no code and no Kremo release.
+// provider that Iskro does not ship becomes sign-in-able from a Bash
+// script alone, with no code and no Iskro release.
 func TestPluginAddsOAuthProvider(t *testing.T) {
 	isolated := t.TempDir()
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	dataDir := t.TempDir()
@@ -37,7 +37,7 @@ provider add example \
   --type openai-compat \
   --base-url "https://api.example.com/v1" \
   --oauth-issuer "https://auth.example.com" \
-  --oauth-client-id "kremo-example" \
+  --oauth-client-id "iskro-example" \
   --oauth-scope openid \
   --oauth-scope offline_access \
   --oauth-flow device \
@@ -52,7 +52,7 @@ model add example/code-1 --name "Code 1" --context-window 128000`)
 	require.True(t, pc.UsesOAuth(), "an --oauth-* declaration means the provider signs in")
 	require.NotNil(t, pc.Auth)
 	require.Equal(t, "https://auth.example.com", pc.Auth.Issuer)
-	require.Equal(t, "kremo-example", pc.Auth.ClientID)
+	require.Equal(t, "iskro-example", pc.Auth.ClientID)
 	require.Equal(t, []string{"openid", "offline_access"}, pc.Auth.Scopes)
 	require.Equal(t, "device", pc.Auth.Flow)
 	require.Equal(t, "https://api.example.com/v1", pc.BaseURL)
@@ -60,21 +60,21 @@ model add example/code-1 --name "Code 1" --context-window 128000`)
 	require.Equal(t, "code-1", pc.Models[0].ID)
 }
 
-// TestPluginOverridesGlobalConfigAndYieldsToKremorc pins the precedence: a
-// plugin outranks the user's global config but a project's own kremorc
+// TestPluginOverridesGlobalConfigAndYieldsToIskrorc pins the precedence: a
+// plugin outranks the user's global config but a project's own iskrorc
 // outranks the plugin, so plugins never trap a project.
-func TestPluginOverridesGlobalConfigAndYieldsToKremorc(t *testing.T) {
+func TestPluginOverridesGlobalConfigAndYieldsToIskrorc(t *testing.T) {
 	isolated := t.TempDir()
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
-	globalDir := filepath.Join(isolated, ".config", "kremo")
+	globalDir := filepath.Join(isolated, ".config", "iskro")
 	require.NoError(t, os.MkdirAll(globalDir, 0o755))
 	require.NoError(t, os.WriteFile(
-		filepath.Join(globalDir, "kremorc"),
+		filepath.Join(globalDir, "iskrorc"),
 		[]byte(`provider add shared --type openai-compat --base-url "https://global.example/v1" --api-key gk --discover-models false
 model add shared/m1 --name M1`),
 		0o644,
@@ -88,11 +88,11 @@ model add shared/m1 --name M1`),
 	require.NoError(t, err)
 	pc, ok := store.Config().Providers.Get("shared")
 	require.True(t, ok)
-	require.Equal(t, "https://plugin.example/v1", pc.BaseURL, "the plugin should outrank the global kremorc")
+	require.Equal(t, "https://plugin.example/v1", pc.BaseURL, "the plugin should outrank the global iskrorc")
 
-	// The same project, now with a kremorc that disagrees.
+	// The same project, now with an iskrorc that disagrees.
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremorc"),
+		filepath.Join(workDir, "iskrorc"),
 		[]byte(`provider add shared --base-url "https://project.example/v1"`),
 		0o644,
 	))
@@ -101,7 +101,7 @@ model add shared/m1 --name M1`),
 	require.NoError(t, err)
 	pc, ok = store.Config().Providers.Get("shared")
 	require.True(t, ok)
-	require.Equal(t, "https://project.example/v1", pc.BaseURL, "the project kremorc should outrank the plugin")
+	require.Equal(t, "https://project.example/v1", pc.BaseURL, "the project iskrorc should outrank the plugin")
 }
 
 // TestPluginFailureFailsLoad keeps the trust model: a plugin is Bash, and a
@@ -111,8 +111,8 @@ func TestPluginFailureFailsLoad(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	dataDir := t.TempDir()
@@ -131,13 +131,13 @@ func TestIncompleteOAuthProviderIsSkipped(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	dataDir := t.TempDir()
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremorc"),
+		filepath.Join(workDir, "iskrorc"),
 		[]byte(`provider add unusable --type openai-compat --base-url "https://api.example.com/v1" --oauth-client-id abc --discover-models false
 model add unusable/m1 --name M1`),
 		0o644,
@@ -157,14 +157,14 @@ func TestUsageReportWithoutEndpointIsDropped(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	dataDir := t.TempDir()
 	t.Setenv("QUOTA_TOKEN", "quota-key")
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremorc"),
+		filepath.Join(workDir, "iskrorc"),
 		[]byte(`provider add quotaless --type openai-compat --base-url "https://api.example.com/v1" --api-key k --usage-meters buckets --discover-models false
 provider add reported --type openai-compat --base-url "https://api.example.com/v1" --api-key k \
   --usage-url "https://api.example.com/quota/$QUOTA_TOKEN" --usage-method POST --discover-models false
@@ -198,12 +198,12 @@ func TestGatewayAdapterWithBadProgramFailsLoad(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremorc"),
+		filepath.Join(workDir, "iskrorc"),
 		[]byte(`provider add broken --type openai-compat --base-url "https://api.example.com/v1" --api-key k \
   --gateway-request 'if' --gateway-response '.' --discover-models false
 model add broken/m1 --name M1`),
@@ -223,8 +223,8 @@ func isolateConfig(t *testing.T) string {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 	for _, key := range []string{
 		"AWS_BEARER_TOKEN_BEDROCK", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",
 		"AWS_PROFILE", "AWS_DEFAULT_PROFILE", "AWS_REGION", "AWS_DEFAULT_REGION",
@@ -232,7 +232,7 @@ func isolateConfig(t *testing.T) string {
 	} {
 		t.Setenv(key, "")
 	}
-	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "kremo"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "iskro"), 0o755))
 	return isolated
 }
 
@@ -255,18 +255,18 @@ func TestPluginSubdirectoriesLoad(t *testing.T) {
 
 	writePlugin(t, workDir, "top.sh", `provider add topsrc --type openai-compat --base-url "https://top.example/v1" --api-key k --discover-models false
 model add topsrc/m1 --name M1`)
-	writePluginDir(t, filepath.Join(workDir, ".kremo", "plugins", "example__repo"), map[string]string{
+	writePluginDir(t, filepath.Join(workDir, ".iskro", "plugins", "example__repo"), map[string]string{
 		"repo.sh": `provider add repoone --type openai-compat --base-url "https://repo.example/v1" --api-key k --discover-models false
 model add repoone/m1 --name M1`,
 		".hidden.sh": `provider add hiddenone --type openai-compat --base-url "https://hidden.example/v1" --api-key k --discover-models false
 model add hiddenone/m1 --name M1`,
 		".plugin.json": `{"source":"example/repo","commit":"deadbeef"}`,
 	})
-	writePluginDir(t, filepath.Join(workDir, ".kremo", "plugins", "example__repo", "nested"), map[string]string{
+	writePluginDir(t, filepath.Join(workDir, ".iskro", "plugins", "example__repo", "nested"), map[string]string{
 		"deep.sh": `provider add repotwo --type openai-compat --base-url "https://deep.example/v1" --api-key k --discover-models false
 model add repotwo/m1 --name M1`,
 	})
-	writePluginDir(t, filepath.Join(isolated, ".config", "kremo", "plugins", "global__repo"), map[string]string{
+	writePluginDir(t, filepath.Join(isolated, ".config", "iskro", "plugins", "global__repo"), map[string]string{
 		"global.sh": `provider add globalone --type openai-compat --base-url "https://globalrepo.example/v1" --api-key k --discover-models false
 model add globalone/m1 --name M1`,
 	})
@@ -296,7 +296,7 @@ func TestPluginSubdirectoryOrder(t *testing.T) {
 		return `provider add shared --type openai-compat --base-url "` + url + `" --api-key k --discover-models false
 model add shared/m1 --name M1`
 	}
-	plugins := filepath.Join(workDir, ".kremo", "plugins")
+	plugins := filepath.Join(workDir, ".iskro", "plugins")
 	writePlugin(t, workDir, "shared.sh", declare("https://loose.example/v1"))
 	writePluginDir(t, filepath.Join(plugins, "a__repo"), map[string]string{
 		"shared.sh": declare("https://first.example/v1"),
@@ -312,8 +312,8 @@ model add shared/m1 --name M1`
 	require.Equal(t, "https://last.example/v1", pc.BaseURL, "the last script in name order should win")
 }
 
-// Project plugins live at the git root's .kremo/plugins and must still load
-// when Kremo starts in a subdirectory.
+// Project plugins live at the git root's .iskro/plugins and must still load
+// when Iskro starts in a subdirectory.
 func TestProjectPluginsResolveFromSubdirectory(t *testing.T) {
 	isolateConfig(t)
 	repo := t.TempDir()
@@ -322,7 +322,7 @@ func TestProjectPluginsResolveFromSubdirectory(t *testing.T) {
 	sub := filepath.Join(repo, "a", "b")
 	require.NoError(t, os.MkdirAll(sub, 0o755))
 
-	// Before .kremo exists anywhere, ProjectPluginsDir still points at the repo root.
+	// Before .iskro exists anywhere, ProjectPluginsDir still points at the repo root.
 	requireRepoPluginsDir(t, repo, config.ProjectPluginsDir(sub))
 
 	writePlugin(t, repo, "root.sh", `provider add rootprov --type openai-compat --base-url "https://root.example/v1" --api-key k --discover-models false
@@ -336,13 +336,13 @@ model add rootprov/m1 --name M1`)
 	require.True(t, ok, "project plugin at repo root should load from subdirectory")
 }
 
-// requireRepoPluginsDir checks that got is repo's .kremo/plugins. The root
+// requireRepoPluginsDir checks that got is repo's .iskro/plugins. The root
 // is compared as a directory, not a string, because macOS (/var vs
 // /private/var) and Windows (8.3 short names) spell one path several ways.
 func requireRepoPluginsDir(t *testing.T, repo, got string) {
 	t.Helper()
 	require.Equal(t, "plugins", filepath.Base(got))
-	require.Equal(t, ".kremo", filepath.Base(filepath.Dir(got)))
+	require.Equal(t, ".iskro", filepath.Base(filepath.Dir(got)))
 	want, err := os.Stat(repo)
 	require.NoError(t, err)
 	root, err := os.Stat(filepath.Dir(filepath.Dir(got)))

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 )
 
 // SourceType describes where a visible skill comes from.

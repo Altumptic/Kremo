@@ -12,8 +12,8 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
 	"github.com/stretchr/testify/require"
 )
 
@@ -137,21 +137,21 @@ func loadIsolated(t *testing.T, workDir string) *ConfigStore {
 	t.Helper()
 	resetProviderState()
 	t.Cleanup(resetProviderState)
-	store, err := Load(t.Context(), workDir, filepath.Join(workDir, ".kremo"), false)
+	store, err := Load(t.Context(), workDir, filepath.Join(workDir, ".iskro"), false)
 	require.NoError(t, err)
 	return store
 }
 
 func writeGlobalConfig(t *testing.T, globalDir, body string) {
 	t.Helper()
-	require.NoError(t, os.WriteFile(filepath.Join(globalDir, "kremo.json"), []byte(body), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(globalDir, "iskro.json"), []byte(body), 0o600))
 }
 
 func TestDiscovery_StartupKeepsSelectionAndRefreshesInBackground(t *testing.T) {
 	globalDir := t.TempDir()
 	workDir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", globalDir)
-	t.Setenv("KREMO_GLOBAL_DATA", globalDir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", globalDir)
+	t.Setenv("ISKRO_GLOBAL_DATA", globalDir)
 
 	server := newModelsServer(t, "a", "b")
 	writeGlobalConfig(t, globalDir, fmt.Sprintf(`{
@@ -191,8 +191,8 @@ func TestDiscovery_StartupKeepsSelectionAndRefreshesInBackground(t *testing.T) {
 func TestDiscovery_ReloadDiscoversNewProvider(t *testing.T) {
 	globalDir := t.TempDir()
 	workDir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", globalDir)
-	t.Setenv("KREMO_GLOBAL_DATA", globalDir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", globalDir)
+	t.Setenv("ISKRO_GLOBAL_DATA", globalDir)
 
 	known := newModelsServer(t, "a")
 	writeGlobalConfig(t, globalDir, fmt.Sprintf(`{

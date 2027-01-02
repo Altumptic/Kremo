@@ -5,7 +5,7 @@ import { errorMessage } from "../lib/errors";
 import { NAME_PATTERN } from "../lib/forms";
 import { tr } from "../lib/i18n";
 import type { OwnAgent } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, useLeaving } from "../components/common";
 
@@ -14,7 +14,7 @@ const keyOf = (a: OwnAgent) => `${a.scope}:${a.name}`;
 
 /** The user's own helpers: a file with instructions each. */
 export const AgentsTab: React.FC<{ active: boolean }> = ({ active }) => {
-  const { workspaceId, config } = useKremo();
+  const { workspaceId, config } = useIskro();
   const { notify, confirm } = useUi();
   const [draft, setDraft] = useState<OwnAgent>(blank);
   const [agents, setAgents] = useState<OwnAgent[] | null>(null);
@@ -127,7 +127,7 @@ export const AgentsTab: React.FC<{ active: boolean }> = ({ active }) => {
             <input
               className="input"
               value={draft.description}
-              placeholder={tr("When Kemchyk should call this helper", "Коли Кемчику кликати цього помічника")}
+              placeholder={tr("When Vatra should call this helper", "Коли Ватрі кликати цього помічника")}
               onChange={(e) => change({ description: e.target.value })}
             />
           </label>

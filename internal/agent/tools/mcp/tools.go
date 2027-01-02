@@ -7,7 +7,7 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

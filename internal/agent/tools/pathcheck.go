@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 type rootsContextKey struct{}

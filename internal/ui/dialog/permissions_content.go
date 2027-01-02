@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 )
 
 // maxContentCacheWidths is how many widths of rendered non-diff content

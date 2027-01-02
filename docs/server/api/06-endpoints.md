@@ -1,6 +1,6 @@
 ---
 title: Endpoints
-summary: Find every documented Kremo HTTP endpoint in one reference.
+summary: Find every documented Iskro HTTP endpoint in one reference.
 description: Browse API routes for server control, workspaces, sessions, agent runs, permissions, terminals, host applications, configuration, projects, LSP diagnostics and counts, MCP, skills, and custom commands.
 tags: Endpoints, Server, Workspaces, Sessions, Agent, Terminals, LSP, MCP, Skills, Custom commands
 ---
@@ -28,7 +28,7 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | -------- | --------------------------------- | ----------------------------------------------------------------------- |
 | `GET`    | `/v1/workspaces`                  | Lists open workspaces.                                                  |
 | `POST`   | `/v1/workspaces`                  | Opens a workspace, or returns the one already open at that path.        |
-| `GET`    | `/v1/projects`                    | Lists the projects Kremo was used in, open or not, the latest first.    |
+| `GET`    | `/v1/projects`                    | Lists the projects Iskro was used in, open or not, the latest first.    |
 | `GET`    | `/v1/workspaces/{id}`             | Returns one workspace.                                                  |
 | `DELETE` | `/v1/workspaces/{id}`             | Releases your claim on a workspace. Needs `client_id`.                  |
 | `GET`    | `{id}/events`                     | The event stream. Needs `client_id`. Resumes from `Last-Event-ID`.      |
@@ -50,14 +50,14 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | `GET`    | `{id}/sessions/{sid}/changes/diff` | The diff of one of them, by `?path=`.                                  |
 | `GET`    | `{id}/files/content`              | One of the project's text files.                                        |
 
-`/v1/projects` returns the list `kremo projects` prints on the server's machine.
+`/v1/projects` returns the list `iskro projects` prints on the server's machine.
 A folder may be gone by now, so opening one can fail:
 
 ```json
 [
   {
     "path": "/home/me/src/app",
-    "data_dir": "/home/me/src/app/.kremo",
+    "data_dir": "/home/me/src/app/.iskro",
     "last_accessed": "2026-12-22T17:22:35.204518Z"
   }
 ]
@@ -69,7 +69,7 @@ report fails. Percent-encode the provider ID in the path, so `lm/studio` is
 `lm%2Fstudio`.
 
 Servers older than these two routes answer them with the router's plain-text
-`404` rather than a JSON error. Kremo clients read that as "no figure
+`404` rather than a JSON error. Iskro clients read that as "no figure
 available" and keep showing the last one, so a newer client on an older
 server just goes without the usage meter and Hyper balance.
 
@@ -209,9 +209,9 @@ A provider has a key or a login, never both. Setting one with
 | Method | Path                       | What it does                                          |
 | ------ | -------------------------- | ----------------------------------------------------- |
 | `GET`  | `{id}/files`               | Lists or searches the project's files and folders.    |
-| `GET`  | `{id}/project/needs-init`  | Whether Kremo should offer to initialize the project. |
+| `GET`  | `{id}/project/needs-init`  | Whether Iskro should offer to initialize the project. |
 | `POST` | `{id}/project/init`        | Marks the project as initialized.                     |
-| `GET`  | `{id}/project/init-prompt` | The prompt Kremo uses to initialize a project.        |
+| `GET`  | `{id}/project/init-prompt` | The prompt Iskro uses to initialize a project.        |
 
 `files` lets you suggest files to mention, like the TUI does when you type `@`.
 With `?folder=src/` it lists only what is right inside that folder, ignored files
@@ -222,7 +222,7 @@ too. It returns a list of paths:
 ```
 
 Paths are relative to the project and always use forward slashes. A folder's
-path ends in one. Files that `.gitignore` or `.kremoignore` ignores aren't
+path ends in one. Files that `.gitignore` or `.iskroignore` ignores aren't
 listed, and the user's [completion limits](/configuration/options#option-ui)
 apply. Outside a Git repository those are two levels and 100 paths, unless the
 user set others. The paths are the ones on disk: what an editor hasn't saved yet
@@ -308,8 +308,8 @@ give them. To get what's in a resource, send
 | `GET`  | `{id}/commands` | Lists the user's and the project's custom commands. |
 
 A custom command is a prompt saved as a Markdown file. The user's are in
-`~/.config/kremo/commands` and `~/.kremo/commands`, and the project's in the
-`commands` folder of its data directory, `.kremo/commands` by default. The extra
+`~/.config/iskro/commands` and `~/.iskro/commands`, and the project's in the
+`commands` folder of its data directory, `.iskro/commands` by default. The extra
 folders a client gave a session aren't searched for commands. Here's one:
 
 ```json

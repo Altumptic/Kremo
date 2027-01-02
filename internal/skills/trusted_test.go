@@ -24,11 +24,11 @@ func TestTrustedRoots(t *testing.T) {
 		return at
 	}
 	escaping := link(outside, filepath.Join(repo, ".agents", "skills"))
-	contained := link(filepath.Join(repo, "shared"), filepath.Join(repo, ".kremo", "skills"))
+	contained := link(filepath.Join(repo, "shared"), filepath.Join(repo, ".iskro", "skills"))
 	// The parent directory is the link here, not the root itself.
 	viaParent := filepath.Join(link(outside, filepath.Join(repo, ".claude")), "skills")
 	missing := filepath.Join(repo, ".cursor", "skills")
-	global := link(outside, filepath.Join(root, "home", ".config", "kremo", "skills"))
+	global := link(outside, filepath.Join(root, "home", ".config", "iskro", "skills"))
 
 	got := TrustedRoots([]string{escaping, contained, viaParent, missing, global}, repo)
 	require.Equal(t, []string{filepath.Join(repo, "shared"), missing, outside}, got)

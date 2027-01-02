@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // ErrCompactionBlocked is returned by Summarize when a PreCompact hook

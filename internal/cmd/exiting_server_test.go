@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/stretchr/testify/require"
 )
 

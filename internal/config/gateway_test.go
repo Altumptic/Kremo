@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 

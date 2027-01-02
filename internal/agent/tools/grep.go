@@ -20,11 +20,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 // regexCache provides thread-safe caching of compiled regex patterns
@@ -393,7 +393,7 @@ func searchFilesWithRegex(ctx context.Context, pattern, rootPath, include string
 		}
 	}
 
-	// Create walker with gitignore and kremoignore support
+	// Create walker with gitignore and iskroignore support
 	walker := fsext.NewFastGlobWalker(rootPath)
 	scanner := newGrepScanner()
 

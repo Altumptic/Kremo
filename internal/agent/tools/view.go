@@ -23,14 +23,14 @@ import (
 	"unicode/utf8"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/filetracker"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/imagetype"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/filetracker"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/imagetype"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/skills"
 	_ "golang.org/x/image/webp"
 )
 
@@ -123,7 +123,7 @@ func NewViewTool(
 				return fantasy.NewTextErrorResponse("file_path is required"), nil
 			}
 
-			// Handle builtin skill files (kremo: prefix).
+			// Handle builtin skill files (iskro: prefix).
 			if strings.HasPrefix(params.FilePath, skills.BuiltinPrefix) {
 				resp, err := readBuiltinFile(params, skillTracker)
 				return resp, err

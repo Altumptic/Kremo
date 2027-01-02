@@ -3,13 +3,13 @@ package model
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
 

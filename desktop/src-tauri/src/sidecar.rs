@@ -42,7 +42,7 @@ impl CoreChoice {
     }
 }
 
-/// Asks a program for its version, to tell a Kremo core from anything else.
+/// Asks a program for its version, to tell an Iskro core from anything else.
 pub fn is_core(path: &Path) -> bool {
     let mut cmd = Command::new(path);
     cmd.arg("--version")
@@ -58,7 +58,7 @@ pub fn is_core(path: &Path) -> bool {
         match child.try_wait() {
             Ok(Some(_)) => {
                 return child.wait_with_output().is_ok_and(|out| {
-                    String::from_utf8_lossy(&out.stdout).to_lowercase().contains("kremo")
+                    String::from_utf8_lossy(&out.stdout).to_lowercase().contains("iskro")
                 });
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(100)),
@@ -70,7 +70,7 @@ pub fn is_core(path: &Path) -> bool {
     false
 }
 
-/// A running Kremo core listening on a loopback port.
+/// A running Iskro core listening on a loopback port.
 pub struct SidecarHandle {
     pub port: u16,
     pub base_url: String,
@@ -86,12 +86,12 @@ pub struct SidecarHandle {
 fn binary_names() -> &'static [&'static str] {
     if cfg!(windows) {
         &[
-            "kremo.exe",
-            "kremo-x86_64-pc-windows-gnu.exe",
-            "kremo-x86_64-pc-windows-msvc.exe",
+            "iskro.exe",
+            "iskro-x86_64-pc-windows-gnu.exe",
+            "iskro-x86_64-pc-windows-msvc.exe",
         ]
     } else {
-        &["kremo"]
+        &["iskro"]
     }
 }
 
@@ -203,7 +203,7 @@ impl SidecarHandle {
         let bin = (!choice.path.is_empty() && own.is_file())
             .then_some(own)
             .or_else(find_binary)
-            .ok_or_else(|| "The Kremo core binary was not found next to the app.".to_string())?;
+            .ok_or_else(|| "The Iskro core binary was not found next to the app.".to_string())?;
         let port = pick_port(choice.port)?;
         let base_url = format!("http://127.0.0.1:{port}");
         let token = Uuid::new_v4().to_string();
@@ -227,9 +227,9 @@ impl SidecarHandle {
             .arg("--host")
             .arg(&base_url)
             .current_dir(&cwd)
-            .env("KREMO_SERVER_AUTH_TOKEN", &token)
+            .env("ISKRO_SERVER_AUTH_TOKEN", &token)
             // The desktop app promises no telemetry.
-            .env("KREMO_DISABLE_METRICS", "1")
+            .env("ISKRO_DISABLE_METRICS", "1")
             .env("DO_NOT_TRACK", "1")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -240,7 +240,7 @@ impl SidecarHandle {
 
         let child = cmd
             .spawn()
-            .map_err(|e| format!("Failed to start the Kremo core {bin:?}: {e}"))?;
+            .map_err(|e| format!("Failed to start the Iskro core {bin:?}: {e}"))?;
         #[cfg(windows)]
         end_with_app(&child);
 
@@ -259,10 +259,10 @@ impl SidecarHandle {
     pub fn exit_reason(&self) -> Option<String> {
         let mut guard = self.child.lock().ok()?;
         match guard.as_mut() {
-            None => Some("The Kremo core was stopped.".to_string()),
+            None => Some("The Iskro core was stopped.".to_string()),
             Some(child) => match child.try_wait() {
                 Ok(Some(status)) => Some(format!(
-                    "The Kremo core exited ({status}). See the Kremo log for details."
+                    "The Iskro core exited ({status}). See the Iskro log for details."
                 )),
                 _ => None,
             },
@@ -311,10 +311,10 @@ mod tests {
 
     #[test]
     fn the_choice_survives_a_restart_and_a_broken_file() {
-        let dir = std::env::temp_dir().join(format!("kremo-core-{}", Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("iskro-core-{}", Uuid::new_v4()));
         let file = dir.join("core.json");
         assert_eq!(CoreChoice::load(&file), CoreChoice::default());
-        let choice = CoreChoice { port: 8123, path: "C:/kremo.exe".into() };
+        let choice = CoreChoice { port: 8123, path: "C:/iskro.exe".into() };
         choice.save(&file).unwrap();
         assert_eq!(CoreChoice::load(&file), choice);
         std::fs::write(&file, "{\"port\": \"x\"}").unwrap();

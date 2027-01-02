@@ -1,11 +1,11 @@
 ---
 title: Themes
 summary: Preview, select, edit, and create the terminal palette that feels right.
-description: Switch Kremo themes from the command palette, edit colors live, save user themes globally, configure active_theme, use custom JSON palettes, and find all built-in theme identifiers.
+description: Switch Iskro themes from the command palette, edit colors live, save user themes globally, configure active_theme, use custom JSON palettes, and find all built-in theme identifiers.
 tags: Themes, Switching Themes, Editing Themes, Built-In Themes
 ---
 
-Kremo ships with built-in color themes.
+Iskro ships with built-in color themes.
 
 #### Switching Themes
 
@@ -19,14 +19,14 @@ confirms the selection. Press `esc` to cancel and revert.
 
 Open **Themes**, highlight the theme to customize, and press `ctrl+e`.
 Changes preview live as you type. Press `enter` or `ctrl+s` to save, or `esc`
-to cancel and revert. User themes are stored globally in the Kremo config
+to cancel and revert. User themes are stored globally in the Iskro config
 directory under `themes/`.
 
 You can also select a theme directly in your config with `active_theme`:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Altumptic/Kremo/main/schema.json",
+  "$schema": "https://raw.githubusercontent.com/Altumptic/Iskro/main/schema.json",
   "options": {
     "tui": {
       "active_theme": "gruvbox-dark"
@@ -36,7 +36,7 @@ You can also select a theme directly in your config with `active_theme`:
 ```
 
 Custom theme palettes are stored as JSON files in the global theme directory.
-For example, `~/.config/kremo/themes/my-theme.json`:
+For example, `~/.config/iskro/themes/my-theme.json`:
 
 ```json
 {
@@ -51,7 +51,7 @@ dialog.
 
 And you can create a new theme directly from the **Themes** dialog too!
 
-![Colors of a new theme](../img/terminal-new-theme.png)
+![Colors of a theme](../img/terminal-new-theme.png)
 
 #### Built-In Themes
 

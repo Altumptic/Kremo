@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/env"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
 )
@@ -62,7 +62,7 @@ func TestEnableDockerMCP(t *testing.T) {
 
 		// Create a temporary directory for config.
 		tmpDir := t.TempDir()
-		configPath := filepath.Join(tmpDir, "kremo.json")
+		configPath := filepath.Join(tmpDir, "iskro.json")
 
 		cfg := &Config{
 			MCP: make(map[string]MCPConfig),
@@ -98,7 +98,7 @@ func TestEnableDockerMCP(t *testing.T) {
 
 		// Create a temporary directory for config.
 		tmpDir := t.TempDir()
-		configPath := filepath.Join(tmpDir, "kremo.json")
+		configPath := filepath.Join(tmpDir, "iskro.json")
 
 		cfg := &Config{
 			MCP: make(map[string]MCPConfig),
@@ -123,7 +123,7 @@ func TestDisableDockerMCP(t *testing.T) {
 
 		// Create a temporary directory for config.
 		tmpDir := t.TempDir()
-		configPath := filepath.Join(tmpDir, "kremo.json")
+		configPath := filepath.Join(tmpDir, "iskro.json")
 
 		cfg := &Config{
 			MCP: map[string]MCPConfig{
@@ -162,7 +162,7 @@ func TestDisableDockerMCP(t *testing.T) {
 		}
 		store := &ConfigStore{
 			config:         cfg,
-			globalDataPath: filepath.Join(t.TempDir(), "kremo.json"),
+			globalDataPath: filepath.Join(t.TempDir(), "iskro.json"),
 			resolver:       NewShellVariableResolver(env.New()),
 		}
 
@@ -184,7 +184,7 @@ func TestDisableDockerMCPLeavesOtherServersAlone(t *testing.T) {
 		"docker": {"type": "stdio", "command": "docker"},
 		"mine": {"type": "stdio", "command": "mine"}
 	}}`), 0o600))
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremo.json"), []byte(`{"mcp": {
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskro.json"), []byte(`{"mcp": {
 		"docker": {"timeout": 30},
 		"mine": {"disabled": true},
 		"project": {"type": "stdio", "command": "project", "env": {"TOKEN": "$PROJECT_TOKEN"}}
@@ -211,7 +211,7 @@ func TestEnableDockerMCPWithRealDockerWhenAvailable(t *testing.T) {
 	}
 
 	tmpDir := t.TempDir()
-	configPath := filepath.Join(tmpDir, "kremo.json")
+	configPath := filepath.Join(tmpDir, "iskro.json")
 
 	cfg := &Config{
 		MCP: make(map[string]MCPConfig),

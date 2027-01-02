@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/lsp/lsptest"
-	"github.com/Altumptic/Kremo/internal/permission/testutil"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/lsp/lsptest"
+	"github.com/Altumptic/Iskro/internal/permission/testutil"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 	"github.com/stretchr/testify/require"
 )

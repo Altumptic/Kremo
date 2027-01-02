@@ -7,7 +7,7 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // isContextOverflow reports a provider rejection because the request exceeds

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +25,7 @@ func TestProviderUsageReportsRefreshWhenSaveFails(t *testing.T) {
 	}))
 	t.Cleanup(upstream.Close)
 
-	store := newRefreshTestStore(t, filepath.Join(t.TempDir(), "kremo.json"), func(context.Context, string, string) (*oauth.Token, error) {
+	store := newRefreshTestStore(t, filepath.Join(t.TempDir(), "iskro.json"), func(context.Context, string, string) (*oauth.Token, error) {
 		return freshToken("at1", "rt1"), nil
 	})
 	store.persistTokenFields = func(Scope, map[string]any) error { return errors.New("disk full") }

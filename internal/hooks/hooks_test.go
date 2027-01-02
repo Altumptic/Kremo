@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
@@ -205,20 +205,20 @@ func TestBuildEnv(t *testing.T) {
 		}
 	}
 
-	require.Equal(t, EventPreToolUse, envMap["KREMO_EVENT"])
-	require.Equal(t, "bash", envMap["KREMO_TOOL_NAME"])
-	require.Equal(t, "sess-1", envMap["KREMO_SESSION_ID"])
-	require.Equal(t, "/work", envMap["KREMO_CWD"])
-	require.Equal(t, "/project", envMap["KREMO_PROJECT_DIR"])
-	require.Equal(t, "ls", envMap["KREMO_TOOL_INPUT_COMMAND"])
-	require.Equal(t, "/tmp/f.txt", envMap["KREMO_TOOL_INPUT_FILE_PATH"])
+	require.Equal(t, EventPreToolUse, envMap["ISKRO_EVENT"])
+	require.Equal(t, "bash", envMap["ISKRO_TOOL_NAME"])
+	require.Equal(t, "sess-1", envMap["ISKRO_SESSION_ID"])
+	require.Equal(t, "/work", envMap["ISKRO_CWD"])
+	require.Equal(t, "/project", envMap["ISKRO_PROJECT_DIR"])
+	require.Equal(t, "ls", envMap["ISKRO_TOOL_INPUT_COMMAND"])
+	require.Equal(t, "/tmp/f.txt", envMap["ISKRO_TOOL_INPUT_FILE_PATH"])
 
-	// Shared Kremo markers must be present so hook-authored scripts can
-	// detect they're running under Kremo the same way bash-tool-invoked
+	// Shared Iskro markers must be present so hook-authored scripts can
+	// detect they're running under Iskro the same way bash-tool-invoked
 	// scripts can.
-	require.Equal(t, "1", envMap["KREMO"])
-	require.Equal(t, "kremo", envMap["AGENT"])
-	require.Equal(t, "kremo", envMap["AI_AGENT"])
+	require.Equal(t, "1", envMap["ISKRO"])
+	require.Equal(t, "iskro", envMap["AGENT"])
+	require.Equal(t, "iskro", envMap["AI_AGENT"])
 }
 
 func splitFirst(s, sep string) []string {
@@ -572,7 +572,7 @@ func TestRunnerParallelExecution(t *testing.T) {
 func TestRunnerEnvVarsPropagated(t *testing.T) {
 	t.Parallel()
 	hookCfg := HookConfig{
-		Command: `printf '{"decision":"allow","context":"%s"}' "$KREMO_TOOL_NAME"`,
+		Command: `printf '{"decision":"allow","context":"%s"}' "$ISKRO_TOOL_NAME"`,
 	}
 	r := newTestRunner(t, []HookConfig{hookCfg})
 	result := r.Run(context.Background(), preToolEvent("bash", `{}`))
@@ -585,12 +585,12 @@ func TestRunnerEnvVarsPropagated(t *testing.T) {
 func TestRunnerWithBaseEnv(t *testing.T) {
 	t.Parallel()
 	hookCfg := HookConfig{
-		Command: `printf '{"decision":"allow","context":"%s"}' "$KREMO_TEST_WORKSPACE_VAR"`,
+		Command: `printf '{"decision":"allow","context":"%s"}' "$ISKRO_TEST_WORKSPACE_VAR"`,
 	}
 	r := NewRunner(
 		Static(map[string][]HookConfig{EventPreToolUse: {hookCfg}}),
 		t.TempDir(), t.TempDir(),
-		WithBaseEnv(func() []string { return []string{"KREMO_TEST_WORKSPACE_VAR=workspace"} }),
+		WithBaseEnv(func() []string { return []string{"ISKRO_TEST_WORKSPACE_VAR=workspace"} }),
 	)
 	result := r.Run(context.Background(), preToolEvent("bash", `{}`))
 	require.Equal(t, DecisionAllow, result.Decision)
@@ -828,7 +828,7 @@ func TestParseStdoutClaudeCodeFormat(t *testing.T) {
 		require.Equal(t, DecisionNone, r.Decision)
 	})
 
-	t.Run("kremo format still works", func(t *testing.T) {
+	t.Run("iskro format still works", func(t *testing.T) {
 		t.Parallel()
 		r, _ := parseStdout(`{"decision":"allow","context":"hello"}`)
 		require.Equal(t, DecisionAllow, r.Decision)
@@ -894,7 +894,7 @@ func TestRunnerLifecycleEvent(t *testing.T) {
 	t.Parallel()
 	r := NewRunner(Static(map[string][]HookConfig{
 		EventTurnEnd: {
-			{Command: `test "$KREMO_EVENT" = TurnEnd || exit 1; jq -r .last_assistant_message | grep -q hello || exit 1; test -z "$KREMO_TOOL_NAME" || exit 1; echo '{"decision":"allow"}'`},
+			{Command: `test "$ISKRO_EVENT" = TurnEnd || exit 1; jq -r .last_assistant_message | grep -q hello || exit 1; test -z "$ISKRO_TOOL_NAME" || exit 1; echo '{"decision":"allow"}'`},
 		},
 	}), t.TempDir(), t.TempDir())
 	result := r.Run(context.Background(), Event{Name: EventTurnEnd, SessionID: "s", LastAssistantMessage: new("hello there")})
@@ -908,11 +908,11 @@ func TestRunnerLifecycleEvent(t *testing.T) {
 }
 
 func TestBuildEnvDropsInheritedToolVars(t *testing.T) {
-	t.Setenv("KREMO_TOOL_NAME", "outer")
-	t.Setenv("KREMO_TOOL_INPUT_COMMAND", "outer")
+	t.Setenv("ISKRO_TOOL_NAME", "outer")
+	t.Setenv("ISKRO_TOOL_INPUT_COMMAND", "outer")
 	env := BuildEnv(os.Environ(), Event{Name: EventTurnEnd}, t.TempDir(), t.TempDir())
 	for _, kv := range env {
-		require.False(t, strings.HasPrefix(kv, "KREMO_TOOL_"), kv)
+		require.False(t, strings.HasPrefix(kv, "ISKRO_TOOL_"), kv)
 	}
 }
 

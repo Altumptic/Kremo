@@ -45,13 +45,13 @@ Thumbs.db
 # Nix/direnv
 .direnv/
 
-**/.kremo/**
+**/.iskro/**
 
-/kremo
+/iskro
 /tmp/
 
 manpages/
-completions/kremo.*sh
+completions/iskro.*sh
 .prettierignore
 .task
 /docs-site
@@ -61,4 +61,4 @@ desktop/node_modules/
 desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/binaries/*.exe
-kremo.exe
+iskro.exe

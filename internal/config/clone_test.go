@@ -3,7 +3,7 @@ package config
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Iskro/internal/csync"
 	"github.com/stretchr/testify/require"
 )
 

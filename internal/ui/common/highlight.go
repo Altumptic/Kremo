@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"image/color"
 
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/xchroma"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/xchroma"
 	"github.com/alecthomas/chroma/v3"
 	"github.com/alecthomas/chroma/v3/formatters"
 	"github.com/alecthomas/chroma/v3/lexers"

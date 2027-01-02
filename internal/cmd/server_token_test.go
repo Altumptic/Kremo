@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/stretchr/testify/require"
 )
 
@@ -70,23 +70,23 @@ func TestTakeServerToken(t *testing.T) {
 func TestServer_RefusesTokenInConfig(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
 		// Test processes start with these cleared.
-		t.Setenv("KREMO_GLOBAL_CONFIG", os.Getenv("KREMO_TEST_CONFIG_DIR"))
-		t.Setenv("KREMO_GLOBAL_DATA", os.Getenv("KREMO_TEST_CONFIG_DIR"))
+		t.Setenv("ISKRO_GLOBAL_CONFIG", os.Getenv("ISKRO_TEST_CONFIG_DIR"))
+		t.Setenv("ISKRO_GLOBAL_DATA", os.Getenv("ISKRO_TEST_CONFIG_DIR"))
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()
 		rootCmd.SetArgs([]string{"server", "--host", "tcp://127.0.0.1:0"})
-		require.ErrorContains(t, rootCmd.ExecuteContext(ctx), "not in the Kremo config")
+		require.ErrorContains(t, rootCmd.ExecuteContext(ctx), "not in the Iskro config")
 		return
 	}
 	t.Parallel()
 
 	configDir := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(configDir, "kremo.json"),
-		[]byte(`{"env": {"KREMO_SERVER_AUTH_TOKEN": "a-token-for-tests-only"}}`), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(configDir, "iskro.json"),
+		[]byte(`{"env": {"ISKRO_SERVER_AUTH_TOKEN": "a-token-for-tests-only"}}`), 0o600))
 	runChildTest(t,
-		"KREMO_CACHE_DIR="+t.TempDir(),
-		"KREMO_TEST_CONFIG_DIR="+configDir,
-		"KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1",
-		"KREMO_DISABLE_METRICS=1",
+		"ISKRO_CACHE_DIR="+t.TempDir(),
+		"ISKRO_TEST_CONFIG_DIR="+configDir,
+		"ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1",
+		"ISKRO_DISABLE_METRICS=1",
 	)
 }

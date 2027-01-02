@@ -8,12 +8,12 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
 // DockerMCPToolMessageItem is a message item that represents a Docker MCP tool call.

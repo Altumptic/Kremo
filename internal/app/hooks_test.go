@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/permission"
 	"github.com/stretchr/testify/require"
 )
 

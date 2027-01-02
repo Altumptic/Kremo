@@ -6,20 +6,20 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
 )
 
 // cleanProject sets up a clean start the way --clean does and returns a
-// project that has every kind of file Kremo would otherwise read.
+// project that has every kind of file Iskro would otherwise read.
 func cleanProject(t *testing.T) (workDir, scratch string) {
 	t.Helper()
 	scratch = t.TempDir()
-	t.Setenv("KREMO_CLEAN", "true")
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(scratch, "config"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(scratch, "data"))
-	t.Setenv("KREMO_SKILLS_DIR", filepath.Join(scratch, "skills"))
+	t.Setenv("ISKRO_CLEAN", "true")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(scratch, "config"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(scratch, "data"))
+	t.Setenv("ISKRO_SKILLS_DIR", filepath.Join(scratch, "skills"))
 
 	workDir = t.TempDir()
 	write := func(rel, content string) {
@@ -27,8 +27,8 @@ func cleanProject(t *testing.T) (workDir, scratch string) {
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		require.NoError(t, os.WriteFile(path, []byte(content), 0o755))
 	}
-	write("kremo.json", `{"mcp": {"project": {"command": "project-mcp"}}}`)
-	write(".kremo/plugins/plugin.sh", "touch "+filepath.Join(workDir, "plugin-ran")+"\n")
+	write("iskro.json", `{"mcp": {"project": {"command": "project-mcp"}}}`)
+	write(".iskro/plugins/plugin.sh", "touch "+filepath.Join(workDir, "plugin-ran")+"\n")
 	write("AGENTS.md", "# Project rules")
 	write("main.go", "package main")
 	write(".agents/skills/project-skill/SKILL.md", "---\nname: project-skill\ndescription: x\n---\n")
@@ -39,16 +39,16 @@ func TestCleanReadsNothingFromTheProject(t *testing.T) {
 	workDir, scratch := cleanProject(t)
 
 	require.Equal(t, []string{
-		filepath.Join(scratch, "config", "kremo.json"),
-		filepath.Join(scratch, "config", "kremorc"),
-		filepath.Join(scratch, "data", "kremo.json"),
+		filepath.Join(scratch, "config", "iskro.json"),
+		filepath.Join(scratch, "config", "iskrorc"),
+		filepath.Join(scratch, "data", "iskro.json"),
 	}, lookupConfigs(workDir), "only the scratch globals are read")
 
 	store, err := Load(t.Context(), workDir, filepath.Join(scratch, "project"), false)
 	require.NoError(t, err)
 	cfg := store.Config()
 
-	require.Empty(t, cfg.MCP, "the project's kremo.json is not read")
+	require.Empty(t, cfg.MCP, "the project's iskro.json is not read")
 	require.NoFileExists(t, filepath.Join(workDir, "plugin-ran"), "the project's plugins do not run")
 	require.Empty(t, cfg.Options.ContextPaths, "no context files are read")
 	for _, p := range cfg.Options.GlobalContextPaths {
@@ -67,7 +67,7 @@ func TestCleanReadsNothingFromTheProject(t *testing.T) {
 func TestCleanKeepsWhatItWrites(t *testing.T) {
 	workDir, scratch := cleanProject(t)
 	require.NoError(t, os.MkdirAll(filepath.Join(scratch, "data"), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(scratch, "data", "kremo.json"),
+	require.NoError(t, os.WriteFile(filepath.Join(scratch, "data", "iskro.json"),
 		[]byte(`{"options": {"auto_lsp": true}}`), 0o600))
 
 	store, err := Load(t.Context(), workDir, filepath.Join(scratch, "project"), false)
@@ -77,12 +77,12 @@ func TestCleanKeepsWhatItWrites(t *testing.T) {
 
 func TestNotCleanReadsTheProject(t *testing.T) {
 	workDir, _ := cleanProject(t)
-	t.Setenv("KREMO_CLEAN", "")
+	t.Setenv("ISKRO_CLEAN", "")
 
 	paths := lookupConfigs(workDir)
 	require.True(t, slices.ContainsFunc(paths, func(p string) bool {
-		return filepath.Base(p) == "kremo.json" && isWithin(workDir, p)
-	}), "without --clean the project's kremo.json is read")
+		return filepath.Base(p) == "iskro.json" && isWithin(workDir, p)
+	}), "without --clean the project's iskro.json is read")
 	require.False(t, IsClean())
 }
 
@@ -94,7 +94,7 @@ func isWithin(dir, path string) bool {
 // A clean start copies only the provider logins out of the real global
 // data, and a token it refreshes is saved back there too.
 func TestCleanKeepsProviderLogins(t *testing.T) {
-	realData := filepath.Join(t.TempDir(), "kremo.json")
+	realData := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(realData, []byte(`{
 		"options": {"default_mode": "yolo"},
 		"mcp": {"real": {"command": "real-mcp"}},
@@ -104,8 +104,8 @@ func TestCleanKeepsProviderLogins(t *testing.T) {
 		}
 	}`), 0o600))
 	workDir, scratch := cleanProject(t)
-	t.Setenv("KREMO_CLEAN_LOGINS", "")
-	scratchData := filepath.Join(scratch, "data", "kremo.json")
+	t.Setenv("ISKRO_CLEAN_LOGINS", "")
+	scratchData := filepath.Join(scratch, "data", "iskro.json")
 
 	require.NoError(t, CopyLogins(t.Context(), realData, scratchData))
 	copied, err := os.ReadFile(scratchData)
@@ -145,8 +145,8 @@ func TestCleanKeepsProviderLogins(t *testing.T) {
 }
 
 func TestCopyLoginsWithoutSavedLogins(t *testing.T) {
-	t.Setenv("KREMO_CLEAN_LOGINS", "")
-	to := filepath.Join(t.TempDir(), "data", "kremo.json")
+	t.Setenv("ISKRO_CLEAN_LOGINS", "")
+	to := filepath.Join(t.TempDir(), "data", "iskro.json")
 	require.NoError(t, CopyLogins(t.Context(), filepath.Join(t.TempDir(), "missing.json"), to))
 	require.NoFileExists(t, to)
 }
@@ -155,8 +155,8 @@ func TestCopyLoginsWithoutSavedLogins(t *testing.T) {
 // model selected on it, but nothing else the plugin sets.
 func TestCleanKeepsPluginProviderLogins(t *testing.T) {
 	realConfig := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", realConfig)
-	t.Setenv("KREMO_CLEAN_LOGINS", "")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", realConfig)
+	t.Setenv("ISKRO_CLEAN_LOGINS", "")
 	pluginDir := filepath.Join(realConfig, "plugins", "someone__providers")
 	require.NoError(t, os.MkdirAll(pluginDir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(pluginDir, "sub.sh"), []byte(`
@@ -165,13 +165,13 @@ model add sub/big --name "Big" --context-window 200000
 provider add other --type openai-compat --base-url "https://other.example/v1"
 mcp add stray --type http --url "https://stray.example"
 `), 0o644))
-	realData := filepath.Join(t.TempDir(), "kremo.json")
+	realData := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(realData, []byte(`{
 		"models": {"large": {"model": "big", "provider": "sub"}, "small": {"model": "x", "provider": "unknown"}},
 		"providers": {"sub": {"api_key": "access-1", "oauth": {"access_token": "access-1", "refresh_token": "refresh-1"}}}
 	}`), 0o600))
 
-	to := filepath.Join(t.TempDir(), "kremo.json")
+	to := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, CopyLogins(t.Context(), realData, to))
 	copied, err := os.ReadFile(to)
 	require.NoError(t, err)
@@ -185,35 +185,35 @@ mcp add stray --type http --url "https://stray.example"
 	require.False(t, gjson.GetBytes(copied, "mcp").Exists(), "the rest of the plugin stays out")
 }
 
-// Logins only to providers Kremo knows run no plugins at all.
+// Logins only to providers Iskro knows run no plugins at all.
 func TestCleanRunsNoPluginsForBuiltinLogins(t *testing.T) {
 	realConfig := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", realConfig)
-	t.Setenv("KREMO_CLEAN_LOGINS", "")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", realConfig)
+	t.Setenv("ISKRO_CLEAN_LOGINS", "")
 	marker := filepath.Join(t.TempDir(), "plugin-ran")
 	pluginDir := filepath.Join(realConfig, "plugins")
 	require.NoError(t, os.MkdirAll(pluginDir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(pluginDir, "p.sh"), []byte("touch "+marker+"\n"), 0o644))
-	realData := filepath.Join(t.TempDir(), "kremo.json")
+	realData := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(realData, []byte(`{"providers": {"anthropic": {"api_key": "k"}, "hyper": {"api_key": "h"}}}`), 0o600))
 
-	require.NoError(t, CopyLogins(t.Context(), realData, filepath.Join(t.TempDir(), "kremo.json")))
+	require.NoError(t, CopyLogins(t.Context(), realData, filepath.Join(t.TempDir(), "iskro.json")))
 	require.NoFileExists(t, marker)
 }
 
 // A refreshed token that cannot be saved back still serves this session.
 func TestCleanSaveBackFailureKeepsTheLogin(t *testing.T) {
 	workDir, scratch := cleanProject(t)
-	realData := filepath.Join(t.TempDir(), "kremo.json")
+	realData := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(realData, []byte(`{"providers": {"sub": {"oauth": {"access_token": "a", "refresh_token": "r"}}}}`), 0o600))
-	require.NoError(t, CopyLogins(t.Context(), realData, filepath.Join(scratch, "data", "kremo.json")))
+	require.NoError(t, CopyLogins(t.Context(), realData, filepath.Join(scratch, "data", "iskro.json")))
 	store, err := Load(t.Context(), workDir, filepath.Join(scratch, "project"), false)
 	require.NoError(t, err)
 
 	require.NoError(t, os.Remove(realData))
 	refreshed := &oauth.Token{AccessToken: "a2", RefreshToken: "r2"}
 	require.NoError(t, store.writeTokenFields(ScopeGlobal, "sub", refreshed))
-	data, err := os.ReadFile(filepath.Join(scratch, "data", "kremo.json"))
+	data, err := os.ReadFile(filepath.Join(scratch, "data", "iskro.json"))
 	require.NoError(t, err)
 	require.Equal(t, "r2", gjson.GetBytes(data, "providers.sub.oauth.refresh_token").String())
 }

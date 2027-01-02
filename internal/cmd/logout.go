@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/logout"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/logout"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
 )
@@ -35,24 +35,24 @@ type platformChoice struct {
 var logoutCmd = &cobra.Command{
 	Aliases: []string{"signout"},
 	Use:     "logout [platform]",
-	Short:   "Logout Kremo from a platform",
-	Long: `Logout Kremo from a specified platform, removing stored credentials.
+	Short:   "Logout Iskro from a platform",
+	Long: `Logout Iskro from a specified platform, removing stored credentials.
 The platform should be provided as an argument.
 If no argument is given, a list of logged-in platforms will be shown.
 Available platforms are: hyper, copilot, openai (chatgpt), grok (xai), plus
 any provider whose OAuth flow is declared in config.`,
 	Example: `
 # Sign out from Charm Hyper
-kremo logout hyper
+iskro logout hyper
 
 # Sign out from GitHub Copilot
-kremo logout copilot
+iskro logout copilot
 
 # Sign out from your ChatGPT (OpenAI) account
-kremo logout openai
+iskro logout openai
 
 # Sign out from your Grok (xAI) account
-kremo logout grok
+iskro logout grok
   `,
 	ValidArgs: []cobra.Completion{
 		"hyper",

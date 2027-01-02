@@ -1,6 +1,6 @@
 ---
 title: Input & Output
-summary: Connect hooks to Kremo through environment variables, stdin JSON, and structured output.
+summary: Connect hooks to Iskro through environment variables, stdin JSON, and structured output.
 description: Read hook event variables, tool payload fields, stdin JSON, output envelopes, exit codes 0, 2, and 49, updated input, context, and script parsing examples.
 tags: Input, Environment Variables, JSON, Output
 ---
@@ -15,22 +15,22 @@ The available environment variables are:
 
 | Variable                     | Description                                    |
 | ---------------------------- | ---------------------------------------------- |
-| `KREMO`                      | Always `1` when running under Kremo.           |
-| `AGENT`                      | Always `kremo`.                                |
-| `AI_AGENT`                   | Always `kremo`.                                |
-| `KREMO_EVENT`                | The hook event name (e.g. `PreToolUse`).       |
-| `KREMO_TOOL_NAME`            | The tool being called (e.g. `bash`).           |
-| `KREMO_SESSION_ID`           | Current session ID.                            |
-| `KREMO_CWD`                  | Working directory.                             |
-| `KREMO_PROJECT_DIR`          | Project root directory.                        |
-| `CLAUDE_PROJECT_DIR`         | Same as `KREMO_PROJECT_DIR`, for scripts written for Claude Code. |
-| `KREMO_TOOL_INPUT_COMMAND`   | For `bash` calls: the shell command being run. |
-| `KREMO_TOOL_INPUT_FILE_PATH` | For file tools: the target file path.          |
+| `ISKRO`                      | Always `1` when running under Iskro.           |
+| `AGENT`                      | Always `iskro`.                                |
+| `AI_AGENT`                   | Always `iskro`.                                |
+| `ISKRO_EVENT`                | The hook event name (e.g. `PreToolUse`).       |
+| `ISKRO_TOOL_NAME`            | The tool being called (e.g. `bash`).           |
+| `ISKRO_SESSION_ID`           | Current session ID.                            |
+| `ISKRO_CWD`                  | Working directory.                             |
+| `ISKRO_PROJECT_DIR`          | Project root directory.                        |
+| `CLAUDE_PROJECT_DIR`         | Same as `ISKRO_PROJECT_DIR`, for scripts written for Claude Code. |
+| `ISKRO_TOOL_INPUT_COMMAND`   | For `bash` calls: the shell command being run. |
+| `ISKRO_TOOL_INPUT_FILE_PATH` | For file tools: the target file path.          |
 
-The `KREMO_TOOL_*` variables are only set on events that carry a tool call.
+The `ISKRO_TOOL_*` variables are only set on events that carry a tool call.
 
-The `KREMO`, `AGENT`, and `AI_AGENT` markers are also set by the `bash`
-tool, so a script can detect "am I running under Kremo?" the same way in
+The `ISKRO`, `AGENT`, and `AI_AGENT` markers are also set by the `bash`
+tool, so a script can detect "am I running under Iskro?" the same way in
 either context.
 
 ### JSON
@@ -78,7 +78,7 @@ command = data.get("tool_input", {}).get("command", "")
 
 ## Output
 
-Hooks communicate back to Kremo via **exit code** and `stdout`/`stderr`. The
+Hooks communicate back to Iskro via **exit code** and `stdout`/`stderr`. The
 simplest way to do this is to return an error code and print additional context
 to stderr. For example:
 
@@ -140,7 +140,7 @@ keys in `tool_input`; keys you don't include are preserved. If the model called
 `{"command": "bun test", "timeout": 60000}` — the timeout isn't dropped. The
 merge is shallow: nested objects are replaced wholesale, not deep-merged.
 `updated_input` may also be a JSON-encoded string of that object (e.g.
-`"{\"command\":\"bun test\"}"`); Kremo decodes it and treats it the same.
+`"{\"command\":\"bun test\"}"`); Iskro decodes it and treats it the same.
 
 `halt: true` stops the turn entirely. The agent doesn't get to respond further;
 the user takes over. The exit-code shorthand is `exit 49` with stderr (or,

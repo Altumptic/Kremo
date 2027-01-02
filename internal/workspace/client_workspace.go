@@ -13,37 +13,37 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/herdr"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/passcode"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/server"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/undo"
-	"github.com/Altumptic/Kremo/internal/usage"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/herdr"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/passcode"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/server"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/undo"
+	"github.com/Altumptic/Iskro/internal/usage"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/google/uuid"
 	"github.com/pkg/browser"
 )
@@ -259,7 +259,7 @@ func (w *ClientWorkspace) ID() string {
 }
 
 // Watch follows the workspace's events until Shutdown, handing send each
-// one as the TUI gets it, translated to Kremo's own types, along with a
+// one as the TUI gets it, translated to Iskro's own types, along with a
 // [ConnectionEvent] whenever the stream goes down or comes back. Events
 // sent while the stream was down are lost. Unlike [ClientWorkspace.Subscribe]
 // it does not offer to host the agent's interactive terminals.
@@ -1032,7 +1032,7 @@ func (w *ClientWorkspace) ShouldOnboard() bool {
 // another one from here.
 func (w *ClientWorkspace) SetPasscode(ctx context.Context, current, next string) ([]string, error) {
 	if w.client.OverTCP() {
-		return nil, errors.New("run `kremo passcode set` on the computer the server runs on")
+		return nil, errors.New("run `iskro passcode set` on the computer the server runs on")
 	}
 	skipped, err := w.client.SetPasscode(ctx, proto.PasscodeRequest{Current: current, Next: next})
 	if err != nil {
@@ -1590,7 +1590,7 @@ func (w *ClientWorkspace) runSubscription(send func(tea.Msg)) {
 				if w.respawnServer != nil && server.IsStaleSocketErr(err) {
 					// The server died: bring up the one the retry will reach.
 					if err := w.respawnServer(w.subCtx); err != nil && w.subCtx.Err() == nil {
-						slog.Error("Failed to restart the kremo server", "error", err)
+						slog.Error("Failed to restart the iskro server", "error", err)
 						recoveryFailed(fmt.Errorf("%w: %v", ErrServerUnreachable, err))
 					}
 				}
@@ -1741,13 +1741,13 @@ func (w *ClientWorkspace) recreateArgs() proto.Workspace {
 
 // ServerVersionWarning returns the warning to show the user when the
 // server, which reports its version in every workspace it returns, runs a
-// different Kremo version or a newer protocol than this client. It returns
+// different Iskro version or a newer protocol than this client. It returns
 // "" when the versions match or the server is too old to report its version.
 func ServerVersionWarning(serverVersion string, serverProtocol int) string {
 	if serverProtocol > proto.ProtocolVersion {
 		return fmt.Sprintf(
 			"Server %s speaks protocol v%d, newer than this client's v%d. "+
-				"Upgrade this kremo (%s); some features may not work.",
+				"Upgrade this iskro (%s); some features may not work.",
 			serverVersion, serverProtocol, proto.ProtocolVersion, version.Version,
 		)
 	}

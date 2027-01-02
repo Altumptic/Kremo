@@ -16,7 +16,7 @@ import { loadState, updateState } from "../lib/storage";
 import { baseName } from "../lib/time";
 import type { Attachment, Message, SkillInfo, UndoRequest } from "../lib/types";
 import { say } from "../lib/ukrainian";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { Loading, type ViewProps } from "../components/common";
 import { CommandArguments } from "../components/CommandArguments";
@@ -28,7 +28,7 @@ import { ModePicker } from "../components/ModePicker";
 import { StrataPicker } from "../components/StrataPicker";
 import { PromptStack } from "../components/Prompts";
 import { RollbackDialog } from "../components/RollbackDialog";
-import { StitchBand, StitchGhost } from "../components/StitchCanvas";
+import { StitchBand, StitchFox } from "../components/StitchCanvas";
 import { StitchLoader } from "../components/Vyshyvanka";
 import { tr } from "../lib/i18n";
 
@@ -45,7 +45,7 @@ const computerIdeas = () => [
 ];
 
 export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
-  const { workspaceId, chat, sessionId, activeModel, agent, config, place, send, shell, undo, cancel, unqueue, interrupt, setWorkMode } = useKremo();
+  const { workspaceId, chat, sessionId, activeModel, agent, config, place, send, shell, undo, cancel, unqueue, interrupt, setWorkMode } = useIskro();
   const { notify } = useUi();
   const { sendKey, mascot, ideas: showIdeas } = useSettings();
   const draftKey = sessionId || "new";
@@ -253,7 +253,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
     return why ? say(why) : tr("Working", "Працюю");
   };
 
-  // Kemchyk does nothing until the question below the messages is answered.
+  // Vatra does nothing until the question below the messages is answered.
   const waiting = chat.permissions.length + chat.questions.length > 0;
 
   return (
@@ -292,7 +292,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                     ? tr(`What needs doing in ${folder}?`, `Що зробити в ${folder}?`)
                     : tr("What needs doing?", "Що зробити?")}
                 </h1>
-                {mascot && <StitchGhost size={216} />}
+                {mascot && <StitchFox size={216} />}
               </div>
             )
           )
@@ -320,7 +320,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                 </li>
               ))}
             </ul>
-            <small className="muted">{tr("Kemchyk reads this after the step he is on.", "Кемчик прочитає це після поточного кроку.")}</small>
+            <small className="muted">{tr("Vatra reads this after the step it is on.", "Ватра прочитає це після поточного кроку.")}</small>
             <button className="btn btn-sm" title={tr("Stops the current step", "Зупиняє поточний крок")} onClick={() => void interrupt()}>
               <Zap size={13} /> {tr("Send now", "Надіслати зараз")}
             </button>
@@ -393,10 +393,10 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             aria-label={tr("Message", "Повідомлення")}
             placeholder={
               busy
-                ? tr("Kemchyk is working. Write the next message", "Кемчик працює. Можна писати наступне повідомлення")
+                ? tr("Vatra is working. Write the next message", "Ватра працює. Можна писати наступне повідомлення")
                 : planning
-                ? tr("What should Kemchyk plan?", "Що Кемчику спланувати?")
-                : tr("Ask Kemchyk, or type / for commands", "Попросіть Кемчика або введіть / для команд")
+                ? tr("What should Vatra plan?", "Що Ватрі спланувати?")
+                : tr("Ask Vatra, or type / for commands", "Попросіть Ватру або введіть / для команд")
             }
             value={prompt}
             aria-controls={menu ? "files-menu" : undefined}
@@ -493,7 +493,7 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
             </div>
           ) : (
             <p className="composer-note">
-              {tr("Kemchyk needs a model to work with.", "Кемчику потрібна модель, щоб працювати.")}{" "}
+              {tr("Vatra needs a model to work with.", "Ватрі потрібна модель, щоб працювати.")}{" "}
               <button className="link" onClick={() => go("providers")}>
                 {tr("Add a provider", "Додати провайдера")}
               </button>

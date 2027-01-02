@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -36,13 +36,13 @@ func TestConfigValidateAutoSummarizeThreshold(t *testing.T) {
 }
 
 func TestShellConfigOptionAutoSummarizeThreshold(t *testing.T) {
-	store := loadKremoSh(t, `option auto-summarize-threshold 85%`)
+	store := loadIskroSh(t, `option auto-summarize-threshold 85%`)
 	require.Equal(t, 85, store.Config().Options.GetAutoSummarizeThreshold())
 }
 
 func TestShellConfigOptionAutoSummarizeThresholdRejectsInvalidValue(t *testing.T) {
 	for _, v := range []string{"0", "100", "lots"} {
-		_, err := loadKremoShErr(t, `option auto-summarize-threshold `+v)
+		_, err := loadIskroShErr(t, `option auto-summarize-threshold `+v)
 		require.ErrorContains(t, err, "expects a percentage between 1 and 99", "value %q", v)
 	}
 }

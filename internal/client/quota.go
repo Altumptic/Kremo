@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/usage"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/usage"
 )
 
 // ProviderUsage asks the server, which holds the credential, for a provider's quota; a server predating the route yields [ErrUnsupported].

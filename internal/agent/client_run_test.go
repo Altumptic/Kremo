@@ -8,10 +8,10 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // CancelClient stops only what one client started in a session, and what

@@ -9,10 +9,10 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 

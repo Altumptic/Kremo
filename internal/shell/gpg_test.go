@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/pinentry"
 	"github.com/stretchr/testify/require"
 )
 

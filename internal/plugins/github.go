@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/version"
 )
 
 const (
@@ -140,7 +140,7 @@ func (g GitHub) getJSON(ctx context.Context, src Source, url string, out any) er
 // decorate sets the headers GitHub requires, including the token that makes a
 // private repository readable.
 func (g GitHub) decorate(req *http.Request, accept string) {
-	req.Header.Set("User-Agent", "kremo/"+version.Version)
+	req.Header.Set("User-Agent", "iskro/"+version.Version)
 	req.Header.Set("Accept", accept)
 	if token := cmp.Or(g.Token, cmp.Or(os.Getenv("GITHUB_TOKEN"), os.Getenv("GH_TOKEN"))); token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)

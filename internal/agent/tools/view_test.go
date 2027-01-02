@@ -17,11 +17,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/filetracker"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/permission/testutil"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/filetracker"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/permission/testutil"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/redact"
 	"github.com/stretchr/testify/require"
 )
 
@@ -378,22 +378,22 @@ var _ filetracker.Service = mockFileTracker{}
 func TestReadBuiltinFile(t *testing.T) {
 	t.Parallel()
 
-	t.Run("reads kremo-config skill", func(t *testing.T) {
+	t.Run("reads iskro-config skill", func(t *testing.T) {
 		t.Parallel()
 
 		resp, err := readBuiltinFile(ViewParams{
-			FilePath: "kremo://skills/kremo-config/SKILL.md",
+			FilePath: "iskro://skills/iskro-config/SKILL.md",
 		}, nil)
 		require.NoError(t, err)
 		require.NotEmpty(t, resp.Content)
-		require.Contains(t, resp.Content, "Kremo Configuration")
+		require.Contains(t, resp.Content, "Iskro Configuration")
 	})
 
 	t.Run("not found", func(t *testing.T) {
 		t.Parallel()
 
 		resp, err := readBuiltinFile(ViewParams{
-			FilePath: "kremo://skills/nonexistent/SKILL.md",
+			FilePath: "iskro://skills/nonexistent/SKILL.md",
 		}, nil)
 		require.NoError(t, err)
 		require.True(t, resp.IsError)
@@ -403,14 +403,14 @@ func TestReadBuiltinFile(t *testing.T) {
 		t.Parallel()
 
 		resp, err := readBuiltinFile(ViewParams{
-			FilePath: "kremo://skills/kremo-config/SKILL.md",
+			FilePath: "iskro://skills/iskro-config/SKILL.md",
 		}, nil)
 		require.NoError(t, err)
 
 		var meta ViewResponseMetadata
 		require.NoError(t, json.Unmarshal([]byte(resp.Metadata), &meta))
 		require.Equal(t, ViewResourceSkill, meta.ResourceType)
-		require.Equal(t, "kremo-config", meta.ResourceName)
+		require.Equal(t, "iskro-config", meta.ResourceName)
 		require.NotEmpty(t, meta.ResourceDescription)
 	})
 
@@ -418,7 +418,7 @@ func TestReadBuiltinFile(t *testing.T) {
 		t.Parallel()
 
 		resp, err := readBuiltinFile(ViewParams{
-			FilePath: "kremo://skills/kremo-config/SKILL.md",
+			FilePath: "iskro://skills/iskro-config/SKILL.md",
 			Offset:   5,
 		}, nil)
 		require.NoError(t, err)

@@ -13,7 +13,7 @@ import (
 // deleting a file that --host was pointed at by mistake.
 func TestRemoveSocket_RefusesRegularFile(t *testing.T) {
 	t.Parallel()
-	path := filepath.Join(t.TempDir(), "kremo.json")
+	path := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(path, []byte("{}"), 0o600))
 
 	err := removeSocket(path)

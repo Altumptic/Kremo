@@ -3,8 +3,8 @@ package model
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
 	"github.com/stretchr/testify/require"
 )
 

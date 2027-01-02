@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 )
 
 // socketLockTimeout bounds the wait for another process holding the lock

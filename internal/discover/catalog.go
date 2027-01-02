@@ -12,8 +12,8 @@ import (
 	"strings"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/jq"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/jq"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // maxCatalogBody bounds a catalog response. A listing is a few hundred

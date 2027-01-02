@@ -3,7 +3,7 @@ package login
 import (
 	"charm.land/lipgloss/v2"
 
-	"github.com/Altumptic/Kremo/internal/brand"
+	"github.com/Altumptic/Iskro/internal/brand"
 )
 
 var (

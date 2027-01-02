@@ -17,10 +17,10 @@ import (
 
 	acp "github.com/coder/acp-go-sdk"
 
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	sess "github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	sess "github.com/Altumptic/Iskro/internal/session"
 )
 
 const (
@@ -31,14 +31,14 @@ const (
 	listPageSize = 50
 )
 
-// session is an ACP session: a Kremo session and what its client has been
+// session is an ACP session: an Iskro session and what its client has been
 // told about it.
 type session struct {
 	id string
 	a  *agent
 	w  *workspace
 
-	// setup serializes telling Kremo what the client set for the session.
+	// setup serializes telling Iskro what the client set for the session.
 	// It is taken before mu.
 	setup sync.Mutex
 
@@ -61,7 +61,7 @@ type session struct {
 	// turns counts the session's prompt turns waiting on their run.
 	turns int
 	// context is what the client set for the session beyond its working
-	// directory and Kremo's own instructions.
+	// directory and Iskro's own instructions.
 	context config.SessionContext
 	// hosted reports that the client hosts some of the session's tools.
 	hosted bool
@@ -194,7 +194,7 @@ func (a *agent) setHost(ctx context.Context, s *session, on bool) error {
 }
 
 // sessionContext checks what the client asked a session to have beyond
-// its working directory and Kremo's own instructions.
+// its working directory and Iskro's own instructions.
 func sessionContext(dirs []string, prompt *acp.SystemPrompt) (config.SessionContext, error) {
 	var sc config.SessionContext
 	for _, dir := range dirs {
@@ -228,7 +228,7 @@ func sessionContext(dirs []string, prompt *acp.SystemPrompt) (config.SessionCont
 }
 
 // setContext gives the session what the client asked it to have beyond
-// its working directory and Kremo's own instructions.
+// its working directory and Iskro's own instructions.
 func (a *agent) setContext(ctx context.Context, s *session, sc config.SessionContext) error {
 	s.setup.Lock()
 	defer s.setup.Unlock()
@@ -242,7 +242,7 @@ func (a *agent) setContext(ctx context.Context, s *session, sc config.SessionCon
 	return nil
 }
 
-// restoreSetup tells Kremo again what the client set for the sessions open
+// restoreSetup tells Iskro again what the client set for the sessions open
 // on w, which it may have lost.
 func (a *agent) restoreSetup(w *workspace) {
 	ctx, cancel := context.WithTimeout(a.ctx, restoreTimeout)
@@ -279,7 +279,7 @@ func (a *agent) restoreSession(ctx context.Context, s *session) error {
 
 // CloseSession frees a session the client closed: the turns it started are
 // cancelled, but not those of other front ends on the session, and requests naming it are refused as for an
-// unknown session. Kremo keeps the session, so the client can load it
+// unknown session. Iskro keeps the session, so the client can load it
 // again. Closing a session that is not open succeeds, as the spec asks.
 func (a *agent) CloseSession(ctx context.Context, p acp.CloseSessionRequest) (_ acp.CloseSessionResponse, err error) {
 	defer recoverTo(&err)
@@ -457,7 +457,7 @@ func (a *agent) DeleteSession(ctx context.Context, p acp.DeleteSessionRequest) (
 }
 
 // owningWorkspace finds the open project that stores a session: the one it
-// is open on, or else the first that has it, the directory Kremo started
+// is open on, or else the first that has it, the directory Iskro started
 // in included. It finds none for a session that does not exist.
 func (a *agent) owningWorkspace(ctx context.Context, id acp.SessionId) (*workspace, error) {
 	if s := a.lookup(string(id)); s != nil {
@@ -573,7 +573,7 @@ func decodeCursor(cursor string) (sess.Session, error) {
 	return sess.Session{ID: id, UpdatedAt: updated}, nil
 }
 
-// The session modes are Kremo's permission modes. Kremo keeps one mode
+// The session modes are Iskro's permission modes. Iskro keeps one mode
 // per workspace, so a mode set on one session holds for every session on
 // the same directory.
 var sessionModes = []acp.SessionMode{
@@ -694,7 +694,7 @@ func (a *agent) configOptions(ctx context.Context, s *session) ([]acp.SessionCon
 
 // optionsChanged tells the client of the session's config options when
 // they changed without it, as when the TUI picks another model for the
-// session over the Kremo server.
+// session over the Iskro server.
 func (a *agent) optionsChanged(ctx context.Context, s *session) {
 	s.mu.Lock()
 	before := s.options
@@ -799,8 +799,8 @@ func (a *agent) startMCP(s *session, servers []acp.McpServer) {
 	}
 }
 
-// mcpConfig turns an MCP server the client sent into Kremo's config for
-// it. Kremo expands $VAR, $(cmd) and backslashes in MCP config values, so
+// mcpConfig turns an MCP server the client sent into Iskro's config for
+// it. Iskro expands $VAR, $(cmd) and backslashes in MCP config values, so
 // the client's literal values are escaped.
 func mcpConfig(srv acp.McpServer) (string, config.MCPConfig, bool) {
 	esc := strings.NewReplacer(`\`, `\\`, "$", `\$`, "`", "\\`").Replace

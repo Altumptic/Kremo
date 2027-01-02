@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 )
 
 func TestMCPList_ChannelBadge(t *testing.T) {

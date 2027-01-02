@@ -14,9 +14,9 @@ import (
 // disk, and goes away once the last session using it is done with it.
 func TestSessionMCPLivesInMemoryOnly(t *testing.T) {
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	configPath := filepath.Join(dir, "iskro.json")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	t.Cleanup(resetProviderState)
 

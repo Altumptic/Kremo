@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
@@ -35,8 +35,8 @@ func TestSpawnAndWaitReady_LockWait(t *testing.T) {
 		{name: "stuck lock holder", wantSpawns: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("KREMO_CACHE_DIR", t.TempDir())
-			t.Setenv("KREMO_SERVER_READY_TIMEOUT", "500ms")
+			t.Setenv("ISKRO_CACHE_DIR", t.TempDir())
+			t.Setenv("ISKRO_SERVER_READY_TIMEOUT", "500ms")
 			srv := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 			t.Cleanup(srv.Close)
 			hostURL := &url.URL{Scheme: "tcp", Host: srv.Listener.Addr().String()}

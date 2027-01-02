@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Iskro/internal/home"
 )
 
 func project(t *testing.T, files map[string]string) string {

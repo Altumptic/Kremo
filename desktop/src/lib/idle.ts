@@ -1,6 +1,6 @@
 // When the person last did anything in either window. The time is shared
 // through localStorage, so that typing in the widget keeps the app unlocked.
-const KEY = "kremo.active";
+const KEY = "iskro.active";
 const STEP = 5000;
 
 let last = 0;

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
 	"github.com/stretchr/testify/require"
 )
 
@@ -33,7 +33,7 @@ func TestServerRunning(t *testing.T) {
 	require.False(t, running)
 }
 
-// TestServerRunning_UnresponsiveServer guards `kremo run` falling back to
+// TestServerRunning_UnresponsiveServer guards `iskro run` falling back to
 // local mode, and opening the database a live server holds, when the
 // server is stopped (SIGSTOP) or wedged: the kernel still accepts its
 // connections, but nothing answers.

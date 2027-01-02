@@ -10,8 +10,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/projects"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/projects"
 )
 
 func open(t *testing.T, dir string) *sql.DB {
@@ -92,7 +92,7 @@ func TestReportDaysAndStreaks(t *testing.T) {
 // this version never opened, and names those it can't read.
 func TestReportAllProjects(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_DATA", home)
+	t.Setenv("ISKRO_GLOBAL_DATA", home)
 	t.Setenv("XDG_DATA_HOME", home)
 	now := time.Now()
 
@@ -104,7 +104,7 @@ func TestReportAllProjects(t *testing.T) {
 	seedMessages(t, oldConn, now)
 	_, err := oldConn.ExecContext(t.Context(), `DROP TABLE usage_log`)
 	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(broken, "kremo.db"), []byte("not a database, and long enough to be read as one"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(broken, "iskro.db"), []byte("not a database, and long enough to be read as one"), 0o600))
 
 	require.NoError(t, projects.Register("here", here))
 	require.NoError(t, projects.Register("there", there))

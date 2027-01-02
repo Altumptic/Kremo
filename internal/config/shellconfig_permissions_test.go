@@ -5,25 +5,25 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
-// loadKremoSh writes a kremo.sh into an isolated project and loads it through
+// loadIskroSh writes an iskro.sh into an isolated project and loads it through
 // the real config pipeline (discovery -> shell execution -> merge -> typed
 // Config). Asserting on the resulting *config.Config is a black-box test of
 // what a shell config command actually produces, and it stays valid across
 // internal changes to how config is assembled.
-func loadKremoSh(t *testing.T, script string) *config.ConfigStore {
+func loadIskroSh(t *testing.T, script string) *config.ConfigStore {
 	t.Helper()
-	store, err := loadKremoShErr(t, script)
+	store, err := loadIskroShErr(t, script)
 	require.NoError(t, err)
 	return store
 }
 
-// loadKremoShErr is loadKremoSh without asserting success, for cases that are
+// loadIskroShErr is loadIskroSh without asserting success, for cases that are
 // expected to fail at load time.
-func loadKremoShErr(t *testing.T, script string) (*config.ConfigStore, error) {
+func loadIskroShErr(t *testing.T, script string) (*config.ConfigStore, error) {
 	t.Helper()
 	// Isolate from the developer's real global config so only the script
 	// under test contributes. No t.Parallel(): these tests set env vars.
@@ -31,25 +31,25 @@ func loadKremoShErr(t *testing.T, script string) (*config.ConfigStore, error) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 
 	workDir := t.TempDir()
 	dataDir := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(script), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(script), 0o644))
 
 	return config.Load(t.Context(), workDir, dataDir, false)
 }
 
 func TestShellConfigPermissionsAllow(t *testing.T) {
-	store := loadKremoSh(t, `permissions allow bash view`)
+	store := loadIskroSh(t, `permissions allow bash view`)
 
 	require.NotNil(t, store.Config().Permissions)
 	require.ElementsMatch(t, []string{"bash", "view"}, store.Config().Permissions.AllowedTools)
 }
 
 func TestShellConfigPermissionsAccumulateAndDedup(t *testing.T) {
-	store := loadKremoSh(t, `permissions allow bash
+	store := loadIskroSh(t, `permissions allow bash
 permissions allow view
 permissions allow bash`)
 
@@ -57,20 +57,20 @@ permissions allow bash`)
 }
 
 func TestShellConfigPermissionsLegacyFlagFails(t *testing.T) {
-	_, err := loadKremoShErr(t, `permissions --allow bash`)
+	_, err := loadIskroShErr(t, `permissions --allow bash`)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "unknown subcommand")
 }
 
 func TestShellConfigPermissionsAllowRequiresTool(t *testing.T) {
-	_, err := loadKremoShErr(t, `permissions allow`)
+	_, err := loadIskroShErr(t, `permissions allow`)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "usage: permissions allow")
 }
 
 // deny hides tools from the agent by writing options.disabled_tools.
 func TestShellConfigPermissionsDeny(t *testing.T) {
-	store := loadKremoSh(t, `permissions deny bash sourcegraph
+	store := loadIskroSh(t, `permissions deny bash sourcegraph
 permissions deny bash`)
 
 	require.Equal(t, []string{"bash", "sourcegraph"}, store.Config().Options.DisabledTools)
@@ -80,7 +80,7 @@ permissions deny bash`)
 // disabled_tools which removes it from the agent entirely, regardless of
 // its presence in the allow-list.
 func TestShellConfigPermissionsDenyWinsOverAllow(t *testing.T) {
-	store := loadKremoSh(t, `permissions allow bash view
+	store := loadIskroSh(t, `permissions allow bash view
 permissions deny bash`)
 
 	require.ElementsMatch(t, []string{"bash", "view"}, store.Config().Permissions.AllowedTools)
@@ -95,7 +95,7 @@ permissions deny bash`)
 
 func TestShellConfigPermissionsSafeCommands(t *testing.T) {
 	// A command line is one entry, so it is given as a single quoted word.
-	store := loadKremoSh(t, `permissions safe "go build" "cargo check"
+	store := loadIskroSh(t, `permissions safe "go build" "cargo check"
 permissions safe "go vet"`)
 
 	require.NotNil(t, store.Config().Permissions)
@@ -104,7 +104,7 @@ permissions safe "go vet"`)
 }
 
 func TestShellConfigPermissionsBlockAndUnblock(t *testing.T) {
-	store := loadKremoSh(t, `permissions block kubectl terraform
+	store := loadIskroSh(t, `permissions block kubectl terraform
 permissions unblock curl`)
 
 	perms := store.Config().Permissions
@@ -114,7 +114,7 @@ permissions unblock curl`)
 }
 
 func TestShellConfigPermissionsCommandListsDedupe(t *testing.T) {
-	store := loadKremoSh(t, `permissions block kubectl
+	store := loadIskroSh(t, `permissions block kubectl
 permissions block kubectl
 permissions safe "go build"
 permissions safe "go build"`)
@@ -127,7 +127,7 @@ permissions safe "go build"`)
 func TestShellConfigPermissionsCommandListsCoexistWithTools(t *testing.T) {
 	// The tool verbs and the command verbs write to different places and
 	// must not tread on each other.
-	store := loadKremoSh(t, `permissions allow view
+	store := loadIskroSh(t, `permissions allow view
 permissions deny write
 permissions safe "go build"
 permissions block kubectl`)
@@ -140,6 +140,6 @@ permissions block kubectl`)
 }
 
 func TestShellConfigPermissionsUnknownSubcommand(t *testing.T) {
-	_, err := loadKremoShErr(t, `permissions frobnicate bash`)
+	_, err := loadIskroShErr(t, `permissions frobnicate bash`)
 	require.Error(t, err)
 }

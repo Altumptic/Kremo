@@ -14,14 +14,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -706,7 +706,7 @@ func TestE2E_UnansweredPromptDoesNotBlockOtherSessions(t *testing.T) {
 	}
 }
 
-// TestE2E_AutoApproveSession guards the endpoint `kremo run` uses to grant
+// TestE2E_AutoApproveSession guards the endpoint `iskro run` uses to grant
 // its own session's permission requests without a prompt.
 func TestE2E_AutoApproveSession(t *testing.T) {
 	t.Parallel()

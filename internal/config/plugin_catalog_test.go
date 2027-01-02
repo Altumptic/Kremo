@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -101,7 +101,7 @@ func TestPluginCatalogWithBadProgramFailsLoad(t *testing.T) {
 }
 
 // A signed-in plugin provider whose catalog cannot be reached at startup (for
-// example because its token expired) must not prevent Kremo from starting.
+// example because its token expired) must not prevent Iskro from starting.
 func TestPluginCatalogFailureWhileSignedInAllowsStart(t *testing.T) {
 	isolated := isolateConfig(t)
 
@@ -114,7 +114,7 @@ func TestPluginCatalogFailureWhileSignedInAllowsStart(t *testing.T) {
 	writePluginScript(t, workDir, "signedin.sh", fmt.Sprintf(`provider add signedin-sub   --name "Signed In"   --type anthropic   --base-url %q   --catalog-url "%s/v1/models"   --catalog-program '.data | map({id})'   --oauth-flow browser   --oauth-client-id "public-id"   --oauth-auth-url "https://auth.example.com/oauth2/authorize"   --oauth-token-url "https://oauth.example.com/token"`, server.URL, server.URL))
 
 	// Seed a saved OAuth token so the provider counts as signed in.
-	dataPath := filepath.Join(isolated, ".local", "share", "kremo", "kremo.json")
+	dataPath := filepath.Join(isolated, ".local", "share", "iskro", "iskro.json")
 	require.NoError(t, os.MkdirAll(filepath.Dir(dataPath), 0o700))
 	require.NoError(t, os.WriteFile(dataPath, []byte(`{"providers":{"signedin-sub":{"oauth":{"access_token":"expired","refresh_token":"rt","expires_in":60,"expires_at":1}}}}`), 0o600))
 

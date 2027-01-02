@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

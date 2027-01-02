@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
-// isolateSkillEnv points HOME/XDG/KREMO_* at a throwaway directory so the
+// isolateSkillEnv points HOME/XDG/ISKRO_* at a throwaway directory so the
 // config loader only sees the files the test writes.
 func isolateSkillEnv(t *testing.T) (workDir, dataDir string) {
 	t.Helper()
@@ -18,8 +18,8 @@ func isolateSkillEnv(t *testing.T) (workDir, dataDir string) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 	return t.TempDir(), t.TempDir()
 }
 
@@ -40,12 +40,12 @@ func newSkillPromptStore(t *testing.T, repoDisabled, repoEnabled []string) (stri
 	t.Helper()
 	workDir, dataDir := isolateSkillEnv(t)
 
-	skillsDir := filepath.Join(workDir, ".kremo", "skills")
+	skillsDir := filepath.Join(workDir, ".iskro", "skills")
 	writeSkillDir(t, skillsDir, "toggle-me")
 	writeSkillDir(t, skillsDir, "always-on")
 
 	rc := "option disable-skill toggle-me\n"
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(rc), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(rc), 0o644))
 
 	store, err := config.Load(t.Context(), workDir, dataDir, false)
 	require.NoError(t, err)

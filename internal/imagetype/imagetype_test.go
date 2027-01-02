@@ -3,7 +3,7 @@ package imagetype_test
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/imagetype"
+	"github.com/Altumptic/Iskro/internal/imagetype"
 	"github.com/stretchr/testify/require"
 )
 

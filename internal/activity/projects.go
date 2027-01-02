@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/projects"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/projects"
 )
 
 // Options choose what a report covers.
@@ -25,7 +25,7 @@ type Options struct {
 	Path string
 	// DataDir is where that project keeps its data.
 	DataDir string
-	// All adds every other project opened with Kremo.
+	// All adds every other project opened with Iskro.
 	All bool
 	// Now is the current time, for tests. Zero means the real one.
 	Now time.Time
@@ -85,7 +85,7 @@ func (b *builder) addProjects(ctx context.Context, list []projects.Project, exce
 			continue
 		}
 		seen[key] = true
-		path := filepath.Join(p.DataDir, "kremo.db")
+		path := filepath.Join(p.DataDir, "iskro.db")
 		if _, err := os.Stat(path); err != nil {
 			continue
 		}

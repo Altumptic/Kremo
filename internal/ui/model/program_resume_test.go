@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -17,11 +17,11 @@ func TestProgramResume(t *testing.T) {
 	}
 	require.Nil(t, resume(), "no command set")
 
-	u.SetResumeCommand([]string{"kremo", "--data-dir", "/data"})
-	require.Equal(t, &tea.ProgramResume{Args: []string{"kremo", "--data-dir", "/data", "--session", "s1"}}, resume())
+	u.SetResumeCommand([]string{"iskro", "--data-dir", "/data"})
+	require.Equal(t, &tea.ProgramResume{Args: []string{"iskro", "--data-dir", "/data", "--session", "s1"}}, resume())
 
 	u.session = nil
-	require.Equal(t, &tea.ProgramResume{Args: []string{"kremo", "--data-dir", "/data"}}, resume())
+	require.Equal(t, &tea.ProgramResume{Args: []string{"iskro", "--data-dir", "/data"}}, resume())
 
 	// The user quits, so the terminal forgets the command.
 	u.dialog.OpenDialog(dialog.NewQuit(u.com, 0))

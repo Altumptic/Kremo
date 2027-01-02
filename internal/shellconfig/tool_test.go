@@ -51,7 +51,7 @@ func TestToolAddPartialDoesNotClaimSource(t *testing.T) {
 
 	result := loadScript(t, `tool add x --timeout 5`)
 	x := result["custom_tools"].(map[string]any)["x"].(map[string]any)
-	require.NotContains(t, x, "source", "an override that sets no command must not redirect KREMO_PLUGIN_FILE")
+	require.NotContains(t, x, "source", "an override that sets no command must not redirect ISKRO_PLUGIN_FILE")
 }
 
 func TestToolRemove(t *testing.T) {
@@ -68,7 +68,7 @@ tool rm a`)
 func TestToolAddRejectsBadFlags(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	_, err := LoadShellConfig(t.Context(), path, []byte(`tool add x --bogus d`), nil)
 	require.ErrorContains(t, err, "unknown flag")
 

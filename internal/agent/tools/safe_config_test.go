@@ -3,8 +3,8 @@ package tools
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 

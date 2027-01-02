@@ -4,7 +4,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/list"
 )
 
 // resizeSettleDuration is how long after the last resize event the chat

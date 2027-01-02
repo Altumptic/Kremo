@@ -15,14 +15,14 @@ func TestInfoRender(t *testing.T) {
 		ReplacedTokens:   128_000,
 		KeptMessages:     7,
 		KeptTokens:       18_000,
-		TranscriptPath:   "/home/u/.kremo/compaction/abc/1700-summary.txt",
+		TranscriptPath:   "/home/u/.iskro/compaction/abc/1700-summary.txt",
 	}.Render()
 
 	require.True(t, strings.HasPrefix(text, infoStart))
 	require.True(t, strings.HasSuffix(text, infoEnd))
 	require.Contains(t, text, "42 earlier messages")
 	require.Contains(t, text, "7 most recent messages")
-	require.Contains(t, text, "/home/u/.kremo/compaction/abc/1700-summary.txt")
+	require.Contains(t, text, "/home/u/.iskro/compaction/abc/1700-summary.txt")
 	require.Contains(t, text, "read that file instead of guessing")
 }
 
@@ -63,7 +63,7 @@ func TestParseInfoRoundTripsAttributes(t *testing.T) {
 func TestParseInfoRoundTripsAWindowsPath(t *testing.T) {
 	t.Parallel()
 
-	want := Info{ReplacedMessages: 2, TranscriptPath: `C:\Users\me\.kremo\compaction\a "b"\1.txt`}
+	want := Info{ReplacedMessages: 2, TranscriptPath: `C:\Users\me\.iskro\compaction\a "b"\1.txt`}
 	got, ok := ParseInfo(want.Render())
 	require.True(t, ok)
 	require.Equal(t, want, got)

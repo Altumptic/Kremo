@@ -1,12 +1,12 @@
 // Package pinentry detects terminal-based GPG pinentry dialogs
-// (pinentry-curses, pinentry-tty) spawned by gpg-agent while Kremo owns the
+// (pinentry-curses, pinentry-tty) spawned by gpg-agent while Iskro owns the
 // terminal, and publishes events so the TUI can hand the terminal over for
 // the passphrase prompt and reclaim it afterwards.
 //
 // gpg-agent spawns the pinentry program itself, so the dialog is not a
 // child of the shell command that triggered the signing operation. The
 // only reliable way to notice it is to watch the process table. The
-// watcher polls while Kremo is executing shell commands (and while a
+// watcher polls while Iskro is executing shell commands (and while a
 // prompt is active), and publishes an [Event] whenever the derived state
 // changes:
 //
@@ -25,7 +25,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // Event describes the state of terminal-based GPG pinentry dialogs.
@@ -69,7 +69,7 @@ const (
 
 // Service watches the process table for terminal-based pinentry dialogs
 // and publishes [Event] state changes. Use [Service.TrackCommand] to tell
-// the watcher when Kremo is executing shell commands; polling only happens
+// the watcher when Iskro is executing shell commands; polling only happens
 // while commands run or a dialog is active.
 type Service struct {
 	*pubsub.Broker[Event]
@@ -96,10 +96,10 @@ type Service struct {
 	last  Event
 
 	lister Lister
-	// onTerminal reports whether a pinentry process draws on Kremo's
+	// onTerminal reports whether a pinentry process draws on Iskro's
 	// terminal. Any process on the machine can be named pinentry, and
 	// handing the terminal over to one drawing elsewhere types a stray
-	// Ctrl-L into Kremo.
+	// Ctrl-L into Iskro.
 	onTerminal func(ctx context.Context, pid int) bool
 	// ownPinentry caches onTerminal by PID for the pinentries seen on the
 	// last poll, so a dialog costs one check rather than one per poll.
@@ -263,7 +263,7 @@ func (s *Service) loop(ctx context.Context) {
 }
 
 // ownProcs drops terminal pinentries that draw somewhere other than
-// Kremo's terminal, keeping every other process (gpg included).
+// Iskro's terminal, keeping every other process (gpg included).
 func (s *Service) ownProcs(ctx context.Context, procs []Proc) []Proc {
 	seen := make(map[int]bool, len(s.ownPinentry))
 	kept := procs[:0]

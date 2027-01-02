@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -19,8 +19,8 @@ func isolatePromptOverrideEnv(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(hostHome, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(hostHome, ".local", "share"))
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(hostHome, ".cache"))
-	t.Setenv("KREMO_SKILLS_DIR", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_SKILLS_DIR", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 }
 
 // A --prompt flag sent by a client must land in the workspace's runtime
@@ -40,7 +40,7 @@ func TestBackend_CreateWorkspacePromptOverrides(t *testing.T) {
 	ws, created, err := b.CreateWorkspace(proto.Workspace{
 		ClientID: cid,
 		Path:     wd,
-		DataDir:  filepath.Join(wd, ".kremo"),
+		DataDir:  filepath.Join(wd, ".iskro"),
 		Prompts:  config.PromptPaths{"coder": coder},
 	})
 	require.NoError(t, err)
@@ -67,7 +67,7 @@ func TestBackend_CreateWorkspacePromptMismatch(t *testing.T) {
 		ws, _, err := b.CreateWorkspace(proto.Workspace{
 			ClientID: cid,
 			Path:     wd,
-			DataDir:  filepath.Join(wd, ".kremo"),
+			DataDir:  filepath.Join(wd, ".iskro"),
 			Prompts:  prompts,
 		})
 		if err == nil {
@@ -107,7 +107,7 @@ func TestBackend_CreateWorkspaceRejectsUnknownPrompt(t *testing.T) {
 	_, _, err = b.CreateWorkspace(proto.Workspace{
 		ClientID: uuid.New().String(),
 		Path:     wd,
-		DataDir:  filepath.Join(wd, ".kremo"),
+		DataDir:  filepath.Join(wd, ".iskro"),
 		Prompts:  config.PromptPaths{"codr": "/tmp/x.md"},
 	})
 	require.ErrorContains(t, err, `unknown prompt "codr"`)

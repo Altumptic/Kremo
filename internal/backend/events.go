@@ -9,15 +9,15 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 
-	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	mcptools "github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 )
 
 // SubscribeClientSessions returns a per-caller channel of the session

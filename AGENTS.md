@@ -1,15 +1,15 @@
-# Kremo Development Guide
+# Iskro Development Guide
 
 ## Project Overview
 
-Kremo is a terminal-based AI coding assistant built in Go by
+Iskro is a terminal-based AI coding assistant built in Go by
 [Charm](https://charm.land). It connects to LLMs and gives them tools to read,
 write, and execute code. It supports multiple providers (Anthropic, OpenAI,
 Gemini, Bedrock, Copilot, Hyper, MiniMax, Vercel, and more), integrates with
 LSPs for code intelligence, and supports extensibility via MCP servers and
 agent skills.
 
-The module path is `github.com/Altumptic/Kremo`.
+The module path is `github.com/Altumptic/Iskro`.
 
 ## Architecture
 
@@ -20,10 +20,10 @@ internal/
   cmd/                             CLI commands (root, run, login, models, stats, sessions)
   config/
     config.go                      Config struct, context file paths, agent definitions
-    load.go                        kremorc and kremo.json loading and validation
+    load.go                        iskrorc and iskro.json loading and validation
     provider.go                    Provider configuration and model resolution
   modelsdev/                       Embedded providers of models.dev beyond Catwalk's; go generate updates it
-  shellconfig/                      Bash-powered config format (kremorc builtins)
+  shellconfig/                      Bash-powered config format (iskrorc builtins)
   agent/
     agent.go                       SessionAgent: runs LLM conversations per session
     coordinator.go                 Coordinator: manages named agents ("coder", "task")
@@ -35,7 +35,7 @@ internal/
   hooks/                           Hook engine: runs user shell commands on hook events
     hooks.go                       Decision types, aggregation logic, event constants
     runner.go                      Parallel hook execution, timeout, dedup
-    input.go                       Stdin payload builder, env vars, stdout parsing (Kremo + Claude Code compat)
+    input.go                       Stdin payload builder, env vars, stdout parsing (Iskro + Claude Code compat)
   session/session.go               Session CRUD backed by SQLite
   message/                         Message model and content types
   db/                              SQLite via sqlc, with migrations
@@ -77,33 +77,33 @@ internal/
   `.md` description file in `internal/agent/tools/`.
 - **System prompts are Go templates**: `internal/agent/templates/*.md.tpl`
   with runtime data injected.
-- **Context files**: Kremo reads AGENTS.md, KREMO.md, CLAUDE.md, GEMINI.md
+- **Context files**: Iskro reads AGENTS.md, ISKRO.md, CLAUDE.md, GEMINI.md
   (and `.local` variants) from the working directory for project-specific
   instructions.
-- **Bash config format**: Kremo's primary config format is `kremorc` — a
+- **Bash config format**: Iskro's primary config format is `iskrorc` — a
   Bash script using builtins (`provider`, `model`, `mcp`, `lsp`,
-  `permissions`, `hook`, `options`) to define config. `kremo.json` is still
-  supported but is deprecated in favor of `kremorc` and may be removed in a
+  `permissions`, `hook`, `options`) to define config. `iskro.json` is still
+  supported but is deprecated in favor of `iskrorc` and may be removed in a
   future release. Shell config files are discovered alongside JSON configs
   and deep-merged through the same pipeline. Builtins are registered via
   `shell.RegisterBuiltin` and gated by a `ConfigBuilder` on the context —
   they are no-ops during normal bash tool execution. See
   `internal/shellconfig/`.
-- **Provider plugins**: `*.sh` files in `~/.config/kremo/plugins/` or
-  `.kremo/plugins/`, including the scripts one directory down, run at config
-  load as kremorc and are trusted code with the user's shell privileges.
-  `kremo plugin install <author>/<repo>[@ref]` (`internal/plugins`,
+- **Provider plugins**: `*.sh` files in `~/.config/iskro/plugins/` or
+  `.iskro/plugins/`, including the scripts one directory down, run at config
+  load as iskrorc and are trusted code with the user's shell privileges.
+  `iskro plugin install <author>/<repo>[@ref]` (`internal/plugins`,
   `internal/cmd/plugin.go`) fetches the `*.sh` files at a GitHub repository's
   root into `<plugins>/<author>__<repo>/` and records the resolved commit and
   per-file digests in a hidden `.plugin.json` beside them. That lock is what
-  `kremo plugin update` compares against and what makes an install of a
-  project's `.kremo/plugins` committable. There is no prompt, signature check,
+  `iskro plugin update` compares against and what makes an install of a
+  project's `.iskro/plugins` committable. There is no prompt, signature check,
   or load-time verification: trust is documented, not enforced.
 - **Persistence**: SQLite + sqlc. All queries live in `internal/db/sql/`,
   generated code in `internal/db/`. Migrations in `internal/db/migrations/`.
 - **Pub/sub**: `internal/pubsub` for decoupled communication between agent,
   UI, and services.
-- **Hooks**: User-defined shell commands in `kremorc` (or `kremo.json`)
+- **Hooks**: User-defined shell commands in `iskrorc` (or `iskro.json`)
   that fire before tool execution. The engine (`internal/hooks/`) is
   independent of fantasy and agent — it takes inputs, runs commands,
   returns decisions. The `hookedTool` decorator in

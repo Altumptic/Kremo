@@ -10,9 +10,9 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/discover"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/discover"
 )
 
 // subAgentParams holds the parameters for running a subagent.
@@ -140,7 +140,7 @@ func (c *coordinator) runSubAgentWithOutcome(ctx context.Context, params subAgen
 	}
 
 	// A subagent works on its parent's behalf, so it inherits the parent's
-	// automatic approval. kremo run approves its own session that way, and
+	// automatic approval. iskro run approves its own session that way, and
 	// nobody would be there to answer the subagent's prompts otherwise.
 	c.permissions.InheritAutoApproval(params.SessionID, session.ID)
 

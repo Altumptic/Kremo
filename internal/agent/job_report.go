@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // reportJob tells sessionID that a background job it started has finished:

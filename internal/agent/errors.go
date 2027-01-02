@@ -13,9 +13,9 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/stringext"
 )
 
 var (
@@ -43,7 +43,7 @@ func (e *TurnError) Error() string { return e.Err.Error() }
 func (e *TurnError) Unwrap() error { return e.Err }
 
 // contextTooSmallError ends a request whose model's context window cannot
-// hold Kremo's prompt, tools, and context files plus a compacted
+// hold Iskro's prompt, tools, and context files plus a compacted
 // conversation, so compacting again would only refill it.
 type contextTooSmallError struct {
 	contextWindow int64

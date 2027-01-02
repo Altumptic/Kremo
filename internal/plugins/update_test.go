@@ -69,7 +69,7 @@ func TestUpdateRefusesLocalChanges(t *testing.T) {
 	src := mustSource(t, testRepo)
 	_, err := Update(context.Background(), UpdateOptions{Root: root, Source: src, GitHub: f.client()})
 	require.ErrorContains(t, err, "has local changes")
-	require.ErrorContains(t, err, "kremo plugin trust example/kremo-plugins")
+	require.ErrorContains(t, err, "iskro plugin trust example/iskro-plugins")
 	require.ErrorContains(t, err, "--force")
 	require.Equal(t, commitOne, mustLoad(t, dir).Commit, "a refused update must touch nothing")
 

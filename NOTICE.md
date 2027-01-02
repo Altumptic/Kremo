@@ -1,11 +1,12 @@
 # Notice
 
-Kremo is derived from Crush, Copyright 2025-2026 Charmbracelet, Inc., used
+Iskro is derived from Crush, Copyright 2025-2026 Charmbracelet, Inc., used
 under the Functional Source License 1.1, MIT Future License (FSL-1.1-MIT). The
 full terms and the original copyright notices are in [LICENSE.md](LICENSE.md)
 and apply to this repository, including the modifications.
 
-Modifications by Altumptic, 2026: the Kremo name and design, removal of
+Modifications by Altumptic, 2026: the Iskro name (Kremo up to version 0.1) and
+design, removal of
 telemetry and hosted accounts, the desktop application, on-demand MCP
 connection, and migration of earlier data.
 
@@ -38,6 +39,9 @@ The Altum typeface in `desktop/src/fonts` is built upon Commissioner and
 licensed under the SIL Open Font License 1.1, see
 [Altum-OFL.txt](desktop/src/fonts/Altum-OFL.txt).
 
+The name in the logo is set in Outfit, licensed under the SIL Open Font License
+1.1, see [Outfit-OFL.txt](brand/icon/source/Outfit-OFL.txt).
+
 The desktop app shows the logos of providers and connectors so that they are
 easy to recognize. The drawings come from
 [Simple Icons](https://simpleicons.org) and
@@ -45,4 +49,4 @@ easy to recognize. The drawings come from
 [Lobe Icons](https://github.com/lobehub/lobe-icons), Copyright (c) 2023 LobeHub,
 under the MIT License, whose terms are those quoted above. The marks belong to
 their owners. Showing one does not mean that its owner made, endorses or is
-affiliated with Kremo.
+affiliated with Iskro.

@@ -12,12 +12,12 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -123,7 +123,7 @@ func runComplete(rc proto.RunComplete) func(http.ResponseWriter, *http.Request, 
 	}
 }
 
-// TestRunNonInteractive_RunOutcome guards `kremo run` exiting 0 when the
+// TestRunNonInteractive_RunOutcome guards `iskro run` exiting 0 when the
 // server dropped or cancelled the run, and checks that every run asks the
 // server to auto-approve its session (it hung on permission prompts) and
 // reports it as the session it views, so the run is not cancelled when
@@ -166,7 +166,7 @@ func TestRunNonInteractive_ModelStaysInTheSession(t *testing.T) {
 	require.Equal(t, []string{"agent/sessions/s/model", "agent/sessions/s/small-model", "sessions/s/auto-approve", "current-session"}, srv.requests())
 }
 
-// TestRunNonInteractive_InterruptCancelsServerRun guards Ctrl+C on `kremo
+// TestRunNonInteractive_InterruptCancelsServerRun guards Ctrl+C on `iskro
 // run` leaving its agent run going on the server.
 func TestRunNonInteractive_InterruptCancelsServerRun(t *testing.T) {
 	t.Parallel()

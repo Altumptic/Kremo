@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
 )
 
 type realHyperClient struct {

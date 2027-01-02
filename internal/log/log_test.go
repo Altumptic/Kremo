@@ -14,10 +14,10 @@ func TestTrimSourcePath(t *testing.T) {
 	t.Parallel()
 
 	for _, tt := range []struct{ in, want string }{
-		{"/Users/christian/go/pkg/mod/github.com/Altumptic/Kremo@v0.1.0/internal/agent/agent.go", "github.com/Altumptic/Kremo@v0.1.0/internal/agent/agent.go"},
+		{"/Users/christian/go/pkg/mod/github.com/Altumptic/Iskro@v0.1.0/internal/agent/agent.go", "github.com/Altumptic/Iskro@v0.1.0/internal/agent/agent.go"},
 		{"/Users/christian/go/pkg/mod/charm.land/fantasy@v2.0.1/provider.go", "charm.land/fantasy@v2.0.1/provider.go"},
-		{"/Users/christian/src/kremo-log-source/internal/agent/agent.go", "internal/agent/agent.go"},
-		{"C:/ci/kremo/main.go", "main.go"},
+		{"/Users/christian/src/iskro-log-source/internal/agent/agent.go", "internal/agent/agent.go"},
+		{"C:/ci/iskro/main.go", "main.go"},
 		{"agent.go", "agent.go"},
 	} {
 		require.Equal(t, tt.want, trimSourcePath(tt.in), "trimming %q", tt.in)
@@ -28,7 +28,7 @@ func TestTrimSourcePath(t *testing.T) {
 // debug logging is on, and that it is trimmed then. Logging is set up once
 // per process, so each case runs in a child process.
 func TestSetupSourceHandling(t *testing.T) {
-	if os.Getenv("KREMO_LOG_TEST_CHILD") == "1" {
+	if os.Getenv("ISKRO_LOG_TEST_CHILD") == "1" {
 		setupChild(t)
 		return
 	}
@@ -39,8 +39,8 @@ func TestSetupSourceHandling(t *testing.T) {
 			require.NoError(t, err)
 			c := exec.CommandContext(t.Context(), exe, "-test.run=^TestSetupSourceHandling$")
 			c.Env = append(os.Environ(),
-				"KREMO_LOG_TEST_CHILD=1",
-				"KREMO_LOG_TEST_DEBUG="+boolString(debug),
+				"ISKRO_LOG_TEST_CHILD=1",
+				"ISKRO_LOG_TEST_DEBUG="+boolString(debug),
 			)
 			out, err := c.CombinedOutput()
 			require.NoError(t, err, "child test failed:\n%s", out)
@@ -49,8 +49,8 @@ func TestSetupSourceHandling(t *testing.T) {
 }
 
 func setupChild(t *testing.T) {
-	logFile := filepath.Join(t.TempDir(), "kremo.log")
-	Setup(logFile, os.Getenv("KREMO_LOG_TEST_DEBUG") == "true")
+	logFile := filepath.Join(t.TempDir(), "iskro.log")
+	Setup(logFile, os.Getenv("ISKRO_LOG_TEST_DEBUG") == "true")
 
 	// Close the log file before TempDir cleanup removes it: on Windows,
 	// open files cannot be deleted.
@@ -62,10 +62,10 @@ func setupChild(t *testing.T) {
 	require.NoError(t, err)
 	line := string(got)
 	require.Contains(t, line, `"msg":"ModelProvider called"`)
-	if os.Getenv("KREMO_LOG_TEST_DEBUG") == "true" {
+	if os.Getenv("ISKRO_LOG_TEST_DEBUG") == "true" {
 		require.Contains(t, line, `"source"`)
 		require.Contains(t, line, `"file":"internal/log/log_test.go"`)
-		require.NotContains(t, line, "src/kremo-log-source", "the source path must be trimmed")
+		require.NotContains(t, line, "src/iskro-log-source", "the source path must be trimmed")
 	} else {
 		require.NotContains(t, line, `"source"`, "source must only be logged in debug mode")
 	}

@@ -10,11 +10,11 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 )
 
 // activityLoadedMsg brings the report the activity dialog waits for.

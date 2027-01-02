@@ -10,9 +10,9 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
 	"github.com/stretchr/testify/require"
 )
 

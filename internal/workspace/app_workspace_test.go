@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/lsp/lsptest"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/lsp/lsptest"
 	"github.com/stretchr/testify/require"
 )
 

@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // reinitAction describes how to reconcile one MCP server against the

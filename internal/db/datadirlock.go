@@ -11,24 +11,24 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/version"
 )
 
 // ErrDataDirLocked is returned by Connect when the data directory is
-// already in use by another kremo process.
-var ErrDataDirLocked = errors.New("data directory already in use by another kremo process")
+// already in use by another iskro process.
+var ErrDataDirLocked = errors.New("data directory already in use by another iskro process")
 
 // dataDirLockFile is the name of the lock file inside the data
-// directory. It lives next to kremo.db so users can `ls` and find it.
-const dataDirLockFile = "kremo.lock"
+// directory. It lives next to iskro.db so users can `ls` and find it.
+const dataDirLockFile = "iskro.lock"
 
 // DataDirOwner is what the holder of a data-dir lock records about itself in the lock file.
 type DataDirOwner struct {
 	PID       int    `json:"pid"`
 	Version   string `json:"version,omitempty"`
 	StartedAt string `json:"started_at,omitempty"`
-	// Server is the holding Kremo server's address, empty when the holder is not a server.
+	// Server is the holding Iskro server's address, empty when the holder is not a server.
 	Server string `json:"server,omitempty"`
 }
 
@@ -58,9 +58,9 @@ func (e *DataDirLockedError) Unwrap() error { return ErrDataDirLocked }
 // Hint tells the user which process holds the lock and, for a server, how to reach it.
 func (e *DataDirLockedError) Hint() string {
 	if e.Owner.Server == "" {
-		return fmt.Sprintf("this project is open in another Kremo process (pid %d)", e.Owner.PID)
+		return fmt.Sprintf("this project is open in another Iskro process (pid %d)", e.Owner.PID)
 	}
-	return fmt.Sprintf("this project is open in another Kremo process (pid %d, server %s); pass --host %s to use it",
+	return fmt.Sprintf("this project is open in another Iskro process (pid %d, server %s); pass --host %s to use it",
 		e.Owner.PID, e.Owner.Server, e.Owner.Server)
 }
 
@@ -72,12 +72,12 @@ type dataDirLock struct {
 }
 
 // acquireDataDirLock takes an exclusive non-blocking lock on
-// {dataDir}/kremo.lock. If the lock is already held by another
+// {dataDir}/iskro.lock. If the lock is already held by another
 // process, it returns ErrDataDirLocked wrapped with a diagnostic that
 // includes whatever owner info that process wrote. server is the caller's server address, or empty.
 //
 // Acquisition is skipped (returning a no-op lock) when
-// KREMO_SKIP_DATADIR_LOCK is set to a truthy value. This is intended
+// ISKRO_SKIP_DATADIR_LOCK is set to a truthy value. This is intended
 // as an escape hatch for hostile filesystems that do not implement
 // advisory locking; it should not be used in normal operation.
 func acquireDataDirLock(dataDir, server string) (*dataDirLock, error) {
@@ -113,7 +113,7 @@ func acquireDataDirLock(dataDir, server string) (*dataDirLock, error) {
 
 // skipDataDirLock reports whether the data-dir lock should be bypassed.
 func skipDataDirLock() bool {
-	v, _ := strconv.ParseBool(os.Getenv("KREMO_SKIP_DATADIR_LOCK"))
+	v, _ := strconv.ParseBool(os.Getenv("ISKRO_SKIP_DATADIR_LOCK"))
 	return v
 }
 

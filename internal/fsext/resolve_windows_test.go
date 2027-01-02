@@ -17,10 +17,10 @@ func TestResolvePathDrivelessRooted(t *testing.T) {
 
 	wd, err := os.Getwd()
 	require.NoError(t, err)
-	got, err := ResolvePath(`\kremo-test-missing\x`)
+	got, err := ResolvePath(`\iskro-test-missing\x`)
 	require.NoError(t, err)
-	require.Equal(t, filepath.VolumeName(wd)+`\kremo-test-missing\x`, got)
+	require.Equal(t, filepath.VolumeName(wd)+`\iskro-test-missing\x`, got)
 
-	_, err = ResolvePath(`C:kremo-test-missing`)
+	_, err = ResolvePath(`C:iskro-test-missing`)
 	require.Error(t, err)
 }

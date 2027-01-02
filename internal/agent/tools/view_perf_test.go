@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/redact"
 	"github.com/stretchr/testify/require"
 )
 

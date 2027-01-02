@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/env"
 	"github.com/stretchr/testify/require"
 )
 

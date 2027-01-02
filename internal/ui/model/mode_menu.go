@@ -5,11 +5,11 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 )
 
 // modeMenuAvailable reports whether the mode menu can open: modes only
@@ -49,7 +49,7 @@ func (m *UI) openModeMenu(pressed bool) {
 }
 
 // defaultModes pairs each mode with the default_mode option that starts
-// Kremo in it.
+// Iskro in it.
 var defaultModes = map[dialog.Mode]config.DefaultMode{
 	dialog.ModeNormal:   config.DefaultModeNormal,
 	dialog.ModeAuto:     config.DefaultModeAuto,
@@ -58,7 +58,7 @@ var defaultModes = map[dialog.Mode]config.DefaultMode{
 	dialog.ModeSysadmin: config.DefaultModeSysadmin,
 }
 
-// defaultMode is the mode Kremo starts in, which the mode menu tags.
+// defaultMode is the mode Iskro starts in, which the mode menu tags.
 func (m *UI) defaultMode() dialog.Mode {
 	if cfg := m.com.Config(); cfg != nil && cfg.Options != nil {
 		for mode, opt := range defaultModes {
@@ -70,7 +70,7 @@ func (m *UI) defaultMode() dialog.Mode {
 	return dialog.ModeNormal
 }
 
-// setDefaultMode makes mode the one Kremo starts in, saved to the global
+// setDefaultMode makes mode the one Iskro starts in, saved to the global
 // config. A project config that sets its own default still wins there, so
 // the menu tags whichever mode the config ends up with.
 func (m *UI) setDefaultMode(mode dialog.Mode) tea.Cmd {
@@ -82,9 +82,9 @@ func (m *UI) setDefaultMode(mode dialog.Mode) tea.Cmd {
 		menu.SetDefaultMode(effective)
 	}
 	if effective != mode {
-		return util.ReportWarn(i18n.T("Saved, but this project's config starts Kremo in ") + effective.String() + i18n.T(" mode"))
+		return util.ReportWarn(i18n.T("Saved, but this project's config starts Iskro in ") + effective.String() + i18n.T(" mode"))
 	}
-	return util.ReportInfo(i18n.T("Kremo now starts in ") + mode.String() + i18n.T(" mode"))
+	return util.ReportInfo(i18n.T("Iskro now starts in ") + mode.String() + i18n.T(" mode"))
 }
 
 // handleModeMenuKey handles the keys the mode menu leaves to the UI while it

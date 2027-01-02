@@ -94,8 +94,8 @@ export const CookieImport: React.FC<{ onClose: () => void; onDone: () => void }>
     >
       <p className="muted">
         {tr(
-          "Pick the sites, and their cookies are copied into Kremo's browser, so you are signed in there too. Kemchyk never sees cookies.",
-          "Виберіть сайти, і їхні кукі буде скопійовано в браузер Kremo, тож ви й там будете з входом. Кемчик кукі не бачить.",
+          "Pick the sites, and their cookies are copied into Iskro's browser, so you are signed in there too. Vatra never sees cookies.",
+          "Виберіть сайти, і їхні кукі буде скопійовано в браузер Iskro, тож ви й там будете з входом. Ватра кукі не бачить.",
         )}
       </p>
       {!sources ? (
@@ -145,8 +145,8 @@ export const CookieImport: React.FC<{ onClose: () => void; onDone: () => void }>
       {error && <p className="error-text">{error}</p>}
       <p className="muted small">
         {tr(
-          "Chrome, Edge, Brave and Opera lock their cookies to themselves, and Kremo does not break that lock. Export a cookies.txt or JSON file there with an extension such as Cookie-Editor, then choose it here. Delete the file afterwards: it opens your accounts.",
-          "Chrome, Edge, Brave та Opera тримають свої кукі під замком, і Kremo його не ламає. Експортуйте там файл cookies.txt або JSON розширенням на кшталт Cookie-Editor і виберіть його тут. Потім видаліть файл: він відкриває доступ до ваших акаунтів.",
+          "Chrome, Edge, Brave and Opera lock their cookies to themselves, and Iskro does not break that lock. Export a cookies.txt or JSON file there with an extension such as Cookie-Editor, then choose it here. Delete the file afterwards: it opens your accounts.",
+          "Chrome, Edge, Brave та Opera тримають свої кукі під замком, і Iskro його не ламає. Експортуйте там файл cookies.txt або JSON розширенням на кшталт Cookie-Editor і виберіть його тут. Потім видаліть файл: він відкриває доступ до ваших акаунтів.",
         )}
       </p>
       <div className="dialog-actions">

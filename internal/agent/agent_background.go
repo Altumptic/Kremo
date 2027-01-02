@@ -9,7 +9,7 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
 )
 
 // subAgentBackgroundAfter is how long a blocking subagent tool call runs in

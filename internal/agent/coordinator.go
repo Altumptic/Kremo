@@ -21,38 +21,38 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/discover"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/filetracker"
-	"github.com/Altumptic/Kremo/internal/gateway"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/httpx"
-	"github.com/Altumptic/Kremo/internal/ledger"
-	"github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/oauth/copilot"
-	openaioauth "github.com/Altumptic/Kremo/internal/oauth/openai"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/discover"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/filetracker"
+	"github.com/Altumptic/Iskro/internal/gateway"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/httpx"
+	"github.com/Altumptic/Iskro/internal/ledger"
+	"github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth/copilot"
+	openaioauth "github.com/Altumptic/Iskro/internal/oauth/openai"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/undo"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
@@ -1351,9 +1351,9 @@ func (c *coordinator) buildTools(ctx context.Context, agent config.Agent, isSubA
 		allTools = append(allTools, agenticFetchTool)
 	}
 
-	logFile := filepath.Join(c.cfg.Config().Options.DataDirectory, "logs", "kremo.log")
+	logFile := filepath.Join(c.cfg.Config().Options.DataDirectory, "logs", "iskro.log")
 
-	kremoInfoSources := tools.KremoInfoSources{
+	iskroInfoSources := tools.IskroInfoSources{
 		MCP:          c.mcp,
 		LSP:          c.lspManager,
 		Skills:       c.skillsMgr,
@@ -1361,7 +1361,7 @@ func (c *coordinator) buildTools(ctx context.Context, agent config.Agent, isSubA
 		LogFile:      logFile,
 	}
 	if slices.Contains(allowed, AgentDispatchToolName) {
-		kremoInfoSources.ModelCatalog = func() string { return dispatchModelCatalog(c.cfg.Config()) }
+		iskroInfoSources.ModelCatalog = func() string { return dispatchModelCatalog(c.cfg.Config()) }
 	}
 	jobs := tools.NewBackgroundJobs(c.shellOwner, c.sessions, c.roots)
 	if c.isInteractive() && !isSubAgent {
@@ -1371,7 +1371,7 @@ func (c *coordinator) buildTools(ctx context.Context, agent config.Agent, isSubA
 		allTools,
 		tools.NewBashTool(c.permissions, c.cfg.WorkingDir(), c.cfg.Config().Options.DataDirectory, c.cfg.Config().Options.Attribution, model.ModelCfg.Model, c.cfg.Config().Options.GetMaxBackgroundJobs(), c.cfg.Config().Options.GetCoreutils(), c.cfg.Config().Permissions, jobs, c.toolProgress, c.cfg.Env, func() []string { return c.cfg.EnvOn(nil) },
 			slices.Contains(allowed, tools.TerminalToolName) && !slices.Contains(omitted, tools.TerminalToolName)),
-		tools.NewKremoInfoTool(c.cfg, kremoInfoSources),
+		tools.NewIskroInfoTool(c.cfg, iskroInfoSources),
 		tools.NewJobOutputTool(c.cfg.Config().Options.DataDirectory, jobs, c.toolProgress),
 		tools.NewJobKillTool(jobs),
 		tools.NewEditTool(c.lspManager, c.permissions, c.history, c.filetracker, c.cfg.WorkingDir()),
@@ -1693,10 +1693,10 @@ func (c *coordinator) buildOpenrouterProvider(_, apiKey string, headers map[stri
 		headers = make(map[string]string)
 	}
 	if _, ok := headers["HTTP-Referer"]; !ok {
-		headers["HTTP-Referer"] = "https://github.com/Altumptic/Kremo"
+		headers["HTTP-Referer"] = "https://github.com/Altumptic/Iskro"
 	}
 	if _, ok := headers["X-Title"]; !ok {
-		headers["X-Title"] = "Kremo"
+		headers["X-Title"] = "Iskro"
 	}
 	opts := []openrouter.Option{
 		openrouter.WithAPIKey(apiKey),
@@ -1951,7 +1951,7 @@ func (c *coordinator) buildProvider(providerCfg config.ProviderConfig, model con
 		if token != nil {
 			baseURL = openaioauth.CodexBaseURL
 			apiKey = token.AccessToken
-			headers["originator"] = "kremo"
+			headers["originator"] = "iskro"
 			if token.AccountID != "" {
 				headers["chatgpt-account-id"] = token.AccountID
 			}
@@ -1977,7 +1977,7 @@ func (c *coordinator) buildProvider(providerCfg config.ProviderConfig, model con
 		switch providerCfg.ID {
 		case hyper.Name:
 			baseURL = hyper.BaseURL() + "/v1"
-			headers["x-kremo-id"] = event.GetID()
+			headers["x-iskro-id"] = event.GetID()
 		case string(catwalk.InferenceProviderZAI):
 			if providerCfg.ExtraBody == nil {
 				providerCfg.ExtraBody = map[string]any{}
@@ -2126,7 +2126,7 @@ func (c *coordinator) UpdateModels(ctx context.Context) error {
 // config, crediting model in the bash attribution trailer. The trailer is
 // last-writer-wins on the shared tool list: a turn continued outside a
 // run, such as a queued follow-up, reports whatever model was built last.
-// kremo_info reads the running call's selection and is unaffected.
+// iskro_info reads the running call's selection and is unaffected.
 func (c *coordinator) updateAgentModels(ctx context.Context, agent SessionAgent, name string, model Model) error {
 	agentCfg, ok := c.cfg.Config().Agents[name]
 	if !ok {

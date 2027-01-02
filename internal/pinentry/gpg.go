@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/credprompt"
 )
 
 // maxPassphraseAttempts is the number of times a bad credential is
@@ -114,7 +114,7 @@ func (r *Runner) Run(ctx context.Context, opts RunOptions) error {
 	// attempt can leave partial output behind (a clearsign header, say)
 	// that would corrupt the real result.
 	// ponytail: output is held in memory; spool it to a temp file if
-	// large decrypts through Kremo ever matter.
+	// large decrypts through Iskro ever matter.
 	aio := &attemptIO{stdin: stdin}
 	defer aio.replay(opts.Stdout, opts.Stderr)
 
@@ -580,7 +580,7 @@ func hasCredentialOperation(args []string) bool {
 // be re-read across retry attempts. Returns the file (positioned at 0)
 // and a cleanup function.
 func spoolStdin(r io.Reader) (*os.File, func(), error) {
-	f, err := os.CreateTemp("", "kremo-gpg-stdin-*")
+	f, err := os.CreateTemp("", "iskro-gpg-stdin-*")
 	if err != nil {
 		return nil, nil, err
 	}

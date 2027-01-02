@@ -18,7 +18,7 @@ func migratedDB(t *testing.T) *sql.DB {
 	t.Helper()
 
 	require.NoError(t, initGoose())
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "kremo.db"))
+	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "iskro.db"))
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 
@@ -122,7 +122,7 @@ func TestReconcileRedatedMigrationsDeclinesWhenOlderWorkIsPending(t *testing.T) 
 func TestReconcileRedatedMigrationsLeavesUnmigratedDatabaseAlone(t *testing.T) {
 	t.Parallel()
 
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "kremo.db"))
+	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "iskro.db"))
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 

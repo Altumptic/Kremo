@@ -4,13 +4,13 @@ import * as bridge from "../lib/bridge";
 import { tr } from "../lib/i18n";
 import { passcodeError } from "../lib/passcode";
 import { useSettings } from "../lib/settings";
-import { useKremo } from "../state/KremoStore";
-import { StitchBand, StitchGhost } from "./StitchCanvas";
+import { useIskro } from "../state/IskroStore";
+import { StitchBand, StitchFox } from "./StitchCanvas";
 import { WindowControls } from "./WindowControls";
 
 /** Covers a window until the passcode is given. It shows nothing of the work. */
 export const LockScreen: React.FC<{ widget?: boolean }> = ({ widget }) => {
-  const { phase, unlock } = useKremo();
+  const { phase, unlock } = useIskro();
   useSettings();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -35,12 +35,12 @@ export const LockScreen: React.FC<{ widget?: boolean }> = ({ widget }) => {
   if (phase.status !== "locked") return null;
   const { lock } = phase;
   const doing = lock.sealed
-    ? tr("Enter your passcode to open Kremo", "Введіть код, щоб відкрити Kremo")
+    ? tr("Enter your passcode to open Iskro", "Введіть код, щоб відкрити Iskro")
     : lock.waiting
-      ? tr("Kemchyk is waiting for you", "Кемчик чекає на вас")
+      ? tr("Vatra is waiting for you", "Ватра чекає на вас")
       : lock.busy
-        ? tr("Kemchyk is working", "Кемчик працює")
-        : tr("Kemchyk is resting", "Кемчик відпочиває");
+        ? tr("Vatra is working", "Ватра працює")
+        : tr("Vatra is resting", "Ватра відпочиває");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +70,7 @@ export const LockScreen: React.FC<{ widget?: boolean }> = ({ widget }) => {
         )}
       </header>
       <form className="lock-body" onSubmit={(e) => void submit(e)}>
-        <StitchGhost size={widget ? 130 : 230} asleep={!lock.busy && !lock.waiting && !lock.sealed} />
+        <StitchFox size={widget ? 130 : 230} asleep={!lock.busy && !lock.waiting && !lock.sealed} />
         <div className="lock-band">
           <StitchBand running={lock.busy || busy} strokes={strokes} />
         </div>

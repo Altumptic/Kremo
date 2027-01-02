@@ -164,8 +164,8 @@ func charmtoneOverrides(s Styles) Styles {
 	return s
 }
 
-// HyperkremoObsidiana returns the Hyperkremo dark theme.
-func HyperkremoObsidiana() Styles {
+// HyperiskroObsidiana returns the Hyperiskro dark theme.
+func HyperiskroObsidiana() Styles {
 	return CharmtonePantera()
 }
 
@@ -971,7 +971,7 @@ type ThemeSource int
 const (
 	// ThemeSourceBuiltin is a theme compiled into the binary.
 	ThemeSourceBuiltin ThemeSource = iota
-	// ThemeSourceUser is a theme file in ~/.config/kremo/themes/.
+	// ThemeSourceUser is a theme file in ~/.config/iskro/themes/.
 	ThemeSourceUser
 )
 

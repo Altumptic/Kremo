@@ -7,12 +7,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -53,7 +53,7 @@ func TestWorkspaceEndpointsRedactSecrets(t *testing.T) {
 				OAuthToken:        &oauth.Token{AccessToken: "live-mcp-access"},
 			},
 		},
-		Options: &config.Options{DataDirectory: ".kremo"},
+		Options: &config.Options{DataDirectory: ".iskro"},
 	}
 
 	hs, ws := newConfigServer(t, cfg)

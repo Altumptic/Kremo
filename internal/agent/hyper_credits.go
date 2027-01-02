@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
 )
 
 // hyperCreditsModel wraps a Hyper language model so that every request

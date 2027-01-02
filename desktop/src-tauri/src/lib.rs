@@ -1,6 +1,7 @@
 mod api;
 mod browser;
 mod cookies;
+mod former;
 mod icon;
 mod media;
 mod shell;
@@ -28,7 +29,7 @@ pub fn run() {
             api::set_core_port,
             api::reset_core_path,
             api::pick_core,
-            api::kremo_request,
+            api::iskro_request,
             api::start_sse_stream,
             api::toggle_widget,
             api::hide_widget,
@@ -58,14 +59,15 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
     // A second launch shows the window that is already there. This has to come
     // before anything that starts the core. The variable is for testing.
-    if std::env::var_os("KREMO_DESKTOP_SEPARATE").is_none() {
+    if std::env::var_os("ISKRO_DESKTOP_SEPARATE").is_none() {
+        former::bring_over();
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
             let _ = api::show_main_window(app.clone());
         }));
     }
     let app = builder
         .plugin(
-            tauri::plugin::Builder::<tauri::Wry>::new("kremo-state")
+            tauri::plugin::Builder::<tauri::Wry>::new("iskro-state")
                 .setup(|app, _| {
                     app.manage(AppState::new(app.path().app_config_dir()?.join("core.json")));
                     app.manage(ShellState::default());
@@ -115,10 +117,10 @@ pub fn run() {
                 .store(registered, Ordering::Relaxed);
 
             // Build system tray menu.
-            let open_item = MenuItem::with_id(app, "open", "Open Kremo", true, None::<&str>)?;
+            let open_item = MenuItem::with_id(app, "open", "Open Iskro", true, None::<&str>)?;
             let widget_item =
                 MenuItem::with_id(app, "widget", "Quick widget (Alt+Space)", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit Kremo", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit Iskro", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &widget_item, &quit_item])?;
 
             app.manage(shell::TrayMenu {
@@ -129,7 +131,7 @@ pub fn run() {
 
             let mut tray_builder = TrayIconBuilder::with_id(icon::TRAY)
                 .menu(&menu)
-                .tooltip("Kremo")
+                .tooltip("Iskro")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open" => {
                         let _ = api::show_main_window(app.clone());
@@ -179,7 +181,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("Failed to build Kremo Desktop");
+        .expect("Failed to build Iskro Desktop");
 
     app.run(move |app_handle, event| {
         if let RunEvent::Exit = event {

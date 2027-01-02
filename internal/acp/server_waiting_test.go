@@ -11,7 +11,7 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // Permission prompts still waiting when the editor connects reach it like
@@ -22,7 +22,7 @@ func TestOverServerAsksWhatWaitsOnReconnecting(t *testing.T) {
 	file := filepath.Join(cwd, "notes.txt")
 	writeFile(t, file, "hello world\n")
 	script(t, cwd, editTurn(file, [2]string{"world", "ACP"}))
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	var down atomic.Bool
 	up := *srv.handler.Load()
 	gate := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

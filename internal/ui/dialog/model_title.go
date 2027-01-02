@@ -3,7 +3,7 @@ package dialog
 import (
 	"cmp"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // ModelTitle returns a model's display name, or its ID when the model is no

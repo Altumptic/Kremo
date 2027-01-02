@@ -15,18 +15,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/google/uuid"
 )
 
 // DummyHost is used to satisfy the http.Client's requirement for a URL.
-const DummyHost = "api.kremo.localhost"
+const DummyHost = "api.iskro.localhost"
 
 // http2Config pings an idle connection so requests to a stopped or wedged server fail instead of hanging.
 var http2Config = &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 5 * time.Second}
 
-// Client represents an RPC client connected to a Kremo server.
+// Client represents an RPC client connected to an Iskro server.
 type Client struct {
 	h        *http.Client
 	path     string

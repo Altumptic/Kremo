@@ -18,7 +18,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
@@ -1050,7 +1050,7 @@ func TestConnect_OneLoginOpensOneTab(t *testing.T) {
 		return redirect(u)
 	}
 
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo", Version: "test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro", Version: "test"}, nil)
 	// The handshake itself fails by design; the tab count is the subject.
 	_, _ = client.Connect(t.Context(), &mcp.StreamableClientTransport{
 		Endpoint:     endpoint,
@@ -1077,7 +1077,7 @@ func TestConnect_DeclinedLoginIsNotRepeated(t *testing.T) {
 		return browserDeclines(u)
 	}
 
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo", Version: "test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro", Version: "test"}, nil)
 	_, err = client.Connect(WithInteractive(t.Context()), &mcp.StreamableClientTransport{
 		Endpoint:     endpoint,
 		OAuthHandler: h,

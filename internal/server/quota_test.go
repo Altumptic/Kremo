@@ -7,10 +7,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 
@@ -38,7 +38,7 @@ func TestProviderUsageEndpointUsesServerCredential(t *testing.T) {
 				Usage:        &oauth.UsageSpec{URL: upstream.URL},
 			},
 		}),
-		Options: &config.Options{DataDirectory: ".kremo"},
+		Options: &config.Options{DataDirectory: ".iskro"},
 	}
 	hs, ws := newConfigServer(t, cfg)
 
@@ -72,7 +72,7 @@ func TestHyperCreditsEndpointWithoutCredential(t *testing.T) {
 
 	cfg := &config.Config{
 		Providers: csync.NewMap[string, config.ProviderConfig](),
-		Options:   &config.Options{DataDirectory: ".kremo"},
+		Options:   &config.Options{DataDirectory: ".iskro"},
 	}
 	hs, ws := newConfigServer(t, cfg)
 

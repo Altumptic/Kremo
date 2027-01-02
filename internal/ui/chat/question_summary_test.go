@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
 	"github.com/stretchr/testify/require"
 )
 

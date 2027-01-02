@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/Altumptic/Kremo/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/hooks"
 )
 
 // ValidateHooks normalizes event names and checks that every configured

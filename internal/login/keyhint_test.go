@@ -3,8 +3,8 @@ package login
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

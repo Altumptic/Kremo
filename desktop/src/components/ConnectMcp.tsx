@@ -10,7 +10,7 @@ import { accessOf, freeName, importServers, lineOf, parsePairs, safeName } from 
 import { tr } from "../lib/i18n";
 import type { McpConfig, McpOffer, McpTestResult, McpTransport } from "../lib/types";
 import { say } from "../lib/ukrainian";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { OfferIcon } from "./BrandIcon";
 import { Segmented } from "./common";
 import { Frame } from "./Frame";
@@ -25,7 +25,7 @@ const Failure: React.FC<{ text: string }> = ({ text }) =>
   ) : null;
 
 export const ConnectOffer: React.FC<{ offer: McpOffer; taken: string[]; onClose: () => void; onSaved: Saved }> = ({ offer, taken, onClose, onSaved }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const [name, setName] = useState(() => freeName(offer.name, taken));
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries((offer.inputs ?? []).map((i) => [i.key, i.default ?? ""])));
   const [busy, setBusy] = useState(false);
@@ -97,20 +97,20 @@ export const ConnectOffer: React.FC<{ offer: McpOffer; taken: string[]; onClose:
         </label>
       ))}
       <label className="field">
-        <span>{tr("Name in Kremo", "Назва в Kremo")}</span>
+        <span>{tr("Name in Iskro", "Назва в Iskro")}</span>
         <input className="input" spellCheck={false} value={name} aria-invalid={!NAME_PATTERN.test(name) || taken.includes(name)} onChange={(e) => setName(e.target.value)} />
         {taken.includes(name) && <small className="error-text">{tr("A server by this name is connected already.", "Сервер із такою назвою вже підключено.")}</small>}
       </label>
       <div className="mcp-runs">
-        <span>{offer.url ? tr("Kremo will connect to", "Kremo з’єднуватиметься з") : tr("Kremo will run on your computer", "Kremo запускатиме на вашому комп’ютері")}</span>
+        <span>{offer.url ? tr("Iskro will connect to", "Iskro з’єднуватиметься з") : tr("Iskro will run on your computer", "Iskro запускатиме на вашому комп’ютері")}</span>
         <code>{lineOf(offer)}</code>
         <small>
           {offer.featured
             ? offer.url
-              ? tr("The server gets what Kemchyk sends to its tools.", "Сервер отримує те, що Кемчик передає його інструментам.")
+              ? tr("The server gets what Vatra sends to its tools.", "Сервер отримує те, що Ватра передає його інструментам.")
               : tr("The program has the same rights as you.", "Програма має ті самі права, що й ви.")
             : offer.url
-              ? tr("It comes from the public registry, and Altumptic has not checked it. It gets what Kemchyk sends to its tools.", "Сервер узято з відкритого реєстру, Altumptic його не перевіряла. Він отримує те, що Кемчик передає його інструментам.")
+              ? tr("It comes from the public registry, and Altumptic has not checked it. It gets what Vatra sends to its tools.", "Сервер узято з відкритого реєстру, Altumptic його не перевіряла. Він отримує те, що Ватра передає його інструментам.")
               : tr("It comes from the public registry, and Altumptic has not checked it. The program has the same rights as you, so connect it only if you trust its author.", "Програму взято з відкритого реєстру, Altumptic її не перевіряла. Вона має ті самі права, що й ви, тож підключайте її, лише якщо довіряєте автору.")}
         </small>
       </div>
@@ -130,7 +130,7 @@ export const ConnectOffer: React.FC<{ offer: McpOffer; taken: string[]; onClose:
 const quoted = (args: string[] | undefined) => (args ?? []).map((a) => (a === "" || /[\s"']/.test(a) ? (a.includes('"') ? `'${a}'` : `"${a}"`) : a)).join(" ");
 
 export const OwnServer: React.FC<{ edit?: { name: string; config: McpConfig }; taken: string[]; onClose: () => void; onSaved: Saved }> = ({ edit, taken, onClose, onSaved }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const old = edit?.config;
   const [way, setWay] = useState<"form" | "import">("form");
   const [name, setName] = useState(edit?.name ?? "");

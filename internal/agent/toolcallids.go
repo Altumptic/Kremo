@@ -7,7 +7,7 @@ import (
 
 	"charm.land/fantasy"
 	"charm.land/fantasy/providers/google"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // toolCallIDs gives every repeated tool call ID a fresh one, along with the

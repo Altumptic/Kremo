@@ -5,14 +5,14 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/skills"
 	"github.com/stretchr/testify/require"
 )
 
@@ -120,7 +120,7 @@ func TestSkillsEventToProto_RoundTrip(t *testing.T) {
 // TestRunCompleteToProto_RoundTrip verifies that the authoritative
 // per-run completion event survives the SSE envelope conversion with
 // all reconciliation fields intact. SessionID, MessageID, and Text
-// are what non-interactive clients (e.g. `kremo run`) rely on to
+// are what non-interactive clients (e.g. `iskro run`) rely on to
 // terminate the run loop and guarantee final text on stdout when
 // message events arrive out of order.
 func TestRunCompleteToProto_RoundTrip(t *testing.T) {
@@ -169,7 +169,7 @@ func TestReauthenticateEventIncludesProvider(t *testing.T) {
 }
 
 // TestRetryNoticeToProto verifies that a retry notice reaches clients as a
-// status, not as an error, which would end a `kremo run`.
+// status, not as an error, which would end an `iskro run`.
 func TestRetryNoticeToProto(t *testing.T) {
 	t.Parallel()
 
@@ -194,7 +194,7 @@ func TestRetryNoticeToProto(t *testing.T) {
 
 // TestAgentErrorToProto_PreservesRunID verifies that an async agent
 // error notification carries its originating RunID (and SessionID)
-// through the SSE envelope. Without these correlators, `kremo run`
+// through the SSE envelope. Without these correlators, `iskro run`
 // cannot tell whether an error event belongs to its own run and
 // would abort on any unrelated workspace failure.
 func TestAgentErrorToProto_PreservesRunID(t *testing.T) {
@@ -226,7 +226,7 @@ func TestAgentErrorToProto_PreservesRunID(t *testing.T) {
 
 // TestRunCompleteToProto_Error verifies that error- and cancel-shaped
 // RunComplete events round-trip cleanly so clients can distinguish
-// "agent failed" (returns non-zero from `kremo run`) from "agent
+// "agent failed" (returns non-zero from `iskro run`) from "agent
 // cancelled by user" (clean exit).
 func TestRunCompleteToProto_Error(t *testing.T) {
 	t.Parallel()

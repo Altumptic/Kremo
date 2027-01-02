@@ -1,9 +1,9 @@
 ---
 name: new-tools
-description: Use when adding a built-in tool to Kremo (internal/agent/tools/), changing an existing tool's name, parameters, or description, merging or retiring a tool, or deciding whether a capability should be a tool at all.
+description: Use when adding a built-in tool to Iskro (internal/agent/tools/), changing an existing tool's name, parameters, or description, merging or retiring a tool, or deciding whether a capability should be a tool at all.
 ---
 
-# Building Tools for Kremo
+# Building Tools for Iskro
 
 Every tool's description and schema ride along on every request, for every
 model, for the whole session. A tool that costs 300 tokens costs them
@@ -19,7 +19,7 @@ Work down this list and stop at the first yes:
    command in an existing description instead of adding a tool.
 2. **Is it an option on an existing tool's main job?** Add an optional
    parameter there. `edit` takes `edits` for batches, `job_output` with no
-   `shell_id` lists jobs, `fetch` takes `file_path` to save, `kremo_info`
+   `shell_id` lists jobs, `fetch` takes `file_path` to save, `iskro_info`
    takes `logs` and `models`. A model that ignores the parameter still uses
    the tool correctly, so the merge costs nothing when unused.
 3. **Is it rarely used, or only useful with a setup step?** Make it opt-in
@@ -37,7 +37,7 @@ switches did not.
 ## Write the description
 
 The description is a prompt. Write it for a capable model that has never
-seen Kremo.
+seen Iskro.
 
 - **Lead with what it does and when to use it**, in one or two sentences.
 - **State only what the model cannot infer**: limits, defaults, side
@@ -131,7 +131,7 @@ A tool change ships with numbers, not intuition.
   test suite prints each tool's description and schema size; compare it
   before and after. The default coder footprint is about 9-10k tokens; a new
   tool should justify every few hundred.
-- **Behavior.** Run the targeted probes in kremo-bench that exercise the
+- **Behavior.** Run the targeted probes in iskro-bench that exercise the
   tool, on at least one small model (Gemma 4 26B, Qwen3-Next, or a local
   model through omlx) and one large one, several iterations each, against
   the same build without the change. Compare pass rate, tool calls, and

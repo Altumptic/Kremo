@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/usage"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/usage"
 )
 
 // ConfigSetRequest represents a request to set a config field.

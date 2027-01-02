@@ -3,11 +3,11 @@ package backend
 import (
 	"context"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/terminal"
 )
 
 // RespondTerminal resolves a terminal call the agent forwarded to

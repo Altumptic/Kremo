@@ -1,7 +1,7 @@
 ---
 title: Q&A
-summary: Fix common Kremo problems such as clipboard copy and paste not working.
-description: Troubleshoot Kremo clipboard copy and paste issues and mouse selection, rule out your config with --clean, and find where Kremo keeps its logs.
+summary: Fix common Iskro problems such as clipboard copy and paste not working.
+description: Troubleshoot Iskro clipboard copy and paste issues and mouse selection, rule out your config with --clean, and find where Iskro keeps its logs.
 tags: troubleshooting, clipboard, logs, linux, clean
 ---
 
@@ -18,17 +18,17 @@ Installing an extra tool might be needed on Unix-like environments.
 
 ## Why can't I select text with my mouse?
 
-Kremo captures the mouse for clicks and scrolling. To let your terminal or tmux
+Iskro captures the mouse for clicks and scrolling. To let your terminal or tmux
 handle selection and copy/paste instead, turn mouse capture off:
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 option ui mouse false
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": { "tui": { "mouse": false } }
 }
@@ -38,17 +38,17 @@ option ui mouse false
 
 ## Is my config causing this?
 
-Start Kremo with `--clean` to rule it out. It ignores all of your config,
+Start Iskro with `--clean` to rule it out. It ignores all of your config,
 plugins, skills, and context files for that run, and keeps nothing afterward.
 See [Starting clean](/configuration#starting-clean).
 
 ```bash
-kremo --clean
+iskro --clean
 ```
 
 ## Still stuck?
 
-Logs are your friend: [Logging](/advanced/logging) covers `kremo logs`,
+Logs are your friend: [Logging](/advanced/logging) covers `iskro logs`,
 `--follow`, and `--debug`.
 
-Questions and bugs: [GitHub issues](https://github.com/Altumptic/Kremo/issues).
+Questions and bugs: [GitHub issues](https://github.com/Altumptic/Iskro/issues).

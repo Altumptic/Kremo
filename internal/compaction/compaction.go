@@ -4,7 +4,7 @@
 package compaction
 
 import (
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 const (

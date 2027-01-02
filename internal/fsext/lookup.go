@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Iskro/internal/home"
 )
 
 // Lookup searches for a target files or directories starting from dir

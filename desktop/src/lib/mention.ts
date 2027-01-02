@@ -1,6 +1,6 @@
 // Puts a file's path into the message being written, from another part of
 // the window.
-const EVENT = "kremo-mention";
+const EVENT = "iskro-mention";
 
 export const mention = (path: string) =>
   window.dispatchEvent(new CustomEvent<string>(EVENT, { detail: path }));

@@ -6,12 +6,12 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 )
 

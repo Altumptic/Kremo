@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { tr } from "../lib/i18n";
 import { STRATA, strataHint, strataLimit, strataModel, strataName, strataNow, strataNumber } from "../lib/strata";
 import type { StrataLevel } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 
 /** Four layers of ground, filled up to the level. */
 export const StrataMark: React.FC<{ level?: StrataLevel; size?: number }> = ({ level, size = 16 }) => {
@@ -19,7 +19,7 @@ export const StrataMark: React.FC<{ level?: StrataLevel; size?: number }> = ({ l
 };
 
 export const StrataPicker: React.FC = () => {
-  const { config, strata, setOption } = useKremo();
+  const { config, strata, setOption } = useIskro();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const now = strataNow(strata);

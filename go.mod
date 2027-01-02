@@ -1,4 +1,4 @@
-module github.com/Altumptic/Kremo
+module github.com/Altumptic/Iskro
 
 go 1.27.5
 

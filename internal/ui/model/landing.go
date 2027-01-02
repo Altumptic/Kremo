@@ -4,10 +4,10 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/logo"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/logo"
+	"github.com/Altumptic/Iskro/internal/workspace"
 )
 
 // selectedLargeModel returns the currently selected large language model as
@@ -28,7 +28,7 @@ func (m *UI) selectedLargeModel() *workspace.AgentModel {
 // padding, a spacer, the status columns and the gap above the editor.
 const (
 	welcomeMinWidth  = 64
-	welcomeMinHeight = 1 + logo.KemchykHeight + 1 + landingSectionsMinHeight + 1
+	welcomeMinHeight = 1 + logo.FoxHeight + 1 + landingSectionsMinHeight + 1
 )
 
 // welcome says who the agent is, with the keys worth knowing first.
@@ -39,7 +39,7 @@ type welcome struct {
 
 func welcomeText() welcome {
 	return welcome{
-		i18n.T("Hi, I'm Kemchyk"),
+		i18n.T("Hi, I'm Vatra"),
 		i18n.T("Tell me what needs doing in this folder."),
 		[][2]string{{"ctrl+p", i18n.T("commands")}, {"@", i18n.T("files")}, {"!", i18n.T("shell")}},
 	}
@@ -50,7 +50,7 @@ func welcomeText() welcome {
 func (m *UI) welcomeView(width int) string {
 	t := m.com.Styles
 	const gap = 4
-	textWidth := width - logo.KemchykWidth - gap
+	textWidth := width - logo.FoxWidth - gap
 
 	w := welcomeText()
 	hints := make([]string, 0, len(w.hints))
@@ -68,13 +68,7 @@ func (m *UI) welcomeView(width int) string {
 		"",
 		strings.Join(hints, "   "),
 	)
-	ghost := logo.Kemchyk(logo.KemchykOpts{
-		Light:  t.Welcome.GhostLight,
-		Body:   t.Welcome.GhostBody,
-		Shade:  t.Welcome.GhostShade,
-		Thread: t.Welcome.GhostThread,
-	})
-	return lipgloss.JoinHorizontal(lipgloss.Center, ghost, strings.Repeat(" ", gap), text)
+	return lipgloss.JoinHorizontal(lipgloss.Center, logo.Fox(), strings.Repeat(" ", gap), text)
 }
 
 // landingView renders the landing page view showing the current working

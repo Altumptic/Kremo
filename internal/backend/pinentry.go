@@ -1,7 +1,7 @@
 package backend
 
 import (
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // AnswerPinentry answers the workspace's pending GPG prompt, reporting false when it has no such prompt.

@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/event"
+	"github.com/Altumptic/Iskro/internal/event"
 	"github.com/charmbracelet/x/term"
 	"gopkg.in/natefinch/lumberjack.v2"
 )
@@ -131,7 +131,7 @@ func (f *switchableFile) Close() error {
 }
 
 // modulePath is the path prefix source paths are trimmed to.
-const modulePath = "github.com/Altumptic/Kremo/"
+const modulePath = "github.com/Altumptic/Iskro/"
 
 // trimSourcePath shortens an absolute source path so build-machine
 // directories never appear in logs. It trims to the module path, the
@@ -155,7 +155,7 @@ func RecoverPanic(name string, cleanup func()) {
 
 		// Create a timestamped panic log file
 		timestamp := time.Now().Format("20060102-150405")
-		filename := fmt.Sprintf("kremo-panic-%s-%s.log", name, timestamp)
+		filename := fmt.Sprintf("iskro-panic-%s-%s.log", name, timestamp)
 
 		file, err := os.Create(filename)
 		if err == nil {

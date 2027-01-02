@@ -15,12 +15,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/diff"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/diff"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // maxComparedFile bounds the files whose lines are compared.

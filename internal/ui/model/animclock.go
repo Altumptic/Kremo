@@ -4,7 +4,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/ui/anim"
+	"github.com/Altumptic/Iskro/internal/ui/anim"
 )
 
 // animTickMsg is one frame of the shared animation clock. gen is the clock

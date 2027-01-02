@@ -4,15 +4,15 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
 func TestMCPCommand(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", home)
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	t.Setenv("KREMO_CACHE_DIR", home)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", home)
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_CACHE_DIR", home)
 	t.Chdir(t.TempDir())
 	do := func(args ...string) (string, error) {
 		mcpURL, mcpValues, mcpJSON = "", nil, false

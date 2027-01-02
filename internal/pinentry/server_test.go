@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/credprompt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -96,7 +96,7 @@ func TestGitWrapperSharesHostCache(t *testing.T) {
 		DisableIntegration()
 	}()
 	for _, kv := range GitWrapperEnv(nil) {
-		if k, v, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(k, "KREMO_") {
+		if k, v, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(k, "ISKRO_") {
 			t.Setenv(k, v)
 		}
 	}
@@ -151,7 +151,7 @@ func TestGitWrapperSharesHostCache(t *testing.T) {
 }
 
 // TestSigningSurvivesTempCleaning guards against commits that can no longer
-// be signed once something has cleaned the temp folder of a running Kremo.
+// be signed once something has cleaned the temp folder of a running Iskro.
 func TestSigningSurvivesTempCleaning(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("socket wrapper uses a POSIX sh script")
@@ -159,8 +159,8 @@ func TestSigningSurvivesTempCleaning(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 
-	// Stands in for the Kremo binary: it prints what the wrapper asks of it.
-	executable := filepath.Join(t.TempDir(), "kremo")
+	// Stands in for the Iskro binary: it prints what the wrapper asks of it.
+	executable := filepath.Join(t.TempDir(), "iskro")
 	require.NoError(t, os.WriteFile(executable, []byte("#!/bin/sh\necho \"$@\"\n"), 0o755))
 	cleanup, err := StartIntegration(ctx, executable, 0)
 	require.NoError(t, err)
@@ -276,6 +276,6 @@ func wrapperSocket(t *testing.T) string {
 			return v
 		}
 	}
-	t.Fatal("no KREMO_PINENTRY_SOCK in the wrapper env")
+	t.Fatal("no ISKRO_PINENTRY_SOCK in the wrapper env")
 	return ""
 }

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
@@ -185,7 +185,7 @@ func TestPrunePreservesSpillPointerAndErrorLine(t *testing.T) {
 			{ID: "a-b", Role: message.Assistant, Parts: []message.ContentPart{message.ToolCall{ID: "c-b", Name: "bash"}}},
 			{ID: "t-b", Role: message.Tool, Parts: []message.ContentPart{message.ToolResult{
 				Name: "bash", ToolCallID: "c-b",
-				Content: long + "\n... [900 lines truncated, full output: /data/.kremo/shell-output/run.log] ...",
+				Content: long + "\n... [900 lines truncated, full output: /data/.iskro/shell-output/run.log] ...",
 			}}},
 			{ID: "u-e", Role: message.User, Parts: []message.ContentPart{message.TextContent{Text: "edit"}}},
 			{ID: "a-e", Role: message.Assistant, Parts: []message.ContentPart{message.ToolCall{ID: "c-e", Name: "edit"}}},
@@ -202,7 +202,7 @@ func TestPrunePreservesSpillPointerAndErrorLine(t *testing.T) {
 	require.Positive(t, saved)
 
 	bash := onlyResult(t, got[2])
-	require.Contains(t, bash.Content, "/data/.kremo/shell-output/run.log",
+	require.Contains(t, bash.Content, "/data/.iskro/shell-output/run.log",
 		"the pointer to spilled bytes is the only way back to them")
 	require.NotContains(t, bash.Content, strings.Repeat("y", 40))
 

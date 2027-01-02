@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 	"github.com/stretchr/testify/require"
 )
 
@@ -21,7 +21,7 @@ const (
 	commitTwo = "2222222222222222222222222222222222222222"
 	commitV2  = "3333333333333333333333333333333333333333"
 
-	testRepo = "example/kremo-plugins"
+	testRepo = "example/iskro-plugins"
 )
 
 func install(t *testing.T, root string, f *fakeGitHub, spec string) Result {
@@ -44,7 +44,7 @@ func TestInstallWritesPluginsAndLock(t *testing.T) {
 	})
 
 	res := install(t, root, f, testRepo)
-	dir := filepath.Join(root, "example__kremo-plugins")
+	dir := filepath.Join(root, "example__iskro-plugins")
 	require.Equal(t, dir, res.Dir)
 	require.Empty(t, res.Previous, "a first install replaces nothing")
 

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestKremoIgnore(t *testing.T) {
+func TestIskroIgnore(t *testing.T) {
 	tempDir := t.TempDir()
 	t.Chdir(tempDir)
 
@@ -17,8 +17,8 @@ func TestKremoIgnore(t *testing.T) {
 	require.NoError(t, os.WriteFile("test2.log", []byte("test"), 0o644))
 	require.NoError(t, os.WriteFile("test3.tmp", []byte("test"), 0o644))
 
-	// Create a .kremoignore file that ignores .log files
-	require.NoError(t, os.WriteFile(".kremoignore", []byte("*.log\n"), 0o644))
+	// Create a .iskroignore file that ignores .log files
+	require.NoError(t, os.WriteFile(".iskroignore", []byte("*.log\n"), 0o644))
 
 	dl := NewDirectoryLister(tempDir)
 	require.True(t, dl.shouldIgnore("test2.log", nil, false), ".log files should be ignored")
@@ -50,16 +50,16 @@ func TestShouldExcludeFile(t *testing.T) {
 		t.Fatalf("Failed to create .gitignore: %v", err)
 	}
 
-	// Create .kremoignore file
-	kremoignoreContent := "custom_ignored/\n"
-	if err := os.WriteFile(filepath.Join(tempDir, ".kremoignore"), []byte(kremoignoreContent), 0o644); err != nil {
-		t.Fatalf("Failed to create .kremoignore: %v", err)
+	// Create .iskroignore file
+	iskroignoreContent := "custom_ignored/\n"
+	if err := os.WriteFile(filepath.Join(tempDir, ".iskroignore"), []byte(iskroignoreContent), 0o644); err != nil {
+		t.Fatalf("Failed to create .iskroignore: %v", err)
 	}
 
 	// Test that ignored directories are properly ignored
 	require.True(t, ShouldExcludeFile(tempDir, nodeModules), "Expected node_modules to be ignored by .gitignore")
 	require.True(t, ShouldExcludeFile(tempDir, target), "Expected target to be ignored by .gitignore")
-	require.True(t, ShouldExcludeFile(tempDir, customIgnored), "Expected custom_ignored to be ignored by .kremoignore")
+	require.True(t, ShouldExcludeFile(tempDir, customIgnored), "Expected custom_ignored to be ignored by .iskroignore")
 
 	// Test that normal directories are not ignored
 	require.False(t, ShouldExcludeFile(tempDir, normalDir), "Expected src directory to not be ignored")
@@ -84,14 +84,14 @@ func TestShouldExcludeFileHierarchical(t *testing.T) {
 		}
 	}
 
-	// Create .kremoignore in subdir that ignores normal_nested
-	subKremoignore := "normal_nested/\n"
-	if err := os.WriteFile(filepath.Join(subDir, ".kremoignore"), []byte(subKremoignore), 0o644); err != nil {
-		t.Fatalf("Failed to create subdir .kremoignore: %v", err)
+	// Create .iskroignore in subdir that ignores normal_nested
+	subIskroignore := "normal_nested/\n"
+	if err := os.WriteFile(filepath.Join(subDir, ".iskroignore"), []byte(subIskroignore), 0o644); err != nil {
+		t.Fatalf("Failed to create subdir .iskroignore: %v", err)
 	}
 
-	// Test hierarchical ignore behavior - this should work because the .kremoignore is in the parent directory
-	require.True(t, ShouldExcludeFile(tempDir, nestedNormal), "Expected normal_nested to be ignored by subdir .kremoignore")
+	// Test hierarchical ignore behavior - this should work because the .iskroignore is in the parent directory
+	require.True(t, ShouldExcludeFile(tempDir, nestedNormal), "Expected normal_nested to be ignored by subdir .iskroignore")
 	require.False(t, ShouldExcludeFile(tempDir, subDir), "Expected subdir itself to not be ignored")
 }
 

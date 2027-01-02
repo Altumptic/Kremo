@@ -7,13 +7,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 )
 
 // TestInitClient_RejectedToken covers a saved token the server refuses, with
-// and without another Kremo process having replaced it on disk since.
+// and without another Iskro process having replaced it on disk since.
 func TestInitClient_RejectedToken(t *testing.T) {
 	const name = "my.server"
 	savedConfig := func(token string) []byte {
@@ -34,11 +34,11 @@ func TestInitClient_RejectedToken(t *testing.T) {
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			root := t.TempDir()
-			for _, env := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "KREMO_GLOBAL_CONFIG", "KREMO_GLOBAL_DATA"} {
+			for _, env := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "ISKRO_GLOBAL_CONFIG", "ISKRO_GLOBAL_DATA"} {
 				t.Setenv(env, filepath.Join(root, env))
 			}
 			work := t.TempDir()
-			require.NoError(t, os.WriteFile(filepath.Join(work, "kremo.json"), []byte(`{"options":{"disable_default_providers":true},"providers":{"p":{"type":"openai-compat","base_url":"http://localhost","api_key":"k","models":[{"id":"m"}]}}}`), 0o600))
+			require.NoError(t, os.WriteFile(filepath.Join(work, "iskro.json"), []byte(`{"options":{"disable_default_providers":true},"providers":{"p":{"type":"openai-compat","base_url":"http://localhost","api_key":"k","models":[{"id":"m"}]}}}`), 0o600))
 			path := config.GlobalConfigData()
 			require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 			require.NoError(t, os.WriteFile(path, savedConfig("old"), 0o600))

@@ -10,10 +10,10 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -343,7 +343,7 @@ func TestSetDefaultModeByShiftClick(t *testing.T) {
 }
 
 // Terminals keep shift+click for their own selection, so a right-click is
-// the mouse way to set the default that reliably reaches Kremo.
+// the mouse way to set the default that reliably reaches Iskro.
 func TestSetDefaultModeByRightClick(t *testing.T) {
 	t.Parallel()
 	u, ws := newDefaultModeTestUI(t, "")
@@ -370,7 +370,7 @@ func TestModeMenuAsksForKeyPositions(t *testing.T) {
 	require.Equal(t, tea.KeyboardEnhancements{}, u.View().KeyboardEnhancements)
 }
 
-// Shift and a number reaches Kremo as a plain symbol where the terminal does
+// Shift and a number reaches Iskro as a plain symbol where the terminal does
 // not speak the kitty keyboard protocol, as in tmux, so only there is that
 // symbol read as on a US keyboard.
 func TestModeMenuShiftNumberWithoutKeyPositions(t *testing.T) {

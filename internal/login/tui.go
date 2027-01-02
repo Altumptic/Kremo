@@ -16,10 +16,10 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/pkg/browser"
 
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
 )
 
 // authState represents the state of the OAuth TUI flow.

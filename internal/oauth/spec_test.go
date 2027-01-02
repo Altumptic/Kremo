@@ -31,6 +31,6 @@ func TestAuthSpecEndpoints(t *testing.T) {
 	require.True(t, (&AuthSpec{Issuer: "https://auth.example.com"}).Usable())
 
 	// A client ID alone names no authorization server, so no flow can run.
-	require.False(t, (&AuthSpec{ClientID: "kremo"}).Usable())
+	require.False(t, (&AuthSpec{ClientID: "iskro"}).Usable())
 	require.False(t, (*AuthSpec)(nil).Usable())
 }

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -21,7 +21,7 @@ func TestPlanPromptListsConfiguredTools(t *testing.T) {
 
 	// Minimal hermetic config so config.Init and the prompt build both
 	// succeed without touching the user's real provider config.
-	kremoJSON := `{
+	iskroJSON := `{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai",
     "base_url": "http://127.0.0.1:9/v1", "api_key": "test-key",
@@ -29,7 +29,7 @@ func TestPlanPromptListsConfiguredTools(t *testing.T) {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)

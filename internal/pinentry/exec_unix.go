@@ -8,9 +8,9 @@ import (
 	"syscall"
 )
 
-// prepareProcess isolates the child from Kremo's controlling terminal and
+// prepareProcess isolates the child from Iskro's controlling terminal and
 // session so a shell spawned within it cannot take over the TTY or signal
-// Kremo's process group.
+// Iskro's process group.
 func prepareProcess(cmd *exec.Cmd) {
 	if cmd.SysProcAttr == nil {
 		cmd.SysProcAttr = &syscall.SysProcAttr{}

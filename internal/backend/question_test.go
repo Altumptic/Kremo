@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/question"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/question"
 	"github.com/stretchr/testify/require"
 )
 

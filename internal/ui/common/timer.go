@@ -2,7 +2,7 @@ package common
 
 import (
 	"fmt"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"sync"
 	"time"
 )

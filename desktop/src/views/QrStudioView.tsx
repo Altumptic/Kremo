@@ -15,7 +15,7 @@ import {
 } from "../lib/sewn/needle";
 import { readQr } from "../lib/sewn/read";
 import { encode, MOTIFS, sewQr, type Motif } from "../lib/sewn/sewnQr";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { SewnCloth, SewnMini } from "../components/SewnCloth";
 import { EmptyState, Segmented, ViewHeader, type ViewProps } from "../components/common";
@@ -48,14 +48,14 @@ function mark({ text, hash }: Encoded): string {
 }
 
 export const QrStudioView: React.FC<ViewProps> = () => {
-  const { config, activeModel } = useKremo();
+  const { config, activeModel } = useIskro();
   const { notify } = useUi();
   const [mode, setMode] = useState<Mode>("brand");
   const [custom, setCustom] = useState("");
   const [edited, setEdited] = useState<string | null>(null);
   const [motif, setMotif] = useState<Motif>("mountains");
   const [cloth, setCloth] = useState<"black" | "white">("black");
-  const [signature, setSignature] = useState("Kremo by Altumptic");
+  const [signature, setSignature] = useState("Iskro by Altumptic");
   const [encoded, setEncoded] = useState<Encoded | null>(null);
   const [words, setWords] = useState<Rows>([]);
   const [problem, setProblem] = useState("");
@@ -63,12 +63,12 @@ export const QrStudioView: React.FC<ViewProps> = () => {
 
   const preset = (): string => {
     if (mode === "brand") return "https://altumptic.com";
-    if (mode === "mcp") return JSON.stringify({ kremo_mcp: sanitizeMcp(config?.mcp ?? {}) });
+    if (mode === "mcp") return JSON.stringify({ iskro_mcp: sanitizeMcp(config?.mcp ?? {}) });
     if (mode === "provider") {
       const id = activeModel.split("/")[0] || Object.keys(config?.providers ?? {})[0] || "";
       const p = config?.providers?.[id];
       return JSON.stringify({
-        kremo_provider: p
+        iskro_provider: p
           ? { id, type: p.type || "openai-compat", base_url: redactUrl(p.base_url ?? "") }
           : null,
       });
@@ -160,7 +160,7 @@ export const QrStudioView: React.FC<ViewProps> = () => {
       }
       const link = document.createElement("a");
       link.href = URL.createObjectURL(picture);
-      link.download = `kremo-${mode}-${hex(encoded.hash).slice(0, 8)}.png`;
+      link.download = `iskro-${mode}-${hex(encoded.hash).slice(0, 8)}.png`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
       notify("success", tr("Read back correctly and saved.", "Код прочитано правильно, картку збережено."));

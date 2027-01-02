@@ -1,9 +1,9 @@
-// Package acp runs Kremo as an Agent Client Protocol (ACP) v1 agent: an
-// editor starts `kremo acp` and speaks JSON-RPC 2.0 with it over stdio.
+// Package acp runs Iskro as an Agent Client Protocol (ACP) v1 agent: an
+// editor starts `iskro acp` and speaks JSON-RPC 2.0 with it over stdio.
 //
-// One ACP session is one Kremo session. Sessions are grouped by the
+// One ACP session is one Iskro session. Sessions are grouped by the
 // client's working directory: the sessions on one directory share a
-// backend workspace, as the TUI and `kremo run` do for a project.
+// backend workspace, as the TUI and `iskro run` do for a project.
 package acp
 
 import (
@@ -21,15 +21,15 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/google/uuid"
 
-	kremoclient "github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/version"
+	iskroclient "github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/version"
 )
 
 // Options configures [Serve].
 type Options struct {
-	// Config is the configuration of the directory Kremo started in. It
+	// Config is the configuration of the directory Iskro started in. It
 	// answers initialize, before any session names a directory, and
 	// session/list when the client names none.
 	Config *config.ConfigStore
@@ -42,17 +42,17 @@ type Options struct {
 	PermissionMode proto.WorkspacePermissionMode
 	// Prompts replaces built-in prompts, as --prompt does.
 	Prompts config.PromptPaths
-	// Server is the Kremo server to work through, shared with the other
-	// front ends on it. Without one, Kremo runs in this process for this
+	// Server is the Iskro server to work through, shared with the other
+	// front ends on it. Without one, Iskro runs in this process for this
 	// client alone.
-	Server *kremoclient.Client
+	Server *iskroclient.Client
 	// RespawnServer starts the server again when it is gone.
 	RespawnServer func(context.Context) error
 }
 
 const (
-	loginMethodID = "kremo-login"
-	noProvider    = "No model provider is configured. Run `kremo` in a terminal to add one, or set a provider API key such as ANTHROPIC_API_KEY or OPENAI_API_KEY, then try again."
+	loginMethodID = "iskro-login"
+	noProvider    = "No model provider is configured. Run `iskro` in a terminal to add one, or set a provider API key such as ANTHROPIC_API_KEY or OPENAI_API_KEY, then try again."
 
 	// shutdownTimeout bounds how long tearing down the workspaces may take
 	// once the client goes away.
@@ -70,7 +70,7 @@ func Serve(ctx context.Context, in io.Reader, out io.Writer, opts Options) error
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	var c kremo
+	var c iskro
 	clientID := uuid.NewString()
 	if opts.Server != nil {
 		c = newRemote(opts.Server, opts.RespawnServer)
@@ -101,7 +101,7 @@ func Serve(ctx context.Context, in io.Reader, out io.Writer, opts Options) error
 	case <-a.conn.Done():
 	case <-ctx.Done():
 	}
-	// Taken before the turns still running answer that Kremo is shutting
+	// Taken before the turns still running answer that Iskro is shutting
 	// down.
 	leaving := a.leaving()
 	cancel()
@@ -118,7 +118,7 @@ func Serve(ctx context.Context, in io.Reader, out io.Writer, opts Options) error
 
 // leaving returns what stops the work this client started in projects it
 // shares with other front ends, which stay open when it goes: the turns
-// running now and the MCP servers it added. Kremo in this process goes
+// running now and the MCP servers it added. Iskro in this process goes
 // with the client and stops everything itself.
 func (a *agent) leaving() func(context.Context) {
 	type left struct {
@@ -162,9 +162,9 @@ func (a *agent) leaving() func(context.Context) {
 	}
 }
 
-// agent implements the ACP agent on top of a Kremo.
+// agent implements the ACP agent on top of an Iskro.
 type agent struct {
-	c    kremo
+	c    iskro
 	opts Options
 	conn *acp.AgentSideConnection
 	out  *writer
@@ -194,7 +194,7 @@ type agent struct {
 	// subagents are the open sessions subagents' sessions work for.
 	subagents map[string]*session
 	// pending cancels the client requests in flight for a permission
-	// prompt or question that Kremo may resolve on its own, keyed by tool
+	// prompt or question that Iskro may resolve on its own, keyed by tool
 	// call ID or question batch ID.
 	pending map[string]context.CancelFunc
 	// runs ends the prompt turn waiting on a run, by run ID.
@@ -246,17 +246,17 @@ func (a *agent) Initialize(_ context.Context, p acp.InitializeRequest) (_ acp.In
 	if !signedIn(cfg) {
 		auth = append(auth, acp.AuthMethod{Agent: &acp.AuthMethodAgent{
 			Id:          loginMethodID,
-			Name:        "Log in with Kremo",
+			Name:        "Log in with Iskro",
 			Description: new(noProvider),
 		}})
 	}
-	// An editor that can run Kremo in a terminal signs in there, with the
-	// same sign-in `kremo login` runs.
+	// An editor that can run Iskro in a terminal signs in there, with the
+	// same sign-in `iskro login` runs.
 	if p.ClientCapabilities.Auth.Terminal {
 		for _, platform := range loginPlatforms {
 			auth = append(auth, acp.AuthMethod{Terminal: &acp.AuthMethodTerminalInline{
 				Type: "terminal",
-				Id:   acp.AuthMethodId("kremo-login-" + platform.id),
+				Id:   acp.AuthMethodId("iskro-login-" + platform.id),
 				Name: "Log in to " + platform.name,
 				Args: []string{"login", platform.id},
 			}})
@@ -291,8 +291,8 @@ func (a *agent) Initialize(_ context.Context, p acp.InitializeRequest) (_ acp.In
 			},
 		},
 		AgentInfo: &acp.Implementation{
-			Name:    "kremo",
-			Title:   new("Kremo"),
+			Name:    "iskro",
+			Title:   new("Iskro"),
 			Version: version.Version,
 		},
 		AuthMethods: auth,
@@ -300,7 +300,7 @@ func (a *agent) Initialize(_ context.Context, p acp.InitializeRequest) (_ acp.In
 }
 
 // Authenticate checks again for a configured provider: the user signs in
-// outside ACP, with `kremo login` or an API key.
+// outside ACP, with `iskro login` or an API key.
 func (a *agent) Authenticate(ctx context.Context, p acp.AuthenticateRequest) (_ acp.AuthenticateResponse, err error) {
 	defer recoverTo(&err)
 	if err := a.initialized(); err != nil {
@@ -327,11 +327,11 @@ func configured(ctx context.Context, cfg *config.ConfigStore) bool {
 	return signedIn(cfg.Config())
 }
 
-// loginPlatforms are the platforms an editor that runs Kremo in a terminal
-// can sign in to. Kremo takes API keys only, so there are none.
+// loginPlatforms are the platforms an editor that runs Iskro in a terminal
+// can sign in to. Iskro takes API keys only, so there are none.
 var loginPlatforms = []struct{ id, name string }{}
 
-// Logout signs out of every platform Kremo signed in to, as `kremo logout`
+// Logout signs out of every platform Iskro signed in to, as `iskro logout`
 // does for one. API keys from the environment or written by hand stay:
 // signing in did not store them. Turns after it need a sign-in again.
 func (a *agent) Logout(ctx context.Context, _ acp.LogoutRequest) (_ acp.LogoutResponse, err error) {
@@ -382,7 +382,7 @@ func (a *agent) elicitation() bool {
 	return a.caps.Elicitation != nil && a.caps.Elicitation.Form != nil
 }
 
-// workspace is a project open in Kremo and the ACP sessions open on it.
+// workspace is a project open in Iskro and the ACP sessions open on it.
 type workspace struct {
 	p project
 
@@ -455,9 +455,9 @@ func (a *agent) ready(ctx context.Context, w *workspace) error {
 	if !w.p.Configured(ctx) {
 		return acp.NewAuthRequired(map[string]string{"error": noProvider})
 	}
-	// Kremo's interactive agent comes with tools only its own UI can host
+	// Iskro's interactive agent comes with tools only its own UI can host
 	// and runs subagents in the background, waking sessions outside a
-	// prompt turn, so ACP gets the headless agent `kremo run` uses. The
+	// prompt turn, so ACP gets the headless agent `iskro run` uses. The
 	// question tool joins it only when the client can show questions. A
 	// project another front end opened first keeps the agent it got, and one
 	// that a TUI joins later gets the interactive agent.

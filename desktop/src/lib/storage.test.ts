@@ -157,3 +157,12 @@ describe("updateState", () => {
     expect(() => updateState(() => ({ tab: "qr" }), broken)).not.toThrow();
   });
 });
+
+it("finds what the app stored when it was called Kremo", () => {
+  const store = memory();
+  store.setItem("kremo.ui", JSON.stringify({ version: 2, drafts: { a: "old" } }));
+  expect(loadState(store).drafts).toEqual({ a: "old" });
+  updateState(() => ({ drafts: { a: "new" } }), store);
+  expect(loadState(store).drafts).toEqual({ a: "new" });
+  expect(store.data.get(STORAGE_KEY)).toContain("new");
+});

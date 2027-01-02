@@ -21,7 +21,7 @@ import (
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/key"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // modifierGlyphs maps each modifier name a binding spells out to the glyph

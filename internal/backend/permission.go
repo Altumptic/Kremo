@@ -3,8 +3,8 @@ package backend
 import (
 	"context"
 
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // GrantPermission grants, denies, or persistently grants a permission

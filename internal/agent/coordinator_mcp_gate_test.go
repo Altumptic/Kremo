@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -22,7 +22,7 @@ func newGateTestCoordinator(t *testing.T, interactive bool) *coordinator {
 
 	env := testEnv(t)
 
-	kremoJSON := `{
+	iskroJSON := `{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai",
     "base_url": "http://127.0.0.1:9/v1", "api_key": "test-key",
@@ -30,7 +30,7 @@ func newGateTestCoordinator(t *testing.T, interactive bool) *coordinator {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)
@@ -70,7 +70,7 @@ func newGateTestCoordinator(t *testing.T, interactive bool) *coordinator {
 // message of a session. Tools from late servers simply miss that run's palette
 // and show up on the next one.
 //
-// Non-interactive runs (`kremo run`, both local and client/server) get a single
+// Non-interactive runs (`iskro run`, both local and client/server) get a single
 // shot at the palette, so they still wait for initialization to settle.
 func TestRunWaitsForMCPOnlyWhenNonInteractive(t *testing.T) {
 	t.Run("non-interactive waits", func(t *testing.T) {
@@ -131,8 +131,8 @@ func TestRefreshSkillPromptRebuildsOnlyAfterToggle(t *testing.T) {
 	require.NoError(t, coord.refreshPrompt(t.Context(), agent, config.AgentCoder))
 	require.Equal(t, "stale", agent.systemPrompt.Get(), "unchanged toggles must keep the prompt")
 
-	require.NoError(t, coord.sessions.SetSkillDisabled(t.Context(), "kremo-config", true, false))
+	require.NoError(t, coord.sessions.SetSkillDisabled(t.Context(), "iskro-config", true, false))
 	require.NoError(t, coord.refreshPrompt(t.Context(), agent, config.AgentCoder))
 	require.NotEqual(t, "stale", agent.systemPrompt.Get(), "a toggle must rebuild the prompt")
-	require.NotContains(t, agent.systemPrompt.Get(), "<name>kremo-config</name>")
+	require.NotContains(t, agent.systemPrompt.Get(), "<name>iskro-config</name>")
 }

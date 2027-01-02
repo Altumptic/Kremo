@@ -7,8 +7,8 @@ import (
 	"os"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/logo"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/logo"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/term"
 )
 

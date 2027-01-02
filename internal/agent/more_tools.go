@@ -9,8 +9,8 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // MoreToolsName is the tool that takes out the tools a Strata level has put

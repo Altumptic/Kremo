@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

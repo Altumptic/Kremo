@@ -13,19 +13,19 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/ncruces/go-sqlite3"
 	"github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/vfs/adiantum" // Encrypts the pages of a database.
 )
 
 // ErrInUse is returned when a database cannot be encrypted or decrypted
-// because another Kremo has it open.
-var ErrInUse = errors.New("another Kremo has this project open: close it to finish turning the passcode on or off")
+// because another Iskro has it open.
+var ErrInUse = errors.New("another Iskro has this project open: close it to finish turning the passcode on or off")
 
 // ErrUnknownKey is returned for a database that none of the known keys open.
-var ErrUnknownKey = errors.New("the chats of this project are encrypted with a passcode this Kremo does not know, or damaged")
+var ErrUnknownKey = errors.New("the chats of this project are encrypted with a passcode this Iskro does not know, or damaged")
 
 const (
 	// convertingSuffix names the copy while it is written, and plainSuffix
@@ -95,7 +95,7 @@ func prepareCrypt(ctx context.Context, path string) (string, error) {
 	return want, convert(ctx, path, have, want)
 }
 
-// openKey is prepareCrypt for opening the database: while another Kremo has
+// openKey is prepareCrypt for opening the database: while another Iskro has
 // it open it cannot be converted, so it is opened as it is, this once.
 func openKey(ctx context.Context, path string) (string, error) {
 	key, err := prepareCrypt(ctx, path)
@@ -120,7 +120,7 @@ func currentKey(path string) (string, error) {
 // asks for. One this process has open is converted in place: whatever uses it
 // waits for a moment and carries on.
 func ApplyVault(ctx context.Context, dataDir string) error {
-	path := filepath.Join(dataDir, "kremo.db")
+	path := filepath.Join(dataDir, "iskro.db")
 	// Only look, and do not open the file: on Unix, closing it would drop the
 	// locks that this process holds on a database it has open.
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {

@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/projects"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/projects"
+	"github.com/Altumptic/Iskro/internal/stringext"
 	"github.com/pkg/browser"
 	"github.com/spf13/cobra"
 )
@@ -44,7 +44,7 @@ var statsCmd = &cobra.Command{
 }
 
 func init() {
-	statsCmd.Flags().String("crawl-dir", "", "Crawl a directory recursively for all kremo projects and aggregate stats")
+	statsCmd.Flags().String("crawl-dir", "", "Crawl a directory recursively for all iskro projects and aggregate stats")
 	statsCmd.Flags().Bool("all", false, "Aggregate stats from all known projects (from projects.json)")
 }
 
@@ -219,7 +219,7 @@ func runStats(cmd *cobra.Command, _ []string) error {
 		}
 	}
 	if outputDataDir == "" {
-		outputDataDir = ".kremo"
+		outputDataDir = ".iskro"
 	}
 
 	htmlPath := filepath.Join(outputDataDir, "stats/index.html")
@@ -237,7 +237,7 @@ func runStats(cmd *cobra.Command, _ []string) error {
 	return nil
 }
 
-// crawlForStats crawls a directory recursively looking for .kremo/kremo.db files.
+// crawlForStats crawls a directory recursively looking for .iskro/iskro.db files.
 func crawlForStats(ctx context.Context, rootDir string) ([]ProjectStats, error) {
 	var dbPaths []struct {
 		dbPath     string
@@ -254,10 +254,10 @@ func crawlForStats(ctx context.Context, rootDir string) ([]ProjectStats, error) 
 			return filepath.SkipDir
 		}
 
-		// Look for .kremo/kremo.db pattern
-		if !d.IsDir() && d.Name() == "kremo.db" {
+		// Look for .iskro/iskro.db pattern
+		if !d.IsDir() && d.Name() == "iskro.db" {
 			dir := filepath.Dir(path)
-			if filepath.Base(dir) == ".kremo" {
+			if filepath.Base(dir) == ".iskro" {
 				projectDir := filepath.Dir(dir)
 				dbPaths = append(dbPaths, struct {
 					dbPath     string
@@ -320,7 +320,7 @@ func gatherStatsFromProjects(ctx context.Context) ([]ProjectStats, error) {
 	}
 
 	for _, p := range projectList.Projects {
-		dbPath := filepath.Join(p.DataDir, "kremo.db")
+		dbPath := filepath.Join(p.DataDir, "iskro.db")
 		if _, err := os.Stat(dbPath); err == nil {
 			dbPaths = append(dbPaths, struct {
 				dbPath     string

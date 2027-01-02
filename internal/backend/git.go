@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Altumptic/Kremo/internal/gitutil"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/gitutil"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // ErrNoChange is returned for the diff of a file that did not change.

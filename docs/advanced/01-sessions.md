@@ -1,12 +1,12 @@
 ---
 title: Sharing a workspace across clients
-summary: Share live Kremo sessions, messages, permissions, LSPs, and MCP state across client windows.
-description: Learn how shared Kremo workspaces key clients by working directory, start fresh sessions, reflect active state, enforce first-client flags, and expire after event streams close.
+summary: Share live Iskro sessions, messages, permissions, LSPs, and MCP state across client windows.
+description: Learn how shared Iskro workspaces key clients by working directory, start fresh sessions, reflect active state, enforce first-client flags, and expire after event streams close.
 tags: Sharing a workspace, clients, workspaces, IsBusy, AttachedClients
 ---
 
-When Kremo is run against a shared backend (for example two TUIs talking to
-the same `kremo server`), clients are grouped into **workspaces** keyed by
+When Iskro is run against a shared backend (for example two TUIs talking to
+the same `iskro server`), clients are grouped into **workspaces** keyed by
 their resolved `--cwd`. Two clients with the same `--cwd` join the same
 underlying workspace, so they share the session list, message history,
 permission queue, LSP, and MCP state.
@@ -38,14 +38,14 @@ open against it. When the last stream disconnects, the workspace is torn
 down. There is a short grace window right after `POST /v1/workspaces` so a
 client that has created the workspace but not yet opened its event stream
 does not get reaped before it can attach. A client whose stream drops has a
-few seconds to reconnect (`KREMO_SERVER_DETACH_GRACE`). A server you start
+few seconds to reconnect (`ISKRO_SERVER_DETACH_GRACE`). A server you start
 yourself keeps its workspaces open instead; see
 [When a workspace closes](/server/index#when-a-workspace-closes) for the
 full rules.
 
 ## Undoing a step
 
-Kremo keeps what every edit of the agent replaced, also when a subagent made
+Iskro keeps what every edit of the agent replaced, also when a subagent made
 it. In the terminal, open the commands with `/` and pick **Undo Last Step**. In
 the desktop app, point at any message of yours and press the arrow, or type
 `/undo`.

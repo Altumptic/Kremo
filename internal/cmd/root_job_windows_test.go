@@ -24,10 +24,10 @@ import (
 
 // jobTestRoleEnv makes the test binary play the "client", which spawns the
 // binary again as the "server" with startDetachedServer. It is dispatched
-// from init because the server gets kremo's arguments, not test flags.
-const jobTestRoleEnv = "KREMO_TEST_JOB_ROLE"
+// from init because the server gets iskro's arguments, not test flags.
+const jobTestRoleEnv = "ISKRO_TEST_JOB_ROLE"
 
-var jobTestHost = &url.URL{Scheme: "npipe", Host: "//./pipe/kremo-job-test"}
+var jobTestHost = &url.URL{Scheme: "npipe", Host: "//./pipe/iskro-job-test"}
 
 func init() {
 	switch os.Getenv(jobTestRoleEnv) {
@@ -69,7 +69,7 @@ func TestStartDetachedServerOutlivesJob(t *testing.T) {
 	require.NoError(t, err)
 	cacheDir := t.TempDir()
 	client := exec.CommandContext(t.Context(), exe)
-	client.Env = append(os.Environ(), jobTestRoleEnv+"=client", "KREMO_CACHE_DIR="+cacheDir)
+	client.Env = append(os.Environ(), jobTestRoleEnv+"=client", "ISKRO_CACHE_DIR="+cacheDir)
 	stdin, err := client.StdinPipe()
 	require.NoError(t, err)
 	var output strings.Builder

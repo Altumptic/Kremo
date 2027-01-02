@@ -3,12 +3,12 @@ package server
 import (
 	"net/http"
 
-	"github.com/Altumptic/Kremo/internal/apigen"
+	"github.com/Altumptic/Iskro/internal/apigen"
 )
 
-// apiInfo is the top-level metadata for the Kremo API documentation.
+// apiInfo is the top-level metadata for the Iskro API documentation.
 var apiInfo = apigen.Info{
-	Title:       "Kremo API",
+	Title:       "Iskro API",
 	Version:     "1.0",
 	Description: "If a TCP server was started with a token, every request except to /health and /docs/ must carry it as \"Authorization: Bearer <token>\".",
 }

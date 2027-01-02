@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 type DownloadParams struct {
@@ -99,7 +99,7 @@ func saveURL(ctx context.Context, callID string, client *http.Client, permission
 		return fantasy.NewTextErrorResponse("Failed to create request: " + err.Error()), nil
 	}
 
-	req.Header.Set("User-Agent", "kremo/1.0")
+	req.Header.Set("User-Agent", "iskro/1.0")
 
 	resp, err := client.Do(req)
 	if err != nil {

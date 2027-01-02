@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/lsp/lsptest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/lsp/lsptest"
 	powernapconfig "github.com/charmbracelet/x/powernap/pkg/config"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -178,7 +178,7 @@ func TestStartServerBacksOffAfterStartFailure(t *testing.T) {
 		command string
 		delay   time.Duration
 	}{
-		{name: "missing command", command: "kremo-test-missing-lsp-command", delay: unavailableRetryDelay},
+		{name: "missing command", command: "iskro-test-missing-lsp-command", delay: unavailableRetryDelay},
 		{name: "initialize failure", command: "false", delay: unavailableRetryDelay},
 	}
 

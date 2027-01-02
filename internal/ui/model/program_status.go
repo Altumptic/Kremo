@@ -2,17 +2,17 @@ package model
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 )
 
 // programStatusApp is the stable program name reported to the terminal.
-const programStatusApp = "kremo"
+const programStatusApp = "iskro"
 
-// programStatus reports what Kremo is doing to terminals that support the
-// Program Status Protocol (OSC 7501), so they can show whether Kremo is
+// programStatus reports what Iskro is doing to terminals that support the
+// Program Status Protocol (OSC 7501), so they can show whether Iskro is
 // working, waiting on the user, or finished. Terminals without support
 // ignore it.
 func (m *UI) programStatus() *tea.ProgramStatus {

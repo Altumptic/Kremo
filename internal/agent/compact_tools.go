@@ -1,6 +1,6 @@
 package agent
 
-import "github.com/Altumptic/Kremo/internal/agent/tools"
+import "github.com/Altumptic/Iskro/internal/agent/tools"
 
 // compactToolsMaxContext is the largest context window whose model is built
 // without the tools in compactOmittedTools.

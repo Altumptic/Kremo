@@ -7,8 +7,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	fimage "github.com/Altumptic/Kremo/internal/ui/image"
-	"github.com/Altumptic/Kremo/internal/ui/list"
+	fimage "github.com/Altumptic/Iskro/internal/ui/image"
+	"github.com/Altumptic/Iskro/internal/ui/list"
 )
 
 // maxToolImageRows is the tallest a picture under a tool call may be, in

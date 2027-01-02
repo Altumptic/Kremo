@@ -10,8 +10,8 @@ import (
 )
 
 func TestNotes(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	dir := filepath.Join(t.TempDir(), ".kremo")
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	dir := filepath.Join(t.TempDir(), ".iskro")
 	ctx := t.Context()
 
 	notes, err := Load(dir)
@@ -26,7 +26,7 @@ func TestNotes(t *testing.T) {
 	require.Equal(t, Notes{User: []string{"Любить короткі відповіді"}, Project: []string{"Tests: task test"}}, notes)
 
 	// Another project shares only what is about the user.
-	other, err := Load(filepath.Join(t.TempDir(), ".kremo"))
+	other, err := Load(filepath.Join(t.TempDir(), ".iskro"))
 	require.NoError(t, err)
 	require.Equal(t, notes.User, other.User)
 	require.Empty(t, other.Project)
@@ -39,7 +39,7 @@ func TestNotes(t *testing.T) {
 }
 
 func TestNotesHaveLimits(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 	ctx, dir := t.Context(), t.TempDir()
 	require.ErrorIs(t, Save(ctx, User, dir, " \n"), ErrNote)
 	require.ErrorIs(t, Save(ctx, User, dir, strings.Repeat("я", MaxNote+1)), ErrNote)

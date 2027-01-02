@@ -110,7 +110,7 @@ func NewSourcegraphTool(client *http.Client) fantasy.AgentTool {
 			}
 
 			req.Header.Set("Content-Type", "application/json")
-			req.Header.Set("User-Agent", "kremo/1.0")
+			req.Header.Set("User-Agent", "iskro/1.0")
 
 			resp, err := client.Do(req)
 			if err != nil {

@@ -10,19 +10,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
 func isolateHyperCredentials(t *testing.T) {
 	t.Helper()
 	t.Setenv("HYPER_API_KEY", "")
-	t.Setenv("KREMO_HYPER_API_KEY", "")
+	t.Setenv("ISKRO_HYPER_API_KEY", "")
 }
 
 // writeTokenToDisk persists token as the hyper provider credential in the
-// config file at path, mimicking what another kremo instance would leave
+// config file at path, mimicking what another iskro instance would leave
 // behind after a successful refresh.
 func writeTokenToDisk(t *testing.T, path string, token *oauth.Token) {
 	t.Helper()
@@ -45,7 +45,7 @@ func writeTokenToDisk(t *testing.T, path string, token *oauth.Token) {
 // newRefreshTestStore builds a ConfigStore whose hyper provider holds an
 // expired OAuth token, persisted both in memory and on disk at configPath.
 // Stores that share a configPath also share the per-provider refresh lock,
-// which lets a single test process faithfully simulate two kremo instances:
+// which lets a single test process faithfully simulate two iskro instances:
 // lock.File opens a fresh descriptor per call, so two stores block each
 // other on the same lock file exactly as two processes would.
 func newRefreshTestStore(t *testing.T, configPath string, exchange func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error)) *ConfigStore {
@@ -81,7 +81,7 @@ func newRefreshTestStore(t *testing.T, configPath string, exchange func(ctx cont
 func TestRefreshOAuthToken_InProcessSingleFlight(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
@@ -129,7 +129,7 @@ func TestRefreshOAuthToken_InProcessSingleFlight(t *testing.T) {
 func TestRefreshOAuthToken_CrossProcessAdopt(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 
 	var (
 		mu          sync.Mutex
@@ -230,7 +230,7 @@ func rotatingExchange(live string, next int) (exchange func(ctx context.Context,
 func TestRefreshOAuthToken_StalePeerBorrowsRotatedRefreshToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	exchange, exchanges, reuse := rotatingExchange("rt3", 4)
 	store := newRefreshTestStore(t, configPath, exchange)
 
@@ -260,7 +260,7 @@ func TestRefreshOAuthToken_StalePeerBorrowsRotatedRefreshToken(t *testing.T) {
 func TestRefreshOAuthToken_AdoptsFresherDiskToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	exchange, exchanges, _ := rotatingExchange("rt9", 10)
 	store := newRefreshTestStore(t, configPath, exchange)
 
@@ -294,7 +294,7 @@ func writeCorruptTokenToDisk(t *testing.T, path string) {
 func TestRefreshOAuthToken_SpendsDiskRefreshTokenWhateverItsExpiry(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	exchange, exchanges, reuse := rotatingExchange("rt5", 6)
 	store := newRefreshTestStore(t, configPath, exchange)
 
@@ -320,7 +320,7 @@ func TestRefreshOAuthToken_SpendsDiskRefreshTokenWhateverItsExpiry(t *testing.T)
 func TestRefreshOAuthToken_IgnoresOlderAccessTokenForSameRefreshToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	exchange, exchanges, reuse := rotatingExchange("rt0", 1)
 	store := newRefreshTestStore(t, configPath, exchange)
 
@@ -346,7 +346,7 @@ func TestRefreshOAuthToken_IgnoresOlderAccessTokenForSameRefreshToken(t *testing
 func TestRefreshOAuthToken_DoesNotExchangeWhenDiskIsUnreadable(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
 		exchanges.Add(1)

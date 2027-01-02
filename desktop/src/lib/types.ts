@@ -84,9 +84,9 @@ export interface UndoPreview {
 
 export interface UndoFile {
   path: string;
-  /** Kemchyk created it, so it will be deleted. */
+  /** Vatra created it, so it will be deleted. */
   removed?: boolean;
-  /** Somebody changed it after Kemchyk. */
+  /** Somebody changed it after Vatra. */
   changed?: boolean;
   additions: number;
   removals: number;
@@ -239,7 +239,7 @@ export interface McpState {
 /** What the agent writes in; auto follows the person. */
 export type AgentLanguage = "auto" | "en" | "uk";
 
-export interface KremoConfig {
+export interface IskroConfig {
   providers?: Record<string, ProviderConfig> | null;
   mcp?: Record<string, McpConfig> | null;
   models?: { large?: SelectedModel; small?: SelectedModel; worker?: SelectedModel } | null;
@@ -264,7 +264,7 @@ export type OptionKey =
   | "hidden_models";
 export type OptionValue = string | boolean | string[];
 
-/** What Kemchyk remembers between chats. */
+/** What Vatra remembers between chats. */
 export interface MemoryNotes {
   /** About the person, for every project. */
   user: string[];
@@ -347,7 +347,7 @@ export interface AgentInfo {
   is_ready: boolean;
   model?: ModelInfo;
   model_cfg?: SelectedModel;
-  /** "coder", or "plan" while Kemchyk only plans. */
+  /** "coder", or "plan" while Vatra only plans. */
   main_agent?: string;
 }
 
@@ -366,10 +366,10 @@ export interface CustomCommand {
   arguments?: CommandArgument[] | null;
 }
 
-/** A helper of the user: instructions in a file that Kemchyk hands tasks to. */
+/** A helper of the user: instructions in a file that Vatra hands tasks to. */
 export interface OwnAgent {
   name: string;
-  /** Tells Kemchyk when to call it. */
+  /** Tells Vatra when to call it. */
   description?: string;
   access?: "read" | "write";
   /** "provider/model", or empty for the model of the chat. */
@@ -424,7 +424,7 @@ export interface LocalServer {
   models?: string[] | null;
 }
 
-/** What Kemchyk does without asking first. */
+/** What Vatra does without asking first. */
 export interface Permissions {
   edit: boolean;
   read: boolean;
@@ -433,7 +433,7 @@ export interface Permissions {
 
 export type PermissionMode = "normal" | "auto" | "yolo" | "sysadmin";
 
-/** A folder Kremo was used in. */
+/** A folder Iskro was used in. */
 export interface Project {
   path: string;
   last_accessed: string;

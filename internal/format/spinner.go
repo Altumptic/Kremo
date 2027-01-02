@@ -8,9 +8,9 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/anim"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/anim"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 )
 

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 // PermissionModeToProto converts an internal permission.PermissionMode to the

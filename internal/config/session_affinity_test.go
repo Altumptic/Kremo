@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
 	"github.com/stretchr/testify/require"
 )
 
@@ -98,7 +98,7 @@ func TestSessionAffinityHeader_InvalidNameFailsLoad(t *testing.T) {
 
 // A bad name in catwalk's list is dropped rather than failing the load,
 // even for a provider the user has no key for, so one mistake in the
-// remote list cannot stop Kremo from starting.
+// remote list cannot stop Iskro from starting.
 func TestSessionAffinityHeader_InvalidCatwalkNameIgnored(t *testing.T) {
 	known := []catwalk.Provider{{
 		ID:                    "opencode-go",

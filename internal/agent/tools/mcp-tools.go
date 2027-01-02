@@ -11,9 +11,9 @@ import (
 	"sync"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 // GetMCPTools gets the currently available tools of the MCP servers mgr

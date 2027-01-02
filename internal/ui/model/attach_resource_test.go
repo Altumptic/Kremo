@@ -6,10 +6,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/completions"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/completions"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/workspace"
 )
 
 func TestAttachResource(t *testing.T) {

@@ -15,9 +15,9 @@ import (
 	"unicode/utf8"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/redact"
 	md "github.com/JohannesKaufmann/html-to-markdown"
 	"github.com/PuerkitoBio/goquery"
 )
@@ -129,7 +129,7 @@ func NewFetchTool(permissions permission.Service, workingDir string, client *htt
 				return fantasy.NewTextErrorResponse("Failed to create request: " + err.Error()), nil
 			}
 
-			req.Header.Set("User-Agent", "kremo/1.0")
+			req.Header.Set("User-Agent", "iskro/1.0")
 
 			resp, err := client.Do(req)
 			if err != nil {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/charmbracelet/x/ansi"
 )
 

@@ -1,4 +1,4 @@
-// Files of this computer in what Kemchyk writes: which paths are meant, and
+// Files of this computer in what Vatra writes: which paths are meant, and
 // which of them are pictures, videos and sound to show right in the chat.
 
 const IMAGE = "png|apng|jpe?g|jfif|gif|webp|avif|bmp|ico|svg";

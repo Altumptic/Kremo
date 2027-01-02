@@ -1,4 +1,4 @@
-// How much Kemchyk does on his own. The names on the wire are the core's.
+// How much Vatra does on its own. The names on the wire are the core's.
 import { Hand, ListChecks, ShieldOff, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { tr } from "./i18n";
 import type { PermissionMode } from "./types";
@@ -25,8 +25,8 @@ export const modes = (): ModeInfo[] => [
     Icon: Sparkles,
     name: tr("Auto", "Авто"),
     hint: tr(
-      "Edits the project, builds and tests on his own. Asks before deleting, publishing, installing or leaving the project.",
-      "Сам змінює проєкт, збирає й тестує його. Питає, перш ніж щось видалити, опублікувати, встановити чи вийти за межі проєкту.",
+      "Edits the project, builds and tests on its own. Asks before deleting, publishing, installing or leaving the project.",
+      "Сама змінює проєкт, збирає й тестує його. Питає, перш ніж щось видалити, опублікувати, встановити чи вийти за межі проєкту.",
     ),
   },
   {

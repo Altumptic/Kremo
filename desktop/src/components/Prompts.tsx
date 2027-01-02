@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { HelpCircle, Plug, ShieldAlert } from "lucide-react";
 import { emptyAnswer, isAnswered, toggleChoice, toResponse, type AnswerDraft } from "../lib/questions";
 import type { PermissionRequest, QuestionItem, QuestionRequest } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { compareTexts } from "../lib/diff";
 import { agentName, tr } from "../lib/i18n";
 import { say } from "../lib/ukrainian";
@@ -54,7 +54,7 @@ const Subject: React.FC<{ request: PermissionRequest }> = ({ request }) => {
 };
 
 const PermissionCard: React.FC<{ request: PermissionRequest }> = ({ request }) => {
-  const { resolvePermission, chat, sessionId } = useKremo();
+  const { resolvePermission, chat, sessionId } = useIskro();
   const [busy, setBusy] = useState(false);
   const mcp = request.tool_name === "mcp_connect";
   const params = fieldsOf(request.params) as { name?: string; warning?: string; session_program?: string };
@@ -158,7 +158,7 @@ const Question: React.FC<{
 };
 
 const QuestionCard: React.FC<{ request: QuestionRequest }> = ({ request }) => {
-  const { answerQuestion, dismissQuestion, chat, sessionId } = useKremo();
+  const { answerQuestion, dismissQuestion, chat, sessionId } = useIskro();
   const [answers, setAnswers] = useState<Record<string, AnswerDraft>>({});
   const [busy, setBusy] = useState(false);
   const complete = request.questions.every((q) => isAnswered(q, answers[q.id]));
@@ -173,11 +173,11 @@ const QuestionCard: React.FC<{ request: QuestionRequest }> = ({ request }) => {
   };
 
   return (
-    <section className="prompt-card prompt-question" aria-label={tr("Question from Kemchyk", "Запитання від Кемчика")}>
+    <section className="prompt-card prompt-question" aria-label={tr("Question from Vatra", "Запитання від Ватри")}>
       <div className="flex-between">
         <strong className="flex-row">
           <HelpCircle size={15} />
-          {request.confirm_title || tr("Kemchyk has a question", "Кемчик має запитання")}
+          {request.confirm_title || tr("Vatra has a question", "Ватра має запитання")}
           <span className="muted">{sessionLabel(chat.sessions, request.session_id, sessionId)}</span>
         </strong>
         <div className="flex-row">
@@ -204,7 +204,7 @@ const QuestionCard: React.FC<{ request: QuestionRequest }> = ({ request }) => {
 
 /** The oldest pending prompt of each kind; the rest wait in line. */
 export const PromptStack: React.FC = () => {
-  const { chat } = useKremo();
+  const { chat } = useIskro();
   const [permission] = chat.permissions;
   const [question] = chat.questions;
   if (!permission && !question) return null;

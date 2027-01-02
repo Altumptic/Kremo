@@ -13,7 +13,7 @@ import (
 	"charm.land/fantasy"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // resolveModelOverride turns the dispatch tool's model-override params into

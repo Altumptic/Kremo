@@ -12,15 +12,15 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
-// Over a Kremo server, ACP works as it does with Kremo in its own process.
+// Over an Iskro server, ACP works as it does with Iskro in its own process.
 func TestOverServer(t *testing.T) {
 	t.Parallel()
 
@@ -30,7 +30,7 @@ func TestOverServer(t *testing.T) {
 		file := filepath.Join(cwd, "notes.txt")
 		writeFile(t, file, "hello world\n")
 		script(t, cwd, editTurn(file, [2]string{"world", "ACP"}))
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		id := h.newSession().SessionId
 
@@ -56,7 +56,7 @@ func TestOverServer(t *testing.T) {
 		script(t, cwd, func(request) reply {
 			return reply{text: "Working on it", hold: make(chan struct{})}
 		})
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		id := h.newSession().SessionId
 
@@ -80,7 +80,7 @@ func TestOverServer(t *testing.T) {
 			}
 			return say("Noted")
 		})
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.client.setAnswer(func(_ context.Context, req acp.CreateElicitationRequest) acp.CreateElicitationResponse {
 			content := make(map[string]acp.ElicitationContentValue)
 			for key := range req.Form.RequestedSchema.Properties {
@@ -103,7 +103,7 @@ func TestOverServer(t *testing.T) {
 		t.Parallel()
 		cwd := t.TempDir()
 		script(t, cwd, func(request) reply { return say("Hi") })
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		a := h.newSession().SessionId
 		b := h.newSession().SessionId
@@ -144,7 +144,7 @@ func TestOverServer(t *testing.T) {
 			}
 			return say("Done")
 		})
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		resp, err := h.conn.NewSession(h.ctx(), acp.NewSessionRequest{
 			Cwd: cwd, McpServers: []acp.McpServer{}, AdditionalDirectories: []string{extra},
@@ -173,7 +173,7 @@ func TestOverServer(t *testing.T) {
 			}
 			return edit(r)
 		})
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.client.buffers = map[string]string{file: "hello unsaved world\n"}
 		h.init(acp.ClientCapabilities{Terminal: true, Fs: acp.FileSystemCapabilities{ReadTextFile: true, WriteTextFile: true}})
 		id := h.newSession().SessionId
@@ -194,7 +194,7 @@ func TestOverServer(t *testing.T) {
 		t.Parallel()
 		cwd := t.TempDir()
 		script(t, cwd, func(request) reply { return say("Hi") })
-		srv := newKremoServer(t)
+		srv := newIskroServer(t)
 		h := connectServer(t, cwd, srv)
 		h.init(acp.ClientCapabilities{})
 		id := h.newSession().SessionId
@@ -217,7 +217,7 @@ func TestOverServer(t *testing.T) {
 		t.Parallel()
 		cwd := t.TempDir()
 		script(t, cwd, func(request) reply { return say("Hi") })
-		srv := newKremoServer(t)
+		srv := newIskroServer(t)
 		h := connectServer(t, cwd, srv)
 		h.init(acp.ClientCapabilities{Session: &acp.ClientSessionCapabilities{Notices: &acp.NoticeCapabilities{}}})
 		id := h.newSession().SessionId
@@ -245,7 +245,7 @@ func TestOverServer(t *testing.T) {
 	t.Run("background jobs run in the editor's terminal", func(t *testing.T) {
 		t.Parallel()
 		backgroundJob(t, func(cwd string) *harness {
-			srv := newKremoServer(t)
+			srv := newIskroServer(t)
 			return connectWith(t, cwd, Options{Server: srv.client(cwd), PermissionMode: proto.WorkspacePermissionModeSysadmin})
 		})
 	})
@@ -254,7 +254,7 @@ func TestOverServer(t *testing.T) {
 		t.Parallel()
 		cwd := t.TempDir()
 		script(t, cwd, func(request) reply { return say("Hi") })
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		id := h.newSession().SessionId
 		_, err := h.prompt(id, acp.TextBlock("Hi"))
@@ -276,7 +276,7 @@ func TestOverServer(t *testing.T) {
 		cwd := t.TempDir()
 		p := script(t, cwd, func(request) reply { return say("Hi") })
 		probe := mcpProbe(t)
-		h := connectServer(t, cwd, newKremoServer(t))
+		h := connectServer(t, cwd, newIskroServer(t))
 		h.init(acp.ClientCapabilities{})
 		with, name := h.newSessionWithMCP(probe.URL)
 		without := h.newSession().SessionId
@@ -303,7 +303,7 @@ func TestOverServerReleasesWhatADepartedClientSetUp(t *testing.T) {
 	cwd := t.TempDir()
 	script(t, cwd, func(request) reply { return say("Hi") })
 	probe := mcpProbe(t)
-	c := newKremoServer(t).client(cwd)
+	c := newIskroServer(t).client(cwd)
 	ctx := t.Context()
 	ws, err := c.CreateWorkspace(ctx, proto.Workspace{Path: cwd})
 	require.NoError(t, err)
@@ -321,7 +321,7 @@ func TestOverServerReleasesWhatADepartedClientSetUp(t *testing.T) {
 	eventually(t, func() bool { return tools.HostOf(sess.ID) == nil }, "the session kept a host that left")
 }
 
-// A project open in a Kremo server is shared: the editor's threads and a
+// A project open in an Iskro server is shared: the editor's threads and a
 // TUI on the same directory run side by side, and each answers its own
 // permission prompts. When the editor goes, its turns stop while the TUI
 // carries on.
@@ -340,7 +340,7 @@ func TestOverServerSharesTheProject(t *testing.T) {
 		}
 		return say("Hi")
 	})
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	h := connectServer(t, cwd, srv)
 	h.init(acp.ClientCapabilities{})
 	id := h.newSession().SessionId
@@ -408,7 +408,7 @@ func TestOverServerLeavesTheTUIsTurnsRunning(t *testing.T) {
 			cwd := t.TempDir()
 			release := make(chan struct{})
 			script(t, cwd, func(request) reply { return reply{text: "Working on it", hold: release} })
-			srv := newKremoServer(t)
+			srv := newIskroServer(t)
 			editor := srv.client(cwd)
 			h := connectWith(t, cwd, Options{Server: editor})
 			h.init(acp.ClientCapabilities{Fs: acp.FileSystemCapabilities{ReadTextFile: true}})
@@ -461,7 +461,7 @@ func TestOverServerDeletingAThreadStopsTheTUIsTurn(t *testing.T) {
 	script(t, cwd, func(request) reply {
 		return reply{text: "Working on it", hold: make(chan struct{})}
 	})
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	h := connectServer(t, cwd, srv)
 	h.init(acp.ClientCapabilities{})
 	id := h.newSession().SessionId
@@ -501,7 +501,7 @@ func TestOverServerRestoresThreadsAfterARestart(t *testing.T) {
 		return say("Done")
 	})
 	probe := mcpProbe(t)
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	h := connectServer(t, cwd, srv)
 	h.client.buffers = map[string]string{open: "unsaved\n"}
 	h.init(acp.ClientCapabilities{Fs: acp.FileSystemCapabilities{ReadTextFile: true}})
@@ -544,7 +544,7 @@ func TestOverServerFirstPromptIsAnswered(t *testing.T) {
 			t.Parallel()
 			cwd := t.TempDir()
 			script(t, cwd, func(request) reply { return say("Hi") })
-			srv := newKremoServer(t)
+			srv := newIskroServer(t)
 			next := *srv.handler.Load()
 			var tries atomic.Int32
 			var handler http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

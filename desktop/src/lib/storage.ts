@@ -2,7 +2,9 @@
 // Never put API keys or tokens here: free text that looks like one is dropped.
 import { containsSecret } from "./secrets";
 
-export const STORAGE_KEY = "kremo.ui";
+export const STORAGE_KEY = "iskro.ui";
+/** Before Iskro got its name. */
+const FORMER_KEY = "kremo.ui";
 export const STORAGE_VERSION = 2;
 
 export const TABS = ["chat", "providers", "mcp", "skills", "activity", "qr"] as const;
@@ -41,7 +43,7 @@ export const CHOICES = {
   awake: ["off", "working", "always"],
   /** Whether pictures of the web in an answer load by themselves. */
   webImages: ["ask", "always"],
-  /** When Kremo makes itself heard: always, or only behind another window. */
+  /** When Iskro makes itself heard: always, or only behind another window. */
   soundWhen: ["always", "away", "off"],
 } as const;
 
@@ -55,7 +57,7 @@ export const SWITCHES = {
   flash: true,
   /** The screen stays on as well while the computer is kept awake. */
   awakeScreen: false,
-  /** Closing the window ends Kremo instead of hiding it to the tray. */
+  /** Closing the window ends Iskro instead of hiding it to the tray. */
   quitOnClose: false,
 };
 
@@ -120,7 +122,7 @@ const PANELS_MAX = 40;
 export interface UiState extends Prefs {
   version: typeof STORAGE_VERSION;
   tab: Tab;
-  /** The folder the user opened, or null for the one Kremo started in. */
+  /** The folder the user opened, or null for the one Iskro started in. */
   place: Place | null;
   /** The other folders of a project, by its main one. */
   rootsByProject: Record<string, string[]>;
@@ -333,7 +335,7 @@ export function keepDraftsPrivate(on: boolean, store: KeyValueStore | null = bro
 
 export function loadState(store: KeyValueStore | null = browserStore()): UiState {
   try {
-    return { ...parseState(store?.getItem(STORAGE_KEY) ?? null), ...kept };
+    return { ...parseState(store?.getItem(STORAGE_KEY) ?? store?.getItem(FORMER_KEY) ?? null), ...kept };
   } catch {
     return defaultState();
   }

@@ -2,7 +2,7 @@
 import { effortOf } from "./effort";
 import { tr } from "./i18n";
 import { modelName } from "./models";
-import type { KremoConfig, Strata, StrataLevel, StrataLevelInfo } from "./types";
+import type { IskroConfig, Strata, StrataLevel, StrataLevelInfo } from "./types";
 
 export const STRATA: StrataLevel[] = ["base", "ridge", "peak", "summit"];
 
@@ -35,7 +35,7 @@ export const strataNow = (strata: Strata | null): StrataLevelInfo | undefined =>
   strata?.level ? strata.levels.find((l) => l.level === strata.level) : undefined;
 
 /** The model of a level and how hard it thinks. */
-export function strataModel(config: KremoConfig | null, info: StrataLevelInfo): { name: string; effort: string } {
+export function strataModel(config: IskroConfig | null, info: StrataLevelInfo): { name: string; effort: string } {
   const { provider, model } = info.model;
   const known = config?.providers?.[provider]?.models?.find((m) => m.id === model);
   const effort = effortOf(known, info.model);

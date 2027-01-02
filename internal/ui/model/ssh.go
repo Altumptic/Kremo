@@ -3,11 +3,11 @@ package model
 import (
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 )
 
 // handleSSHPrompt routes an SSH askpass request: a passive security key
@@ -91,7 +91,7 @@ func sshWaitingMessage(req sshaskpass.PromptRequest) string {
 // the SSH prompt dialog.
 func sshWaitingNotification(req sshaskpass.PromptRequest) notification.Notification {
 	return notification.Notification{
-		Title:   i18n.T("Kremo is waiting..."),
+		Title:   i18n.T("Iskro is waiting..."),
 		Message: sshWaitingMessage(req),
 	}
 }

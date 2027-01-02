@@ -1,18 +1,18 @@
 ---
 title: Environment Variables
-summary: Set provider credentials and environment configuration before Kremo starts.
-description: Reference the environment variables Kremo reads for provider API keys, the top-level env config field, behavior settings, and hooks, with shell expansion and AWS profiles.
-tags: Environment Variables, env, AWS_PROFILE, KREMO_DISABLE_METRICS
+summary: Set provider credentials and environment configuration before Iskro starts.
+description: Reference the environment variables Iskro reads for provider API keys, the top-level env config field, behavior settings, and hooks, with shell expansion and AWS profiles.
+tags: Environment Variables, env, AWS_PROFILE, ISKRO_DISABLE_METRICS
 ---
 
 The top-level `env` field sets environment variables at startup, before
 providers are configured. This is useful for variables that affect provider
 authentication (e.g. the AWS SDK credential chain) without wrapping the
-`kremo` command in a shell script or exporting them in your shell profile:
+`iskro` command in a shell script or exporting them in your shell profile:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Altumptic/Kremo/main/schema.json",
+  "$schema": "https://raw.githubusercontent.com/Altumptic/Iskro/main/schema.json",
   "env": {
     "AWS_PROFILE": "my-sso-profile"
   }
@@ -25,7 +25,7 @@ a value.
 
 In client/server mode one server process hosts every project, so a
 project's `env` reaches only that project's commands, hooks, and MCP and LSP
-servers, not the server itself. Set variables that Kremo reads in-process,
+servers, not the server itself. Set variables that Iskro reads in-process,
 such as `AWS_PROFILE` for the AWS SDK, in your global config there.
 
 ## API Keys
@@ -85,30 +85,30 @@ variables:
 
 | Variable                             | Description                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `KREMO_GLOBAL_CONFIG`                | Override the global config location                                                                     |
-| `KREMO_GLOBAL_DATA`                  | Override the global data location                                                                       |
-| `KREMO_DATA_DIR`                     | Override the per-project `.kremo` directory                                                             |
-| `KREMO_CACHE_DIR`                    | Override the cache directory                                                                            |
-| `KREMO_PASSCODE`                     | The [passcode](/advanced/passcode), where Kremo has no terminal to ask for it on                        |
-| `KREMO_SKILLS_DIR`                   | Use this directory instead of the default global [skills](/integrations/skills) directories             |
-| `KREMO_DISABLE_METRICS`              | Set to `1` to opt out of [metrics](/advanced/metrics)                                                   |
+| `ISKRO_GLOBAL_CONFIG`                | Override the global config location                                                                     |
+| `ISKRO_GLOBAL_DATA`                  | Override the global data location                                                                       |
+| `ISKRO_DATA_DIR`                     | Override the per-project `.iskro` directory                                                             |
+| `ISKRO_CACHE_DIR`                    | Override the cache directory                                                                            |
+| `ISKRO_PASSCODE`                     | The [passcode](/advanced/passcode), where Iskro has no terminal to ask for it on                        |
+| `ISKRO_SKILLS_DIR`                   | Use this directory instead of the default global [skills](/integrations/skills) directories             |
+| `ISKRO_DISABLE_METRICS`              | Set to `1` to opt out of [metrics](/advanced/metrics)                                                   |
 | `DO_NOT_TRACK`                       | Set to `1` to opt out of metrics (convention)                                                           |
-| `KREMO_DISABLE_PROVIDER_AUTO_UPDATE` | Set to `1` to disable [provider auto-updates](/advanced/provider-updates)                               |
+| `ISKRO_DISABLE_PROVIDER_AUTO_UPDATE` | Set to `1` to disable [provider auto-updates](/advanced/provider-updates)                               |
 | `CATWALK_URL`                        | Override the [Catwalk](/advanced/provider-updates) provider catalog URL                                 |
 | `NERDFONT`                           | Force Nerd Font glyphs on or off, overriding [`option ui nerd-fonts`](/configuration/options#option-ui) |
 | `GOMEMLIMIT`                         | Go soft memory limit; the TUI and server default to 64MiB, raised with the heap. Set a size or `off`    |
 | `GOGC`                               | Go GC target percentage; setting it also turns off the TUI and server default memory limit              |
 
-## In kremorc
+## In iskrorc
 
-Kremo exports `KREMO_VERSION` into a `kremorc` while it runs, so the script can
-[check which Kremo is loading it](/configuration#config-versioning). It
+Iskro exports `ISKRO_VERSION` into an `iskrorc` while it runs, so the script can
+[check which Iskro is loading it](/configuration#config-versioning). It
 holds the running version, or `devel` for local builds.
 
-Variables a `kremorc` exports are set in Kremo's own environment. See
+Variables an `iskrorc` exports are set in Iskro's own environment. See
 [Environment variables](/configuration/options#environment-variables).
 
 ## Hooks
 
-Hooks receive a separate set of `KREMO_*` variables — see
+Hooks receive a separate set of `ISKRO_*` variables — see
 [Input & Output](/integrations/hooks/input-output#environment-variables).

@@ -1,6 +1,6 @@
 ---
 title: MCP, LSP, Hook and Permissions Commands
-summary: Reference kremorc commands for MCP servers, language servers, hooks, and tool permissions.
+summary: Reference iskrorc commands for MCP servers, language servers, hooks, and tool permissions.
 description: Review exact usage, flags, and examples for mcp add/remove, lsp add/remove, hook add/remove, permissions allow, and permissions deny.
 tags: mcp, lsp, hook, permissions, Command Reference
 ---
@@ -51,13 +51,13 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 mcp add github --type http \
   --url "https://api.githubcopilot.com/mcp/" \
   --header Authorization "Bearer $GH_PAT"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "mcp": {
     "github": {
@@ -125,12 +125,12 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 lsp add go --command gopls --env GOPATH "$HOME/go" \
   --options '{"gofumpt": true}'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "lsp": {
     "go": {
@@ -186,12 +186,12 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse --matcher "^bash$" \
   --command "./hooks/no-haskell.sh" --name no-haskell
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -289,7 +289,7 @@ Usage:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 permissions allow view ls grep edit
 permissions deny bash
 permissions safe "go build" "cargo check"
@@ -297,7 +297,7 @@ permissions block kubectl terraform
 permissions unblock curl
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "permissions": {
     "allowed_tools": [

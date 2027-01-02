@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/home"
-	kremolog "github.com/Altumptic/Kremo/internal/log"
+	"github.com/Altumptic/Iskro/internal/home"
+	iskrolog "github.com/Altumptic/Iskro/internal/log"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
@@ -32,9 +32,9 @@ func TestEnsureServer_WedgedServer(t *testing.T) {
 
 func testWedgedServer(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("KREMO_CACHE_DIR", filepath.Join(dir, "cache"))
+	t.Setenv("ISKRO_CACHE_DIR", filepath.Join(dir, "cache"))
 	// ensureServer logs into dir; move it out so later logging cannot recreate dir.
-	t.Cleanup(func() { _ = kremolog.SetFile(filepath.Join(home.Dir(), "kremo.log")) })
+	t.Cleanup(func() { _ = iskrolog.SetFile(filepath.Join(home.Dir(), "iskro.log")) })
 
 	origTimeout := versionCheckTimeout
 	versionCheckTimeout = 100 * time.Millisecond

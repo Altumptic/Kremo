@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -72,7 +72,7 @@ model add example-sub/cld-sonnet-9 \
 	require.True(t, pc.FlatRate, "a flat monthly plan must not accumulate per-token cost")
 	require.Equal(t, "oauth-2025-04-20", pc.ExtraHeaders["anthropic-beta"])
 
-	require.True(t, pc.UsesOAuth(), "the OAuth block is what makes kremo login work")
+	require.True(t, pc.UsesOAuth(), "the OAuth block is what makes iskro login work")
 	require.Equal(t, "browser", pc.Auth.FlowMode())
 	require.Equal(t, "public-client-id", pc.Auth.ClientID)
 	require.Equal(t, "shared-secret", pc.Auth.ClientSecret,
@@ -125,7 +125,7 @@ model add example-sub/cld-sonnet-9 \
 // folder, which is where a project ships providers.
 func writePluginScript(t *testing.T, workDir, name, script string) {
 	t.Helper()
-	dir := filepath.Join(workDir, ".kremo", "plugins")
+	dir := filepath.Join(workDir, ".iskro", "plugins")
 	require.NoError(t, os.MkdirAll(dir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(script), 0o755))
 }

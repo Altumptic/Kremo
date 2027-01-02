@@ -121,11 +121,11 @@ export const Browser: React.FC<{
   useEffect(() => {
     const known = (id: number) => latest.current.tabs.some((t) => t.id === id);
     const subs = [
-      bridge.subscribe<{ id: number; url: string; loading: boolean }>("kremo-browser", ({ id, url, loading }) => {
+      bridge.subscribe<{ id: number; url: string; loading: boolean }>("iskro-browser", ({ id, url, loading }) => {
         if (known(id) && url !== "about:blank") patch(id, loading ? { url, loading, title: "" } : { url, loading });
       }),
-      bridge.subscribe<{ id: number; title: string }>("kremo-browser-title", ({ id, title }) => patch(id, { title })),
-      bridge.subscribe<{ id: number; url: string }>("kremo-browser-new", ({ id, url }) => known(id) && openRef.current(url)),
+      bridge.subscribe<{ id: number; title: string }>("iskro-browser-title", ({ id, title }) => patch(id, { title })),
+      bridge.subscribe<{ id: number; url: string }>("iskro-browser-new", ({ id, url }) => known(id) && openRef.current(url)),
     ];
     return () => {
       subs.forEach((s) => s.dispose());
@@ -204,8 +204,8 @@ export const Browser: React.FC<{
     const ok = await confirm({
       title: tr("Sign out everywhere?", "Вийти звідусіль?"),
       body: tr(
-        "Kremo forgets all cookies of this browser, so its sites ask you to sign in again. Your own browsers stay as they are.",
-        "Kremo забуде всі кукі цього браузера, тож сайти в ньому знову попросять увійти. Вашого основного браузера це не стосується.",
+        "Iskro forgets all cookies of this browser, so its sites ask you to sign in again. Your own browsers stay as they are.",
+        "Iskro забуде всі кукі цього браузера, тож сайти в ньому знову попросять увійти. Вашого основного браузера це не стосується.",
       ),
       confirmLabel: tr("Delete cookies", "Видалити кукі"),
     });
@@ -341,7 +341,7 @@ export const Browser: React.FC<{
       <div className="page" ref={box}>
         {!tab.live && (
           <EmptyState title={tr("A browser next to the chat", "Браузер поруч із чатом")}>
-            {tr("Open your site from localhost, docs, anything. Kemchyk sees a page only when you mention it.", "Відкрийте свій сайт на localhost, документацію чи будь-що інше. Кемчик бачить сторінку, лише коли ви її згадаєте.")}
+            {tr("Open your site from localhost, docs, anything. Vatra sees a page only when you mention it.", "Відкрийте свій сайт на localhost, документацію чи будь-що інше. Ватра бачить сторінку, лише коли ви її згадаєте.")}
             <br />
             <button className="btn panel-cta" onClick={() => setCookies(true)}>
               <Cookie size={14} /> {tr("Bring sign-ins from my browser", "Перенести входи з мого браузера")}

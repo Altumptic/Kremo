@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 type ReadMCPResourceParams struct {

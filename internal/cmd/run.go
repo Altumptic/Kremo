@@ -11,20 +11,20 @@ import (
 	"time"
 
 	"charm.land/log/v2"
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/format"
-	"github.com/Altumptic/Kremo/internal/herdr"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/runreport"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/format"
+	"github.com/Altumptic/Iskro/internal/herdr"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/runreport"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 	"github.com/google/uuid"
@@ -39,39 +39,39 @@ var runCmd = &cobra.Command{
 The prompt can be provided as arguments or piped from stdin.`,
 	Example: `
 # Run a simple prompt
-kremo run "Guess my 5 favorite Pokémon"
+iskro run "Guess my 5 favorite Pokémon"
 
 # Pipe input from stdin
-curl https://charm.land | kremo run "Summarize this website"
+curl https://charm.land | iskro run "Summarize this website"
 
 # Read from a file
-kremo run "What is this code doing?" <<< prrr.go
+iskro run "What is this code doing?" <<< prrr.go
 
 # Redirect output to a file
-kremo run "Generate a hot README for this project" > MY_HOT_README.md
+iskro run "Generate a hot README for this project" > MY_HOT_README.md
 
 # Run in quiet mode (hide the spinner)
-kremo run --quiet "Generate a README for this project"
+iskro run --quiet "Generate a README for this project"
 
 # Run in verbose mode (show logs)
-kremo run --verbose "Generate a README for this project"
+iskro run --verbose "Generate a README for this project"
 
 # Use a specific reasoning effort
 # Levels depend on the model, unsupported values are rejected
 # with the accepted values listed
-kremo run --reasoning-effort high "What is the meaning of life?"
+iskro run --reasoning-effort high "What is the meaning of life?"
 
 # Choose a Strata level: base, ridge, peak, summit, or off
-kremo run --strata peak "Find out why the login test fails now and then"
+iskro run --strata peak "Find out why the login test fails now and then"
 
 # Continue a previous session
-kremo run --session {session-id} "Follow up on your last response"
+iskro run --session {session-id} "Follow up on your last response"
 
 # Continue the most recent session
-kremo run --continue "Follow up on your last response"
+iskro run --continue "Follow up on your last response"
 
 # Print the result as JSON, for scripts
-kremo run --output-format json "How many tests are there?"
+iskro run --output-format json "How many tests are there?"
 
   `,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -145,7 +145,7 @@ kremo run --output-format json "How many tests are there?"
 			event.AppInitialized()
 
 			if !ws.Config.IsConfigured() {
-				return fmt.Errorf("no providers configured - please run 'kremo' to set up a provider interactively")
+				return fmt.Errorf("no providers configured - please run 'iskro' to set up a provider interactively")
 			}
 
 			clientWs := workspace.NewClientWorkspace(c, *ws)
@@ -182,7 +182,7 @@ kremo run --output-format json "How many tests are there?"
 		event.AppInitialized()
 
 		if !ws.Config().IsConfigured() {
-			return fmt.Errorf("no providers configured - please run 'kremo' to set up a provider interactively")
+			return fmt.Errorf("no providers configured - please run 'iskro' to set up a provider interactively")
 		}
 
 		if verbose {
@@ -447,7 +447,7 @@ func runNonInteractive(
 				}
 				// Otherwise the server died or ended the stream before
 				// our RunComplete, so the run cannot pass as finished.
-				return fmt.Errorf("lost connection to the kremo server before the run completed")
+				return fmt.Errorf("lost connection to the iskro server before the run completed")
 			}
 
 			// Forward events to herdr if running inside a herdr pane.
@@ -521,7 +521,7 @@ func cancelOwnQuestion(ctx context.Context, c *client.Client, wsID, sessionID st
 
 // runStream tracks the per-message stdout cursor and the
 // reconciliation state used by [runNonInteractive] to translate
-// streaming SSE events into a final, complete stdout for `kremo run`.
+// streaming SSE events into a final, complete stdout for `iskro run`.
 // It is split out so the state machine can be exercised in unit tests
 // without spinning up the full server/client harness.
 //
@@ -584,7 +584,7 @@ func (s *runStream) handle(ev any, stopSpinner func()) (done bool, err error) {
 		// RunComplete is the authoritative end-of-run signal. We
 		// exit on it instead of guessing from message finish parts,
 		// which fire on every tool-call step too and were the
-		// source of the regression where `kremo run` exited
+		// source of the regression where `iskro run` exited
 		// mid-turn on finish.reason == tool_use.
 		//
 		// Correlation:
@@ -883,7 +883,7 @@ func resolveSession(ctx context.Context, c *client.Client, wsID, continueSession
 }
 
 // resolveSessionByID resolves a session ID that may be a full UUID or a hash
-// prefix returned by kremo session list.
+// prefix returned by iskro session list.
 func resolveSessionByID(ctx context.Context, c *client.Client, wsID, id string) (*proto.Session, error) {
 	if sess, err := c.GetSession(ctx, wsID, id); err == nil {
 		return sess, nil

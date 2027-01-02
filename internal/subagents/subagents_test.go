@@ -7,14 +7,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 func testConfig(t *testing.T) *config.Config {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "home"))
-	return &config.Config{Options: &config.Options{DataDirectory: filepath.Join(dir, "project [1]", ".kremo")}}
+	return &config.Config{Options: &config.Options{DataDirectory: filepath.Join(dir, "project [1]", ".iskro")}}
 }
 
 func TestSaveLoadAndDelete(t *testing.T) {

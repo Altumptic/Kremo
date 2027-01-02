@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

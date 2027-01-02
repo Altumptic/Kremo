@@ -6,7 +6,7 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Iskro/internal/csync"
 )
 
 func TestParseStrataLevel(t *testing.T) {

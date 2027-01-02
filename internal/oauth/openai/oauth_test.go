@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,7 +61,7 @@ func TestAuthorizeURL(t *testing.T) {
 	require.Equal(t, "true", query.Get("id_token_add_organizations"))
 	require.Equal(t, "true", query.Get("codex_cli_simplified_flow"))
 	require.Equal(t, "state123", query.Get("state"))
-	require.Equal(t, "kremo", query.Get("originator"))
+	require.Equal(t, "iskro", query.Get("originator"))
 }
 
 func TestNewPKCE(t *testing.T) {

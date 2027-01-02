@@ -11,7 +11,7 @@ import (
 )
 
 // opensLinks reports that the client can send the user to a link, which
-// Kremo uses to sign in to MCP servers.
+// Iskro uses to sign in to MCP servers.
 func (a *agent) opensLinks() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()

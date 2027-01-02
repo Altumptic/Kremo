@@ -5,7 +5,7 @@ description: Use when the user needs to query, filter, reshape, extract, create,
 
 # jq — Built-in JSON Processor
 
-Kremo ships a built-in `jq` command (via `github.com/itchyny/gojq`) available
+Iskro ships a built-in `jq` command (via `github.com/itchyny/gojq`) available
 in the bash tool. No external binary is required.
 
 ## Supported Flags
@@ -45,7 +45,7 @@ differences:
 
 Extract a field:
 ```sh
-echo '{"name":"kremo"}' | jq '.name'
+echo '{"name":"iskro"}' | jq '.name'
 ```
 
 Filter an array:

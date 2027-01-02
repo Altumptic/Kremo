@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/require"
@@ -47,7 +47,7 @@ func TestHelpIsUkrainian(t *testing.T) {
 		require.Contains(t, ukCommands, path)
 	}
 	for path := range ukCommands {
-		if path != "kremo help" && !strings.HasPrefix(path, "kremo completion") {
+		if path != "iskro help" && !strings.HasPrefix(path, "iskro completion") {
 			require.Contains(t, commands, path)
 		}
 	}
@@ -74,7 +74,7 @@ func TestUkrainianHelpTitles(t *testing.T) {
 	file, err := os.Create(path)
 	require.NoError(t, err)
 	out := ukrainianHelp{file}
-	for _, text := range []string{"\n  \x1b[1mFLAGS\x1b[m  \n", "kremo [command] [--flags]\n", "set FLAGS\n"} {
+	for _, text := range []string{"\n  \x1b[1mFLAGS\x1b[m  \n", "iskro [command] [--flags]\n", "set FLAGS\n"} {
 		n, err := out.Write([]byte(text))
 		require.NoError(t, err)
 		require.Len(t, text, n)
@@ -84,18 +84,18 @@ func TestUkrainianHelpTitles(t *testing.T) {
 	require.NoError(t, file.Close())
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, "\n  \x1b[1mОПЦІЇ\x1b[m  \n"+"kremo [команда] [--опції]\nset FLAGS\nВИКОРИСТАННЯ\n", string(data))
+	require.Equal(t, "\n  \x1b[1mОПЦІЇ\x1b[m  \n"+"iskro [команда] [--опції]\nset FLAGS\nВИКОРИСТАННЯ\n", string(data))
 }
 
 func TestSavedLanguage(t *testing.T) {
 	settings, data := t.TempDir(), t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", settings)
-	t.Setenv("KREMO_GLOBAL_DATA", data)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", settings)
+	t.Setenv("ISKRO_GLOBAL_DATA", data)
 
 	require.Empty(t, savedLanguage())
-	require.NoError(t, os.WriteFile(filepath.Join(settings, "kremorc"), []byte("option debug true\noption language uk\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(settings, "iskrorc"), []byte("option debug true\noption language uk\n"), 0o600))
 	require.Equal(t, "uk", savedLanguage())
-	require.NoError(t, os.WriteFile(filepath.Join(data, "kremo.json"), []byte(`{"options":{"language":"en"}}`), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(data, "iskro.json"), []byte(`{"options":{"language":"en"}}`), 0o600))
 	require.Equal(t, "en", savedLanguage())
 }
 
@@ -113,7 +113,7 @@ func TestStatsPageIsUkrainian(t *testing.T) {
 	t.Cleanup(func() { i18n.Use("en") })
 
 	path := filepath.Join(t.TempDir(), "index.html")
-	require.NoError(t, generateHTML(&Stats{}, nil, "kremo", "me", path))
+	require.NoError(t, generateHTML(&Stats{}, nil, "iskro", "me", path))
 	page, err := os.ReadFile(path)
 	require.NoError(t, err)
 	require.Contains(t, string(page), `<html lang="uk">`)

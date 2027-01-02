@@ -29,7 +29,7 @@ func waitForScreen(t *testing.T, session *InteractiveSession, want string) {
 
 // TestPaletteQueryAnswersWithThemeColors checks OSC 4 queries: a program
 // asking for a palette entry gets the color the theme installed, which is
-// what makes palette-aware tools match the rest of Kremo.
+// what makes palette-aware tools match the rest of Iskro.
 func TestPaletteQueryAnswersWithThemeColors(t *testing.T) {
 	t.Parallel()
 

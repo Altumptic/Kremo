@@ -14,8 +14,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/oauth/callback"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth/callback"
 )
 
 const (

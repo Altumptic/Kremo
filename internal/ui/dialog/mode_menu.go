@@ -9,9 +9,9 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -78,7 +78,7 @@ const (
 // the modes and what each does. A mode is picked with a click, its number
 // key, or the arrows and enter; the menu shows the mode under the pointer in
 // the color of its badge. A right-click, or picking with shift held, makes
-// the mode the one Kremo starts in instead, which the menu tags as the
+// the mode the one Iskro starts in instead, which the menu tags as the
 // default.
 type ModeMenu struct {
 	com      *common.Common
@@ -162,7 +162,7 @@ func (*ModeMenu) HandlesHover() bool {
 	return true
 }
 
-// SetDefaultMode tags m as the mode Kremo starts in.
+// SetDefaultMode tags m as the mode Iskro starts in.
 // SetKeyPositions sets whether the terminal can say where a key sits on
 // the keyboard. Without that, shift and a number arrives as the symbol it
 // types, which the menu can only read on a US layout.
@@ -496,7 +496,7 @@ func (d *ModeMenu) optionLines(m Mode, w int, withDesc bool) []string {
 	return lines
 }
 
-// defaultTag marks the mode Kremo starts in.
+// defaultTag marks the mode Iskro starts in.
 func (d *ModeMenu) defaultTag() string {
 	tag := d.com.Styles.Dialog.ModeMenu.DefaultTag
 	return tag.SetString(i18n.T(tag.Value())).String()

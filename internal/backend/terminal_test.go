@@ -3,10 +3,10 @@ package backend
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/terminal"
 	"github.com/stretchr/testify/require"
 )
 

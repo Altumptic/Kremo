@@ -11,24 +11,24 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
 // A pinned turn driven through coordinator.run bakes the session's model
-// into the bash trailer and serves kremo_info the same model from the tool
+// into the bash trailer and serves iskro_info the same model from the tool
 // context.
 func TestPinnedRunUsesSessionModelInTools(t *testing.T) {
 	t.Parallel()
 
 	const chunk = `{"id":"c","object":"chat.completion.chunk","created":0,"model":"other-model","choices":[{"index":0,"delta":%s,"finish_reason":%s}]}`
-	const toolChunk = `{"id":"c","object":"chat.completion.chunk","created":0,"model":"other-model","choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call-1","type":"function","function":{"name":"kremo_info","arguments":"{}"}}]},"finish_reason":null}]}`
+	const toolChunk = `{"id":"c","object":"chat.completion.chunk","created":0,"model":"other-model","choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call-1","type":"function","function":{"name":"iskro_info","arguments":"{}"}}]},"finish_reason":null}]}`
 
-	// The first turn request asks for a kremo_info call; every later
+	// The first turn request asks for an iskro_info call; every later
 	// request, including title generation, finishes with text.
 	var askedForTool atomic.Bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -55,20 +55,20 @@ func TestPinnedRunUsesSessionModelInTools(t *testing.T) {
 
 	bash := bashToolOf(t, coord.mainAgent)
 	require.NotNil(t, bash)
-	require.Contains(t, bash.Info().Description, "Assisted-by: Kremo:other-model")
-	require.NotContains(t, bash.Info().Description, "Assisted-by: Kremo:mock-reasoner")
+	require.Contains(t, bash.Info().Description, "Assisted-by: Iskro:other-model")
+	require.NotContains(t, bash.Info().Description, "Assisted-by: Iskro:mock-reasoner")
 
 	msgs, err := env.messages.List(t.Context(), sess.ID)
 	require.NoError(t, err)
 	var infoOutput string
 	for _, msg := range msgs {
 		for _, part := range msg.Parts {
-			if tr, ok := part.(message.ToolResult); ok && tr.Name == tools.KremoInfoToolName {
+			if tr, ok := part.(message.ToolResult); ok && tr.Name == tools.IskroInfoToolName {
 				infoOutput = tr.Content
 			}
 		}
 	}
-	require.NotEmpty(t, infoOutput, "the run called kremo_info")
+	require.NotEmpty(t, infoOutput, "the run called iskro_info")
 	require.Contains(t, infoOutput, "large = other-model (other)")
 	require.NotContains(t, infoOutput, "large = mock-reasoner (mock)")
 }
@@ -78,7 +78,7 @@ func TestPinnedRunUsesSessionModelInTools(t *testing.T) {
 func newProviderCoordinator(t *testing.T, url string) (*coordinator, fakeEnv) {
 	t.Helper()
 	env := testEnv(t)
-	kremoJSON := fmt.Sprintf(`{
+	iskroJSON := fmt.Sprintf(`{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {
     "mock": {"id": "mock", "name": "Mock", "type": "openai-compat",
@@ -92,7 +92,7 @@ func newProviderCoordinator(t *testing.T, url string) (*coordinator, fakeEnv) {
   "models": {"large": {"provider": "mock", "model": "mock-reasoner"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`, url, url)
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)

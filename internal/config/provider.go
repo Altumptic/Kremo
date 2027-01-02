@@ -15,8 +15,8 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/catwalk/v3/pkg/embedded"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/fsext"
 	"github.com/charmbracelet/x/etag"
 )
 
@@ -24,7 +24,7 @@ import (
 var providerOnce sync.Once
 
 // file to cache provider data. It resolves through GlobalConfigData so the
-// catalog follows KREMO_GLOBAL_DATA like the rest of the data directory.
+// catalog follows ISKRO_GLOBAL_DATA like the rest of the data directory.
 func cachePathFor(name string) string {
 	return filepath.Join(filepath.Dir(GlobalConfigData()), name+".json")
 }
@@ -137,7 +137,7 @@ func Providers(cfg *Config) ([]catwalk.Provider, error) {
 }
 
 // hyperEnabled switches on the hosted Hyper provider inherited from upstream.
-// Kremo ships with it off; tests turn it on to exercise the OAuth refresh
+// Iskro ships with it off; tests turn it on to exercise the OAuth refresh
 // machinery it drives.
 var hyperEnabled = false
 
@@ -148,7 +148,7 @@ func initSyncers(cfg *Config) {
 		if cfg.Options.DisableDefaultProviders {
 			return
 		}
-		// Kremo works offline first: the catalog is fetched only from a URL
+		// Iskro works offline first: the catalog is fetched only from a URL
 		// the user names.
 		autoupdate := !cfg.Options.DisableProviderAutoUpdate &&
 			(os.Getenv("CATWALK_URL") != "" || hyperEnabled)
@@ -183,10 +183,10 @@ func loadProviders(ctx context.Context, cfg *Config) ([]catwalk.Provider, error)
 	wg.Wait()
 
 	if catwalkErr != nil {
-		catwalkErr = fmt.Errorf("Kremo was unable to fetch an updated list of providers from %s/v3/providers. Consider setting KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1 to use the embedded providers bundled at the time of this Kremo release. You can also update providers manually. For more info see kremo update-providers --help.\n\nCause: %w", catwalkURL(), catwalkErr) //nolint:staticcheck
+		catwalkErr = fmt.Errorf("Iskro was unable to fetch an updated list of providers from %s/v3/providers. Consider setting ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1 to use the embedded providers bundled at the time of this Iskro release. You can also update providers manually. For more info see iskro update-providers --help.\n\nCause: %w", catwalkURL(), catwalkErr) //nolint:staticcheck
 	}
 	if hyperErr != nil {
-		hyperErr = fmt.Errorf("Kremo was unable to fetch updated information from Hyper: %w", hyperErr) //nolint:staticcheck
+		hyperErr = fmt.Errorf("Iskro was unable to fetch updated information from Hyper: %w", hyperErr) //nolint:staticcheck
 	}
 	if hyperProvider.ID == "" {
 		return catwalkProviders, errors.Join(catwalkErr, hyperErr)
@@ -260,7 +260,7 @@ func (c cache[T]) StoreRaw(data []byte) error {
 		return fmt.Errorf("failed to create directory for provider cache: %w", err)
 	}
 
-	// Written through a temporary file and renamed into place. Several Kremo
+	// Written through a temporary file and renamed into place. Several Iskro
 	// instances start independently and race to refresh this cache, and a
 	// truncating write would let one of them read a half-written catalog and
 	// silently fall back to the bundled copy.

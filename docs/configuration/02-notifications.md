@@ -1,11 +1,11 @@
 ---
 title: Desktop notifications
 summary: Get notified about permission requests and completed turns, even away from the terminal.
-description: Choose native, OSC, bell, automatic, or disabled Kremo notifications, including focus-state requirements and automatic OSC delivery over SSH.
+description: Choose native, OSC, bell, automatic, or disabled Iskro notifications, including focus-state requirements and automatic OSC delivery over SSH.
 tags: Desktop notifications, native, osc, bell, disabled
 ---
 
-Kremo pings your desktop when it needs you, so you can go do something else
+Iskro pings your desktop when it needs you, so you can go do something else
 while it works. It'll tell you when:
 
 - a tool call is asking for permission, and
@@ -17,18 +17,18 @@ No more staring at the terminal willing it to finish. Go make coffee.
 
 Only when you're actually away: notifications are sent when the terminal
 window isn't focused _and_ your terminal supports reporting focus state. If
-you're watching, Kremo stays quiet.
+you're watching, Iskro stays quiet.
 
 ## Choosing a style
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 option notifications auto
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": { "notifications": "auto" }
 }
@@ -44,5 +44,5 @@ Pick the one that suits you:
 | `native` | Your OS's desktop notifications |
 | `osc` | Terminal escape-sequence notifications — works over SSH |
 | `bell` | The terminal bell. Old school. Still gets you. |
-| `disabled` | Silence. You'll check on Kremo when you're good and ready. |
+| `disabled` | Silence. You'll check on Iskro when you're good and ready. |
 

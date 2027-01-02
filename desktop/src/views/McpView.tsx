@@ -6,7 +6,7 @@ import { errorMessage } from "../lib/errors";
 import { accessOf, lineOf } from "../lib/mcp";
 import { loadState, updateState } from "../lib/storage";
 import type { McpConfig, McpOffer, McpState } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Segmented, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { ConnectOffer, OwnServer } from "../components/ConnectMcp";
@@ -66,7 +66,7 @@ const Offer: React.FC<{ offer: McpOffer; connected: boolean; onOpen: () => void 
 };
 
 export const McpView: React.FC<ViewProps> = ({ active }) => {
-  const { workspaceId, config, mcpTick, refreshConfig } = useKremo();
+  const { workspaceId, config, mcpTick, refreshConfig } = useIskro();
   const { notify, confirm } = useUi();
   const [states, setStates] = useState<Record<string, McpState> | null>(null);
   const [error, setError] = useState("");
@@ -219,7 +219,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
   const remove = async (server: string) => {
     const ok = await confirm({
       title: tr(`Delete ${server}?`, `Видалити ${server}?`),
-      body: tr("Kemchyk loses its tools, and its keys and sign-in are erased from this computer.", "Кемчик втратить його інструменти, а ключі та вхід буде стерто з цього комп’ютера."),
+      body: tr("Vatra loses its tools, and its keys and sign-in are erased from this computer.", "Ватра втратить його інструменти, а ключі та вхід буде стерто з цього комп’ютера."),
       confirmLabel: tr("Delete", "Видалити"),
     });
     if (!ok) return;
@@ -237,7 +237,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
     <div className="providers">
       <ViewHeader
         title={tr("MCP servers", "MCP-сервери")}
-        subtitle={tr("Extra tools for Kemchyk: your services, documentation, a browser. Every call asks you first, unless you allowed it.", "Додаткові інструменти для Кемчика: ваші сервіси, документація, браузер. Перед кожним викликом він питає вас, якщо ви не дозволили інакше.")}
+        subtitle={tr("Extra tools for Vatra: your services, documentation, a browser. Every call asks you first, unless you allowed it.", "Додаткові інструменти для Ватри: ваші сервіси, документація, браузер. Перед кожним викликом вона питає вас, якщо ви не дозволили інакше.")}
         actions={
           <button className="btn" onClick={() => setOwn({})}>
             <Plus size={14} /> {tr("Your own server", "Свій сервер")}
@@ -263,7 +263,7 @@ export const McpView: React.FC<ViewProps> = ({ active }) => {
           {states === null && !error && <Loading />}
           {states !== null && names.length === 0 && (
             <EmptyState title={tr("Nothing is connected yet", "Ще нічого не підключено")}>
-              {tr("Pick a server in the catalog, or let Kemchyk ask for one when it needs it.", "Виберіть сервер у каталозі, або Кемчик сам попросить, коли той знадобиться.")}
+              {tr("Pick a server in the catalog, or let Vatra ask for one when it needs it.", "Виберіть сервер у каталозі, або Ватра сама попросить, коли той знадобиться.")}
             </EmptyState>
           )}
           {names.map((server) => {

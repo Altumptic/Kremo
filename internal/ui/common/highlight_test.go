@@ -4,7 +4,7 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/alecthomas/chroma/v3"
 	"github.com/alecthomas/chroma/v3/lexers"
 	"github.com/stretchr/testify/require"

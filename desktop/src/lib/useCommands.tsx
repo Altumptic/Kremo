@@ -7,7 +7,7 @@ import { fillArguments } from "./slash";
 import { STRATA, strataHint, strataNumber } from "./strata";
 import { skillText } from "./ukrainian";
 import { StrataMark } from "../components/StrataPicker";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import type { CommandArgument, CustomCommand, McpPrompt, SkillInfo } from "./types";
 
 export interface SlashCommand {
@@ -31,7 +31,7 @@ export const commandName = (id: string): string => id.replace(/^(user|project):/
 
 /** Null typed: nothing is being chosen, so nothing is read either. */
 export function useCommands(typed: string | null, actions: Actions): SlashCommand[] {
-  const { workspaceId, selectSession, setWorkMode, setOption, strata, compact, sessionId, chat } = useKremo();
+  const { workspaceId, selectSession, setWorkMode, setOption, strata, compact, sessionId, chat } = useIskro();
   const [custom, setCustom] = useState<CustomCommand[]>([]);
   const [prompts, setPrompts] = useState<McpPrompt[]>([]);
   const [skills, setSkills] = useState<SkillInfo[]>([]);
@@ -75,7 +75,7 @@ export function useCommands(typed: string | null, actions: Actions): SlashComman
         : []),
       {
         name: "init",
-        hint: tr("Describe the project in AGENTS.md for Kemchyk", "Описати проєкт для Кемчика у файлі AGENTS.md"),
+        hint: tr("Describe the project in AGENTS.md for Vatra", "Описати проєкт для Ватри у файлі AGENTS.md"),
         icon: <FilePlus2 size={14} />,
         run: () =>
           void api.initPrompt(workspaceId).then(({ prompt }) => {

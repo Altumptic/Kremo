@@ -3,8 +3,8 @@ package chat
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -14,9 +14,9 @@ import (
 func TestToolOutputOnce_RendersLikeMetadataCopy(t *testing.T) {
 	t.Parallel()
 
-	const redactNote = "[Kremo hid 1 secret(s) in this output and replaced each with a [REDACTED:<kind>#<id>] placeholder. " +
+	const redactNote = "[Iskro hid 1 secret(s) in this output and replaced each with a [REDACTED:<kind>#<id>] placeholder. " +
 		"The real values are unchanged on disk and in the environment; do not ask for them. " +
-		"To edit text around a secret, copy its placeholder exactly and Kremo writes the real value back.]\n\n"
+		"To edit text around a secret, copy its placeholder exactly and Iskro writes the real value back.]\n\n"
 
 	cases := []struct {
 		name     string

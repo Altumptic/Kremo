@@ -3,9 +3,9 @@ package app
 import (
 	"context"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 )
 
 // promptShellEnv returns the environment entry that tags a command with an app's prompt scope.

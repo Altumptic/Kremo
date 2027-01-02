@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestCheckLoopback guards against `kremo server` exposing its
+// TestCheckLoopback guards against `iskro server` exposing its
 // unencrypted API beyond loopback without --allow-remote.
 func TestCheckLoopback(t *testing.T) {
 	t.Parallel()
@@ -17,7 +17,7 @@ func TestCheckLoopback(t *testing.T) {
 		"tcp://[::1]:8080":         true,
 		"http://127.0.0.1:8080":    true,
 		"tcp://localhost:8080":     true,
-		"unix:///tmp/kremo.sock":   true,
+		"unix:///tmp/iskro.sock":   true,
 		"tcp://0.0.0.0:8080":       false,
 		"tcp://:8080":              false,
 		"tcp://[::]:8080":          false,

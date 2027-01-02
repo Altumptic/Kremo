@@ -25,9 +25,9 @@ import (
 // update the same entry. "remove" removes a provider and all its children.
 //
 // A provider authenticates with --api-key unless an --oauth-* flag declares
-// an OAuth flow, which is what lets `kremo login <id>` sign in to a provider
-// Kremo does not ship. A --usage-* flag declares where the provider reports
-// the quota left on a plan, which `kremo usage` reads. A --gateway-* flag
+// an OAuth flow, which is what lets `iskro login <id>` sign in to a provider
+// Iskro does not ship. A --usage-* flag declares where the provider reports
+// the quota left on a plan, which `iskro usage` reads. A --gateway-* flag
 // declares the jq programs that rewrite the provider's traffic, which is how
 // a provider whose wire format differs from what its SDK speaks is added
 // without code. A --catalog-* flag declares the endpoint and jq program that
@@ -68,7 +68,7 @@ var providerAddFlags = []flagSpec{
 	{name: "--aws-auth-refresh", jsonKey: "aws_auth_refresh", kind: flagString, op: opSet},
 	{name: "--session-affinity-header", jsonKey: "session_affinity_header", kind: flagString, op: opSet},
 	// OAuth declarations. Any of these marks the provider as signing in
-	// rather than taking a key, so `kremo login <id>` can authenticate it.
+	// rather than taking a key, so `iskro login <id>` can authenticate it.
 	{
 		name: "--oauth-kind", child: "auth", jsonKey: "kind", kind: flagString, op: opSetChildValue,
 		validate: oneOf("--oauth-kind", "oauth", "api_key"),
@@ -95,7 +95,7 @@ var providerAddFlags = []flagSpec{
 		validate: oneOf("--oauth-token-encoding", "form", "json"),
 	},
 	// Quota reporting. These declare where the provider reports the allowance
-	// left on a subscription plan, which `kremo usage` then reads.
+	// left on a subscription plan, which `iskro usage` then reads.
 	{name: "--usage-url", child: "usage", jsonKey: "url", kind: flagString, op: opSetChildValue},
 	{name: "--usage-method", child: "usage", jsonKey: "method", kind: flagString, op: opSetChildValue},
 	{name: "--usage-body", child: "usage", jsonKey: "body", kind: flagString, op: opSetChildValue},

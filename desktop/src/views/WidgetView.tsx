@@ -7,19 +7,19 @@ import { errorMessage } from "../lib/errors";
 import { messageText } from "../lib/parts";
 import { loadState, updateState } from "../lib/storage";
 import type { McpState } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { BootScreen } from "../components/BootScreen";
 import { Markdown } from "../components/Markdown";
 import { PromptStack } from "../components/Prompts";
-import { StitchBand, StitchGhost } from "../components/StitchCanvas";
+import { StitchBand, StitchFox } from "../components/StitchCanvas";
 import { StitchLoader } from "../components/Vyshyvanka";
 import { agentName, tr } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
-import { KemchykMark } from "../components/Kemchyk";
+import { FoxMark } from "../components/Fox";
 
 export const WidgetView: React.FC = () => {
-  const { phase, workspaceId, sessionId, chat, mcpTick, send, cancel, selectSession, passcode, lockScreen } = useKremo();
+  const { phase, workspaceId, sessionId, chat, mcpTick, send, cancel, selectSession, passcode, lockScreen } = useIskro();
   const { notify } = useUi();
   useSettings();
   const [prompt, setPrompt] = useState(() => loadState().widgetDraft);
@@ -91,7 +91,7 @@ export const WidgetView: React.FC = () => {
   return (
     <div className="widget-shell">
       <div className="widget-header" data-tauri-drag-region>
-        <KemchykMark />
+        <FoxMark />
         <strong data-tauri-drag-region>{agentName()}</strong>
         <button className="icon-btn" title={tr("New chat", "Новий чат")} aria-label={tr("New chat", "Новий чат")} onClick={() => selectSession("")}>
           <Plus size={15} />
@@ -113,7 +113,7 @@ export const WidgetView: React.FC = () => {
             {busy && <StitchLoader label={chat.permissions.length + chat.questions.length > 0 ? tr("Waiting for you", "Чекаю на вас") : tr("Working", "Працюю")} />}
             {!reply && !busy && (
               <div className="widget-idle">
-                <StitchGhost size={132} />
+                <StitchFox size={132} />
                 <span>{tr("Ask something quick. The answer stays here and in your chats.", "Запитайте щось коротке. Відповідь залишиться тут і в чатах.")}</span>
               </div>
             )}
@@ -125,7 +125,7 @@ export const WidgetView: React.FC = () => {
                 ref={input}
                 autoFocus
                 aria-label={tr("Quick message", "Швидке повідомлення")}
-                placeholder={tr("Ask Kemchyk", "Запитайте Кемчика")}
+                placeholder={tr("Ask Vatra", "Запитайте Ватру")}
                 value={prompt}
                 onChange={(e) => {
                   change(e.target.value);

@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/ledger"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/ledger"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
 	"github.com/stretchr/testify/require"
 )
 

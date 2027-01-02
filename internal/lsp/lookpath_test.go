@@ -36,7 +36,7 @@ func TestPathIndex(t *testing.T) {
 
 func TestNewLookPath(t *testing.T) {
 	t.Parallel()
-	_, err := newLookPath()("kremo-no-such-server")
+	_, err := newLookPath()("iskro-no-such-server")
 	require.ErrorIs(t, err, exec.ErrNotFound)
 }
 
@@ -44,7 +44,7 @@ func BenchmarkLookPathMissing(b *testing.B) {
 	for name, look := range map[string]func(string) (string, error){"exec": exec.LookPath, "index": newLookPath()} {
 		b.Run(name, func(b *testing.B) {
 			for b.Loop() {
-				_, _ = look("kremo-no-such-server")
+				_, _ = look("iskro-no-such-server")
 			}
 		})
 	}

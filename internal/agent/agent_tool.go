@@ -11,10 +11,10 @@ import (
 	"charm.land/fantasy"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/subagents"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/subagents"
 )
 
 //go:embed templates/agent_tool.md

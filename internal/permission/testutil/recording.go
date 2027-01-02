@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // RecordingPermissionService records every request and answers each with

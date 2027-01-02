@@ -11,11 +11,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/passcode"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/passcode"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/vault"
 )
 
 // lockedRoutes are the mux patterns served while the screen is locked. None
@@ -32,7 +32,7 @@ var lockedRoutes = map[string]bool{
 	"DELETE /v1/clients/{client_id}": true,
 }
 
-const lockedMessage = "Kremo is locked"
+const lockedMessage = "Iskro is locked"
 
 // screenLock hides the work from clients while the agents carry on.
 type screenLock struct {

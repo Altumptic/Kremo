@@ -12,12 +12,12 @@ import (
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/calendar"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/calendar"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
 // ActivityID is the identifier for the activity dialog.
@@ -198,7 +198,7 @@ func (a *Activity) scopeView() string {
 func (a *Activity) body(s calendar.Style, width, room int) string {
 	switch {
 	case a.off():
-		return s.Text.Width(width).Render(i18n.T("Activity is off: Kremo does not keep what requests use. What was kept before is still on this computer."))
+		return s.Text.Width(width).Render(i18n.T("Activity is off: Iskro does not keep what requests use. What was kept before is still on this computer."))
 	case a.problem != "":
 		return s.Text.Width(width).Render(a.problem)
 	case a.report == nil:

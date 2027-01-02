@@ -1,12 +1,12 @@
 ---
 title: Channels (experimental)
-summary: Let MCP servers push real-time events into Kremo instead of waiting for a prompt.
+summary: Let MCP servers push real-time events into Iskro instead of waiting for a prompt.
 description: Enable experimental Claude Channels, inspect security and delivery behavior, use two-way tools, and route final replies automatically to direct messages or groups with channel_reply.
 tags: Channels, experimental, MCP servers
 ---
 
-Most MCP servers just expose tools that Kremo calls. A channel goes the other
-way: the server _pushes_ events into your session, so Kremo can react to things
+Most MCP servers just expose tools that Iskro calls. A channel goes the other
+way: the server _pushes_ events into your session, so Iskro can react to things
 happening outside the terminal, like a webhook firing, a CI run failing, or
 someone sending you a chat message. The protocol itself is described in the
 [channels reference](https://code.claude.com/docs/en/channels-reference).
@@ -16,7 +16,7 @@ someone sending you a chat message. The protocol itself is described in the
 To become a channel, a server declares the `claude/channel` capability in its
 `initialize` result (`capabilities.experimental["claude/channel"] = {}`) and
 then emits `notifications/claude/channel` events. Each event has a `content`
-body and an optional `meta` map. Kremo drops every event into the active session
+body and an optional `meta` map. Iskro drops every event into the active session
 as a `<channel>` element:
 
 ```text
@@ -33,8 +33,8 @@ You can opt in for a single launch with `--channels`:
 
 ```bash
 # Enable one or more configured MCP servers as channels for this session.
-kremo --channels server:webhook
-kremo --channels server:webhook --channels server:messaging
+iskro --channels server:webhook
+iskro --channels server:webhook --channels server:messaging
 ```
 
 If you don't want to pass the flag every time, set `channel_enabled` on the
@@ -58,15 +58,15 @@ server's `mcp` entry instead:
 }
 ```
 
-In `kremorc` it's `--channel true`:
+In `iskrorc` it's `--channel true`:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 mcp add webhook --type http --url "https://example.com/mcp" --channel true
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "mcp": {
     "webhook": {
@@ -87,7 +87,7 @@ server, plus any channel-capable servers you haven't turned on yet.
 ## Security
 
 The `source` attribute is always the server's name from your config, so you can
-trust it. The payload is a different story. It comes from the server, so Kremo
+trust it. The payload is a different story. It comes from the server, so Iskro
 treats it as untrusted: it checks the structure, caps the size of the body and
 attributes, only allows `meta` keys made of `[A-Za-z0-9_]`, and escapes
 everything so a payload can't break out of the `<channel>` element or fake its
@@ -97,13 +97,13 @@ capability, can't inject anything at all.
 
 ## Delivery
 
-Channels work both in the regular in-process `kremo` and against a shared
-`kremo server` backend.
+Channels work both in the regular in-process `iskro` and against a shared
+`iskro server` backend.
 
 In-process, an event goes into whatever session you have open. If nothing is
-open, Kremo starts a new session, so events are never lost.
+open, Iskro starts a new session, so events are never lost.
 
-With `kremo server`, the server delivers each event exactly once. If a client is
+With `iskro server`, the server delivers each event exactly once. If a client is
 attached, it goes into the session that client is looking at (or the most
 recently updated one, if clients are looking at different sessions). If no one
 is attached, it goes into the workspace's most recent session, and a new one is
@@ -120,17 +120,17 @@ Channels can talk back, too. A channel is still a normal MCP server, so any tool
 it exposes (say, a `reply` tool) is available to the agent like any other MCP
 tool. There's nothing channel-specific to set up. Declare `tools` in the
 server's capabilities, register the tool, and use the server's `instructions`
-string (which ends up in the system prompt) to tell Kremo when to call it and
+string (which ends up in the system prompt) to tell Iskro when to call it and
 which `<channel>` attribute to send back, such as a `chat_id`.
 
-For example, a messaging MCP server (`your-messaging-mcp` here) could let Kremo
+For example, a messaging MCP server (`your-messaging-mcp` here) could let Iskro
 send and receive chat messages:
 
 1. Add it to your config, using the `messaging` example from
    [Enabling a channel](#enabling-a-channel).
-2. Start Kremo with `kremo --channels server:messaging`.
+2. Start Iskro with `iskro --channels server:messaging`.
 
-Incoming messages show up as `<channel>` tags, and Kremo replies with the
+Incoming messages show up as `<channel>` tags, and Iskro replies with the
 server's send tool, for example `send_message_to_user`.
 
 ## Channel reply routing
@@ -141,7 +141,7 @@ model decides to call a send tool on its own. That's not great.
 
 A `channel_reply` block on the server's MCP config fixes this. When a turn that
 came from that channel ends and the model _didn't_ reply through the channel,
-Kremo sends the final response back through the tool you configured: to the
+Iskro sends the final response back through the tool you configured: to the
 sender for direct messages, or to the group for group messages.
 
 ```json
@@ -164,7 +164,7 @@ sender for direct messages, or to the group for group messages.
 }
 ```
 
-In `kremorc`, pass the same object to `--channel-reply`:
+In `iskrorc`, pass the same object to `--channel-reply`:
 
 ```bash
 mcp add messaging --command /path/to/your-messaging-mcp \
@@ -184,7 +184,7 @@ A few details on how routing works:
   pick a different meta attribute for the target, and `message_param` (`message`
   by default) to name the tool argument that gets the reply text.
 - If the model already called one of the route tools, or anything in
-  `suppress_tools`, during the turn, Kremo skips the automatic reply so you
+  `suppress_tools`, during the turn, Iskro skips the automatic reply so you
   don't get the same answer twice.
 - Normal local turns, and channels without a `channel_reply` block, aren't
   affected at all.

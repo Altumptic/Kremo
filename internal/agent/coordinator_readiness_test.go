@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
 // TestBuildAgentReadinessSurvivesCallerCancellation is a regression test for
-// the KREMO_CLIENT_SERVER=1 "new session hangs" bug.
+// the ISKRO_CLIENT_SERVER=1 "new session hangs" bug.
 //
 // buildAgent starts readiness goroutines that build the system prompt and the
 // initial tool list. Several server entry points build an agent from a
@@ -40,7 +40,7 @@ func TestBuildAgentReadinessSurvivesCallerCancellation(t *testing.T) {
 	// succeed. No MCP servers are configured, so initialization would complete
 	// instantly if we let it — we arm the gate anyway to prove the readiness
 	// goroutines no longer block on it.
-	kremoJSON := `{
+	iskroJSON := `{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai",
     "base_url": "http://127.0.0.1:9/v1", "api_key": "test-key",
@@ -48,7 +48,7 @@ func TestBuildAgentReadinessSurvivesCallerCancellation(t *testing.T) {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)
@@ -108,7 +108,7 @@ func TestBuildAgentReadinessSurvivesCallerCancellation(t *testing.T) {
 func TestTaskAgentsDoNotJoinCoordinatorReadiness(t *testing.T) {
 	env := testEnv(t)
 
-	kremoJSON := `{
+	iskroJSON := `{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai",
     "base_url": "http://127.0.0.1:9/v1", "api_key": "test-key",
@@ -116,7 +116,7 @@ func TestTaskAgentsDoNotJoinCoordinatorReadiness(t *testing.T) {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)

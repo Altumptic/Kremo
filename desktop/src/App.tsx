@@ -27,12 +27,12 @@ import { placeKey } from "./lib/places";
 import { loadState, panelOf, updateState, withPanel, type PanelTab, type Tab } from "./lib/storage";
 import { ago } from "./lib/time";
 import type { Session } from "./lib/types";
-import { useKremo } from "./state/KremoStore";
+import { useIskro } from "./state/IskroStore";
 import { useUi } from "./state/ui";
 import { BootScreen } from "./components/BootScreen";
 import { CommandPalette, type PaletteAction } from "./components/CommandPalette";
 import { FolderPicker } from "./components/FolderPicker";
-import { KemchykMark } from "./components/Kemchyk";
+import { FoxMark } from "./components/Fox";
 import { Intro } from "./components/Intro";
 import { SettingsDialog, type Section } from "./components/SettingsDialog";
 import { WindowControls } from "./components/WindowControls";
@@ -78,7 +78,7 @@ export default function App() {
   const {
     phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, renameSession, passcode,
     lockScreen, place: where, setWorkMode, compact, config,
-  } = useKremo();
+  } = useIskro();
   const { notify, confirm } = useUi();
   const { autoLock } = useSettings();
   const [tab, setTab] = useState<Tab>(() =>
@@ -272,7 +272,7 @@ export default function App() {
     >
       <header className="titlebar" data-tauri-drag-region>
         <div className="titlebar-tools">
-          <KemchykMark />
+          <FoxMark />
           <button
             className="icon-btn"
             title={`${tr("Sidebar", "Бічна панель")} (Ctrl+B)`}

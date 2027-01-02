@@ -8,16 +8,16 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/env"
 )
 
 // ServerTokenEnv names the environment variable that sets the token a TCP
 // server requires and its clients send. Authentication is off unless it is
-// set. It only counts in the environment Kremo starts with: env blocks reach
+// set. It only counts in the environment Iskro starts with: env blocks reach
 // every command run for a workspace, so they never carry it.
-const ServerTokenEnv = "KREMO_SERVER_AUTH_TOKEN"
+const ServerTokenEnv = "ISKRO_SERVER_AUTH_TOKEN"
 
-// overlayEnv is the process environment as Kremo started with it, with a
+// overlayEnv is the process environment as Iskro started with it, with a
 // config's resolved env block laid over it; it never writes to the process.
 type overlayEnv struct {
 	vars map[string]string // never mutated once published
@@ -41,25 +41,25 @@ func (e overlayEnv) Env() []string {
 	return env.Merge(startEnviron(), e.vars)
 }
 
-// kremoAliasEnv makes KREMO_X override X, so provider credentials can be
-// given to Kremo alone.
-type kremoAliasEnv struct{ overlayEnv }
+// iskroAliasEnv makes ISKRO_X override X, so provider credentials can be
+// given to Iskro alone.
+type iskroAliasEnv struct{ overlayEnv }
 
 // Get implements env.Env.
-func (e kremoAliasEnv) Get(key string) string {
-	if v, ok := e.lookup("KREMO_" + key); ok {
+func (e iskroAliasEnv) Get(key string) string {
+	if v, ok := e.lookup("ISKRO_" + key); ok {
 		return v
 	}
 	return e.overlayEnv.Get(key)
 }
 
 // Env implements env.Env.
-func (e kremoAliasEnv) Env() []string {
+func (e iskroAliasEnv) Env() []string {
 	environ := e.overlayEnv.Env()
 	aliases := make(map[string]string)
 	for _, kv := range environ {
 		k, v, _ := strings.Cut(kv, "=")
-		if name, ok := strings.CutPrefix(k, "KREMO_"); ok && name != "" {
+		if name, ok := strings.CutPrefix(k, "ISKRO_"); ok && name != "" {
 			aliases[name] = v
 		}
 	}
@@ -67,11 +67,11 @@ func (e kremoAliasEnv) Env() []string {
 }
 
 // resolveEnvironment resolves the config's env block, with a resolver for
-// the workspace and an env and resolver honouring KREMO_X for providers.
+// the workspace and an env and resolver honouring ISKRO_X for providers.
 func (c *Config) resolveEnvironment(workingDir string) (vars map[string]string, resolver VariableResolver, providerEnv env.Env, providerResolver VariableResolver) {
 	vars = c.resolveEnv(workingDir)
 	overlay := overlayEnv{vars: vars}
-	providerEnv = kremoAliasEnv{overlay}
+	providerEnv = iskroAliasEnv{overlay}
 	return vars, NewShellVariableResolver(overlay, WithWorkingDir(workingDir)), providerEnv, NewShellVariableResolver(providerEnv, WithWorkingDir(workingDir))
 }
 
@@ -148,7 +148,7 @@ func lookupStartEnv(key string) (string, bool) {
 	return *orig, true
 }
 
-// startEnviron returns the process environment without Kremo's exports.
+// startEnviron returns the process environment without Iskro's exports.
 func startEnviron() []string {
 	environ := os.Environ()
 	startEnvMu.RLock()

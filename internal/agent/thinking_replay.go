@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/csync"
 )
 
 // thinkingReplaySessions holds the sessions whose stored reasoning the

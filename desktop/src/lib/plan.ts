@@ -1,4 +1,4 @@
-// The plan Kemchyk hands over at the end of the planning mode. The markers are
+// The plan Vatra hands over at the end of the planning mode. The markers are
 // the core's (internal/plan/markers.go).
 import { messageText, partsOf, partText } from "./parts";
 import type { Message } from "./types";

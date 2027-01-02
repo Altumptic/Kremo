@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	fimage "github.com/Altumptic/Kremo/internal/ui/image"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	fimage "github.com/Altumptic/Iskro/internal/ui/image"
 	"github.com/stretchr/testify/require"
 )
 

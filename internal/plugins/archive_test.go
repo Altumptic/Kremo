@@ -13,7 +13,7 @@ import (
 
 func TestExtractTarGzStripsTheTopDirectory(t *testing.T) {
 	dir := t.TempDir()
-	written, err := ExtractTarGz(bytes.NewReader(tarGz(t, "kremo-plugins-abc123", map[string]string{
+	written, err := ExtractTarGz(bytes.NewReader(tarGz(t, "iskro-plugins-abc123", map[string]string{
 		"one.sh":        "provider add one",
 		"two.sh":        "provider add two",
 		"lib/helper.sh": "vendored helper",

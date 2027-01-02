@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -516,7 +516,7 @@ func TestCreateWorkspace_DefaultMode(t *testing.T) {
 		{proto.WorkspacePermissionModeYolo, proto.WorkspacePermissionModeYolo},
 	} {
 		cwd := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(`{"options":{"default_mode":"sysadmin"}}`), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(`{"options":{"default_mode":"sysadmin"}}`), 0o644))
 		args := protoWS(cwd, t.TempDir(), uuid.New().String())
 		args.PermissionMode = tt.requested
 		_, got, err := b.CreateWorkspace(args)
@@ -683,7 +683,7 @@ func TestPathDedupe_ParallelCreates(t *testing.T) {
 // second failing on the data-directory lock the first holds.
 func TestPathDedupe_CaseVariant(t *testing.T) {
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	root := t.TempDir()
 	require.NoError(t, os.Mkdir(filepath.Join(root, "Proj"), 0o755))
 	if _, err := os.Stat(filepath.Join(root, "proj")); err != nil {
@@ -1559,7 +1559,7 @@ func TestServer_CreateCancelsPendingIdleShutdown(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	b, shutdownCount := newTestBackend(t)
 	b.SetIdleShutdownDelay(10 * time.Second) // long enough not to fire mid-test
@@ -1611,7 +1611,7 @@ func TestServer_ShutsDownAfterLingerWhenIdle(t *testing.T) {
 }
 
 // TestServer_DisabledIdleShutdownKeepsServerUp covers a server the user
-// started explicitly with `kremo server`: neither the idle timer armed at
+// started explicitly with `iskro server`: neither the idle timer armed at
 // startup nor the last client leaving may shut it down. It runs until it
 // is stopped.
 func TestServer_DisabledIdleShutdownKeepsServerUp(t *testing.T) {
@@ -1636,7 +1636,7 @@ func TestServer_DisabledIdleShutdownKeepsServerUp(t *testing.T) {
 }
 
 // TestDisableWorkspaceAutoClose_KeepsHeadlessWork covers a server started
-// explicitly with `kremo server`: neither an expired creation hold, a
+// explicitly with `iskro server`: neither an expired creation hold, a
 // detached stream, nor a retired client may close the workspace. Departed
 // clients must still be forgotten, so they do not linger as viewers or keep
 // another client's explicit delete from closing the workspace.
@@ -2014,7 +2014,7 @@ func TestShutdownIfIdle_GrantedAndFinal(t *testing.T) {
 }
 
 // TestShutdownIfIdle_RefusedByExplicitServer keeps a client of another
-// build from replacing a server the user started with `kremo server`: the
+// build from replacing a server the user started with `iskro server`: the
 // replacement it spawns would shut itself down once idle.
 func TestShutdownIfIdle_RefusedByExplicitServer(t *testing.T) {
 	t.Parallel()

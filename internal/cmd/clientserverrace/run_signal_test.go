@@ -13,23 +13,23 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// TestRunStopsOnTerminationSignal guards against `kremo run` ignoring
+// TestRunStopsOnTerminationSignal guards against `iskro run` ignoring
 // SIGTERM and SIGHUP, which the root command catches, and streaming on
 // until its agent finishes.
 func TestRunStopsOnTerminationSignal(t *testing.T) {
-	bin := kremoBinary(t)
+	bin := iskroBinary(t)
 	for _, clientServer := range []bool{false, true} {
 		for _, sig := range []syscall.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP} {
 			t.Run(fmt.Sprintf("client-server=%t/%v", clientServer, sig), func(t *testing.T) {
 				streaming, cancelled, url := startSlowLLM(t)
 				sb := newSandbox(t, bin,
-					"KREMO_CLIENT_SERVER="+strconv.FormatBool(clientServer),
-					"KREMO_DISABLE_DEFAULT_PROVIDERS=1")
+					"ISKRO_CLIENT_SERVER="+strconv.FormatBool(clientServer),
+					"ISKRO_DISABLE_DEFAULT_PROVIDERS=1")
 				writeMockConfig(t, sb, url)
 				if clientServer {
 					sb.start(t, "server", "server", "--host", sb.host)
@@ -105,7 +105,7 @@ func startSlowLLM(t *testing.T) (streaming, cancelled chan struct{}, url string)
 // writeMockConfig points the sandbox's global config at the LLM at url.
 func writeMockConfig(t *testing.T, sb *sandbox, url string) {
 	t.Helper()
-	dir := filepath.Join(sb.dir, "xdg_config_home", "kremo")
+	dir := filepath.Join(sb.dir, "xdg_config_home", "iskro")
 	require.NoError(t, os.MkdirAll(dir, 0o700))
 	cfg := fmt.Sprintf(`{
   "providers": {"mock": {"type": "openai-compat", "base_url": %q, "api_key": "test",
@@ -113,5 +113,5 @@ func writeMockConfig(t *testing.T, sb *sandbox, url string) {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
     "small": {"provider": "mock", "model": "mock-model"}}
 }`, url)
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "kremo.json"), []byte(cfg), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "iskro.json"), []byte(cfg), 0o600))
 }

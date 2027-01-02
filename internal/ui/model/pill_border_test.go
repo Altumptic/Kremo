@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/session"
 )
 
 // roundedBorderRunes are chars that only appear when a pill has a visible

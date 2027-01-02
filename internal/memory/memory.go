@@ -1,4 +1,4 @@
-// Package memory keeps what Kemchyk should remember from one chat to the
+// Package memory keeps what Vatra should remember from one chat to the
 // next: short notes about the user, which apply everywhere, and about a
 // project. They are plain Markdown lists, encrypted while a passcode is set.
 package memory
@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/redact"
 )
 
 // FileName is the name of both files with notes.
@@ -29,7 +29,7 @@ const (
 	// MaxNotes bounds a file. Every note is part of every request.
 	MaxNotes = 60
 
-	header       = "# What Kemchyk remembers\n\n"
+	header       = "# What Vatra remembers\n\n"
 	lockDeadline = 5 * time.Second
 )
 

@@ -17,7 +17,7 @@ const minFreeBytes = 32 << 20
 
 // ErrDiskFull is returned by database operations when the disk holding the
 // data directory is (nearly) full.
-var ErrDiskFull = errors.New("not enough free disk space for the Kremo database, free up some space to continue")
+var ErrDiskFull = errors.New("not enough free disk space for the Iskro database, free up some space to continue")
 
 // diskFree reports the bytes available to unprivileged users on the
 // filesystem holding dir. ok is false when it cannot tell.

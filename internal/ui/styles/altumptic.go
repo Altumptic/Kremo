@@ -24,7 +24,7 @@ type altumpticPalette struct {
 	ok, warn, bad, info string
 }
 
-// AltumpticVyshyvanka returns the default Kremo theme: obsidian, warm ivory
+// AltumpticVyshyvanka returns the default Iskro theme: obsidian, warm ivory
 // and the crimson stitch of brand/preview.webp.
 func AltumpticVyshyvanka() Styles {
 	return quickStyle(altumpticOpts())

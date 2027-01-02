@@ -1598,6 +1598,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
+name = "iskro-desktop"
+version = "0.2.0"
+dependencies = [
+ "dirs",
+ "futures-util",
+ "percent-encoding",
+ "reqwest",
+ "rfd",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-window-state",
+ "tokio",
+ "uuid",
+ "windows",
+ "windows-sys 0.61.2",
+ "winreg",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1723,29 +1747,6 @@ checksum = "0fbe853b403ae61a04233030ae8a79d94975281ed9770a1f9e246732b534b28d"
 dependencies = [
  "bitflags",
  "serde",
-]
-
-[[package]]
-name = "kremo-desktop"
-version = "0.1.1"
-dependencies = [
- "futures-util",
- "percent-encoding",
- "reqwest",
- "rfd",
- "rusqlite",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-single-instance",
- "tauri-plugin-window-state",
- "tokio",
- "uuid",
- "windows",
- "windows-sys 0.61.2",
- "winreg",
 ]
 
 [[package]]

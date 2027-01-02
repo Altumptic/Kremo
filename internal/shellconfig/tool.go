@@ -108,7 +108,7 @@ func toolAdd(b *ConfigBuilder, args []string, stderr io.Writer) error {
 		return err
 	}
 	// Required fields are checked after every config is merged, not here,
-	// so a project kremorc can tweak a plugin's tool (say, --timeout)
+	// so a project iskrorc can tweak a plugin's tool (say, --timeout)
 	// without repeating its command. The source follows the command: it is
 	// the file a command may source, so only the script that set it counts.
 	if after, _ := t["command"].(string); after != before {

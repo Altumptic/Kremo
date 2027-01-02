@@ -19,7 +19,7 @@ This document was largely LLM-generated.
 
 ### Motivation
 
-Right now `kremorc` runs once, at startup. If you want to change something
+Right now `iskrorc` runs once, at startup. If you want to change something
 mid-session — swap the large model, allow a tool, add an MCP server — you edit
 the file and restart.
 
@@ -29,16 +29,16 @@ session**. The mental model is exactly a shell and its `.bashrc`:
 
 - Running a config command changes the **current session only** — like typing
   `export` or `alias` at a live prompt.
-- To make it stick, you edit your `kremorc` — like editing `.bashrc`.
+- To make it stick, you edit your `iskrorc` — like editing `.bashrc`.
 
-So you could say "Kremo, switch to the small model for a bit" and it just
+So you could say "Iskro, switch to the small model for a bit" and it just
 runs `model small …`, live, no restart.
 
 <callout type="warn">
 **Persistence is a non-goal.** The bash tool never writes config files.
 This is deliberate: a script can't be round-tripped. You don't regenerate
 your `.bashrc` from the live shell's state, and we won't regenerate
-`kremorc` from live config state. Want it permanent? Edit `kremorc`.
+`iskrorc` from live config state. Want it permanent? Edit `iskrorc`.
 </callout>
 
 ### Why it's mostly wiring
@@ -121,26 +121,26 @@ larger, later increment.
 
 ### Motivation
 
-Kremo currently uses JSON files in data directories as both persisted machine
+Iskro currently uses JSON files in data directories as both persisted machine
 state and high-priority configuration:
 
 ```text
-~/.local/share/kremo/kremo.json
-.kremo/kremo.json
+~/.local/share/iskro/iskro.json
+.iskro/iskro.json
 ```
 
 These files hold mutable choices such as preferred/recent models, UI settings,
 workspace overrides, and some credentials. Treating them as ordinary config
 means state enters the same generic JSON merge/reload path as user-authored
-`kremorc` and legacy `kremo.json` files.
+`iskrorc` and legacy `iskro.json` files.
 
 The goal is to make the roles explicit:
 
 | Role | Format |
 |---|---|
-| User-authored executable configuration | `kremorc` / `.kremorc` |
-| Legacy user-authored static configuration | `kremo.json` / `.kremo.json` |
-| Kremo-owned persistent preferences and history | versioned `state.json` |
+| User-authored executable configuration | `iskrorc` / `.iskrorc` |
+| Legacy user-authored static configuration | `iskro.json` / `.iskro.json` |
+| Iskro-owned persistent preferences and history | versioned `state.json` |
 | Session-only changes | memory |
 | Credentials/OAuth tokens | dedicated secure storage |
 
@@ -152,10 +152,10 @@ config and being deep-merged through the config pipeline.
 ### Proposed files
 
 ```text
-~/.config/kremo/kremorc             global user config
-~/.local/share/kremo/state.json     global machine state
-./kremorc / ./.kremorc              project user config
-.kremo/state.json                   workspace machine state
+~/.config/iskro/iskrorc             global user config
+~/.local/share/iskro/state.json     global machine state
+./iskrorc / ./.iskrorc              project user config
+.iskro/state.json                   workspace machine state
 ```
 
 State files should be machine-owned, written with `0600`, protected by the
@@ -191,12 +191,12 @@ Explicit user configuration should beat remembered state:
 built-in defaults
 → global state defaults
 → workspace state defaults
-→ global legacy kremo.json
-→ global kremorc
-→ project legacy kremo.json
-→ project kremorc
-→ project .kremo.json
-→ project .kremorc
+→ global legacy iskro.json
+→ global iskrorc
+→ project legacy iskro.json
+→ project iskrorc
+→ project .iskro.json
+→ project .iskrorc
 → runtime-only overrides
 ```
 
@@ -208,9 +208,9 @@ building without participating in precedence.
 User-authored JSON remains a supported config input during this work:
 
 ```text
-~/.config/kremo/kremo.json
-./kremo.json
-./.kremo.json
+~/.config/iskro/iskro.json
+./iskro.json
+./.iskro.json
 ```
 
 It must be decoded as configuration, never migrated as state. Only the
@@ -222,7 +222,7 @@ If user JSON is retired later:
 1. Keep reading it for a compatibility period.
 2. Warn only when a user-authored JSON config is loaded.
 3. Provide an explicit conversion command (for example,
-   `kremo config convert kremo.json > kremorc`).
+   `iskro config convert iskro.json > iskrorc`).
 4. Never rewrite user config automatically.
 
 Using JSON internally for state is independent of deprecating JSON as a user
@@ -262,22 +262,22 @@ func (s *ConfigStore) SetCompactMode(scope Scope, enabled bool) error {
 Real-time commands run through the Bash tool remain session-only and do not
 write state, preserving the shell/`.bashrc` mental model.
 
-### Typed kremorc builder
+### Typed iskrorc builder
 
 This is related but separate. Today the Bash path is:
 
 ```text
-kremorc → map[string]any → JSON → Config
+iskrorc → map[string]any → JSON → Config
 ```
 
 A later typed-builder phase should become:
 
 ```text
-kremorc → typed ConfigBuilder → Config
+iskrorc → typed ConfigBuilder → Config
 state.json → typed StateStore ───────┘
 ```
 
-Legacy `kremo.json` would decode into a typed config patch and apply to the same
+Legacy `iskro.json` would decode into a typed config patch and apply to the same
 builder. This may require moving pure config data types into a dependency-neutral
 package to avoid import cycles.
 
@@ -289,11 +289,11 @@ package to avoid import cycles.
 4. Stop merging global/workspace data JSON as config.
 5. Move provider credentials and OAuth tokens to dedicated secure storage.
 6. Remove generic state callers of `SetConfigField` / dotted JSON paths.
-7. Replace the `kremorc` map/JSON bridge with a typed config builder.
+7. Replace the `iskrorc` map/JSON bridge with a typed config builder.
 
 Migration must preserve unknown legacy fields or warn and leave the original
 file untouched. Successfully migrated files can be renamed to
-`kremo.json.migrated`; corrupt files should be quarantined as timestamped
+`iskro.json.migrated`; corrupt files should be quarantined as timestamped
 `state.json.corrupt-*` files and replaced with defaults.
 
 ## Permission-level hard deny
@@ -301,9 +301,9 @@ file untouched. Successfully migrated files can be renamed to
 **Status:** not implemented; probably unnecessary until a real use case
 appears.
 
-Kremo currently has three useful tool states across both config formats:
+Iskro currently has three useful tool states across both config formats:
 
-| State | `kremorc` | `kremo.json` | Behavior |
+| State | `iskrorc` | `iskro.json` | Behavior |
 |---|---|---|---|
 | Auto-approved | `permissions allow bash` | `permissions.allowed_tools` | Visible; runs without prompting |
 | Prompted | neither list | neither list | Visible; asks the user before running |
@@ -313,7 +313,7 @@ Kremo currently has three useful tool states across both config formats:
 block: because the tool is absent from the agent's tool list, the model cannot
 attempt to use it.
 
-The one state Kremo does **not** have is "visible but always rejected": the
+The one state Iskro does **not** have is "visible but always rejected": the
 model can see and choose the tool, but the permission engine denies every
 request without prompting. Supporting that would require a separate
 permission-level deny list in both the config schema and permission engine.

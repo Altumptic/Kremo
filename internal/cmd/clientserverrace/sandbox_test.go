@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// kremoBinary builds kremo, skipping where the binary tests cannot run.
-func kremoBinary(t *testing.T) string {
+// iskroBinary builds iskro, skipping where the binary tests cannot run.
+func iskroBinary(t *testing.T) string {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("skipping binary test in -short mode")
@@ -23,10 +23,10 @@ func kremoBinary(t *testing.T) string {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("skipping: 'go' not available on PATH")
 	}
-	return buildKremoBinary(t, repoRootFromTest(t))
+	return buildIskroBinary(t, repoRootFromTest(t))
 }
 
-// sandbox keeps kremo processes away from the user's real state, provider
+// sandbox keeps iskro processes away from the user's real state, provider
 // credentials and default socket.
 type sandbox struct {
 	bin, dir, project, socket, host string
@@ -36,7 +36,7 @@ type sandbox struct {
 func newSandbox(t *testing.T, bin string, env ...string) *sandbox {
 	t.Helper()
 	// A /tmp path keeps the socket under darwin's 104-byte sun_path limit.
-	dir, err := os.MkdirTemp("/tmp", "kremo-test-")
+	dir, err := os.MkdirTemp("/tmp", "iskro-test-")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 
@@ -44,11 +44,11 @@ func newSandbox(t *testing.T, bin string, env ...string) *sandbox {
 		bin:     bin,
 		dir:     dir,
 		project: filepath.Join(dir, "project"),
-		socket:  filepath.Join(dir, "kremo.sock"),
+		socket:  filepath.Join(dir, "iskro.sock"),
 	}
 	sb.host = "unix://" + sb.socket
 	require.NoError(t, os.MkdirAll(sb.project, 0o700))
-	sb.env = []string{"KREMO_DISABLE_METRICS=1", "KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1"}
+	sb.env = []string{"ISKRO_DISABLE_METRICS=1", "ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1"}
 	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"} {
 		d := filepath.Join(dir, strings.ToLower(name))
 		require.NoError(t, os.MkdirAll(d, 0o700))
@@ -63,14 +63,14 @@ func newSandbox(t *testing.T, bin string, env ...string) *sandbox {
 	return sb
 }
 
-// proc is a kremo process started by [sandbox.start].
+// proc is an iskro process started by [sandbox.start].
 type proc struct {
 	cmd  *exec.Cmd
 	done chan struct{}
 	err  error // Set once done is closed.
 }
 
-// start runs kremo with args, logging to name.log. The test's context kills
+// start runs iskro with args, logging to name.log. The test's context kills
 // the process when the test ends, and a cleanup reaps it.
 func (sb *sandbox) start(t *testing.T, name string, args ...string) *proc {
 	t.Helper()

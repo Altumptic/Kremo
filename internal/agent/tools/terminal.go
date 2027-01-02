@@ -12,11 +12,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/terminal"
 	uv "github.com/charmbracelet/ultraviolet"
 	"mvdan.cc/sh/v3/syntax"
 )
@@ -459,7 +459,7 @@ func (t terminalTool) run(ctx context.Context, op string, params TerminalParams)
 		return terminal.Result{}, ctx.Err()
 	case errors.Is(err, context.DeadlineExceeded):
 		return terminalError(fmt.Sprintf(
-			"the user's terminal did not answer the %s call in time; the user's Kremo may have disconnected. Check the session with read before retrying",
+			"the user's terminal did not answer the %s call in time; the user's Iskro may have disconnected. Check the session with read before retrying",
 			op,
 		)), nil
 	case errors.Is(err, terminal.ErrUnavailable):

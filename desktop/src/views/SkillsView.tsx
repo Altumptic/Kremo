@@ -5,7 +5,7 @@ import { errorMessage } from "../lib/errors";
 import { decodeBase64Utf8, NAME_PATTERN, parseSkillFile } from "../lib/forms";
 import { loadState, updateState, type SkillDraft } from "../lib/storage";
 import type { SkillInfo } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Segmented, Toggle, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 import { tr } from "../lib/i18n";
@@ -16,7 +16,7 @@ import { CommandsTab } from "./CommandsTab";
 const blank = (): SkillDraft => ({
   name: "",
   description: "",
-  content: tr("# Instructions\n\nDescribe what Kemchyk should do.", "# Інструкції\n\nОпишіть, що має робити Кемчик."),
+  content: tr("# Instructions\n\nDescribe what Vatra should do.", "# Інструкції\n\nОпишіть, що має робити Ватра."),
   scope: "project",
 });
 
@@ -27,7 +27,7 @@ interface Row {
 }
 
 const SkillsTab: React.FC<{ active: boolean }> = ({ active }) => {
-  const { workspaceId, config, skillsTick, refreshConfig } = useKremo();
+  const { workspaceId, config, skillsTick, refreshConfig } = useIskro();
   const { notify, confirm } = useUi();
   const [draft, setDraft] = useState<SkillDraft>(() => loadState().skillDraft ?? blank());
   const [skills, setSkills] = useState<SkillInfo[] | null>(null);
@@ -69,10 +69,10 @@ const SkillsTab: React.FC<{ active: boolean }> = ({ active }) => {
     .filter((name) => !leaving.includes(name))
     .sort()
     .map((name) => ({ name, info: byName.get(name), off: off.has(name) }));
-  // What comes with Kremo first: it would drown in a long list of one's own.
+  // What comes with Iskro first: it would drown in a long list of one's own.
   const from = (source: string) => rows.filter((r) => r.info?.source === source);
   const groups = [
-    { title: tr("Built into Kremo", "Базові, вбудовані в Kremo"), rows: from("system") },
+    { title: tr("Built into Iskro", "Базові, вбудовані в Iskro"), rows: from("system") },
     { title: tr("This project", "Цей проєкт"), rows: from("project") },
     { title: tr("Yours, everywhere", "Ваші, усюди"), rows: from("user") },
     { title: tr("Disabled", "Вимкнені"), rows: rows.filter((r) => !r.info) },
@@ -195,7 +195,7 @@ const SkillsTab: React.FC<{ active: boolean }> = ({ active }) => {
             <input
               className="input"
               value={draft.description}
-              placeholder={tr("When Kemchyk should use this skill", "Коли Кемчику застосовувати цю навичку")}
+              placeholder={tr("When Vatra should use this skill", "Коли Ватрі застосовувати цю навичку")}
               onChange={(e) => change({ description: e.target.value })}
             />
           </label>
@@ -261,13 +261,13 @@ const SkillsTab: React.FC<{ active: boolean }> = ({ active }) => {
 
 type Tab = "skills" | "commands" | "agents";
 
-/** What the user teaches Kemchyk: skills, commands and helpers. */
+/** What the user teaches Vatra: skills, commands and helpers. */
 export const SkillsView: React.FC<ViewProps> = ({ active }) => {
   const [tab, setTab] = useState<Tab>("skills");
   const about: Record<Tab, string> = {
-    skills: tr("Instructions Kemchyk loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Кемчик застосовує, коли цього потребує завдання. Кожна навичка — це файл SKILL.md."),
+    skills: tr("Instructions Vatra loads when a task calls for them. Each one is a SKILL.md file.", "Інструкції, які Ватра застосовує, коли цього потребує завдання. Кожна навичка — це файл SKILL.md."),
     commands: tr("Requests you repeat often. Call them in the chat with a slash.", "Запити, які ви часто повторюєте. Викликайте їх у чаті через скісну риску."),
-    agents: tr("Helpers with instructions of their own. Kemchyk hands them parts of the work, or you call one with a slash.", "Помічники з власними інструкціями. Кемчик доручає їм частину роботи, або ви викликаєте їх через скісну риску."),
+    agents: tr("Helpers with instructions of their own. Vatra hands them parts of the work, or you call one with a slash.", "Помічники з власними інструкціями. Ватра доручає їм частину роботи, або ви викликаєте їх через скісну риску."),
   };
   return (
     <>

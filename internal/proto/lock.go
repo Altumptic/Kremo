@@ -16,7 +16,7 @@ type LockState struct {
 	Waiting bool `json:"waiting"`
 }
 
-// UnlockRequest unlocks the server with the passcode, or, from another Kremo
+// UnlockRequest unlocks the server with the passcode, or, from another Iskro
 // process of the same user, with the key it already has.
 type UnlockRequest struct {
 	Passcode string `json:"passcode,omitempty"`
@@ -31,7 +31,7 @@ type PasscodeRequest struct {
 
 // PasscodeResult tells what a new passcode did not reach yet.
 type PasscodeResult struct {
-	// Skipped lists the data directories another Kremo has open. They follow
+	// Skipped lists the data directories another Iskro has open. They follow
 	// when they are opened next.
 	Skipped []string `json:"skipped"`
 }

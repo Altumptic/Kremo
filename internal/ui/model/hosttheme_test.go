@@ -11,15 +11,15 @@ import (
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/completions"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/completions"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
@@ -100,7 +100,7 @@ func runDialogAction(m *UI, action dialog.Action) []tea.Msg {
 // one.
 func isolateThemeFiles(t *testing.T) {
 	t.Helper()
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
 }
 
 // deliverHostTheme hands m a host theme event and, when it asks for styles
@@ -158,7 +158,7 @@ func TestHostTheme_DedupesReplays(t *testing.T) {
 	// A replay of the same theme (a reconnect) asks for nothing.
 	require.Nil(t, m.handleHostThemeEvent(workspace.HostThemeEvent{Theme: hostTheme("#112233")}))
 
-	// The user picks a theme in Kremo; a replay must not undo that.
+	// The user picks a theme in Iskro; a replay must not undo that.
 	m.applyTheme(styles.CharmtonePantera())
 	m.userAppliedTheme()
 	require.False(t, m.hostTheme.active)
@@ -358,7 +358,7 @@ func runCmd(cmd tea.Cmd) []tea.Msg {
 }
 
 // TestHostTheme_UserThemeActionsWin drives each theme action that applies a
-// theme inside Kremo while a host theme with a transparency override is on
+// theme inside Iskro while a host theme with a transparency override is on
 // screen, a theme preview is open and another host theme is still being
 // built. The user's theme wins: the host theme goes inactive, transparency
 // follows the config again, the host build in flight is dropped, and esc no

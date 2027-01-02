@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )

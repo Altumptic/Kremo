@@ -6,16 +6,16 @@ import (
 
 	acp "github.com/coder/acp-go-sdk"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // compactionEnded marks a compaction the client was told the end of, as
-// Kremo may still write its summary message after.
+// Iskro may still write its summary message after.
 const compactionEnded = -1
 
 // compactionLocked tells a client that shows compactions how one of the
-// session's goes: Kremo writes its summary as a message. A replay tells
+// session's goes: Iskro writes its summary as a message. A replay tells
 // it of each past compaction at once.
 func (s *session) compactionLocked(m message.Message, replay bool) {
 	if !s.compacts {
@@ -35,7 +35,7 @@ func (s *session) compactionLocked(m message.Message, replay bool) {
 	}
 	if !known {
 		if m.IsFinished() && sent == 0 && len(summary) > 0 {
-			// The client never saw it start: it ended before Kremo heard.
+			// The client never saw it start: it ended before Iskro heard.
 			s.compactions[m.ID] = compactionEnded
 			s.sendLocked(acp.SessionUpdate{CompactionUpdate: compactionUpdate(m)})
 			return
@@ -101,7 +101,7 @@ func compactionError(m message.Message) acp.Patch[string] {
 	return acp.PatchSet(cmp.Or(f.Details, f.Message, "the compaction failed"))
 }
 
-// notice tells the clients that show notices what Kremo tells the user
+// notice tells the clients that show notices what Iskro tells the user
 // outside the thread: that a failed request is tried again, that a provider
 // needs signing in to again, or how refreshing an AWS SSO sign-in goes.
 func (a *agent) notice(w *workspace, n notify.Notification) {
@@ -114,7 +114,7 @@ func (a *agent) notice(w *workspace, n notify.Notification) {
 	case notify.TypeReAuthenticate:
 		severity = acp.NoticeSeverityWarning
 		title = fmt.Sprintf("Sign in to %s again", n.ProviderID)
-		description = fmt.Sprintf("Kremo can no longer use your credentials for %s. Update the API key in the provider settings.", n.ProviderID)
+		description = fmt.Sprintf("Iskro can no longer use your credentials for %s. Update the API key in the provider settings.", n.ProviderID)
 	case notify.TypeAWSSSOAuth:
 		title = "Refreshing your AWS SSO sign-in"
 		description = n.AWSSOCommand

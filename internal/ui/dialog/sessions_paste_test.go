@@ -3,7 +3,7 @@ package dialog
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/session"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/stretchr/testify/require"

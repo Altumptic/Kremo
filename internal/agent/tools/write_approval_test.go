@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/permission/testutil"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/permission/testutil"
 	"github.com/stretchr/testify/require"
 )
 

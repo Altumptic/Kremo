@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	hyperp "github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	hyperp "github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -222,7 +222,7 @@ func TestFreshOAuthTokenRenewsExpiredLogin(t *testing.T) {
 	})
 	store := &ConfigStore{
 		config:         &Config{Providers: providers},
-		globalDataPath: filepath.Join(t.TempDir(), "kremo.json"),
+		globalDataPath: filepath.Join(t.TempDir(), "iskro.json"),
 		exchangeToken: func(context.Context, string, string) (*oauth.Token, error) {
 			return &oauth.Token{AccessToken: "fresh-at", RefreshToken: "rt2", ExpiresAt: time.Now().Add(time.Hour).Unix()}, nil
 		},

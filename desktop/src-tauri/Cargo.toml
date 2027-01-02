@@ -1,14 +1,14 @@
 [package]
-name = "kremo-desktop"
-version = "0.1.1"
-description = "Kremo by Altumptic — a local-first AI coding assistant"
+name = "iskro-desktop"
+version = "0.2.0"
+description = "Iskro by Altumptic — a local-first AI coding assistant"
 authors = ["Altumptic"]
 edition = "2021"
 # cargo update keeps to crates that this version can build.
 rust-version = "1.94"
 
 [lib]
-name = "kremo_desktop_lib"
+name = "iskro_desktop_lib"
 # Desktop only. A cdylib exceeds the export limit of the windows-gnu linker;
 # add "staticlib" and "cdylib" back for mobile targets.
 crate-type = ["rlib"]
@@ -31,6 +31,8 @@ futures-util = "0.3"
 percent-encoding = "2"
 # Reads the cookies of Firefox. SQLite comes along.
 rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
+# The folders Tauri keeps the data of the app in.
+dirs = "7"
 uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(windows)'.dependencies]

@@ -15,13 +15,13 @@ import (
 	"charm.land/fantasy"
 	"charm.land/fantasy/providers/anthropic"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
 )
 
 // summarizeBuffer returns how many free tokens left in a context window of
@@ -481,7 +481,7 @@ func (a *sessionAgent) adoptCheckpoint(ctx context.Context, sessionID, trigger s
 // completion counter is then zero by necessity rather than neglect — the
 // checkpoint is the session's last message and already sits inside that prompt.
 // The summarizer's own output used to be recorded here as well, and because
-// every readout (the header percentage, the sidebar context line, `kremo
+// every readout (the header percentage, the sidebar context line, `iskro
 // session`) adds the two counters together, a compaction that freed most of the
 // window appeared to free almost none of it until the next provider report
 // overwrote the pair.

@@ -18,8 +18,8 @@ func TestParseSource(t *testing.T) {
 		Dir    string
 		err    bool
 	}{
-		{spec: "example/kremo-plugins", source: "example/kremo-plugins", Dir: "example__kremo-plugins"},
-		{spec: "Example/Kremo-Plugins@v1.2.3", source: "Example/Kremo-Plugins", ref: "v1.2.3", Dir: "example__kremo-plugins"},
+		{spec: "example/iskro-plugins", source: "example/iskro-plugins", Dir: "example__iskro-plugins"},
+		{spec: "Example/Iskro-Plugins@v1.2.3", source: "Example/Iskro-Plugins", ref: "v1.2.3", Dir: "example__iskro-plugins"},
 		{spec: "a/b@release/2", source: "a/b", ref: "release/2", Dir: "a__b"},
 		{spec: "  a/b  ", source: "a/b", Dir: "a__b"},
 		{spec: "justaname", err: true},
@@ -51,7 +51,7 @@ func TestValidRef(t *testing.T) {
 }
 
 func TestRootsScopeSelection(t *testing.T) {
-	global := filepath.Join("tmp", "config", "kremo", "plugins")
+	global := filepath.Join("tmp", "config", "iskro", "plugins")
 	project := ProjectRoot(filepath.Join("tmp", "project"))
 
 	require.Equal(t, []ScopedRoot{

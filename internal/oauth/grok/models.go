@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // APIBaseURL is the xAI API the Grok account's access token authorizes.

@@ -1,4 +1,4 @@
-// Package shellconfig implements the Bash-powered config format for Kremo.
+// Package shellconfig implements the Bash-powered config format for Iskro.
 //
 // It provides shell builtins (provider, model, mcp, lsp, permissions, hook,
 // option, tool) that populate config by mutating a ConfigBuilder
@@ -7,7 +7,7 @@
 // they are no-ops during normal bash tool execution.
 //
 // This package sits between shell and config: it imports shell (for
-// RegisterBuiltin and Run), and config imports shellconfig to run kremorc
+// RegisterBuiltin and Run), and config imports shellconfig to run iskrorc
 // files.
 package shellconfig
 
@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 func init() {

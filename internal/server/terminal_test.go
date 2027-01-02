@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -26,11 +26,11 @@ func TestOpenTerminal(t *testing.T) {
 		t.Skip("uses sh")
 	}
 	h := newRealCreateHarness(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	t.Setenv("SHELL", "/bin/sh")
 
 	dir, clientID := t.TempDir(), uuid.NewString()
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "kremo.json"),
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "iskro.json"),
 		[]byte(`{"env": {"PROJECT_SETTING": "project"}}`), 0o600))
 	ws := h.postWorkspace(t, proto.Workspace{
 		Path: dir, DataDir: t.TempDir(), ClientID: clientID, Env: []string{"CLIENT_SETTING=client"},

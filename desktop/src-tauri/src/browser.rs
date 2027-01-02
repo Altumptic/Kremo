@@ -65,7 +65,7 @@ fn allowed(url: &Url) -> bool {
     let host = url.host_str().unwrap_or_default().trim_end_matches('.');
     matches!(url.scheme(), "http" | "https")
         && !host.is_empty()
-        && !["tauri.localhost", "ipc.localhost", "asset.localhost", "kremo-media.localhost"].contains(&host)
+        && !["tauri.localhost", "ipc.localhost", "asset.localhost", "iskro-media.localhost"].contains(&host)
 }
 
 fn parse(url: &str) -> Result<Url, String> {
@@ -93,17 +93,17 @@ pub async fn browser_open(app: AppHandle, id: u32, url: String, bounds: Bounds) 
         .on_new_window(move |url, _| {
             // The panel opens another tab for it.
             if allowed(&url) {
-                let _ = on_new_window.emit_to("main", "kremo-browser-new", Opened { id, url: url.to_string() });
+                let _ = on_new_window.emit_to("main", "iskro-browser-new", Opened { id, url: url.to_string() });
             }
             NewWindowResponse::Deny
         })
         .on_document_title_changed(move |view, title| {
-            let _ = view.app_handle().emit_to("main", "kremo-browser-title", Title { id, title });
+            let _ = view.app_handle().emit_to("main", "iskro-browser-title", Title { id, title });
         })
         .on_page_load(move |view, page| {
             let _ = view.app_handle().emit_to(
                 "main",
-                "kremo-browser",
+                "iskro-browser",
                 Page {
                     id,
                     url: page.url().to_string(),
@@ -181,8 +181,8 @@ mod tests {
             "http://tauri.localhost/",
             "http://tauri.localhost./",
             "https://TAURI.localhost/index.html",
-            "http://ipc.localhost/kremo_request",
-            "http://kremo-media.localhost/C%3A%5Ca.png",
+            "http://ipc.localhost/iskro_request",
+            "http://iskro-media.localhost/C%3A%5Ca.png",
             "file:///C:/Windows/win.ini",
             "javascript:alert(1)",
             "data:text/html,x",

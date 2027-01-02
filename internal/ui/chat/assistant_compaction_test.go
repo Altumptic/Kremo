@@ -6,10 +6,10 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -247,7 +247,7 @@ func TestCompactionCardSaysWhatMemoryItKeeps(t *testing.T) {
 func TestCompactionCardShowsTheWholeTranscriptPath(t *testing.T) {
 	sty := styles.CharmtonePantera()
 	info := sampleInfo
-	info.TranscriptPath = filepath.Join(home.Dir(), "worktrees", "kremo-pr-4059", ".kremo", "compaction",
+	info.TranscriptPath = filepath.Join(home.Dir(), "worktrees", "iskro-pr-4059", ".iskro", "compaction",
 		"a23bfc3b-ccf5-445e-bfd6-09d5a476b165", "1796759402-c8336f5a5f53.txt")
 	item := checkpointItem(t, &sty, &info, "checkpoint body", true)
 

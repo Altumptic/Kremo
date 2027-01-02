@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
@@ -54,7 +54,7 @@ const CodeBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
 
 /** Pages open where Settings say, and files in the side panel. The rest is copied. */
 const Link: React.FC<{ href?: string; children?: React.ReactNode }> = ({ href = "", children }) => {
-  const { place } = useKremo();
+  const { place } = useIskro();
   const { notify } = useUi();
   const file = isWebPage(href) ? null : fileRef(href);
   return (
@@ -81,7 +81,7 @@ const Link: React.FC<{ href?: string; children?: React.ReactNode }> = ({ href = 
 
 /** Code in a line. The path of a file that is there opens it. */
 const InlineCode: React.FC<{ text: string; children?: React.ReactNode }> = ({ text, children }) => {
-  const { place } = useKremo();
+  const { place } = useIskro();
   const { notify } = useUi();
   const ref = useMemo(() => (looksLikeFile(text) ? fileRef(text) : null), [text]);
   const info = useFileInfo(ref?.path ?? "", place.path);

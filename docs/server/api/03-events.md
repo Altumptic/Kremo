@@ -51,7 +51,7 @@ returns. A `session` event, for example, carries the same object as
 | `config_changed`               | The workspace config changed. Fetch the workspace again to see the new config.                        |
 | `client_session`               | A client switched to another session.                                                                 |
 | `host_theme`                   | A host application set or cleared the theme. See [Theme](/server/api/host-applications#theme).       |
-| `update_available`             | A newer version of Kremo is out.                                                                      |
+| `update_available`             | A newer version of Iskro is out.                                                                      |
 | `resync`                       | A resumed stream couldn't replay what you missed. See [Resuming a stream](#resuming-a-stream).        |
 
 A `message` event always carries the whole message, not just what changed. While
@@ -122,7 +122,7 @@ When your stream drops, reconnect with that ID in the `Last-Event-ID` header:
 ```bash
 curl -N --unix-socket "$sock" \
   -H "Last-Event-ID: $last_id" \
-  "http://kremo/v1/workspaces/$ws/events?client_id=$client_id"
+  "http://iskro/v1/workspaces/$ws/events?client_id=$client_id"
 ```
 
 If you can't set headers, put it in the `last_event_id` query parameter instead.
@@ -173,9 +173,9 @@ shows it again.
 
 A password or passphrase prompt needs a client that can answer it, which means
 an event stream opened with `terminal_host=1`, as the TUI does. If no such
-client is connected when the prompt comes up, Kremo doesn't wait for one: the
+client is connected when the prompt comes up, Iskro doesn't wait for one: the
 prompt fails right away, so SSH gives up on that way of authenticating and GPG
-fails or runs without Kremo's prompt. A GPG command that waits for a security key
+fails or runs without Iskro's prompt. A GPG command that waits for a security key
 to be touched waits anyway, so the next such client to connect is still told.
 
 `terminal_host=1` also says that you can run terminals for the agent. If you
@@ -186,7 +186,7 @@ To tell the server which session you're looking at:
 
 ```bash
 curl --unix-socket "$sock" \
-  "http://kremo/v1/workspaces/$ws/current-session?client_id=$client_id" \
+  "http://iskro/v1/workspaces/$ws/current-session?client_id=$client_id" \
   -d "{\"session_id\": \"$sid\"}"
 ```
 

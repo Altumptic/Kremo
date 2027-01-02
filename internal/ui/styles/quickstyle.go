@@ -11,7 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/glamour/v2/ansi"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/diffview"
+	"github.com/Altumptic/Iskro/internal/ui/diffview"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
@@ -1019,10 +1019,7 @@ func quickStyle(o quickStyleOpts) Styles {
 	s.Logo.SmallGradToColor = o.primary
 
 	// Welcome
-	s.Welcome.GhostLight = o.fgBase
-	s.Welcome.GhostBody = o.fgSubtle
-	s.Welcome.GhostShade = o.fgMoreSubtle
-	s.Welcome.GhostThread = o.primary
+	s.Welcome.Accent = o.primary
 	s.Welcome.Greeting = lipgloss.NewStyle().Foreground(o.fgBase).Bold(true)
 	s.Welcome.Text = lipgloss.NewStyle().Foreground(o.fgSubtle)
 	s.Welcome.Key = lipgloss.NewStyle().Foreground(o.primary).Bold(true)

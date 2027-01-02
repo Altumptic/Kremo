@@ -1,4 +1,4 @@
-Run and control a command in a real terminal shown in Kremo's UI. Use it only when a command needs a terminal: it prompts for input (logins, passwords, confirmations) or opens a full-screen UI. Commands that do not need a terminal belong in bash, which is faster and opens no dialog. One session exists at a time.
+Run and control a command in a real terminal shown in Iskro's UI. Use it only when a command needs a terminal: it prompts for input (logins, passwords, confirmations) or opens a full-screen UI. Commands that do not need a terminal belong in bash, which is faster and opens no dialog. One session exists at a time.
 
 <keyboard>
 Either you or the user holds the keyboard.

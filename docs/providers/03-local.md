@@ -5,14 +5,14 @@ description: Configure local providers for automatic model discovery, or declare
 tags: Local Models, llamacpp, omlx, lmstudio, litellm, ollama
 ---
 
-Kremo can auto-discovers models from local providers. Add a custom provider
+Iskro can auto-discovers models from local providers. Add a custom provider
 with `type` set to `llamacpp`, `omlx`, `lmstudio`, `litellm`, or `ollama`
-and leave out the models list. Kremo will populate the model list
+and leave out the models list. Iskro will populate the model list
 automatically.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 # Piece of cake.
 provider add ollama \
   --name Ollama \
@@ -20,7 +20,7 @@ provider add ollama \
   --base-url "http://localhost:11434/v1/"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "ollama": {
@@ -38,14 +38,14 @@ For llama.cpp (`llama-server`), point at the server's base URL:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add llamacpp \
   --name "llama.cpp" \
   --type llamacpp \
   --base-url "http://localhost:2222"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "llamacpp": {
@@ -69,8 +69,8 @@ the found models with your hand configured ones.
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 provider add ollama \
   --name Ollama \
   --type ollama \
@@ -83,7 +83,7 @@ model add ollama/qwen3:30b \
   --default-max-tokens 20000
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "ollama": {

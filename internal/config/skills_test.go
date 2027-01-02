@@ -12,7 +12,7 @@ import (
 func TestSetSkillDisabledConfigOnlyTouchesScopeFile(t *testing.T) {
 	t.Parallel()
 
-	globalPath := filepath.Join(t.TempDir(), "kremo.json")
+	globalPath := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(globalPath, []byte(`{"options":{"disabled_skills":["global-one","pair"]}}`), 0o600))
 
 	// The merged config also carries a project-only entry, which must not

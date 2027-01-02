@@ -9,10 +9,10 @@ import (
 )
 
 func TestExperimentalExportEnvKeepsEnvPriority(t *testing.T) {
-	t.Setenv("KREMO_CLIENT_SERVER", "false")
-	t.Setenv("KREMO_SERVER_READY_TIMEOUT", "")
-	t.Setenv("KREMO_SERVER_IDLE_TIMEOUT", "")
-	t.Setenv("KREMO_SERVER_DETACH_GRACE", "")
+	t.Setenv("ISKRO_CLIENT_SERVER", "false")
+	t.Setenv("ISKRO_SERVER_READY_TIMEOUT", "")
+	t.Setenv("ISKRO_SERVER_IDLE_TIMEOUT", "")
+	t.Setenv("ISKRO_SERVER_DETACH_GRACE", "")
 
 	on, ready, idle := true, 30, 0
 	(&ExperimentalOptions{
@@ -21,17 +21,17 @@ func TestExperimentalExportEnvKeepsEnvPriority(t *testing.T) {
 		ServerIdleTimeout:  &idle,
 	}).ExportEnv()
 
-	require.Equal(t, "false", os.Getenv("KREMO_CLIENT_SERVER"))
-	require.Equal(t, "30s", os.Getenv("KREMO_SERVER_READY_TIMEOUT"))
-	require.Equal(t, "0", os.Getenv("KREMO_SERVER_IDLE_TIMEOUT"))
-	require.Empty(t, os.Getenv("KREMO_SERVER_DETACH_GRACE"))
+	require.Equal(t, "false", os.Getenv("ISKRO_CLIENT_SERVER"))
+	require.Equal(t, "30s", os.Getenv("ISKRO_SERVER_READY_TIMEOUT"))
+	require.Equal(t, "0", os.Getenv("ISKRO_SERVER_IDLE_TIMEOUT"))
+	require.Empty(t, os.Getenv("ISKRO_SERVER_DETACH_GRACE"))
 }
 
 func TestLoadExperimental(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "kremo.json"),
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "iskro.json"),
 		[]byte(`{"options":{"experimental":{"client_server":true,"server_detach_grace":5}}}`), 0o644))
 
 	exp, err := LoadExperimental(t.Context(), dir)

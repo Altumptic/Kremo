@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -17,7 +17,7 @@ import (
 // must keep failing as revoked without another round trip.
 func TestRefreshOAuthToken_RefusedRefreshTokenIsNotRetried(t *testing.T) {
 	isolateHyperCredentials(t)
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
@@ -38,7 +38,7 @@ func TestRefreshOAuthToken_RefusedRefreshTokenIsNotRetried(t *testing.T) {
 // credential, so the next refresh must try again.
 func TestRefreshOAuthToken_TransientFailureIsRetried(t *testing.T) {
 	isolateHyperCredentials(t)
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
@@ -56,7 +56,7 @@ func TestRefreshOAuthToken_TransientFailureIsRetried(t *testing.T) {
 // minutes before the token is offered again.
 func TestRefreshOAuthToken_RefusalExpires(t *testing.T) {
 	isolateHyperCredentials(t)
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {

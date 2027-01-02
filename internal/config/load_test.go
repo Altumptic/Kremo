@@ -15,9 +15,9 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -45,33 +45,33 @@ func TestConfig_LoadFromBytes(t *testing.T) {
 }
 
 func TestLoadDataDirEnv(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
-	t.Run("KREMO_DATA_DIR overrides the project data directory", func(t *testing.T) {
+	t.Run("ISKRO_DATA_DIR overrides the project data directory", func(t *testing.T) {
 		workDir := t.TempDir()
 		dataDir := t.TempDir()
-		t.Setenv("KREMO_DATA_DIR", dataDir)
+		t.Setenv("ISKRO_DATA_DIR", dataDir)
 
 		store, err := Load(t.Context(), workDir, "", false)
 		require.NoError(t, err)
 		require.Equal(t, dataDir, store.Config().Options.DataDirectory)
 	})
 
-	t.Run("an explicit data directory wins over KREMO_DATA_DIR", func(t *testing.T) {
+	t.Run("an explicit data directory wins over ISKRO_DATA_DIR", func(t *testing.T) {
 		workDir := t.TempDir()
 		dataDir := t.TempDir()
-		t.Setenv("KREMO_DATA_DIR", t.TempDir())
+		t.Setenv("ISKRO_DATA_DIR", t.TempDir())
 
 		store, err := Load(t.Context(), workDir, dataDir, false)
 		require.NoError(t, err)
 		require.Equal(t, dataDir, store.Config().Options.DataDirectory)
 	})
 
-	t.Run("relative KREMO_DATA_DIR resolves against the working directory", func(t *testing.T) {
+	t.Run("relative ISKRO_DATA_DIR resolves against the working directory", func(t *testing.T) {
 		workDir := t.TempDir()
-		t.Setenv("KREMO_DATA_DIR", "state")
+		t.Setenv("ISKRO_DATA_DIR", "state")
 
 		store, err := Load(t.Context(), workDir, "", false)
 		require.NoError(t, err)
@@ -79,22 +79,22 @@ func TestLoadDataDirEnv(t *testing.T) {
 	})
 }
 
-func TestLoad_ProjectKremorcCountsAsConfigured(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+func TestLoad_ProjectIskrorcCountsAsConfigured(t *testing.T) {
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	t.Setenv("OPENAI_API_KEY", "test-key")
 
 	workDir := t.TempDir()
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremorc"),
+		filepath.Join(workDir, "iskrorc"),
 		[]byte(`provider add openai --api-key "$OPENAI_API_KEY"`+"\n"),
 		0o644,
 	))
 
 	store, err := Load(t.Context(), workDir, "", false)
 	require.NoError(t, err)
-	require.False(t, store.ShouldOnboard(), "an explicit project kremorc must count as setup")
+	require.False(t, store.ShouldOnboard(), "an explicit project iskrorc must count as setup")
 }
 
 func TestLookupConfigs_BoundedByProject(t *testing.T) {
@@ -103,15 +103,15 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 	// the developer's real config.
 	globalDir := t.TempDir()
 	dataDir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", globalDir)
-	t.Setenv("KREMO_GLOBAL_DATA", dataDir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", globalDir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dataDir)
 
-	t.Run("does not pick up kremo.json above non-git project", func(t *testing.T) {
+	t.Run("does not pick up iskro.json above non-git project", func(t *testing.T) {
 		parent := t.TempDir()
 
-		// kremo.json above the project must not be adopted.
+		// iskro.json above the project must not be adopted.
 		require.NoError(t, os.WriteFile(
-			filepath.Join(parent, "kremo.json"),
+			filepath.Join(parent, "iskro.json"),
 			[]byte(`{}`),
 			0o644,
 		))
@@ -121,11 +121,11 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 
 		got := lookupConfigs(project)
 		for _, p := range got {
-			require.NotEqual(t, filepath.Join(parent, "kremo.json"), p)
+			require.NotEqual(t, filepath.Join(parent, "iskro.json"), p)
 		}
 	})
 
-	t.Run("does not climb out of git worktree to find kremo.json", func(t *testing.T) {
+	t.Run("does not climb out of git worktree to find iskro.json", func(t *testing.T) {
 		if _, err := exec.LookPath("git"); err != nil {
 			t.Skip("git not available")
 		}
@@ -133,7 +133,7 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 		parent := t.TempDir()
 
 		require.NoError(t, os.WriteFile(
-			filepath.Join(parent, "kremo.json"),
+			filepath.Join(parent, "iskro.json"),
 			[]byte(`{}`),
 			0o644,
 		))
@@ -145,20 +145,20 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 		require.NoError(t, gitInit.Run())
 
 		got := lookupConfigs(worktree)
-		strayEval, err := filepath.EvalSymlinks(filepath.Join(parent, "kremo.json"))
+		strayEval, err := filepath.EvalSymlinks(filepath.Join(parent, "iskro.json"))
 		require.NoError(t, err)
 		for _, p := range got {
 			pEval, err := filepath.EvalSymlinks(p)
 			if err != nil {
 				continue
 			}
-			require.NotEqual(t, strayEval, pEval, "must not adopt parent kremo.json")
+			require.NotEqual(t, strayEval, pEval, "must not adopt parent iskro.json")
 		}
 	})
 
-	t.Run("picks up kremo.json inside the project", func(t *testing.T) {
+	t.Run("picks up iskro.json inside the project", func(t *testing.T) {
 		project := t.TempDir()
-		local := filepath.Join(project, "kremo.json")
+		local := filepath.Join(project, "iskro.json")
 		require.NoError(t, os.WriteFile(local, []byte(`{}`), 0o644))
 
 		got := lookupConfigs(project)
@@ -176,7 +176,7 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 				break
 			}
 		}
-		require.True(t, foundLocal, "expected project kremo.json to be in lookup result: %v", got)
+		require.True(t, foundLocal, "expected project iskro.json to be in lookup result: %v", got)
 	})
 
 	t.Run("global config is always included regardless of boundary", func(t *testing.T) {
@@ -189,24 +189,24 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 		require.Contains(t, got, GlobalConfigData())
 	})
 
-	t.Run("global shell config (kremorc) is included", func(t *testing.T) {
+	t.Run("global shell config (iskrorc) is included", func(t *testing.T) {
 		project := t.TempDir()
 
 		got := lookupConfigs(project)
-		// A global kremorc is discovered only beside the user config. The data
-		// directory is machine-owned state and must never execute a kremorc.
+		// A global iskrorc is discovered only beside the user config. The data
+		// directory is machine-owned state and must never execute an iskrorc.
 		require.Contains(t, got, shellConfigSibling(GlobalConfig()))
 		require.NotContains(t, got, shellConfigSibling(GlobalConfigData()))
 	})
 
-	t.Run("project kremorc and .kremorc are discovered", func(t *testing.T) {
+	t.Run("project iskrorc and .iskrorc are discovered", func(t *testing.T) {
 		project := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(project, "kremorc"), []byte(""), 0o644))
-		require.NoError(t, os.WriteFile(filepath.Join(project, ".kremorc"), []byte(""), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(project, "iskrorc"), []byte(""), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(project, ".iskrorc"), []byte(""), 0o644))
 
 		got := lookupConfigs(project)
-		require.Contains(t, got, filepath.Join(project, "kremorc"))
-		require.Contains(t, got, filepath.Join(project, ".kremorc"))
+		require.Contains(t, got, filepath.Join(project, "iskrorc"))
+		require.Contains(t, got, filepath.Join(project, ".iskrorc"))
 	})
 
 	t.Run("system config is loaded first", func(t *testing.T) {
@@ -218,7 +218,7 @@ func TestLookupConfigs_BoundedByProject(t *testing.T) {
 		require.NotEmpty(t, got)
 		// The system-wide config must be first so it has the lowest
 		// priority when configs are merged.
-		require.Equal(t, "/etc/kremo/kremo.json", got[0])
+		require.Equal(t, "/etc/iskro/iskro.json", got[0])
 	})
 }
 
@@ -255,7 +255,7 @@ func TestLoadFromConfigPaths_InvalidJSON(t *testing.T) {
 }
 
 // TestLoadFromConfigPaths_ConflictWarningNamesKeys verifies that when a JSON
-// config and a kremorc coexist in the same directory, the merge warning names
+// config and an iskrorc coexist in the same directory, the merge warning names
 // the overlapping top-level keys so incremental migrations can spot stale
 // duplicates.
 func TestLoadFromConfigPaths_ConflictWarningNamesKeys(t *testing.T) {
@@ -271,28 +271,28 @@ func TestLoadFromConfigPaths_ConflictWarningNamesKeys(t *testing.T) {
 	t.Run("names overlapping keys", func(t *testing.T) {
 		buf := capture(t)
 		tmpDir := t.TempDir()
-		jsonPath := filepath.Join(tmpDir, "kremo.json")
-		rcPath := filepath.Join(tmpDir, "kremorc")
+		jsonPath := filepath.Join(tmpDir, "iskro.json")
+		rcPath := filepath.Join(tmpDir, "iskrorc")
 		require.NoError(t, os.WriteFile(jsonPath, []byte(`{"options":{"debug":true},"providers":{}}`), 0o644))
 		require.NoError(t, os.WriteFile(rcPath, []byte("option debug true\n"), 0o644))
 
 		_, _, err := loadFromConfigPaths(context.Background(), []string{jsonPath, rcPath})
 		require.NoError(t, err)
-		require.Contains(t, buf.String(), "kremorc taking precedence")
+		require.Contains(t, buf.String(), "iskrorc taking precedence")
 		require.Contains(t, buf.String(), `"conflicting_keys":"options"`)
 	})
 
 	t.Run("no warning when nothing overlaps", func(t *testing.T) {
 		buf := capture(t)
 		tmpDir := t.TempDir()
-		jsonPath := filepath.Join(tmpDir, "kremo.json")
-		rcPath := filepath.Join(tmpDir, "kremorc")
+		jsonPath := filepath.Join(tmpDir, "iskro.json")
+		rcPath := filepath.Join(tmpDir, "iskrorc")
 		require.NoError(t, os.WriteFile(jsonPath, []byte(`{"providers":{}}`), 0o644))
 		require.NoError(t, os.WriteFile(rcPath, []byte("option debug true\n"), 0o644))
 
 		_, _, err := loadFromConfigPaths(context.Background(), []string{jsonPath, rcPath})
 		require.NoError(t, err)
-		require.NotContains(t, buf.String(), "kremorc taking precedence",
+		require.NotContains(t, buf.String(), "iskrorc taking precedence",
 			"disjoint coexistence should not warn")
 	})
 }
@@ -316,7 +316,7 @@ func TestConfig_setDefaults(t *testing.T) {
 		require.NotNil(t, cfg.Models)
 		require.NotNil(t, cfg.LSP)
 		require.NotNil(t, cfg.MCP)
-		require.Equal(t, filepath.Join(workingDir, ".kremo"), cfg.Options.DataDirectory)
+		require.Equal(t, filepath.Join(workingDir, ".iskro"), cfg.Options.DataDirectory)
 		require.Equal(t, "AGENTS.md", cfg.Options.InitializeAs)
 		// DiffMode is deliberately left empty: the permissions dialog treats
 		// the zero value as "pick split or unified based on terminal width".
@@ -417,10 +417,10 @@ func TestConfig_setDefaults(t *testing.T) {
 		require.Equal(t, filepath.Join(workingDir, "state"), cfg.Options.DataDirectory)
 	})
 
-	t.Run("does not adopt .kremo from a parent project", func(t *testing.T) {
+	t.Run("does not adopt .iskro from a parent project", func(t *testing.T) {
 		parent := t.TempDir()
 
-		// .kremo in the parent: it should not be reused by the child
+		// .iskro in the parent: it should not be reused by the child
 		// because there is no git context joining them.
 		require.NoError(t, os.Mkdir(filepath.Join(parent, defaultDataDirectory), 0o755))
 
@@ -437,14 +437,14 @@ func TestConfig_setDefaults(t *testing.T) {
 		)
 	})
 
-	t.Run("does not climb out of git worktree to find .kremo", func(t *testing.T) {
+	t.Run("does not climb out of git worktree to find .iskro", func(t *testing.T) {
 		if _, err := exec.LookPath("git"); err != nil {
 			t.Skip("git not available")
 		}
 
 		parent := t.TempDir()
 
-		// Stray .kremo above the worktree root.
+		// Stray .iskro above the worktree root.
 		require.NoError(t, os.Mkdir(filepath.Join(parent, defaultDataDirectory), 0o755))
 
 		worktree := filepath.Join(parent, "worktree")
@@ -473,7 +473,7 @@ func TestConfig_setDefaults(t *testing.T) {
 
 		strayEval, err := filepath.EvalSymlinks(filepath.Join(parent, defaultDataDirectory))
 		require.NoError(t, err)
-		require.NotEqual(t, strayEval, gotEval, "must not adopt parent .kremo")
+		require.NotEqual(t, strayEval, gotEval, "must not adopt parent .iskro")
 
 		subEval, err := filepath.EvalSymlinks(sub)
 		require.NoError(t, err)
@@ -487,7 +487,7 @@ func TestConfig_setDefaults(t *testing.T) {
 
 		parent := t.TempDir()
 
-		// Stray .kremo above the worktree root.
+		// Stray .iskro above the worktree root.
 		require.NoError(t, os.Mkdir(filepath.Join(parent, defaultDataDirectory), 0o755))
 
 		worktree := filepath.Join(parent, "Worktree")
@@ -519,7 +519,7 @@ func TestLoad_WalkLimitsFollowWorkingDir(t *testing.T) {
 		t.Skip("git not available")
 	}
 	plain, _ := isolateLoadEnv(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	repo := t.TempDir()
 	gitInit := exec.CommandContext(t.Context(), "git", "init", "-q")
 	gitInit.Dir = repo
@@ -769,11 +769,11 @@ func TestConfig_configureProvidersBedrockWithCredentials(t *testing.T) {
 }
 
 // TestConfig_configureProvidersBedrockAliasedToken covers a bearer token
-// given to Kremo alone as KREMO_AWS_BEARER_TOKEN_BEDROCK: it must reach the
+// given to Iskro alone as ISKRO_AWS_BEARER_TOKEN_BEDROCK: it must reach the
 // provider as its key, not only keep the provider configured.
 func TestConfig_configureProvidersBedrockAliasedToken(t *testing.T) {
 	unsetEnv(t, "AWS_BEARER_TOKEN_BEDROCK")
-	t.Setenv("KREMO_AWS_BEARER_TOKEN_BEDROCK", "kremo-token")
+	t.Setenv("ISKRO_AWS_BEARER_TOKEN_BEDROCK", "iskro-token")
 	knownProviders := []catwalk.Provider{{
 		ID:     catwalk.InferenceProviderBedrock,
 		Models: []catwalk.Model{{ID: "anthropic.claude-sonnet-4-20250514-v1:0"}},
@@ -786,7 +786,7 @@ func TestConfig_configureProvidersBedrockAliasedToken(t *testing.T) {
 
 	bedrockProvider, ok := cfg.Providers.Get("bedrock")
 	require.True(t, ok, "Bedrock provider should be present")
-	require.Equal(t, "kremo-token", bedrockProvider.APIKey)
+	require.Equal(t, "iskro-token", bedrockProvider.APIKey)
 }
 
 func TestConfig_configureProvidersBedrockWithoutCredentials(t *testing.T) {
@@ -1051,7 +1051,7 @@ func TestConfig_setupAgentsWithDisabledTools(t *testing.T) {
 	coderAgent, ok := cfg.Agents[AgentCoder]
 	require.True(t, ok)
 
-	assert.Equal(t, []string{"agent", "agent_dispatch", "agent_send", "agent_status", "agent_stop", "bash", "kremo_info", "job_output", "job_kill", "terminal", "lsp_diagnostics", "fetch", "agentic_fetch", "glob", "ls", "memory", "question", "sourcegraph", "todos", "view", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
+	assert.Equal(t, []string{"agent", "agent_dispatch", "agent_send", "agent_status", "agent_stop", "bash", "iskro_info", "job_output", "job_kill", "terminal", "lsp_diagnostics", "fetch", "agentic_fetch", "glob", "ls", "memory", "question", "sourcegraph", "todos", "view", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
 
 	taskAgent, ok := cfg.Agents[AgentTask]
 	require.True(t, ok)
@@ -1073,7 +1073,7 @@ func TestConfig_setupAgentsWithSubagentsDisabled(t *testing.T) {
 	cfg.SetupAgents()
 	coderAgent, ok := cfg.Agents[AgentCoder]
 	require.True(t, ok)
-	assert.Equal(t, []string{"bash", "kremo_info", "job_output", "job_kill", "terminal", "lsp_diagnostics", "fetch", "glob", "grep", "ls", "memory", "question", "sourcegraph", "todos", "view", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
+	assert.Equal(t, []string{"bash", "iskro_info", "job_output", "job_kill", "terminal", "lsp_diagnostics", "fetch", "glob", "grep", "ls", "memory", "question", "sourcegraph", "todos", "view", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
 	assert.Equal(t, []string{"edit"}, cfg.Options.DisabledTools)
 
 	planAgent, ok := cfg.Agents[AgentPlan]
@@ -1102,7 +1102,7 @@ func TestConfig_setupAgentsWithEveryReadOnlyToolDisabled(t *testing.T) {
 	cfg.SetupAgents()
 	coderAgent, ok := cfg.Agents[AgentCoder]
 	require.True(t, ok)
-	assert.Equal(t, []string{"agent_dispatch", "agent_send", "agent_status", "agent_stop", "kremo_info", "job_output", "job_kill", "terminal", "edit", "lsp_diagnostics", "fetch", "agentic_fetch", "memory", "question", "todos", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
+	assert.Equal(t, []string{"agent_dispatch", "agent_send", "agent_status", "agent_stop", "iskro_info", "job_output", "job_kill", "terminal", "edit", "lsp_diagnostics", "fetch", "agentic_fetch", "memory", "question", "todos", "web_search", "write", "list_mcp_resources", "read_mcp_resource", "mcp_connect"}, coderAgent.AllowedTools)
 
 	taskAgent, ok := cfg.Agents[AgentTask]
 	require.True(t, ok)
@@ -2105,7 +2105,7 @@ func TestConfig_configureProvidersDisableDefaultProviders(t *testing.T) {
 
 func TestConfig_setDefaultsDisableDefaultProvidersEnvVar(t *testing.T) {
 	t.Run("sets option from environment variable", func(t *testing.T) {
-		t.Setenv("KREMO_DISABLE_DEFAULT_PROVIDERS", "true")
+		t.Setenv("ISKRO_DISABLE_DEFAULT_PROVIDERS", "true")
 
 		cfg := &Config{}
 		cfg.setDefaults("/tmp", "")
@@ -2136,13 +2136,13 @@ func TestOldClaudeLoginOfAProject(t *testing.T) {
 	load := func(t *testing.T, saved, project, workspace string) (*ConfigStore, func() string) {
 		t.Helper()
 		workDir, dataDir := isolateLoadEnv(t)
-		t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+		t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 		resetProviderState()
 		t.Cleanup(resetProviderState)
 		require.NoError(t, os.MkdirAll(filepath.Dir(GlobalConfigData()), 0o755))
 		require.NoError(t, os.WriteFile(GlobalConfigData(), []byte(saved), 0o600))
-		require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremo.json"), []byte(project), 0o600))
-		require.NoError(t, os.WriteFile(filepath.Join(dataDir, "kremo.json"), []byte(workspace), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskro.json"), []byte(project), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dataDir, "iskro.json"), []byte(workspace), 0o600))
 		store, err := Load(t.Context(), workDir, dataDir, false)
 		require.NoError(t, err)
 		return store, func() string {
@@ -2152,7 +2152,7 @@ func TestOldClaudeLoginOfAProject(t *testing.T) {
 		}
 	}
 
-	t.Run("in its kremo.json", func(t *testing.T) {
+	t.Run("in its iskro.json", func(t *testing.T) {
 		_, saved := load(t, mine, login, `{}`)
 		require.JSONEq(t, mine, saved())
 	})
@@ -2162,7 +2162,7 @@ func TestOldClaudeLoginOfAProject(t *testing.T) {
 	})
 	t.Run("added while it is open", func(t *testing.T) {
 		store, saved := load(t, mine, `{}`, `{}`)
-		require.NoError(t, os.WriteFile(filepath.Join(store.WorkingDir(), "kremo.json"), []byte(login), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(store.WorkingDir(), "iskro.json"), []byte(login), 0o600))
 		require.NoError(t, store.ReloadFromDisk(t.Context()))
 		require.JSONEq(t, mine, saved())
 	})
@@ -2177,7 +2177,7 @@ func TestOldClaudeLoginOfAProject(t *testing.T) {
 func TestConfig_configureSelectedModels(t *testing.T) {
 	t.Run("reload mode should not persist fallback defaults", func(t *testing.T) {
 		dir := t.TempDir()
-		globalPath := filepath.Join(dir, "kremo.json")
+		globalPath := filepath.Join(dir, "iskro.json")
 		require.NoError(t, os.WriteFile(globalPath, []byte(`{"models":{"large":{"provider":"ghost","model":"missing"}}}`), 0o600))
 
 		knownProviders := []catwalk.Provider{
@@ -2908,7 +2908,7 @@ func TestLoadFromConfigPaths_PersistsCatwalkV2Migration(t *testing.T) {
 	t.Run("rewrites v2 config files on disk", func(t *testing.T) {
 		t.Parallel()
 		tmpDir := t.TempDir()
-		path := filepath.Join(tmpDir, "kremo.json")
+		path := filepath.Join(tmpDir, "iskro.json")
 		require.NoError(t, os.WriteFile(path, []byte(`{
 			"providers": {
 				"openrouter": {
@@ -2958,7 +2958,7 @@ func TestLoadFromConfigPaths_PersistsCatwalkV2Migration(t *testing.T) {
 	t.Run("leaves v3 config files untouched", func(t *testing.T) {
 		t.Parallel()
 		tmpDir := t.TempDir()
-		path := filepath.Join(tmpDir, "kremo.json")
+		path := filepath.Join(tmpDir, "iskro.json")
 		original := []byte(`{
 			"providers": {
 				"custom": {
@@ -3006,25 +3006,25 @@ func TestNormalizeProviderType(t *testing.T) {
 }
 
 func TestConfig_PromptOverrides(t *testing.T) {
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	dir := t.TempDir()
-	cfgPath := filepath.Join(dir, "kremorc")
-	require.NoError(t, os.WriteFile(cfgPath, []byte("option prompt coder /etc/kremo/coder.md.tpl\n"), 0o644))
+	cfgPath := filepath.Join(dir, "iskrorc")
+	require.NoError(t, os.WriteFile(cfgPath, []byte("option prompt coder /etc/iskro/coder.md.tpl\n"), 0o644))
 
 	cfg, err := Init(t.Context(), dir, "", false)
 	require.NoError(t, err)
-	require.Equal(t, "/etc/kremo/coder.md.tpl", cfg.Config().Options.Prompts["coder"])
+	require.Equal(t, "/etc/iskro/coder.md.tpl", cfg.Config().Options.Prompts["coder"])
 }
 
 // A typo'd prompt name must stop startup rather than silently leaving the
 // built-in prompt in place.
 func TestConfig_PromptOverrideUnknownNameFails(t *testing.T) {
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	dir := t.TempDir()
-	cfgPath := filepath.Join(dir, "kremorc")
-	require.NoError(t, os.WriteFile(cfgPath, []byte("option prompt codr /etc/kremo/coder.md.tpl\n"), 0o644))
+	cfgPath := filepath.Join(dir, "iskrorc")
+	require.NoError(t, os.WriteFile(cfgPath, []byte("option prompt codr /etc/iskro/coder.md.tpl\n"), 0o644))
 
 	_, err := Init(t.Context(), dir, "", false)
 	require.ErrorContains(t, err, `unknown prompt "codr"`)
@@ -3033,24 +3033,24 @@ func TestConfig_PromptOverrideUnknownNameFails(t *testing.T) {
 // A relative prompt path belongs to the config file that set it, so a global
 // config means the same file in every project.
 func TestConfig_PromptPathsAnchorToTheirConfigFile(t *testing.T) {
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	globalDir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", globalDir)
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_CONFIG", globalDir)
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 
-	require.NoError(t, os.WriteFile(filepath.Join(globalDir, "kremorc"), []byte(
+	require.NoError(t, os.WriteFile(filepath.Join(globalDir, "iskrorc"), []byte(
 		"option prompt summary prompts/summary.md\noption prompt title prompts/title.md\n"), 0o644))
 
 	project := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(project, "kremo.json"), []byte(
-		`{"options":{"prompts":{"coder":".kremo/coder.md.tpl","title":"~/title.md","task":"$TASK_PROMPT"}}}`), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(project, "iskro.json"), []byte(
+		`{"options":{"prompts":{"coder":".iskro/coder.md.tpl","title":"~/title.md","task":"$TASK_PROMPT"}}}`), 0o644))
 
 	cfg, err := Init(t.Context(), project, "", false)
 	require.NoError(t, err)
 
 	prompts := cfg.Config().Options.Prompts
 	require.Equal(t, filepath.Join(globalDir, "prompts", "summary.md"), prompts["summary"])
-	require.Equal(t, filepath.Join(project, ".kremo", "coder.md.tpl"), prompts["coder"])
+	require.Equal(t, filepath.Join(project, ".iskro", "coder.md.tpl"), prompts["coder"])
 	require.Equal(t, "~/title.md", prompts["title"], "the project wins, and ~ is expanded on read")
 	require.Equal(t, "$TASK_PROMPT", prompts["task"], "$VARS are expanded on read")
 }

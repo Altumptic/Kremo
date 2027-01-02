@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/tempdir"
+	"github.com/Altumptic/Iskro/internal/tempdir"
 	"github.com/google/uuid"
 )
 
@@ -26,7 +26,7 @@ const (
 	opTouch  socketOp = "touch"
 )
 
-// socketRequest is what the git wrapper subprocess sends to the Kremo
+// socketRequest is what the git wrapper subprocess sends to the Iskro
 // process hosting the socket.
 type socketRequest struct {
 	Op      socketOp      `json:"op,omitempty"`
@@ -95,7 +95,7 @@ func startIntegration(ctx context.Context, executable string, cacheTimeout time.
 	}
 
 	var wrapperPath, socketPath string
-	files, err := tempdir.Keep("kremo-pinentry-", func(dir string) (stop func(), err error) {
+	files, err := tempdir.Keep("iskro-pinentry-", func(dir string) (stop func(), err error) {
 		wrapperPath, err = WriteGPGWrapper(dir, executable)
 		if err != nil {
 			return nil, err
@@ -214,7 +214,7 @@ func servePrompt(ctx context.Context, conn net.Conn, scope string, req PromptReq
 	return resp
 }
 
-// socketPrompter asks the Kremo process hosting socketPath for the
+// socketPrompter asks the Iskro process hosting socketPath for the
 // credential; the git gpg wrapper cannot reach the prompt service.
 func socketPrompter(socketPath string) Prompter {
 	return func(ctx context.Context, scope string, req PromptRequest) (string, error) {
@@ -222,7 +222,7 @@ func socketPrompter(socketPath string) Prompter {
 	}
 }
 
-// socketNoticer has the Kremo process hosting socketPath show a touch for as
+// socketNoticer has the Iskro process hosting socketPath show a touch for as
 // long as the connection is open.
 func socketNoticer(socketPath string) Noticer {
 	return func(ctx context.Context, scope string, req PromptRequest) {

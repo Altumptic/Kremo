@@ -15,7 +15,7 @@ import (
 	"strings"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/modelsdev"
+	"github.com/Altumptic/Iskro/internal/modelsdev"
 )
 
 const source = "https://models.dev/api.json"

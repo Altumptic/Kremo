@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -37,13 +37,13 @@ func age(t *testing.T, dir string) {
 	require.NoError(t, os.Chtimes(filepath.Join(dir, lockName), old, old))
 }
 
-const ownerHelperEnv = "KREMO_TEST_TEMPDIR_OWNER"
+const ownerHelperEnv = "ISKRO_TEST_TEMPDIR_OWNER"
 
 func TestOwnerHelper(t *testing.T) {
 	if os.Getenv(ownerHelperEnv) == "" {
 		t.Skip("run by TestSweepRemovesKilledOwnersDirs")
 	}
-	dir, _, err := Make("kremo-x-")
+	dir, _, err := Make("iskro-x-")
 	if err != nil {
 		fmt.Println("error:", err)
 		os.Exit(2)
@@ -70,7 +70,7 @@ func TestSweepRemovesKilledOwnersDirs(t *testing.T) {
 	require.DirExists(t, dir)
 	age(t, dir)
 
-	_, remove, err := Make("kremo-x-")
+	_, remove, err := Make("iskro-x-")
 	require.NoError(t, err)
 	remove()
 	require.DirExists(t, dir, "a live owner's directory is kept")
@@ -80,7 +80,7 @@ func TestSweepRemovesKilledOwnersDirs(t *testing.T) {
 
 	// Windows releases a killed process's locks asynchronously.
 	require.Eventually(t, func() bool {
-		_, remove, err := Make("kremo-x-")
+		_, remove, err := Make("iskro-x-")
 		require.NoError(t, err)
 		remove()
 		_, statErr := os.Stat(dir)
@@ -91,9 +91,9 @@ func TestSweepRemovesKilledOwnersDirs(t *testing.T) {
 func TestMakeLocksTheDirUntilRemoved(t *testing.T) {
 	isolate(t)
 
-	dir, remove, err := Make("kremo-x-")
+	dir, remove, err := Make("iskro-x-")
 	require.NoError(t, err)
-	require.True(t, strings.HasPrefix(filepath.Base(dir), "kremo-x-"))
+	require.True(t, strings.HasPrefix(filepath.Base(dir), "iskro-x-"))
 	_, err = lock.TryFile(filepath.Join(dir, lockName))
 	require.ErrorIs(t, err, lock.ErrContended)
 
@@ -106,28 +106,28 @@ func TestSweepLeavesOthersAlone(t *testing.T) {
 	tmp := isolate(t)
 
 	// Not made by Make: no lock file.
-	legacy := filepath.Join(tmp, "kremo-x-123")
+	legacy := filepath.Join(tmp, "iskro-x-123")
 	require.NoError(t, os.Mkdir(legacy, 0o755))
 	// Unlocked, but too young to tell from one still being made.
-	young := filepath.Join(tmp, "kremo-x-young")
+	young := filepath.Join(tmp, "iskro-x-young")
 	require.NoError(t, os.Mkdir(young, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(young, lockName), nil, 0o600))
 	// Another prefix, and a file under ours.
-	other := filepath.Join(tmp, "kremo-y-1")
+	other := filepath.Join(tmp, "iskro-y-1")
 	require.NoError(t, os.Mkdir(other, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(other, lockName), nil, 0o600))
 	age(t, other)
-	file := filepath.Join(tmp, "kremo-x-file")
+	file := filepath.Join(tmp, "iskro-x-file")
 	require.NoError(t, os.WriteFile(file, nil, 0o600))
 
-	sweep("kremo-x-", time.Now())
+	sweep("iskro-x-", time.Now())
 	require.DirExists(t, legacy)
 	require.DirExists(t, young)
 	require.DirExists(t, other)
 	require.FileExists(t, file)
 
 	age(t, young)
-	sweep("kremo-x-", time.Now())
+	sweep("iskro-x-", time.Now())
 	require.NoDirExists(t, young, "an old unlocked directory is a leftover")
 }
 
@@ -140,7 +140,7 @@ func keepNote(t *testing.T) (d *Dir, note string, made, stopped *atomic.Int32) {
 	}
 	isolate(t)
 	made, stopped = new(atomic.Int32), new(atomic.Int32)
-	d, err := Keep("kremo-x-", func(dir string) (func(), error) {
+	d, err := Keep("iskro-x-", func(dir string) (func(), error) {
 		if made.Load() != stopped.Load() {
 			return nil, errors.New("the old file is still in use")
 		}
@@ -184,9 +184,9 @@ func TestRestoreMakesMissingFilesAgain(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, os.FileMode(0o700), info.Mode().Perm())
 
-		// Another Kremo that starts now takes it for what it is: in use.
+		// Another Iskro that starts now takes it for what it is: in use.
 		age(t, d.path)
-		sweep("kremo-x-", time.Now())
+		sweep("iskro-x-", time.Now())
 		require.FileExists(t, note)
 	}
 

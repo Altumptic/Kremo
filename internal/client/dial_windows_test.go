@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
 	"github.com/Microsoft/go-winio"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -16,7 +16,7 @@ import (
 // serveLocal serves h on a named pipe created by the current user.
 func serveLocal(t *testing.T, h http.Handler) (network, addr string) {
 	t.Helper()
-	addr = `\\.\pipe\kremo-test-` + uuid.NewString()
+	addr = `\\.\pipe\iskro-test-` + uuid.NewString()
 	ln, err := winio.ListenPipe(addr, nil)
 	require.NoError(t, err)
 	srv := &http.Server{Handler: h, Protocols: clienttest.Protocols()}

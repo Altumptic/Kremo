@@ -24,20 +24,20 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/goleak"
 
-	kremoagent "github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	sess "github.com/Altumptic/Kremo/internal/session"
+	iskroagent "github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	sess "github.com/Altumptic/Iskro/internal/session"
 )
 
 func TestPromptEndTurn(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
 	p := script(t, cwd, func(request) reply {
-		return reply{thinking: "Pondering", text: "Hello from Kremo"}
+		return reply{thinking: "Pondering", text: "Hello from Iskro"}
 	})
 	h := connect(t, cwd, "")
 
@@ -51,8 +51,8 @@ func TestPromptEndTurn(t *testing.T) {
 	require.True(t, caps.McpCapabilities.Http)
 	require.True(t, caps.McpCapabilities.Sse)
 	require.NotNil(t, caps.SessionCapabilities.List)
-	require.Equal(t, "kremo", init.AgentInfo.Name)
-	require.Equal(t, "Kremo", *init.AgentInfo.Title)
+	require.Equal(t, "iskro", init.AgentInfo.Name)
+	require.Equal(t, "Iskro", *init.AgentInfo.Title)
 	require.Empty(t, init.AuthMethods, "a provider is configured")
 
 	sess := h.newSession()
@@ -68,7 +68,7 @@ func TestPromptEndTurn(t *testing.T) {
 
 	updates := h.client.updates(sess.SessionId)
 	require.Equal(t, "Pondering", chunks(updates, "agent_thought_chunk"))
-	require.Equal(t, "Hello from Kremo", chunks(updates, "agent_message_chunk"))
+	require.Equal(t, "Hello from Iskro", chunks(updates, "agent_message_chunk"))
 	require.Empty(t, chunks(updates, "user_message_chunk"), "the client shows the prompt it sent itself")
 	eventually(t, func() bool {
 		return has(h.client.updates(sess.SessionId), "available_commands_update")
@@ -163,7 +163,7 @@ func TestEditAskingPermission(t *testing.T) {
 	require.Equal(t, "hello ACP\n", diff.NewText)
 }
 
-// A write shows what it changed, from the diff Kremo keeps of it rather
+// A write shows what it changed, from the diff Iskro keeps of it rather
 // than the whole file before and after.
 func TestWriteShowsItsChange(t *testing.T) {
 	t.Parallel()
@@ -402,7 +402,7 @@ func TestPromptWhileBusy(t *testing.T) {
 		}, "the first reply never streamed")
 		second = promptAsync(h, id, "Second")
 		// Nothing tells a client its prompt is queued, so give it time to
-		// reach Kremo while the first turn still runs.
+		// reach Iskro while the first turn still runs.
 		time.Sleep(200 * time.Millisecond)
 		return h, p, id, first, second, hold
 	}
@@ -441,7 +441,7 @@ func TestStopReasons(t *testing.T) {
 		{"model finished", reply{text: "Done", finish: "stop"}, acp.StopReasonEndTurn},
 		{"output token limit", reply{text: "Cut sh", finish: "length"}, acp.StopReasonMaxTokens},
 		{"content filter", reply{text: "I can't", finish: "content_filter"}, acp.StopReasonRefusal},
-		// Kremo stops a model that keeps making the same tool calls.
+		// Iskro stops a model that keeps making the same tool calls.
 		{"repeated tool calls", use(tools.LSToolName, map[string]any{"path": "."}), acp.StopReasonMaxTurnRequests},
 	}
 	for _, tt := range tests {
@@ -715,7 +715,7 @@ func TestPromptContent(t *testing.T) {
 func TestSlashCommand(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
-	writeFile(t, filepath.Join(cwd, ".kremo", "commands", "greet.md"), "Say hello to $NAME in one word.")
+	writeFile(t, filepath.Join(cwd, ".iskro", "commands", "greet.md"), "Say hello to $NAME in one word.")
 	p := script(t, cwd, func(request) reply { return say("Hello") })
 	h := connect(t, cwd, "")
 	h.init(acp.ClientCapabilities{})
@@ -882,10 +882,10 @@ func TestSubagentToolCalls(t *testing.T) {
 	outside := t.TempDir()
 	writeFile(t, filepath.Join(outside, "marker.txt"), "")
 	script(t, cwd, func(r request) reply {
-		parent := r.offers(kremoagent.AgentToolName)
+		parent := r.offers(iskroagent.AgentToolName)
 		switch {
 		case parent && r.last() == "":
-			return use(kremoagent.AgentToolName, map[string]any{"prompt": "List the files in " + outside})
+			return use(iskroagent.AgentToolName, map[string]any{"prompt": "List the files in " + outside})
 		case parent:
 			return say("The subagent is done")
 		case r.last() == "":
@@ -958,8 +958,8 @@ func TestSessionMCPServers(t *testing.T) {
 	require.Error(t, server.Client.Ping(h.ctx(), nil), "the server outlived the sessions that sent it")
 
 	for _, path := range []string{
-		filepath.Join(cwd, "kremo.json"),
-		filepath.Join(cwd, ".kremo", "kremo.json"),
+		filepath.Join(cwd, "iskro.json"),
+		filepath.Join(cwd, ".iskro", "iskro.json"),
 		config.GlobalConfig(),
 		config.GlobalConfigData(),
 	} {
@@ -1004,7 +1004,7 @@ func TestAuthRequired(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
 	// Only the built-in providers are left, and they need credentials.
-	writeFile(t, filepath.Join(cwd, "kremo.json"), `{"options": {"disable_provider_auto_update": true}}`)
+	writeFile(t, filepath.Join(cwd, "iskro.json"), `{"options": {"disable_provider_auto_update": true}}`)
 	h := connect(t, cwd, "")
 	init := h.init(acp.ClientCapabilities{})
 	if len(init.AuthMethods) == 0 {
@@ -1083,9 +1083,9 @@ func TestUnknownMethods(t *testing.T) {
 	}()
 	for _, msg := range []string{
 		// Notifications nobody knows are ignored.
-		`{"jsonrpc":"2.0","method":"_kremo/ping","params":{}}`,
+		`{"jsonrpc":"2.0","method":"_iskro/ping","params":{}}`,
 		`{"jsonrpc":"2.0","method":"session/frobnicated","params":{}}`,
-		`{"jsonrpc":"2.0","id":1,"method":"_kremo/nope","params":{}}`,
+		`{"jsonrpc":"2.0","id":1,"method":"_iskro/nope","params":{}}`,
 		`{"jsonrpc":"2.0","id":2,"method":"session/frobnicate","params":{}}`,
 		`{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}`,
 	} {
@@ -1153,7 +1153,7 @@ func TestShutdownOnEOFLeavesNothingRunning(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, acp.StopReasonEndTurn, stop)
 		h.close()
-		// This test runs alone, so Kremo closes the MCP servers it shares
+		// This test runs alone, so Iskro closes the MCP servers it shares
 		// between workspaces.
 		require.Error(t, server.Client.Ping(h.ctx(), nil), "the session's MCP server is still connected")
 		p.CloseClientConnections()
@@ -1181,28 +1181,28 @@ func TestRecoverTo(t *testing.T) {
 
 func TestMain(m *testing.M) {
 	// Keep the tests off the network: the provider list is never fetched.
-	_ = os.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	_ = os.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	// Keep them off the user's own config too, which signing out writes.
-	global, err := os.MkdirTemp("", "kremo-acp-global")
+	global, err := os.MkdirTemp("", "iskro-acp-global")
 	if err != nil {
 		panic(err)
 	}
-	_ = os.Setenv("KREMO_GLOBAL_CONFIG", global)
-	_ = os.Setenv("KREMO_GLOBAL_DATA", global)
+	_ = os.Setenv("ISKRO_GLOBAL_CONFIG", global)
+	_ = os.Setenv("ISKRO_GLOBAL_DATA", global)
 	code := m.Run()
 	_ = os.RemoveAll(global)
 	os.Exit(code)
 }
 
-// Kremo takes API keys, so no terminal sign-in is offered. Signing out from the editor removes what signing in
+// Iskro takes API keys, so no terminal sign-in is offered. Signing out from the editor removes what signing in
 // stored, and the turns after it need a sign-in again. It runs alone, as
 // it writes the global config every test reads.
 func TestSignInAndOut(t *testing.T) {
 	cwd := t.TempDir()
 	p := script(t, cwd, func(request) reply { return say("Hi") })
 	// The project's provider signs in, and has no key of its own.
-	cfg := readFile(t, filepath.Join(cwd, "kremo.json"))
-	writeFile(t, filepath.Join(cwd, "kremo.json"), strings.Replace(cfg, `"api_key": "test",`, `"auth": {"kind": "oauth", "issuer": "https://auth.example.com", "client_id": "kremo"},`, 1))
+	cfg := readFile(t, filepath.Join(cwd, "iskro.json"))
+	writeFile(t, filepath.Join(cwd, "iskro.json"), strings.Replace(cfg, `"api_key": "test",`, `"auth": {"kind": "oauth", "issuer": "https://auth.example.com", "client_id": "iskro"},`, 1))
 	data := config.GlobalConfigData()
 	writeFile(t, data, `{"providers": {"mock": {"api_key": "test", "oauth": {"access_token": "test", "refresh_token": "r", "expires_in": 3600, "expires_at": 4102444800}}}}`)
 	t.Cleanup(func() { _ = os.Remove(data) })
@@ -1409,7 +1409,7 @@ func TestFilesThroughTheClient(t *testing.T) {
 
 // A client with terminals runs the commands the user approved in one,
 // shown in the tool call. Commands nobody approved, and commands whose
-// words only the shell knows, run in Kremo, which blocks what it must.
+// words only the shell knows, run in Iskro, which blocks what it must.
 func TestCommandsInTheClientsTerminal(t *testing.T) {
 	t.Parallel()
 	run := func(t *testing.T, mode proto.WorkspacePermissionMode, command string) (*harness, *provider, acp.SessionId) {
@@ -1451,9 +1451,9 @@ func TestCommandsInTheClientsTerminal(t *testing.T) {
 		mode    proto.WorkspacePermissionMode
 		command string
 	}{
-		"yolo runs in kremo":                  {proto.WorkspacePermissionModeYolo, "echo hi"},
-		"expansions run in kremo":             {"", "echo $PWD"},
-		"an unapproved command runs in kremo": {proto.WorkspacePermissionModeYolo, "echo $PWD"},
+		"yolo runs in iskro":                  {proto.WorkspacePermissionModeYolo, "echo hi"},
+		"expansions run in iskro":             {"", "echo $PWD"},
+		"an unapproved command runs in iskro": {proto.WorkspacePermissionModeYolo, "echo $PWD"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -1472,7 +1472,7 @@ func TestCommandsInTheClientsTerminal(t *testing.T) {
 		}
 		_, p, _ := run(t, "", command)
 		require.Contains(t, p.sent()[1].body, "GIT_EDITOR=false")
-		require.Contains(t, p.sent()[1].body, "KREMO=1")
+		require.Contains(t, p.sent()[1].body, "ISKRO=1")
 	})
 
 	for name, starting := range map[string]bool{
@@ -1554,7 +1554,7 @@ func TestMCPSignIn(t *testing.T) {
 	cwd := t.TempDir()
 	script(t, cwd, func(request) reply { return say("Hi") })
 	mcpURL := oauthMCP(t)
-	// Its own port: the ones Kremo picks from are shared by every Kremo on
+	// Its own port: the ones Iskro picks from are shared by every Iskro on
 	// the machine. The name has it too, as sign-ins are kept by name.
 	port := freePort(t)
 	name := fmt.Sprintf("signin-%d", port)
@@ -1583,7 +1583,7 @@ func TestMCPSignIn(t *testing.T) {
 	}, "the client never heard the sign-in was done")
 }
 
-// A client that shows compactions sees one start, its summary as Kremo
+// A client that shows compactions sees one start, its summary as Iskro
 // writes it, and its end, when a turn fills the context window.
 func TestCompaction(t *testing.T) {
 	t.Parallel()

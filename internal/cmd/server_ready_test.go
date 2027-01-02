@@ -15,10 +15,10 @@ import (
 // TestServerReadyTimeout guards a slow-starting server this client spawned
 // being given up on after the short budget meant for a server it found.
 func TestServerReadyTimeout(t *testing.T) {
-	t.Setenv("KREMO_SERVER_READY_TIMEOUT", "")
+	t.Setenv("ISKRO_SERVER_READY_TIMEOUT", "")
 	require.Equal(t, 10*time.Second, serverReadyTimeout(false))
 	require.Equal(t, 2*time.Minute, serverReadyTimeout(true))
-	t.Setenv("KREMO_SERVER_READY_TIMEOUT", "3s")
+	t.Setenv("ISKRO_SERVER_READY_TIMEOUT", "3s")
 	require.Equal(t, 3*time.Second, serverReadyTimeout(true))
 }
 

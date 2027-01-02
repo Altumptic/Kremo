@@ -3,8 +3,8 @@
 import { openInBrowser, revealFile } from "./bridge";
 import { settings } from "./settings";
 
-const EVENT = "kremo-open-page";
-const FILE_EVENT = "kremo-open-file";
+const EVENT = "iskro-open-page";
+const FILE_EVENT = "iskro-open-file";
 
 export const isWebPage = (url: string) => /^https?:\/\//i.test(url);
 

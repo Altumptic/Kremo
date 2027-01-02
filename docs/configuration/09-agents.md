@@ -15,27 +15,27 @@ command:
 
 | Folder                       | Where it works  |
 | ---------------------------- | --------------- |
-| `.kremo/commands/`           | In this project |
-| `~/.config/kremo/commands/`  | Everywhere      |
+| `.iskro/commands/`           | In this project |
+| `~/.config/iskro/commands/`  | Everywhere      |
 
 ```markdown
 Write release notes for $VERSION from the commits since the last tag.
 ```
 
-Kremo asks for the value of every word like `$VERSION` before it sends the
+Iskro asks for the value of every word like `$VERSION` before it sends the
 request. In the app, type `/` and the name. In the terminal, press `/` and pick
 the command from the list.
 
 ## Agents
 
-An agent is a helper with instructions of its own. Kemchyk hands it a part of
+An agent is a helper with instructions of its own. Vatra hands it a part of
 the work when the task fits its description. It works in a context of its own
 and reports back.
 
 | Folder                     | Where it works  |
 | -------------------------- | --------------- |
-| `.kremo/agents/`           | In this project |
-| `~/.config/kremo/agents/`  | Everywhere      |
+| `.iskro/agents/`           | In this project |
+| `~/.config/iskro/agents/`  | Everywhere      |
 
 ```markdown
 ---
@@ -50,7 +50,7 @@ the line of each finding.
 
 Everything between the `---` lines is optional:
 
-- `description` tells Kemchyk when to call the agent.
+- `description` tells Vatra when to call the agent.
 - `access` is `read` by default. With `write` the agent may also change files.
 - `model` is `provider/model`. Without it the agent uses the model of the chat.
 

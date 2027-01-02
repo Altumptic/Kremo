@@ -35,8 +35,8 @@ func EndHandover() {
 // when it starts.
 //
 // This is needed because pinentry sets its terminal modes the moment it
-// starts, while Kremo still owns the terminal; the terminal handover then
-// restores the pre-Kremo (canonical, echo) state, clobbering pinentry's
+// starts, while Iskro still owns the terminal; the terminal handover then
+// restores the pre-Iskro (canonical, echo) state, clobbering pinentry's
 // modes on the shared tty. Without this call the dialog's input would be
 // line-buffered and echoed in cleartext, and an injected Ctrl-L would
 // never reach its input loop. Canonical mode is left off but all other

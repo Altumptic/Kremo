@@ -11,10 +11,10 @@ import (
 	"unicode/utf8"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
@@ -204,13 +204,13 @@ func TestBashTool_UsesWorkspaceEnv(t *testing.T) {
 	workingDir := t.TempDir()
 	permissions := &mockBashPermissionService{Broker: pubsub.NewBroker[permission.PermissionRequest]()}
 	attribution := &config.Attribution{TrailerStyle: config.TrailerStyleNone}
-	env := func() []string { return []string{"KREMO_TEST_WORKSPACE_VAR=workspace"} }
+	env := func() []string { return []string{"ISKRO_TEST_WORKSPACE_VAR=workspace"} }
 	tool := NewBashTool(permissions, workingDir, workingDir, attribution, "test-model", config.DefaultMaxBackgroundJobs, shell.CoreutilsTurtle, nil, BackgroundJobs{}, nil, env, nil, false)
 	ctx := context.WithValue(context.Background(), SessionIDContextKey, "test-session")
 
 	resp := runBashTool(t, tool, ctx, BashParams{
 		Description: "echo workspace var",
-		Command:     `echo "$KREMO_TEST_WORKSPACE_VAR"`,
+		Command:     `echo "$ISKRO_TEST_WORKSPACE_VAR"`,
 	})
 	require.False(t, resp.IsError, resp.Content)
 	require.Contains(t, resp.Content, "workspace")

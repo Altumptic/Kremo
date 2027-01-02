@@ -13,7 +13,7 @@ func TestDetachedServerCmd_RunsFromServerDir(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
-	require.Equal(t, dir, detachedServerCmd("kremo", dir, "server").Dir)
+	require.Equal(t, dir, detachedServerCmd("iskro", dir, "server").Dir)
 }
 
 // TestDetachedServerCmd_MarksItSpawned guards the marker that tells a
@@ -23,13 +23,13 @@ func TestDetachedServerCmd_RunsFromServerDir(t *testing.T) {
 func TestDetachedServerCmd_MarksItSpawned(t *testing.T) {
 	t.Setenv(spawnedServerEnv, "")
 
-	c := detachedServerCmd("kremo", t.TempDir(), "server")
+	c := detachedServerCmd("iskro", t.TempDir(), "server")
 	require.Contains(t, c.Env, spawnedServerEnv+"=1",
 		"a spawned server must be marked so it still shuts down when idle")
 }
 
 // TestTakeSpawnedMarker_ClearsIt guards the spawned marker leaking from
-// the server into the children it runs, so a `kremo server` started from
+// the server into the children it runs, so an `iskro server` started from
 // one of its shells would wrongly keep idle shutdown on.
 func TestTakeSpawnedMarker_ClearsIt(t *testing.T) {
 	t.Setenv(spawnedServerEnv, "1")

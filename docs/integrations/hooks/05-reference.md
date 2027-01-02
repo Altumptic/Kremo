@@ -1,7 +1,7 @@
 ---
 title: Reference
 summary: Look up every hook configuration, payload, envelope, aggregation, and exit-code detail.
-description: Reference Kremo hook common and event-specific stdin fields, updated input and output, context, reasons, config and result aggregation, environment variables, and codes 0, 2, and 49.
+description: Reference Iskro hook common and event-specific stdin fields, updated input and output, context, reasons, config and result aggregation, environment variables, and codes 0, 2, and 49.
 tags: Reference, Hook config, Stdin payload, Output envelope, Aggregation
 ---
 
@@ -227,7 +227,7 @@ PreToolUse-specific rules:
 
 1. `decision` precedence: `deny` > `allow` > `null`. First deny determines the
    outcome; subsequent allows don't override. If the final aggregated decision
-   is `allow`, Kremo pre-approves the tool call and skips the permission
+   is `allow`, Iskro pre-approves the tool call and skips the permission
    prompt. If it's `null` (no hook allowed), the tool goes through the normal
    permission flow.
 2. `updated_input` patches shallow-merge sequentially against the original
@@ -247,4 +247,4 @@ PreCompact-specific rules:
 
 See [Environment Variables](/integrations/hooks/input-output#environment-variables) for the full list.
 
-Questions and bugs: [GitHub issues](https://github.com/Altumptic/Kremo/issues).
+Questions and bugs: [GitHub issues](https://github.com/Altumptic/Iskro/issues).

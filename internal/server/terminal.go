@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // handlePostWorkspaceTerminalResult resolves a terminal call the agent

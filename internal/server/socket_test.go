@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/peercred"
+	"github.com/Altumptic/Iskro/internal/peercred"
 	"github.com/stretchr/testify/require"
 )
 
@@ -69,7 +69,7 @@ func TestIsStaleSocketErr(t *testing.T) {
 func TestDefaultHost_UIDWithoutUserEnv(t *testing.T) {
 	t.Setenv("USER", "")
 	t.Setenv("HOME", "")
-	require.Equal(t, fmt.Sprintf("kremo-%d.sock", os.Getuid()), filepath.Base(DefaultHost()))
+	require.Equal(t, fmt.Sprintf("iskro-%d.sock", os.Getuid()), filepath.Base(DefaultHost()))
 }
 
 // TestDefaultHost_IgnoresTMPDIRAndHOME guards against terminals that
@@ -91,12 +91,12 @@ func TestDefaultHost_IgnoresTMPDIRAndHOME(t *testing.T) {
 func TestDefaultHost_Dir(t *testing.T) {
 	// A short base keeps the socket path under maxUnixSocketPathLen.
 	base := shortTempDir(t)
-	name := fmt.Sprintf("kremo-%d.sock", os.Getuid())
+	name := fmt.Sprintf("iskro-%d.sock", os.Getuid())
 
 	t.Setenv("XDG_RUNTIME_DIR", base)
 	path, create := defaultSocket()
 	require.Equal(t, filepath.Join(base, name), path)
-	require.False(t, create, "Kremo does not own $XDG_RUNTIME_DIR")
+	require.False(t, create, "Iskro does not own $XDG_RUNTIME_DIR")
 
 	// A runtime dir others can read is not used, as the XDG spec says.
 	require.NoError(t, os.Chmod(base, 0o755))
@@ -117,9 +117,9 @@ func TestDefaultHost_LongPathFallback(t *testing.T) {
 
 	path, create := defaultSocket()
 	uid := os.Getuid()
-	want := fmt.Sprintf("/run/user/%d/kremo-%d.sock", uid, uid)
+	want := fmt.Sprintf("/run/user/%d/iskro-%d.sock", uid, uid)
 	if create {
-		want = fmt.Sprintf("/tmp/kremo-%d/kremo-%d.sock", uid, uid)
+		want = fmt.Sprintf("/tmp/iskro-%d/iskro-%d.sock", uid, uid)
 	}
 	require.Equal(t, want, path)
 	require.Equal(t, "unix://"+path, DefaultHost())
@@ -129,7 +129,7 @@ func TestDefaultHost_LongPathFallback(t *testing.T) {
 // enough to hold a socket. The one t.TempDir returns on macOS is not.
 func shortTempDir(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("/tmp", "kremo-test-")
+	dir, err := os.MkdirTemp("/tmp", "iskro-test-")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 	dir, err = filepath.EvalSymlinks(dir)
@@ -139,7 +139,7 @@ func shortTempDir(t *testing.T) string {
 
 func TestEnsurePrivateDir_Creates(t *testing.T) {
 	t.Parallel()
-	dir := filepath.Join(t.TempDir(), "kremo")
+	dir := filepath.Join(t.TempDir(), "iskro")
 	require.NoError(t, ensurePrivateDir(dir))
 	fi, err := os.Lstat(dir)
 	require.NoError(t, err)
@@ -380,7 +380,7 @@ func TestRemoveSocketIfSame_KeepsReplacement(t *testing.T) {
 // deleting whatever file --host points at.
 func TestAwaitSocketGone_KeepsNonSocket(t *testing.T) {
 	t.Parallel()
-	path := filepath.Join(t.TempDir(), "kremo.json")
+	path := filepath.Join(t.TempDir(), "iskro.json")
 	require.NoError(t, os.WriteFile(path, []byte("{}"), 0o600))
 
 	require.NoError(t, AwaitSocketGone(t.Context(), path))
@@ -426,7 +426,7 @@ func TestAwaitSocketGone_RemovesLeftoverSocket(t *testing.T) {
 func TestRemoveStaleSocket_KeepsNonSocket(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	file := filepath.Join(dir, "kremo.json")
+	file := filepath.Join(dir, "iskro.json")
 	require.NoError(t, os.WriteFile(file, []byte("{}"), 0o600))
 	empty := filepath.Join(dir, "empty")
 	require.NoError(t, os.Mkdir(empty, 0o700))
@@ -474,7 +474,7 @@ func TestRemoveStaleSocket_KeepsLiveSocket(t *testing.T) {
 func TestListen_KeepsNonSocket(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	file := filepath.Join(dir, "kremo.json")
+	file := filepath.Join(dir, "iskro.json")
 	require.NoError(t, os.WriteFile(file, []byte("{}"), 0o600))
 	empty := filepath.Join(dir, "empty")
 	require.NoError(t, os.Mkdir(empty, 0o700))
@@ -564,7 +564,7 @@ func TestListen_AbstractSocket(t *testing.T) {
 	}
 	dir := t.TempDir()
 	t.Chdir(dir)
-	name := fmt.Sprintf("@kremo-test-%d-%d", os.Getpid(), time.Now().UnixNano())
+	name := fmt.Sprintf("@iskro-test-%d-%d", os.Getpid(), time.Now().UnixNano())
 
 	ln, _, err := listen("unix", name)
 	require.NoError(t, err)

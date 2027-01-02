@@ -14,7 +14,7 @@ import (
 
 // Regression test for the windows-latest CI flake where
 // TestConfigStore_SetConfigFields_concurrentInProcess failed with
-// "rename ...kremo.json.<rand>.tmp ...kremo.json: Access is denied":
+// "rename ...iskro.json.<rand>.tmp ...iskro.json: Access is denied":
 // renaming over a destination while another handle is open on it
 // without sharing must be retried until the handle closes, not
 // surfaced as an error.

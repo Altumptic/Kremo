@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 )
 
 // writeTarget is a file a tool wants to write, resolved before asking so that
@@ -53,7 +53,7 @@ func exists(path string) bool {
 }
 
 // isProject reports whether dir is a folder somebody keeps a project in, and
-// not a whole drive, the home directory or a folder that holds it. Kremo can be
+// not a whole drive, the home directory or a folder that holds it. Iskro can be
 // started in those too, but nothing there counts as routine work.
 func isProject(dir string) bool {
 	dir = filepath.Clean(dir)
@@ -69,12 +69,13 @@ func isProject(dir string) bool {
 }
 
 // runsOnItsOwn reports whether a file of the project is one that tools run
-// without being told to: the config and plugins of Kremo, hooks, and the
+// without being told to: the config and plugins of Iskro, hooks, and the
 // environment of a folder.
 func runsOnItsOwn(rel string) bool {
 	return slices.ContainsFunc(strings.Split(strings.ToLower(rel), string(filepath.Separator)), func(elem string) bool {
 		switch elem {
-		case ".kremo", ".husky", ".envrc", "kremo.json", ".kremo.json", "kremorc", ".kremorc":
+		case ".iskro", ".husky", ".envrc", "iskro.json", ".iskro.json", "iskrorc", ".iskrorc",
+			".kremo", "kremo.json", ".kremo.json", "kremorc", ".kremorc":
 			return true
 		}
 		return false

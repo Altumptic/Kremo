@@ -16,10 +16,10 @@ import (
 	"unicode"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/charmbracelet/x/ansi"
 	"mvdan.cc/sh/v3/syntax"
 )
@@ -245,7 +245,7 @@ func (c *CustomTool) Run(ctx context.Context, params fantasy.ToolCall) (fantasy.
 	script := prelude(c.Info().Parameters, input) + command
 	env := c.env(sessionID, params.Input)
 	if len(c.cfg.Actions) > 0 {
-		env = append(env, "KREMO_TOOL_ACTION="+action)
+		env = append(env, "ISKRO_TOOL_ACTION="+action)
 	}
 	done := make(chan error, 1)
 	go func() {
@@ -310,16 +310,16 @@ func (c *CustomTool) env(sessionID, input string) []string {
 		env = append(env, k+"="+c.cfg.Env[k])
 	}
 	env = append(env,
-		"KREMO_TOOL_NAME="+c.name,
-		"KREMO_TOOL_INPUT="+input,
-		"KREMO_SESSION_ID="+sessionID,
-		"KREMO_PROJECT_DIR="+c.workingDir,
-		"KREMO_VERSION="+version.Version,
+		"ISKRO_TOOL_NAME="+c.name,
+		"ISKRO_TOOL_INPUT="+input,
+		"ISKRO_SESSION_ID="+sessionID,
+		"ISKRO_PROJECT_DIR="+c.workingDir,
+		"ISKRO_VERSION="+version.Version,
 	)
 	if c.cfg.Source != "" {
 		env = append(env,
-			"KREMO_PLUGIN_FILE="+c.cfg.Source,
-			"KREMO_PLUGIN_DIR="+filepath.Dir(c.cfg.Source),
+			"ISKRO_PLUGIN_FILE="+c.cfg.Source,
+			"ISKRO_PLUGIN_DIR="+filepath.Dir(c.cfg.Source),
 		)
 	}
 	return env

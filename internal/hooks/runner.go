@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // abandonGrace is how long runOne waits after ctx cancellation for the
@@ -217,7 +217,7 @@ func (r *Runner) matcher(h HookConfig) *regexp.Regexp {
 
 // runOne executes a single hook command and returns its result.
 //
-// Execution goes through Kremo's embedded POSIX shell (shell.Run) so the
+// Execution goes through Iskro's embedded POSIX shell (shell.Run) so the
 // same interpreter, builtins, and coreutils are visible to hooks as to
 // the bash tool. BlockFuncs are intentionally omitted: hooks are
 // user-authored config that carry the same trust as a shell alias.

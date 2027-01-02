@@ -3,7 +3,7 @@ package config
 import (
 	"os"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 )
 
 // atomicWriteFile writes data to a file atomically by writing to a unique

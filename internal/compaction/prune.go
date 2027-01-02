@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // prunePrefix marks a tool result whose output has already been replaced, so
@@ -17,7 +17,7 @@ const prunePrefix = "[tool output pruned:"
 // the attempt.
 const skeletonErrorPreview = 200
 
-// spillPointerPattern finds the file path Kremo appends when a tool spilled
+// spillPointerPattern finds the file path Iskro appends when a tool spilled
 // oversized output to disk. A skeleton must keep it, or pruning would destroy
 // the only pointer to the bytes.
 var spillPointerPattern = regexp.MustCompile(`full output: (\S+)`)
@@ -52,7 +52,7 @@ var DefaultPrunePolicy = PrunePolicy{
 	ProtectTokens:  40_000,
 	ProtectTurns:   2,
 	MinimumReclaim: 20_000,
-	ProtectedTools: []string{"question", "todos", "agent", "agentic_fetch", "kremo_info"},
+	ProtectedTools: []string{"question", "todos", "agent", "agentic_fetch", "iskro_info"},
 }
 
 const (

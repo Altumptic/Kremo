@@ -1,8 +1,8 @@
 package config
 
 import (
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // Redacted returns a read-only copy of c, sharing unredacted fields, with every secret replaced by oauth.RedactedValue.

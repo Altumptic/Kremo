@@ -7,7 +7,7 @@ import { fillAddress, mergeModels, NAME_PATTERN, parseModelLines } from "../lib/
 import { tr } from "../lib/i18n";
 import { say } from "../lib/ukrainian";
 import type { PingResult, ProviderConfig } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 /** What the dialog starts from. */
@@ -43,16 +43,16 @@ const PROTOCOLS: [string, string][] = [
 const signInHelp = (kind: string) =>
   ({
     aws: tr(
-      "Amazon Bedrock takes your AWS sign-in, not a key. Run aws configure, or set AWS_REGION and AWS_ACCESS_KEY_ID with AWS_SECRET_ACCESS_KEY, and restart Kremo.",
-      "Для Amazon Bedrock потрібен вхід в AWS, а не ключ. Виконайте aws configure або задайте AWS_REGION, AWS_ACCESS_KEY_ID і AWS_SECRET_ACCESS_KEY та перезапустіть Kremo.",
+      "Amazon Bedrock takes your AWS sign-in, not a key. Run aws configure, or set AWS_REGION and AWS_ACCESS_KEY_ID with AWS_SECRET_ACCESS_KEY, and restart Iskro.",
+      "Для Amazon Bedrock потрібен вхід в AWS, а не ключ. Виконайте aws configure або задайте AWS_REGION, AWS_ACCESS_KEY_ID і AWS_SECRET_ACCESS_KEY та перезапустіть Iskro.",
     ),
     google: tr(
-      "Vertex AI takes your Google Cloud sign-in, not a key. Run gcloud auth application-default login, set VERTEXAI_PROJECT and VERTEXAI_LOCATION, and restart Kremo.",
-      "Для Vertex AI потрібен вхід у Google Cloud, а не ключ. Виконайте gcloud auth application-default login, задайте VERTEXAI_PROJECT і VERTEXAI_LOCATION та перезапустіть Kremo.",
+      "Vertex AI takes your Google Cloud sign-in, not a key. Run gcloud auth application-default login, set VERTEXAI_PROJECT and VERTEXAI_LOCATION, and restart Iskro.",
+      "Для Vertex AI потрібен вхід у Google Cloud, а не ключ. Виконайте gcloud auth application-default login, задайте VERTEXAI_PROJECT і VERTEXAI_LOCATION та перезапустіть Iskro.",
     ),
     copilot: tr(
-      "GitHub Copilot signs in through your GitHub account. Run kremo in a terminal, choose a GitHub Copilot model there and sign in.",
-      "GitHub Copilot працює через ваш обліковий запис GitHub. Запустіть kremo в терміналі, виберіть там модель GitHub Copilot і ввійдіть.",
+      "GitHub Copilot signs in through your GitHub account. Run iskro in a terminal, choose a GitHub Copilot model there and sign in.",
+      "GitHub Copilot працює через ваш обліковий запис GitHub. Запустіть iskro в терміналі, виберіть там модель GitHub Copilot і ввійдіть.",
     ),
   })[kind] ?? "";
 
@@ -62,7 +62,7 @@ export const ConnectProvider: React.FC<{
   onClose: () => void;
   onSaved: (id: string) => void;
 }> = ({ draft, existing, onClose, onSaved }) => {
-  const { workspaceId, applyProviderChange } = useKremo();
+  const { workspaceId, applyProviderChange } = useIskro();
   const { notify } = useUi();
   const [form, setForm] = useState(draft);
   const [apiKey, setApiKey] = useState("");
@@ -251,8 +251,8 @@ export const ConnectProvider: React.FC<{
             {form.type === "ollama" && (
               <p className="muted small">
                 {tr(
-                  "Ollama gives a model little memory by default. Start it with OLLAMA_CONTEXT_LENGTH=32768, or Kemchyk forgets the start of the task.",
-                  "Зазвичай Ollama дає моделі мало пам’яті. Запустіть її з OLLAMA_CONTEXT_LENGTH=32768, інакше Кемчик забуватиме початок завдання.",
+                  "Ollama gives a model little memory by default. Start it with OLLAMA_CONTEXT_LENGTH=32768, or Vatra forgets the start of the task.",
+                  "Зазвичай Ollama дає моделі мало пам’яті. Запустіть її з OLLAMA_CONTEXT_LENGTH=32768, інакше Ватра забуватиме початок завдання.",
                 )}
               </p>
             )}

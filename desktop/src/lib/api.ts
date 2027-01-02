@@ -15,7 +15,7 @@ import type {
   FileContent,
   GitChanges,
   GitDiff,
-  KremoConfig,
+  IskroConfig,
   LocalServer,
   LockState,
   McpTestResult,
@@ -106,7 +106,7 @@ export const api = {
     call<GitChanges>("GET", `${ws(w)}/git/changes${dir ? `?dir=${seg(dir)}` : ""}`),
   gitDiff: (w: string, dir: string, path: string) =>
     call<GitDiff>("GET", `${ws(w)}/git/diff?path=${seg(path)}${inDir(dir)}`),
-  /** What Kemchyk changed in a chat, with or without Git. */
+  /** What Vatra changed in a chat, with or without Git. */
   sessionChanges: (w: string, sid: string) => call<GitChanges>("GET", `${ws(w)}/sessions/${seg(sid)}/changes`),
   sessionDiff: (w: string, sid: string, path: string) =>
     call<GitDiff>("GET", `${ws(w)}/sessions/${seg(sid)}/changes/diff?path=${seg(path)}`),
@@ -119,7 +119,7 @@ export const api = {
     call<FileContent>("GET", `${ws(w)}/files/content?path=${seg(path)}${inDir(dir)}`),
 
   listTerminals: (w: string) => call<TerminalInfo[] | null>("GET", `${ws(w)}/terminals`),
-  /** A shell of the user, which Kemchyk does not see and no chat keeps. */
+  /** A shell of the user, which Vatra does not see and no chat keeps. */
   openTerminal: (w: string, cols: number, rows: number) =>
     call<TerminalInfo>("POST", `${ws(w)}/terminals`, { session_id: "", private: true, cols, rows }),
   /** Waits up to 20 seconds for a screen newer than after. */
@@ -139,7 +139,7 @@ export const api = {
   openWorkspace: (path: string, clientId: string) =>
     call<{ id: string }>("POST", "/v1/workspaces", { path, client_id: clientId }),
 
-  getConfig: (w: string) => call<KremoConfig>("GET", `${ws(w)}/config`),
+  getConfig: (w: string) => call<IskroConfig>("GET", `${ws(w)}/config`),
 
   /** The core accepts only its own list of preference keys here. */
   setOption: (w: string, key: OptionKey, value: OptionValue) =>
@@ -149,10 +149,10 @@ export const api = {
       value,
     }),
 
-  getPermissions: (w: string) => call<Permissions>("GET", `${ws(w)}/kremo/permissions`),
+  getPermissions: (w: string) => call<Permissions>("GET", `${ws(w)}/iskro/permissions`),
   setPermissions: (w: string, allowed: Permissions) =>
-    call<Permissions>("PUT", `${ws(w)}/kremo/permissions`, allowed),
-  /** For the open folder, until Kremo is restarted. */
+    call<Permissions>("PUT", `${ws(w)}/iskro/permissions`, allowed),
+  /** For the open folder, until Iskro is restarted. */
   setMode: (w: string, mode: PermissionMode) =>
     call<void>("POST", `${ws(w)}/permissions/mode`, { mode }),
 
@@ -258,8 +258,8 @@ export const api = {
       batch_request_id: batchId,
     }),
 
-  providerCatalog: (w: string) => call<CatalogProvider[] | null>("GET", `${ws(w)}/kremo/catalog`),
-  localServers: (w: string) => call<LocalServer[] | null>("GET", `${ws(w)}/kremo/providers/local`),
+  providerCatalog: (w: string) => call<CatalogProvider[] | null>("GET", `${ws(w)}/iskro/catalog`),
+  localServers: (w: string) => call<LocalServer[] | null>("GET", `${ws(w)}/iskro/providers/local`),
   saveProvider: (
     w: string,
     provider: {
@@ -272,11 +272,11 @@ export const api = {
       api_key: string;
       models?: ModelInfo[];
     },
-  ) => call<void>("POST", `${ws(w)}/kremo/providers`, provider),
+  ) => call<void>("POST", `${ws(w)}/iskro/providers`, provider),
   deleteProvider: (w: string, id: string) =>
-    call<void>("DELETE", `${ws(w)}/kremo/providers/${seg(id)}`),
+    call<void>("DELETE", `${ws(w)}/iskro/providers/${seg(id)}`),
   pingProvider: (w: string, body: { id: string; base_url: string; api_key: string; type: string }) =>
-    call<PingResult>("POST", `${ws(w)}/kremo/providers/ping`, body),
+    call<PingResult>("POST", `${ws(w)}/iskro/providers/ping`, body),
 
   mcpStates: (w: string) => call<Record<string, McpState> | null>("GET", `${ws(w)}/mcp/states`),
   saveMcp: (
@@ -284,28 +284,28 @@ export const api = {
     server:
       | ({ name: string; type: McpTransport } & Pick<McpConfig, "command" | "args" | "url" | "env" | "headers">)
       | { name: string; server: McpOffer; values: Record<string, string> },
-  ) => call<{ sign_in?: boolean }>("POST", `${ws(w)}/kremo/mcp`, server),
-  featuredMcp: (w: string) => call<McpOffer[]>("GET", `${ws(w)}/kremo/mcp/featured`),
+  ) => call<{ sign_in?: boolean }>("POST", `${ws(w)}/iskro/mcp`, server),
+  featuredMcp: (w: string) => call<McpOffer[]>("GET", `${ws(w)}/iskro/mcp/featured`),
   searchMcp: (w: string, query: string, cursor = "") =>
-    call<{ servers: McpOffer[]; next?: string }>("GET", `${ws(w)}/kremo/mcp/registry?query=${seg(query)}&cursor=${seg(cursor)}`),
-  mcpIcon: (w: string, id: string) => call<{ data: string }>("GET", `${ws(w)}/kremo/mcp/icon?entry=${seg(id)}`),
+    call<{ servers: McpOffer[]; next?: string }>("GET", `${ws(w)}/iskro/mcp/registry?query=${seg(query)}&cursor=${seg(cursor)}`),
+  mcpIcon: (w: string, id: string) => call<{ data: string }>("GET", `${ws(w)}/iskro/mcp/icon?entry=${seg(id)}`),
   /** Lasts until the person has signed in, or given up. */
   signInMcp: (w: string, name: string) => call<void>("POST", `${ws(w)}/mcp/auth`, { name }),
   mcpSignInUrl: (w: string, name: string) =>
     call<{ auth_url?: string }>("GET", `${ws(w)}/mcp/auth-url?name=${seg(name)}`),
-  deleteMcp: (w: string, name: string) => call<void>("DELETE", `${ws(w)}/kremo/mcp/${seg(name)}`),
+  deleteMcp: (w: string, name: string) => call<void>("DELETE", `${ws(w)}/iskro/mcp/${seg(name)}`),
   setMcpDisabled: (w: string, name: string, disabled: boolean) =>
     call<void>("POST", `${ws(w)}/mcp/config-disabled`, { name, disabled }),
   testMcp: (w: string, body: { type: McpTransport; command: string; url: string }) =>
-    call<McpTestResult>("POST", `${ws(w)}/kremo/mcp/test`, body),
+    call<McpTestResult>("POST", `${ws(w)}/iskro/mcp/test`, body),
   reconnectMcp: (w: string, name: string) =>
     call<{ ok: boolean; tool_count?: number; error?: string }>(
       "POST",
-      `${ws(w)}/kremo/mcp/reconnect`,
+      `${ws(w)}/iskro/mcp/reconnect`,
       { name },
     ),
   logs: (w: string, lines: number) =>
-    call<{ lines: string[] | null }>("GET", `${ws(w)}/kremo/logs?lines=${lines}`),
+    call<{ lines: string[] | null }>("GET", `${ws(w)}/iskro/logs?lines=${lines}`),
 
   listSkills: (w: string) => call<SkillInfo[] | null>("GET", `${ws(w)}/skills`),
   sessionDisabledSkills: (w: string) => call<string[] | null>("GET", `${ws(w)}/skills/disabled`),
@@ -318,15 +318,15 @@ export const api = {
   saveSkill: (
     w: string,
     skill: { name: string; description: string; content: string; scope: "project" | "global" },
-  ) => call<void>("POST", `${ws(w)}/kremo/skills`, skill),
+  ) => call<void>("POST", `${ws(w)}/iskro/skills`, skill),
   deleteSkill: (w: string, name: string) =>
-    call<void>("DELETE", `${ws(w)}/kremo/skills/${seg(name)}`),
+    call<void>("DELETE", `${ws(w)}/iskro/skills/${seg(name)}`),
   saveCommand: (w: string, id: string, content: string) =>
-    call<void>("POST", `${ws(w)}/kremo/commands`, { id, content }),
+    call<void>("POST", `${ws(w)}/iskro/commands`, { id, content }),
   deleteCommand: (w: string, id: string) =>
-    call<void>("DELETE", `${ws(w)}/kremo/commands/${seg(id)}`),
-  listAgents: (w: string) => call<OwnAgent[] | null>("GET", `${ws(w)}/kremo/agents`),
-  saveAgent: (w: string, agent: OwnAgent) => call<void>("POST", `${ws(w)}/kremo/agents`, agent),
+    call<void>("DELETE", `${ws(w)}/iskro/commands/${seg(id)}`),
+  listAgents: (w: string) => call<OwnAgent[] | null>("GET", `${ws(w)}/iskro/agents`),
+  saveAgent: (w: string, agent: OwnAgent) => call<void>("POST", `${ws(w)}/iskro/agents`, agent),
   deleteAgent: (w: string, name: string, scope: string) =>
-    call<void>("DELETE", `${ws(w)}/kremo/agents/${seg(name)}?scope=${seg(scope)}`),
+    call<void>("DELETE", `${ws(w)}/iskro/agents/${seg(name)}?scope=${seg(scope)}`),
 };

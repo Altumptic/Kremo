@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -73,10 +73,10 @@ func TestRunShellCommand_UsesClientEnv(t *testing.T) {
 
 	b, _ := newTestBackend(t)
 	ws := insertShellWorkspace(t, b, nil)
-	ws.Env = []string{"KREMO_TEST_CLIENT_VAR=client"}
+	ws.Env = []string{"ISKRO_TEST_CLIENT_VAR=client"}
 
 	resp, err := b.RunShellCommand(t.Context(), ws.ID, proto.ShellCommandRequest{
-		Command: `echo "$KREMO_TEST_CLIENT_VAR"`,
+		Command: `echo "$ISKRO_TEST_CLIENT_VAR"`,
 	})
 	require.NoError(t, err)
 	require.Equal(t, "client\n", resp.Output)

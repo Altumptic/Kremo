@@ -9,13 +9,13 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/list"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
@@ -625,7 +625,7 @@ func (c *Commands) defaultCommands() []*CommandItem {
 	}
 	commands = append(commands, NewCommandItem(c.com.Styles, "toggle_transparent", transparentLabel, "", ActionToggleTransparentBackground{}))
 
-	commands = append(commands, NewCommandItem(c.com.Styles, "select_language", i18n.T("Kemchyk's Language"), "", ActionOpenDialog{DialogID: LanguageID}).WithAliases("language", "мова", "українська"))
+	commands = append(commands, NewCommandItem(c.com.Styles, "select_language", i18n.T("Vatra's Language"), "", ActionOpenDialog{DialogID: LanguageID}).WithAliases("language", "мова", "українська"))
 
 	commands = append(commands, NewCommandItem(c.com.Styles, "switch_theme", i18n.T("Themes"), "", ActionOpenDialog{ThemeID}))
 

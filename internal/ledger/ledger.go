@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/db"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/db"
 )
 
 // Service persists the memory ledger for a session.

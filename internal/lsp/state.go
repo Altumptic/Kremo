@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // EventType represents the type of LSP event.

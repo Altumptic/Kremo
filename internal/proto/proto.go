@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lsp"
 )
 
 // WorkspacePermissionMode represents the permission enforcement level for a
@@ -60,7 +60,7 @@ type Workspace struct {
 	Skills []SkillState `json:"skills,omitempty"`
 }
 
-// Project is a folder Kremo was used in on the server's machine.
+// Project is a folder Iskro was used in on the server's machine.
 type Project struct {
 	Path         string    `json:"path"`
 	DataDir      string    `json:"data_dir"`
@@ -83,7 +83,7 @@ type ConfigChanged struct {
 	WorkspaceID string `json:"workspace_id"`
 }
 
-// UpdateAvailable is published when a newer Kremo release is detected
+// UpdateAvailable is published when a newer Iskro release is detected
 // on the server side. It mirrors app.UpdateAvailableMsg across the SSE
 // boundary so client/server mode TUI clients see the same notification
 // as local-mode clients.
@@ -139,7 +139,7 @@ type CurrentSession struct {
 	SessionID string `json:"session_id"`
 }
 
-// HostContext is what the application hosting Kremo, such as an editor, has
+// HostContext is what the application hosting Iskro, such as an editor, has
 // in view: the files it has open, and the file and line the user is on. The
 // agent gets it with each prompt, so that "here" or "this file" means what
 // the user sees. The zero HostContext is none.
@@ -152,7 +152,7 @@ type HostContext struct {
 // RunComplete is the authoritative end-of-run signal for a session,
 // emitted exactly once per top-level agent turn after all message
 // updates for the turn have flushed. Clients that need a reliable
-// completion contract (notably `kremo run` in client/server mode)
+// completion contract (notably `iskro run` in client/server mode)
 // should listen for this event filtered by RunID (preferred) — or
 // by SessionID when no RunID was supplied — and use Text and
 // MessageID to reconcile any output they have already streamed from
@@ -227,7 +227,7 @@ func (a AgentInfo) IsZero() bool {
 // RunID, when non-empty, is echoed back on the [RunComplete] event
 // emitted for the resulting turn. Callers that need to correlate a
 // specific SendMessage with its terminal event (notably
-// `kremo run`, which may attach to a busy session whose currently
+// `iskro run`, which may attach to a busy session whose currently
 // running turn finishes first) should set it to a fresh unique
 // value before the request. Server-side propagation flows through
 // agent.WithRunID on the request context into the
@@ -566,7 +566,7 @@ type ShellProgress struct {
 
 // PromptQueue is the SSE payload published whenever the prompts waiting for
 // a session's agent change. Prompts holds those a user sees, in the order
-// they will run. Count can be higher, as it includes the ones Kremo queues
+// they will run. Count can be higher, as it includes the ones Iskro queues
 // for itself.
 type PromptQueue struct {
 	SessionID string   `json:"session_id"`

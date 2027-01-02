@@ -9,8 +9,8 @@ import (
 )
 
 // toolNameAliases maps names models borrow from other agents, mostly
-// Claude Code's, to the Kremo tool that does the same job. Only the name is
-// mapped; arguments in another agent's shape lose fields Kremo doesn't know.
+// Claude Code's, to the Iskro tool that does the same job. Only the name is
+// mapped; arguments in another agent's shape lose fields Iskro doesn't know.
 var toolNameAliases = map[string]string{
 	"read":       "view",
 	"read_file":  "view",
@@ -20,7 +20,8 @@ var toolNameAliases = map[string]string{
 	"todowrite":  "todos",
 	"ask_user":   "question",
 	"job_list":   "job_output",
-	"kremo_logs": "kremo_info",
+	"iskro_logs": "iskro_info",
+	"kremo_info": "iskro_info",
 	"edits":      "edit",
 	"multiedit":  "edit",
 	"multi_edit": "edit",

@@ -3,7 +3,7 @@ package backend
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/app"
+	"github.com/Altumptic/Iskro/internal/app"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

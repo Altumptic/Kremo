@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/activity"
+	"github.com/Altumptic/Iskro/internal/activity"
 )
 
 // ActivityReport adds up what was used in this project, or in every project,

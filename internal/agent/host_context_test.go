@@ -3,8 +3,8 @@ package agent
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 

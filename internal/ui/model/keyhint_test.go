@@ -6,11 +6,11 @@ import (
 
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/key"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

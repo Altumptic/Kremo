@@ -13,7 +13,7 @@ import (
 // TestClientWorkspace_RespawnsDeadPipeServer is the named-pipe twin of
 // TestClientWorkspace_RespawnsDeadServer: a missing pipe must respawn too.
 func TestClientWorkspace_RespawnsDeadPipeServer(t *testing.T) {
-	addr := "//./pipe/kremo-test-" + uuid.NewString() + ".sock"
+	addr := "//./pipe/iskro-test-" + uuid.NewString() + ".sock"
 	testRespawnsDeadServer(t, "npipe", addr, func() (net.Listener, error) {
 		return winio.ListenPipe(addr, nil)
 	})

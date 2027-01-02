@@ -2,8 +2,8 @@ package dialog
 
 import (
 	"charm.land/bubbles/v2/help"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
 // renderDialogHelp renders km's short help as one padded line that fits contentWidth, the dialog's inner width.

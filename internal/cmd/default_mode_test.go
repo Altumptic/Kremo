@@ -7,17 +7,17 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
 
 // TestRequestedPermissionMode covers which permission mode the command line
 // asks for: -y, -yy, and --sysadmin always win, --normal overrides
-// default_mode, and `kremo run` never takes yolo or sysadmin from
+// default_mode, and `iskro run` never takes yolo or sysadmin from
 // default_mode.
 func TestRequestedPermissionMode(t *testing.T) {
 	t.Parallel()
@@ -28,11 +28,11 @@ func TestRequestedPermissionMode(t *testing.T) {
 		args    []string
 		want    proto.WorkspacePermissionMode
 	}{
-		{"interactive leaves it to default_mode", "kremo", nil, ""},
-		{"interactive -y", "kremo", []string{"-y"}, proto.WorkspacePermissionModeYolo},
-		{"interactive -yy", "kremo", []string{"-yy"}, proto.WorkspacePermissionModeSysadmin},
-		{"interactive --sysadmin", "kremo", []string{"--sysadmin"}, proto.WorkspacePermissionModeSysadmin},
-		{"interactive --normal", "kremo", []string{"--normal"}, proto.WorkspacePermissionModeNormal},
+		{"interactive leaves it to default_mode", "iskro", nil, ""},
+		{"interactive -y", "iskro", []string{"-y"}, proto.WorkspacePermissionModeYolo},
+		{"interactive -yy", "iskro", []string{"-yy"}, proto.WorkspacePermissionModeSysadmin},
+		{"interactive --sysadmin", "iskro", []string{"--sysadmin"}, proto.WorkspacePermissionModeSysadmin},
+		{"interactive --normal", "iskro", []string{"--normal"}, proto.WorkspacePermissionModeNormal},
 		{"run ignores default_mode", "run", nil, proto.WorkspacePermissionModeNormal},
 		{"run -y", "run", []string{"-y"}, proto.WorkspacePermissionModeYolo},
 		{"run -yy", "run", []string{"-yy"}, proto.WorkspacePermissionModeSysadmin},

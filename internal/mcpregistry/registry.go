@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 const (
@@ -233,7 +233,7 @@ var (
 )
 
 // server turns an entry into something that can be connected. It reports
-// false when Kremo has no way to run it.
+// false when Iskro has no way to run it.
 func (e entry) server() (Server, bool) {
 	s := Server{
 		ID: e.Name, Name: configName(e.Name), Title: strings.TrimSpace(e.Title),
@@ -450,7 +450,7 @@ func NeedsSignIn(ctx context.Context, client *http.Client, address string) bool 
 func Greet(ctx context.Context, client *http.Client, address string) (int, error) {
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
 	defer cancel()
-	const hello = `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"kremo","version":"1"}}}`
+	const hello = `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"iskro","version":"1"}}}`
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, strings.NewReader(hello))
 	if err != nil {
 		return 0, err

@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission/testutil"
-	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission/testutil"
+	"github.com/Altumptic/Iskro/internal/skills"
 	"github.com/stretchr/testify/require"
 )
 
@@ -87,7 +87,7 @@ func TestViewSymlinkedGlobalSkillsRootReadsWithoutPrompt(t *testing.T) {
 	t.Parallel()
 
 	ws, outside := skillsRootsDirs(t)
-	// A user skills root that is a symlink, such as ~/.config/kremo/skills
+	// A user skills root that is a symlink, such as ~/.config/iskro/skills
 	// pointing into a dotfiles checkout.
 	store := filepath.Join(outside, "store")
 	skillFile := filepath.Join(store, "my-skill", skills.SkillFileName)

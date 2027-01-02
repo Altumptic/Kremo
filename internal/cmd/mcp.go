@@ -12,11 +12,11 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/mcpregistry"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/mcpregistry"
+	"github.com/Altumptic/Iskro/internal/stringext"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -28,28 +28,28 @@ var newMCPRegistry = mcpregistry.Default
 var mcpCmd = &cobra.Command{
 	Use:   "mcp",
 	Short: "Connect MCP servers",
-	Long: `Connect MCP servers, which give Kemchyk extra tools.
+	Long: `Connect MCP servers, which give Vatra extra tools.
 
 A server comes from the list of recommended ones, from the official MCP registry,
 or from a command or address of your own. One that runs on this computer has
 the same rights as you, so connect only those you trust.`,
 	Example: `
 # See what is connected
-kremo mcp list
+iskro mcp list
 
 # Find a server
-kremo mcp search github
+iskro mcp search github
 
 # Connect a recommended one, or one from the registry by its full name
-kremo mcp add context7
-kremo mcp add io.github.example/weather --set API_KEY=...
+iskro mcp add context7
+iskro mcp add io.github.example/weather --set API_KEY=...
 
 # Connect a server of your own
-kremo mcp add notes --url https://example.com/mcp
-kremo mcp add files -- npx -y @modelcontextprotocol/server-filesystem .
+iskro mcp add notes --url https://example.com/mcp
+iskro mcp add files -- npx -y @modelcontextprotocol/server-filesystem .
 
 # Disconnect a server
-kremo mcp remove files`,
+iskro mcp remove files`,
 }
 
 var (
@@ -121,7 +121,7 @@ func runMCPList(cmd *cobra.Command, _ []string) error {
 	servers := store.Config().MCP
 	if len(servers) == 0 {
 		fmt.Fprintln(out, i18n.T("No MCP servers are connected."))
-		fmt.Fprintln(out, i18n.T("Try: kremo mcp search"))
+		fmt.Fprintln(out, i18n.T("Try: iskro mcp search"))
 		return nil
 	}
 	names := slices.Sorted(maps.Keys(servers))
@@ -136,7 +136,7 @@ func runMCPList(cmd *cobra.Command, _ []string) error {
 		case m.Disabled:
 			text += " (" + i18n.T("disabled") + ")"
 		case m.OAuth && m.OAuthToken == nil:
-			text += " (" + i18n.T("sign in when Kremo opens") + ")"
+			text += " (" + i18n.T("sign in when Iskro opens") + ")"
 		}
 		mcpRow(out, width, name, text)
 	}
@@ -174,7 +174,7 @@ func runMCPSearch(cmd *cobra.Command, args []string) error {
 		}
 		mcpRow(out, 34, name, i18n.T(s.Description))
 	}
-	fmt.Fprintf(out, "\n%s\n", i18n.T("Connect one: kremo mcp add <name>"))
+	fmt.Fprintf(out, "\n%s\n", i18n.T("Connect one: iskro mcp add <name>"))
 	return failed
 }
 
@@ -194,7 +194,7 @@ func findMCP(cmd *cobra.Command, name string) (mcpregistry.Server, error) {
 			}
 		}
 	}
-	return mcpregistry.Server{}, fmt.Errorf("no MCP server named %s: find one with kremo mcp search, or give --url or a command", name)
+	return mcpregistry.Server{}, fmt.Errorf("no MCP server named %s: find one with iskro mcp search, or give --url or a command", name)
 }
 
 func runMCPAdd(cmd *cobra.Command, args []string) error {
@@ -220,7 +220,7 @@ func runMCPAdd(cmd *cobra.Command, args []string) error {
 		}
 		for _, in := range s.Inputs {
 			if in.Required && in.Default == "" && mcpValues[in.Key] == "" {
-				return fmt.Errorf("%s needs a value: kremo mcp add %s --set %s=...", s.Title, name, in.Key)
+				return fmt.Errorf("%s needs a value: iskro mcp add %s --set %s=...", s.Title, name, in.Key)
 			}
 		}
 		if cfg, err = s.Fill(mcpValues); err != nil {
@@ -246,14 +246,14 @@ func runMCPAdd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if _, taken := store.Config().MCP[name]; taken {
-		return fmt.Errorf("an MCP server named %s is already connected: remove it first with kremo mcp remove %s", name, name)
+		return fmt.Errorf("an MCP server named %s is already connected: remove it first with iskro mcp remove %s", name, name)
 	}
 	if err := store.SetConfigField(config.ScopeGlobal, "mcp."+name, cfg); err != nil {
 		return err
 	}
 	fmt.Fprintf(cmd.OutOrStdout(), i18n.T("Connected %s.\n"), name)
 	if cfg.OAuth {
-		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("Open Kremo to sign in to it."))
+		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("Open Iskro to sign in to it."))
 	}
 	return nil
 }
@@ -274,7 +274,7 @@ func runMCPRemove(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if _, still := store.Config().MCP[name]; still {
-		return fmt.Errorf("%s is set in a file you wrote, kremorc or the project's: remove it there", name)
+		return fmt.Errorf("%s is set in a file you wrote, iskrorc or the project's: remove it there", name)
 	}
 	fmt.Fprintf(cmd.OutOrStdout(), i18n.T("Disconnected %s.\n"), name)
 	return nil

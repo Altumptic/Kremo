@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/credprompt"
 	"github.com/stretchr/testify/require"
 )
 
@@ -136,7 +136,7 @@ func TestRunnerRetriesBadPassphraseThenGivesUp(t *testing.T) {
 }
 
 func TestRunnerCachesOnlyAcceptedSecrets(t *testing.T) {
-	// An untagged command has the empty scope, even inside a Kremo that
+	// An untagged command has the empty scope, even inside an Iskro that
 	// tags its shell.
 	t.Setenv(credprompt.ScopeEnv, "")
 	cache := newPassphraseCache(time.Minute)
@@ -331,7 +331,7 @@ func TestShouldInterceptAndWrapperEnv(t *testing.T) {
 	require.Contains(t, env, "GIT_CONFIG_COUNT=1")
 	require.Contains(t, env, "GIT_CONFIG_KEY_0=gpg.program")
 	require.Contains(t, env, "GIT_CONFIG_VALUE_0=/tmp/x/gpg-wrapper")
-	require.Contains(t, env, "KREMO_PINENTRY_SOCK=/tmp/x/pinentry.sock")
+	require.Contains(t, env, "ISKRO_PINENTRY_SOCK=/tmp/x/pinentry.sock")
 
 	DisableIntegration()
 	require.False(t, IntegrationEnabled())
@@ -339,7 +339,7 @@ func TestShouldInterceptAndWrapperEnv(t *testing.T) {
 }
 
 func TestWriteGPGWrapper(t *testing.T) {
-	path, err := WriteGPGWrapper(t.TempDir(), "/path/to/kremo app")
+	path, err := WriteGPGWrapper(t.TempDir(), "/path/to/iskro app")
 	require.NoError(t, err)
 
 	// Windows has no POSIX sh, so no wrapper is written there.
@@ -350,7 +350,7 @@ func TestWriteGPGWrapper(t *testing.T) {
 
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, "#!/bin/sh\nexec '/path/to/kremo app' __pinentry-gpg \"$@\"\n", string(data))
+	require.Equal(t, "#!/bin/sh\nexec '/path/to/iskro app' __pinentry-gpg \"$@\"\n", string(data))
 
 	st, err := os.Stat(path)
 	require.NoError(t, err)

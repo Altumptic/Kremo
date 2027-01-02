@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
 	"github.com/stretchr/testify/require"
 )
 

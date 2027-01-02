@@ -1,8 +1,8 @@
 package common
 
 import (
-	"github.com/Altumptic/Kremo/internal/ui/diffview"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/diffview"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
 // DiffFormatter returns a diff formatter with the given styles that can be

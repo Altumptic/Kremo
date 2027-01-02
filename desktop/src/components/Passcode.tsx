@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Lock } from "lucide-react";
 import { tr } from "../lib/i18n";
 import { PASSCODE_MIN, passcodeError } from "../lib/passcode";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 const Field: React.FC<{ label: string; value: string; onChange: (v: string) => void; focus?: boolean }> = ({
@@ -26,7 +26,7 @@ const Field: React.FC<{ label: string; value: string; onChange: (v: string) => v
 
 /** Sets, changes or turns off the passcode. */
 const Form: React.FC<{ mode: "set" | "change" | "off"; onDone: () => void }> = ({ mode, onDone }) => {
-  const { changePasscode } = useKremo();
+  const { changePasscode } = useIskro();
   const { notify } = useUi();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -59,8 +59,8 @@ const Form: React.FC<{ mode: "set" | "change" | "off"; onDone: () => void }> = (
         notify(
           "info",
           tr(
-            `Open in another Kremo right now, will follow next time: ${skipped.join(", ")}`,
-            `Зараз відкрито в іншому Kremo, зміниться наступного разу: ${skipped.join(", ")}`,
+            `Open in another Iskro right now, will follow next time: ${skipped.join(", ")}`,
+            `Зараз відкрито в іншому Iskro, зміниться наступного разу: ${skipped.join(", ")}`,
           ),
         );
       }
@@ -101,15 +101,15 @@ const Form: React.FC<{ mode: "set" | "change" | "off"; onDone: () => void }> = (
 
 /** autoLock is the row with the delay, which Settings draws like its others. */
 export const Passcode: React.FC<{ autoLock: React.ReactNode; onLock: () => void }> = ({ autoLock, onLock }) => {
-  const { passcode, lockScreen } = useKremo();
+  const { passcode, lockScreen } = useIskro();
   const [form, setForm] = useState<"set" | "change" | "off" | null>(null);
 
   return (
     <>
       <p className="settings-note">
         {tr(
-          "The passcode hides Kremo and encrypts your chats, keys and logins on this computer. Kemchyk keeps working behind the lock.",
-          "Код ховає Kremo і шифрує чати, ключі та входи на цьому комп’ютері. Кемчик працює далі, навіть коли екран заблоковано.",
+          "The passcode hides Iskro and encrypts your chats, keys and logins on this computer. Vatra keeps working behind the lock.",
+          "Код ховає Iskro і шифрує чати, ключі та входи на цьому комп’ютері. Ватра працює далі, навіть коли екран заблоковано.",
         )}
       </p>
       {form ? (
@@ -119,7 +119,7 @@ export const Passcode: React.FC<{ autoLock: React.ReactNode; onLock: () => void 
           <div className="row">
             <div className="row-text">
               <strong>{tr("Lock now", "Заблокувати зараз")}</strong>
-              <p>{tr("Ctrl+L from anywhere in Kremo.", "Ctrl+L з будь-якого місця в Kremo.")}</p>
+              <p>{tr("Ctrl+L from anywhere in Iskro.", "Ctrl+L з будь-якого місця в Iskro.")}</p>
             </div>
             <button
               className="btn btn-sm"

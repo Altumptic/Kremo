@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // handleOption implements the `option` builtin.
@@ -27,7 +27,7 @@ import (
 //
 // Examples:
 //
-//	option data-directory .kremo
+//	option data-directory .iskro
 //	option context-path .cursorrules
 //	option reset skill-path
 //	option metrics false

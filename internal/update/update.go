@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	githubApiUrl = "https://api.github.com/repos/Altumptic/Kremo/releases/latest"
-	userAgent    = "kremo/1.0"
+	githubApiUrl = "https://api.github.com/repos/Altumptic/Iskro/releases/latest"
+	userAgent    = "iskro/1.0"
 )
 
 // Default is the default [Client].

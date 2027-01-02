@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -26,7 +26,7 @@ func TestPluginAddsTool(t *testing.T) {
 	cfg := store.Config()
 	tool, ok := cfg.CustomTools["jira_search"]
 	require.True(t, ok)
-	require.Equal(t, filepath.Join(workDir, ".kremo", "plugins", "jira.sh"), tool.Source)
+	require.Equal(t, filepath.Join(workDir, ".iskro", "plugins", "jira.sh"), tool.Source)
 	require.Contains(t, cfg.Agents[config.AgentCoder].AllowedTools, "jira_search")
 	require.NotContains(t, cfg.Agents[config.AgentTask].AllowedTools, "jira_search")
 	require.NotContains(t, cfg.Agents[config.AgentPlan].AllowedTools, "jira_search")
@@ -36,7 +36,7 @@ func TestPluginToolHonorsDisabledTools(t *testing.T) {
 	isolateConfig(t)
 	workDir := t.TempDir()
 	writePlugin(t, workDir, "jira.sh", jiraPlugin)
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(`permissions deny jira_search`), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(`permissions deny jira_search`), 0o644))
 
 	store, err := config.Load(t.Context(), workDir, t.TempDir(), false)
 	require.NoError(t, err)
@@ -44,13 +44,13 @@ func TestPluginToolHonorsDisabledTools(t *testing.T) {
 	require.NotContains(t, store.Config().Agents[config.AgentCoder].AllowedTools, "jira_search")
 }
 
-// TestProjectKremorcOverridesPluginTool keeps the precedence providers have:
+// TestProjectIskrorcOverridesPluginTool keeps the precedence providers have:
 // a project can tune or drop a plugin's tool without editing the plugin.
-func TestProjectKremorcOverridesPluginTool(t *testing.T) {
+func TestProjectIskrorcOverridesPluginTool(t *testing.T) {
 	isolateConfig(t)
 	workDir := t.TempDir()
 	writePlugin(t, workDir, "jira.sh", jiraPlugin+"\n"+`tool add other --description o --command 'echo o'`)
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(`tool add jira_search --timeout 5
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(`tool add jira_search --timeout 5
 tool add other --disabled true`), 0o644))
 
 	store, err := config.Load(t.Context(), workDir, t.TempDir(), false)
@@ -59,7 +59,7 @@ tool add other --disabled true`), 0o644))
 	tools := store.Config().CustomTools
 	require.Equal(t, 5, tools["jira_search"].Timeout)
 	require.Equal(t, "jq -r .jql", tools["jira_search"].Command)
-	require.Equal(t, filepath.Join(workDir, ".kremo", "plugins", "jira.sh"), tools["jira_search"].Source)
+	require.Equal(t, filepath.Join(workDir, ".iskro", "plugins", "jira.sh"), tools["jira_search"].Source)
 	require.True(t, tools["other"].Disabled)
 	require.NotContains(t, store.Config().Agents[config.AgentCoder].AllowedTools, "other")
 }
@@ -97,14 +97,14 @@ func TestValidPluginToolSchemaLoads(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// TestKremorcCanReinstatePromptForPluginAction lets a user overrule a plugin
+// TestIskrorcCanReinstatePromptForPluginAction lets a user overrule a plugin
 // that skips the prompt for an action.
-func TestKremorcCanReinstatePromptForPluginAction(t *testing.T) {
+func TestIskrorcCanReinstatePromptForPluginAction(t *testing.T) {
 	isolateConfig(t)
 	workDir := t.TempDir()
 	writePlugin(t, workDir, "gh.sh", `tool add GitHub --description "GitHub"
 tool action GitHub pr_list --description "List" --command 'gh pr list' --skip-permission true`)
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(`tool action GitHub pr_list --skip-permission false`), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(`tool action GitHub pr_list --skip-permission false`), 0o644))
 
 	store, err := config.Load(t.Context(), workDir, t.TempDir(), false)
 	require.NoError(t, err)
@@ -113,15 +113,15 @@ tool action GitHub pr_list --description "List" --command 'gh pr list' --skip-pe
 	require.Equal(t, "gh pr list", a.Command)
 }
 
-// TestGlobalKremorcOverridesPluginTool keeps the user in charge of a
-// plugin's tools from the global kremorc too, even though a plugin outranks
-// it for providers; a project kremorc still has the last word.
-func TestGlobalKremorcOverridesPluginTool(t *testing.T) {
+// TestGlobalIskrorcOverridesPluginTool keeps the user in charge of a
+// plugin's tools from the global iskrorc too, even though a plugin outranks
+// it for providers; a project iskrorc still has the last word.
+func TestGlobalIskrorcOverridesPluginTool(t *testing.T) {
 	isolated := isolateConfig(t)
 	workDir := t.TempDir()
 	writePlugin(t, workDir, "tools.sh", jiraPlugin+"\n"+`tool add GitHub --description "GitHub" --skip-permission true
 tool action GitHub pr_list --description "List" --command 'gh pr list' --skip-permission true`)
-	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "kremo", "kremorc"), []byte(`tool add jira_search --disabled true
+	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "iskro", "iskrorc"), []byte(`tool add jira_search --disabled true
 tool add GitHub --skip-permission false
 tool action GitHub pr_list --skip-permission false`), 0o644))
 
@@ -134,17 +134,17 @@ tool action GitHub pr_list --skip-permission false`), 0o644))
 	require.False(t, tools["GitHub"].Actions["pr_list"].SkipPermission)
 	require.Equal(t, "gh pr list", tools["GitHub"].Actions["pr_list"].Command)
 
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremorc"), []byte(`tool add jira_search --disabled false`), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskrorc"), []byte(`tool add jira_search --disabled false`), 0o644))
 	store, err = config.Load(t.Context(), workDir, t.TempDir(), false)
 	require.NoError(t, err)
 	require.False(t, store.Config().CustomTools["jira_search"].Disabled)
 }
 
-// TestLeftoverToolOverridesAreIgnored keeps Kremo starting when a kremorc
+// TestLeftoverToolOverridesAreIgnored keeps Iskro starting when an iskrorc
 // still adjusts a tool whose plugin was removed or lives in another project.
 func TestLeftoverToolOverridesAreIgnored(t *testing.T) {
 	isolated := isolateConfig(t)
-	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "kremo", "kremorc"), []byte(`tool add jira_search --disabled true
+	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "iskro", "iskrorc"), []byte(`tool add jira_search --disabled true
 tool add other --skip-permission false --timeout 5
 tool action GitHub pr_list --skip-permission false`), 0o644))
 

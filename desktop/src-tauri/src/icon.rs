@@ -1,5 +1,5 @@
 //! The icons that come with the app and the one the user chose: on the window,
-//! the taskbar, the tray and the shortcuts that start Kremo.
+//! the taskbar, the tray and the shortcuts that start Iskro.
 
 use std::path::PathBuf;
 
@@ -143,7 +143,7 @@ pub async fn set_app_icon(app: AppHandle, name: String) -> Result<(), String> {
     {
         // Shortcuts point at a file, and a name of its own for every icon gets
         // past the pictures that Windows keeps.
-        let picture = file.with_file_name(format!("kremo-{name}.ico"));
+        let picture = file.with_file_name(format!("iskro-{name}.ico"));
         std::fs::write(&picture, _ico).map_err(|e| e.to_string())?;
         let picture = (name != ICONS[0].0).then_some(picture);
         tauri::async_runtime::spawn_blocking(move || shortcuts::dress(picture.as_deref()))
@@ -172,7 +172,7 @@ mod shortcuts {
         let dir = |name: &str, rest: &str| std::env::var_os(name).map(|v| PathBuf::from(v).join(rest));
         [
             dir("APPDATA", "Microsoft\\Windows\\Start Menu\\Programs"),
-            dir("APPDATA", "Microsoft\\Windows\\Start Menu\\Programs\\Kremo"),
+            dir("APPDATA", "Microsoft\\Windows\\Start Menu\\Programs\\Iskro"),
             dir("APPDATA", "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar"),
             dir("USERPROFILE", "Desktop"),
             dir("USERPROFILE", "OneDrive\\Desktop"),

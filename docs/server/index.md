@@ -1,32 +1,32 @@
 ---
 title: Client/Server Mode
-summary: Run one backend for multiple Kremo windows and external tools.
-description: Enable client/server mode with KREMO_CLIENT_SERVER, share workspaces and session state, route prompts between windows, understand reconnect and close behavior, and connect to the HTTP API.
+summary: Run one backend for multiple Iskro windows and external tools.
+description: Enable client/server mode with ISKRO_CLIENT_SERVER, share workspaces and session state, route prompts between windows, understand reconnect and close behavior, and connect to the HTTP API.
 tags: Client/Server Mode, local mode, workspaces, clients
 ---
 
-Normally, each `kremo` you start runs on its own. The TUI, the agent, your LSPs
+Normally, each `iskro` you start runs on its own. The TUI, the agent, your LSPs
 and MCP servers, and the session database all live in that one process, and they
 all go away when you quit. This page calls that local mode.
 
-Client/server mode splits Kremo in two. A background `kremo server` process runs
+Client/server mode splits Iskro in two. A background `iskro server` process runs
 the agent and everything around it, and the TUI becomes a client that talks to
 the server over HTTP. You get two things out of that:
 
-- Several Kremo windows can work in the same project at once. They see the same
+- Several Iskro windows can work in the same project at once. They see the same
   sessions, and the LSPs and MCP servers only start once.
-- Other programs, like an editor plugin or a script, can talk to Kremo too. See
+- Other programs, like an editor plugin or a script, can talk to Iskro too. See
   [API.md](/server/api).
 
 Client/server mode is off by default.
 
 ## Turning it on
 
-Set `KREMO_CLIENT_SERVER` and run Kremo like you normally would:
+Set `ISKRO_CLIENT_SERVER` and run Iskro like you normally would:
 
 ```bash
-export KREMO_CLIENT_SERVER=1
-kremo
+export ISKRO_CLIENT_SERVER=1
+iskro
 ```
 
 `1` and `true` both work, but `yes` and `on` don't. Add the `export` to your
@@ -34,12 +34,12 @@ shell profile to keep it on, or turn it on in your config instead:
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 option experimental client-server true
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "experimental": { "client_server": true }
@@ -49,14 +49,14 @@ option experimental client-server true
 
 </code-group>
 
-When `KREMO_CLIENT_SERVER` is set, it wins over the config, so
-`KREMO_CLIENT_SERVER=0` runs a single Kremo in local mode even when your config
+When `ISKRO_CLIENT_SERVER` is set, it wins over the config, so
+`ISKRO_CLIENT_SERVER=0` runs a single Iskro in local mode even when your config
 turns client/server mode on.
 
-The first time, there's no server yet, so Kremo starts one in the background,
-waits for it to come up, and connects to it. After that, every `kremo` you run
+The first time, there's no server yet, so Iskro starts one in the background,
+waits for it to come up, and connects to it. After that, every `iskro` you run
 connects to the same server. You don't have to look after it: it shuts itself
-down a minute after you close your last Kremo window.
+down a minute after you close your last Iskro window.
 
 ## How it works
 
@@ -66,7 +66,7 @@ There are three parts:
    pipe on Windows.
 2. A workspace is one project directory that is open on the server. A directory
    never has more than one workspace, even when several windows have it open.
-3. A client is anything that talks to the server, like a Kremo window.
+3. A client is anything that talks to the server, like an Iskro window.
 
 When you start the TUI, it asks the server for a workspace for the current
 directory. If another window already has that directory open, the TUI joins that
@@ -92,7 +92,7 @@ every window in the workspace.
 A workspace stays open while at least one client is connected to it. When the
 last one leaves, the server closes it: it stops whatever the agent is still
 doing, stops the LSPs and MCP servers, and closes the database. That's what
-happens when you quit Kremo in local mode, too.
+happens when you quit Iskro in local mode, too.
 
 A client that quits normally leaves right away. If a client disappears without
 saying goodbye, because it crashed or its terminal was killed, the server holds
@@ -102,6 +102,6 @@ The TUI reconnects by itself when it loses its connection. If it reconnects and
 finds its workspace gone, for instance because the server restarted, it opens
 the workspace again and carries on. Sessions are stored on disk, so none of them
 are lost. If the server itself dies, though, the TUI doesn't start a new one. It
-keeps trying until a server is back, for example the next time you start Kremo
+keeps trying until a server is back, for example the next time you start Iskro
 in another terminal.
 

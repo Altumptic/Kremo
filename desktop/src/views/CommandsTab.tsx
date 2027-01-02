@@ -6,7 +6,7 @@ import { NAME_PATTERN } from "../lib/forms";
 import { tr } from "../lib/i18n";
 import type { CustomCommand } from "../lib/types";
 import { commandName } from "../lib/useCommands";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, useLeaving } from "../components/common";
 
@@ -17,7 +17,7 @@ const firstLine = (text: string) => text.trim().split("\n")[0].replace(/^#+\s*/,
 
 /** The user's own commands: a file each, called with a slash. */
 export const CommandsTab: React.FC<{ active: boolean }> = ({ active }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const { notify, confirm } = useUi();
   const [draft, setDraft] = useState(blank);
   const [commands, setCommands] = useState<CustomCommand[] | null>(null);
@@ -119,7 +119,7 @@ export const CommandsTab: React.FC<{ active: boolean }> = ({ active }) => {
               placeholder={tr("Write release notes for $VERSION from the commits since the last tag.", "Склади опис випуску $VERSION за комітами від останнього тега.")}
               onChange={(e) => setDraft({ ...draft, content: e.target.value })}
             />
-            <small className="muted">{tr("A word like $VERSION is asked for when you call the command.", "Слово на зразок $VERSION Kremo запитає під час виклику команди.")}</small>
+            <small className="muted">{tr("A word like $VERSION is asked for when you call the command.", "Слово на зразок $VERSION Iskro запитає під час виклику команди.")}</small>
           </label>
           <button className="btn btn-primary" disabled={!valid || !draft.content.trim() || busy} onClick={() => void save()}>
             <Plus size={14} /> {busy ? tr("Saving...", "Зберігаю...") : tr("Save command", "Зберегти команду")}

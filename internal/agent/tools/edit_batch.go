@@ -9,9 +9,9 @@ import (
 	"strings"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/diff"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/diff"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/redact"
 )
 
 // MultiEditOperation is one replacement in an edit call's batch. An empty

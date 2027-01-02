@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/tidwall/gjson"
 )
 
@@ -19,7 +19,7 @@ const SupportedOutputVersion = 1
 // Payload is the JSON structure piped to hook commands via stdin. Field
 // names follow Claude Code where an equivalent exists so scripts written
 // for it keep working; `event` is kept alongside `hook_event_name`
-// because earlier Kremo releases shipped it.
+// because earlier Iskro releases shipped it.
 //
 // ToolInput is emitted as a parsed JSON object rather than a string.
 type Payload struct {
@@ -72,38 +72,38 @@ func BuildPayload(ev Event, cwd string) []byte {
 // BuildEnv constructs the environment variable slice for a hook command:
 // base plus hook-specific variables. The
 // tool variables are only set for events that carry a tool call.
-// CLAUDE_PROJECT_DIR mirrors KREMO_PROJECT_DIR so hook scripts written
+// CLAUDE_PROJECT_DIR mirrors ISKRO_PROJECT_DIR so hook scripts written
 // for Claude Code can locate themselves.
 func BuildEnv(base []string, ev Event, cwd, projectDir string) []string {
-	// Drop tool variables inherited from an outer Kremo so tool-less events
+	// Drop tool variables inherited from an outer Iskro so tool-less events
 	// don't report a stale tool.
 	env := slices.DeleteFunc(slices.Clone(base), func(kv string) bool {
-		return strings.HasPrefix(kv, "KREMO_TOOL_NAME=") || strings.HasPrefix(kv, "KREMO_TOOL_INPUT_")
+		return strings.HasPrefix(kv, "ISKRO_TOOL_NAME=") || strings.HasPrefix(kv, "ISKRO_TOOL_INPUT_")
 	})
-	env = append(env, shell.KremoEnvMarkers()...)
+	env = append(env, shell.IskroEnvMarkers()...)
 	env = append(
 		env,
-		fmt.Sprintf("KREMO_EVENT=%s", ev.Name),
-		fmt.Sprintf("KREMO_SESSION_ID=%s", ev.SessionID),
-		fmt.Sprintf("KREMO_CWD=%s", cwd),
-		fmt.Sprintf("KREMO_PROJECT_DIR=%s", projectDir),
+		fmt.Sprintf("ISKRO_EVENT=%s", ev.Name),
+		fmt.Sprintf("ISKRO_SESSION_ID=%s", ev.SessionID),
+		fmt.Sprintf("ISKRO_CWD=%s", cwd),
+		fmt.Sprintf("ISKRO_PROJECT_DIR=%s", projectDir),
 		fmt.Sprintf("CLAUDE_PROJECT_DIR=%s", projectDir),
 	)
 	if ev.Tool == nil {
 		return env
 	}
-	env = append(env, fmt.Sprintf("KREMO_TOOL_NAME=%s", ev.Tool.Name))
+	env = append(env, fmt.Sprintf("ISKRO_TOOL_NAME=%s", ev.Tool.Name))
 	if cmd := gjson.Get(ev.Tool.Input, "command"); cmd.Exists() {
-		env = append(env, fmt.Sprintf("KREMO_TOOL_INPUT_COMMAND=%s", cmd.String()))
+		env = append(env, fmt.Sprintf("ISKRO_TOOL_INPUT_COMMAND=%s", cmd.String()))
 	}
 	if fp := gjson.Get(ev.Tool.Input, "file_path"); fp.Exists() {
-		env = append(env, fmt.Sprintf("KREMO_TOOL_INPUT_FILE_PATH=%s", fp.String()))
+		env = append(env, fmt.Sprintf("ISKRO_TOOL_INPUT_FILE_PATH=%s", fp.String()))
 	}
 	return env
 }
 
 // parseStdout parses the JSON output from a hook command's stdout. It
-// accepts the Kremo envelope and the Claude Code forms: a top-level
+// accepts the Iskro envelope and the Claude Code forms: a top-level
 // `decision: "block"` with `reason`, `continue: false` with
 // `stopReason`, and `hookSpecificOutput`. The second result is false
 // when stdout is not a JSON object, so callers can tell "no output"
@@ -238,7 +238,7 @@ func rawToString(raw json.RawMessage) string {
 	return string(raw)
 }
 
-// parseDecision maps both Kremo ("allow"/"deny") and Claude Code
+// parseDecision maps both Iskro ("allow"/"deny") and Claude Code
 // ("block", plus the deprecated "approve") spellings onto a Decision.
 func parseDecision(s string) Decision {
 	switch strings.ToLower(s) {

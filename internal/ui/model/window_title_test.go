@@ -9,6 +9,6 @@ import (
 func TestWindowTitleCannotSendTerminalCommands(t *testing.T) {
 	t.Parallel()
 
-	require.Equal(t, "kremo /src/a[2Jb", windowTitle("/src/a\x07\x1b[2Jb"))
-	require.Equal(t, "kremo /src/日本語 ✓", windowTitle("/src/日本語 ✓"))
+	require.Equal(t, "iskro /src/a[2Jb", windowTitle("/src/a\x07\x1b[2Jb"))
+	require.Equal(t, "iskro /src/日本語 ✓", windowTitle("/src/日本語 ✓"))
 }

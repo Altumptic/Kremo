@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/credprompt"
 )
 
 // Kind identifies the credential a prompt is asking for.

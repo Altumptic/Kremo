@@ -5,15 +5,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
 func TestStartClean(t *testing.T) {
 	// Register every key so the test restores the environment.
 	for _, key := range []string{
-		"KREMO_CLEAN", "KREMO_GLOBAL_CONFIG", "KREMO_GLOBAL_DATA", "KREMO_CACHE_DIR",
-		"KREMO_SKILLS_DIR", "KREMO_DATA_DIR", "KREMO_CLIENT_SERVER", "KREMO_CLEAN_LOGINS",
+		"ISKRO_CLEAN", "ISKRO_GLOBAL_CONFIG", "ISKRO_GLOBAL_DATA", "ISKRO_CACHE_DIR",
+		"ISKRO_SKILLS_DIR", "ISKRO_DATA_DIR", "ISKRO_CLIENT_SERVER", "ISKRO_CLEAN_LOGINS",
 	} {
 		t.Setenv(key, "/real/user/dir")
 	}
@@ -28,7 +28,7 @@ func TestStartClean(t *testing.T) {
 	require.False(t, clientServerEnabled(nil), "a clean start never shares a server")
 	for _, path := range []string{
 		config.GlobalConfig(), config.GlobalConfigData(), config.GlobalCacheDir(),
-		os.Getenv("KREMO_DATA_DIR"),
+		os.Getenv("ISKRO_DATA_DIR"),
 	} {
 		rel, err := filepath.Rel(cleanDir, path)
 		require.NoError(t, err)

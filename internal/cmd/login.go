@@ -9,42 +9,42 @@ import (
 	"os/signal"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/login"
-	"github.com/Altumptic/Kremo/internal/oauth/copilot"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/login"
+	"github.com/Altumptic/Iskro/internal/oauth/copilot"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/spf13/cobra"
 )
 
 var loginCmd = &cobra.Command{
 	Aliases: []string{"auth"},
 	Use:     "login [platform]",
-	Short:   "Login Kremo to a platform",
-	Long: `Login Kremo to a specified platform.
+	Short:   "Login Iskro to a platform",
+	Long: `Login Iskro to a specified platform.
 	The platform should be provided as an argument.
 	Available platforms are: hyper, copilot, openai (chatgpt), grok (xai),
 	plus any provider whose OAuth flow is declared in config, which is how
 	a provider added by a plugin signs in.`,
 	Example: `
 	# Authenticate with Charm Hyper
-	kremo login
+	iskro login
 
 	# Authenticate with GitHub Copilot
-	kremo login copilot
+	iskro login copilot
 
 	# Authenticate with a ChatGPT (OpenAI) account
-	kremo login openai
+	iskro login openai
 
 	# Authenticate with a Grok (xAI) account
-	kremo login grok
+	iskro login grok
 
 	# Authenticate with a provider declared by a plugin
-	kremo login example
+	iskro login example
 
 	# Force re-authentication even if already logged in
-	kremo login -f copilot
+	iskro login -f copilot
 	`,
 	ValidArgs: []cobra.Completion{
 		"hyper",
@@ -90,7 +90,7 @@ var loginCmd = &cobra.Command{
 
 // loginDeclaredProvider authenticates with a provider that declares its own
 // OAuth flow in config, which is how providers shipped by plugins sign in
-// without a Kremo release.
+// without an Iskro release.
 func loginDeclaredProvider(ws workspace.Workspace, provider string, force bool) error {
 	cfg := ws.Config()
 	pc, ok := cfg.Providers.Get(provider)

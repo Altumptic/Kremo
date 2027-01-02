@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { tr, uiLang } from "../lib/i18n";
 import { modelName } from "../lib/models";
 import type { ChatUsage, UsagePart } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 
 const RADIUS = 7;
 const ROUND = 2 * Math.PI * RADIUS;
@@ -15,7 +15,7 @@ const order = (p: UsagePart) => ["chat", "helper", "service"].indexOf(p.kind ?? 
 
 /** How full the model's memory of this chat is, and a way to free it. */
 export const ContextMeter: React.FC<{ busy: boolean }> = ({ busy }) => {
-  const { chat, sessionId, agent, compact, workspaceId, config } = useKremo();
+  const { chat, sessionId, agent, compact, workspaceId, config } = useIskro();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const session = chat.sessions.find((s) => s.id === sessionId);
@@ -107,8 +107,8 @@ export const ContextMeter: React.FC<{ busy: boolean }> = ({ busy }) => {
             {room > 0 && <p>{tr(`${number(used)} of ${number(room)} tokens.`, `${number(used)} із ${number(room)} токенів.`)}</p>}
             <p>
               {tr(
-                "Compacting turns the older part of the chat into a summary. Kremo does it by itself when the room runs out.",
-                "Стискання перетворює старішу частину чату на підсумок. Коли місця бракує, Kremo робить це сам.",
+                "Compacting turns the older part of the chat into a summary. Iskro does it by itself when the room runs out.",
+                "Стискання перетворює старішу частину чату на підсумок. Коли місця бракує, Iskro робить це сам.",
               )}
             </p>
           </div>

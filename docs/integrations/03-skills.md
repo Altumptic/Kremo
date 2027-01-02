@@ -1,13 +1,13 @@
 ---
 title: Agent Skills
-summary: Package reusable instructions that Kremo can discover, invoke, and control.
+summary: Package reusable instructions that Iskro can discover, invoke, and control.
 description: Load Agent Skills from global and project directories, manage paths and disabled skills, invoke user commands, and control model invocation for custom instructions.
 tags: Agent Skills, SKILL.md, user-invocable, disable-model-invocation
 ---
 
 ### Built-in Skills
 
-Kremo comes with skills by Altumptic. The agent loads one when a task calls
+Iskro comes with skills by Altumptic. The agent loads one when a task calls
 for it:
 
 | Skill              | For                                                       |
@@ -19,7 +19,7 @@ for it:
 | `fast-work`        | Finishing large tasks sooner without checking less        |
 | `interface-design` | Interfaces that look deliberate and work for everyone     |
 
-`jq`, `kremo-config` and `kremo-hooks` cover Kremo itself. The `blood-browser`
+`jq`, `iskro-config` and `iskro-hooks` cover Iskro itself. The `blood-browser`
 skill needs [Blood Browser](https://github.com/context-dot-dev/blood-browser)
 on your `PATH`; without it the agent reads pages with its own `fetch`.
 
@@ -27,19 +27,19 @@ A skill of your own with the same name takes the place of a built-in one.
 
 ### Disabling Skills
 
-You can prevent Kremo from using certain skills entirely. Disabled skills are
+You can prevent Iskro from using certain skills entirely. Disabled skills are
 hidden from the agent, including builtin skills and skills discovered from
 disk.
 
 <code-group>
 
-```bash title="kremorc"
-option disable-skill kremo-config
+```bash title="iskrorc"
+option disable-skill iskro-config
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
-  "options": { "disabled_skills": ["kremo-config"] }
+  "options": { "disabled_skills": ["iskro-config"] }
 }
 ```
 
@@ -47,34 +47,34 @@ option disable-skill kremo-config
 
 ### Agent Skills
 
-Kremo supports the [Agent Skills](https://agentskills.io) open standard for
+Iskro supports the [Agent Skills](https://agentskills.io) open standard for
 extending agent capabilities with reusable skill packages. Skills are folders
-containing a `SKILL.md` file with instructions that Kremo can discover and
+containing a `SKILL.md` file with instructions that Iskro can discover and
 activate on demand.
 
 The global paths we looks for skills are:
 
-- `$KREMO_SKILLS_DIR`
+- `$ISKRO_SKILLS_DIR`
 - `$XDG_CONFIG_HOME/agents/skills` or `~/.config/agents/skills/`
-- `$XDG_CONFIG_HOME/kremo/skills` or `~/.config/kremo/skills/`
+- `$XDG_CONFIG_HOME/iskro/skills` or `~/.config/iskro/skills/`
 - `~/.agents/skills/`
 - `~/.claude/skills/`
 - On Windows, we _also_ look at
   - `%LOCALAPPDATA%\agents\skills\` or `%USERPROFILE%\AppData\Local\agents\skills\`
-  - `%LOCALAPPDATA%\kremo\skills\` or `%USERPROFILE%\AppData\Local\kremo\skills\`
+  - `%LOCALAPPDATA%\iskro\skills\` or `%USERPROFILE%\AppData\Local\iskro\skills\`
 - Additional paths configured with `option skill-path`
 
 To use your own set of global directories instead of the defaults above, list
 them with `option global-skill-path`, once per directory.
 `option reset global-skill-path` restores the defaults. Setting
-`$KREMO_SKILLS_DIR` replaces the global directories too, with that single
+`$ISKRO_SKILLS_DIR` replaces the global directories too, with that single
 directory, and wins over the option.
 
 On top of that, we _also_ load skills in your project from the following
 relative paths:
 
 - `.agents/skills`
-- `.kremo/skills`
+- `.iskro/skills`
 - `.claude/skills`
 - `.cursor/skills`
 
@@ -83,12 +83,12 @@ skill-path` takes one directory per call, so repeat it to add more:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option skill-path "$HOME/squid-skills"
 option skill-path ./other-skills
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "skills_paths": ["$HOME/squid-skills", "./other-skills"]
@@ -104,16 +104,16 @@ You can get started with example skills from [anthropics/skills](https://github.
 
 ```bash title="Unix"
 # Unix
-mkdir -p ~/.config/kremo/skills
-cd ~/.config/kremo/skills
+mkdir -p ~/.config/iskro/skills
+cd ~/.config/iskro/skills
 git clone https://github.com/anthropics/skills.git _temp
 mv _temp/skills/* . && rm -rf _temp
 ```
 
 ```powershell title="Windows (PowerShell)"
 # Windows (PowerShell)
-mkdir -Force "$env:LOCALAPPDATA\kremo\skills"
-cd "$env:LOCALAPPDATA\kremo\skills"
+mkdir -Force "$env:LOCALAPPDATA\iskro\skills"
+cd "$env:LOCALAPPDATA\iskro\skills"
 git clone https://github.com/anthropics/skills.git _temp
 mv _temp/skills/* . ; rm -r -force _temp
 ```

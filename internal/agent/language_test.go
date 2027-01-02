@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -23,7 +23,7 @@ func TestPromptsFollowLanguage(t *testing.T) {
 			text, err := p.Build(t.Context(), "", "", store)
 			require.NoError(t, err)
 			require.Contains(t, text, want, "%s prompt, language %q", name, lang)
-			require.Contains(t, text, "Kemchyk", "%s prompt", name)
+			require.Contains(t, text, "Vatra", "%s prompt", name)
 		}
 
 		a := &sessionAgent{cfg: store}

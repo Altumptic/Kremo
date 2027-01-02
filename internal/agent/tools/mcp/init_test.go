@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/goleak"
@@ -50,7 +50,7 @@ func TestMCPSession_CancelOnClose(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil)
 	clientSession, err := client.Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 
@@ -331,7 +331,7 @@ func TestCreateTransport_StdioStartsInWorkingDir(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	workingDir := t.TempDir()
 	cfg, err := config.Init(t.Context(), workingDir, t.TempDir(), false)
@@ -436,7 +436,7 @@ func TestCreateTransport_HeadersResolution(t *testing.T) {
 // TestCreateSession_ResolutionFailureUpdatesState pins the user-visible
 // half of the regression fix: when any of command/args/env/headers/url
 // fails to resolve, createSession must publish StateError to the state
-// map so kremo_info and the TUI's MCP status card can render a real
+// map so iskro_info and the TUI's MCP status card can render a real
 // error instead of the MCP silently sitting in "starting" or being
 // spawned with an empty credential.
 //
@@ -995,11 +995,11 @@ func TestClose_ClosesOnlyOwnSessions(t *testing.T) {
 
 // stdioServerEnv makes the test binary serve MCP over stdio instead of
 // running tests, so tests can start a real stdio server child.
-const stdioServerEnv = "KREMO_TEST_MCP_STDIO_SERVER"
+const stdioServerEnv = "ISKRO_TEST_MCP_STDIO_SERVER"
 
 // stdioServerIDEnv is returned by the stdio test server's whoami tool, so a
 // test can tell which server child answered a call.
-const stdioServerIDEnv = "KREMO_TEST_MCP_STDIO_ID"
+const stdioServerIDEnv = "ISKRO_TEST_MCP_STDIO_ID"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(stdioServerEnv) == "1" {

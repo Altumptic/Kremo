@@ -3,9 +3,9 @@ package model
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 	"github.com/stretchr/testify/require"
 )
 

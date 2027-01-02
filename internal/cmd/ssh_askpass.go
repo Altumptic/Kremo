@@ -6,15 +6,15 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 	"github.com/spf13/cobra"
 )
 
 // sshAskpassCmd is the hidden subcommand that OpenSSH invokes as its
 // SSH_ASKPASS program (via the wrapper script pointed to by the
 // environment-scoped SSH_ASKPASS variable). It forwards the prompt to
-// the host Kremo process's prompt socket so the question is rendered by
+// the host Iskro process's prompt socket so the question is rendered by
 // the TUI, unless a driver like sshpass owns a terminal for this ssh,
 // and prints the answer (a secret,
 // or "yes" for confirmations) on stdout. No ssh configuration or files
@@ -39,12 +39,12 @@ func init() {
 // answer such as "yes") on stdout.
 func runSSHAskpass(ctx context.Context, args []string) error {
 	prompt := strings.Join(args, " ")
-	secret, err := sshaskpass.Answer(ctx, prompt, os.Getenv("KREMO_SSH_SOCK"), os.Getenv(credprompt.ScopeEnv))
+	secret, err := sshaskpass.Answer(ctx, prompt, os.Getenv("ISKRO_SSH_SOCK"), os.Getenv(credprompt.ScopeEnv))
 	if err != nil {
 		// OpenSSH aborts the authentication attempt when askpass exits
 		// non-zero, which is the correct outcome for a cancelled or
 		// unanswered prompt.
-		return fmt.Errorf("kremo: ssh askpass: %w", err)
+		return fmt.Errorf("iskro: ssh askpass: %w", err)
 	}
 
 	fmt.Fprintln(os.Stdout, secret)

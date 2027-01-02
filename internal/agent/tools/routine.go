@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"mvdan.cc/sh/v3/syntax"
 )
 

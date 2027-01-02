@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 	"github.com/stretchr/testify/require"
 )
 

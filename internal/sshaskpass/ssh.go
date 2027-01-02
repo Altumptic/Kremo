@@ -34,7 +34,7 @@ func promptKind(lower string) Kind {
 }
 
 // ParsePrompt classifies an OpenSSH askpass prompt and fills in the
-// friendly copy Kremo shows in place of OpenSSH's terse phrasing: a
+// friendly copy Iskro shows in place of OpenSSH's terse phrasing: a
 // short title for the dialog heading and a human-readable description
 // of what is being asked for. The raw prompt is preserved on the result.
 func ParsePrompt(prompt string) PromptRequest {
@@ -177,7 +177,7 @@ func (s promptStyle) keyInfo(prompt string) string {
 }
 
 // message describes what OpenSSH is asking for, in friendly terms.
-// Phrasing Kremo does not recognize falls back to the raw prompt text.
+// Phrasing Iskro does not recognize falls back to the raw prompt text.
 func (s promptStyle) message(prompt, keyInfo string) string {
 	switch s {
 	case styleTouch:

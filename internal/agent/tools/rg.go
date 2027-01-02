@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/log"
+	"github.com/Altumptic/Iskro/internal/log"
 )
 
 var getRg = sync.OnceValue(func() string {
@@ -48,11 +48,11 @@ func getRgCmd(ctx context.Context, globPattern string) *exec.Cmd {
 	return exec.CommandContext(ctx, name, args...)
 }
 
-// rgIgnoreFiles returns the .gitignore and .kremoignore files that exist
+// rgIgnoreFiles returns the .gitignore and .iskroignore files that exist
 // directly under path.
 func rgIgnoreFiles(path string) []string {
 	var files []string
-	for _, name := range []string{".gitignore", ".kremoignore"} {
+	for _, name := range []string{".gitignore", ".iskroignore", ".kremoignore"} {
 		ignorePath := filepath.Join(path, name)
 		if _, err := os.Stat(ignorePath); err == nil {
 			files = append(files, ignorePath)

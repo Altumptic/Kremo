@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
 	"github.com/stretchr/testify/require"
 )
 

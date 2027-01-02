@@ -8,6 +8,6 @@ Use it to fan out work or offload heavy reading. For an answer you need before c
 
 The prompt is all it sees, not this conversation or other subagents. Say what to examine, what to do, and what to return.
 
-`model` picks another model; call the kremo_info tool with `models: true` for the providers you can use, their models, and each model's reasoning levels. `provider` requires `model` and defaults to the parent's. `reasoning` sets how hard the subagent thinks. The override persists for follow-ups and resumes.
+`model` picks another model; call the iskro_info tool with `models: true` for the providers you can use, their models, and each model's reasoning levels. `provider` requires `model` and defaults to the parent's. `reasoning` sets how hard the subagent thinks. The override persists for follow-ups and resumes.
 
 Subagents survive user interrupts and accept `agent_send` follow-ups after reporting. A subagent that reaches its step limit wraps up with a progress report, and one that loops keeps its session too; continue either with `agent_send` using its name.

@@ -603,7 +603,7 @@ func TestResolveInterpreter_NonENOENTErrorsSurface(t *testing.T) {
 }
 
 // TestDispatch_ShebangFallbackUsesRunnerPath resolves a missing literal
-// interpreter's basename on the PATH the script sees, not Kremo's own.
+// interpreter's basename on the PATH the script sees, not Iskro's own.
 func TestDispatch_ShebangFallbackUsesRunnerPath(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {
@@ -650,5 +650,5 @@ func TestDispatch_NonExecutableInterpreter(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, 126, ExitCode(err))
 	require.Empty(t, stdout.String())
-	require.Equal(t, "kremo: "+script+": bad interpreter: Permission denied\n", stderr.String())
+	require.Equal(t, "iskro: "+script+": bad interpreter: Permission denied\n", stderr.String())
 }

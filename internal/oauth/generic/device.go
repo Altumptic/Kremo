@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // pollInterval is the RFC 8628 interval used when the server does not
@@ -28,7 +28,7 @@ type DeviceCode struct {
 
 // DeviceFlow runs the RFC 8628 device code flow for a spec-driven
 // provider: the user opens a verification page and enters a code, while
-// Kremo polls the token endpoint until the authorization lands.
+// Iskro polls the token endpoint until the authorization lands.
 type DeviceFlow struct {
 	spec      *oauth.AuthSpec
 	endpoints Endpoints

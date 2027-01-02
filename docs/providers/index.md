@@ -5,7 +5,7 @@ description: Find supported provider credential variables for Anthropic, OpenAI,
 tags: API Keys, Environment Variable, Provider, By the Way
 ---
 
-You can use Kremo with many other providers such as Anthopic, OpenAI,
+You can use Iskro with many other providers such as Anthopic, OpenAI,
 Gemini, OpenRouter and so on. Press <kbd>alt+p</kbd> to open the model picker,
 choose the provider of your choice, and paste your API key.
 
@@ -59,14 +59,14 @@ That said, you can also set environment variables for preferred providers:
 | `SCW_SECRET_KEY`            | Scaleway                                           |
 | `VENICE_API_KEY`            | Venice AI                                          |
 
-Also note that Kremo can support nearly any provider, including
+Also note that Iskro can support nearly any provider, including
 [Local Models](/providers/local). For more info see
 [Custom Providers](/providers/custom).
 
 ### By the Way
 
-Is there a provider you’d like to see in Kremo? Is there an existing model that needs an update?
+Is there a provider you’d like to see in Iskro? Is there an existing model that needs an update?
 
-Kremo’s default model listing is managed in [Catwalk](https://github.com/charmbracelet/catwalk), a community-supported, open source repository of Kremo-compatible models, and you’re welcome to contribute.
+Iskro’s default model listing is managed in [Catwalk](https://github.com/charmbracelet/catwalk), a community-supported, open source repository of Iskro-compatible models, and you’re welcome to contribute.
 
 [![Catwalk Badge](https://github.com/user-attachments/assets/104b20d4-2937-40af-88b0-0b27a41d3ff5)](https://github.com/charmbracelet/catwalk)

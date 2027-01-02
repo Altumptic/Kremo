@@ -1,11 +1,11 @@
 ---
 title: Custom Providers
-summary: Bring any OpenAI-compatible or Anthropic-compatible API into your Kremo setup.
+summary: Bring any OpenAI-compatible or Anthropic-compatible API into your Iskro setup.
 description: Configure responses, completions, or messages provider types, vendored model fields, prices, context windows, thinking, and image support through Deepseek and custom Anthropic examples.
 tags: Custom Providers, responses, completions, messages
 ---
 
-Kremo supports custom provider configurations for both OpenAI-compatible and
+Iskro supports custom provider configurations for both OpenAI-compatible and
 Anthropic-compatible APIs.
 
 <callout type="note">
@@ -27,7 +27,7 @@ API. Don't forget to set `DEEPSEEK_API_KEY` in your environment.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add deepseek --type completions \
   --base-url "https://api.deepseek.com/v1" \
   --api-key "$DEEPSEEK_API_KEY"
@@ -42,7 +42,7 @@ model add deepseek/deepseek-chat \
   --price-cache-hit 0.07
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "deepseek": {
@@ -76,7 +76,7 @@ Custom Anthropic-compatible providers follow this format:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add custom-anthropic \
   --type messages \
   --base-url "https://api.anthropic.com/v1" \
@@ -95,7 +95,7 @@ model add custom-anthropic/claude-sonnet-4-20250514 \
   --price-cache-hit 0.3
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "custom-anthropic": {
@@ -129,7 +129,7 @@ model add custom-anthropic/claude-sonnet-4-20250514 \
 
 ## Session affinity headers
 
-Every request Kremo sends carries an opaque hash of the session ID, so a
+Every request Iskro sends carries an opaque hash of the session ID, so a
 gateway in front of several upstreams can pin a session to one of them and
 keep its prompt cache warm. The hash always goes out as `x-session-id` and
 `x-session-affinity`.
@@ -137,7 +137,7 @@ keep its prompt cache warm. The hash always goes out as `x-session-id` and
 Some gateways read a header of their own instead: LiteLLM's `session_affinity`
 routing looks only at `x-litellm-session-id`, and OpenCode at
 `x-opencode-session`. A provider's `session_affinity_header` names that
-header, and Kremo sends the same hash in it as well as in the two defaults.
+header, and Iskro sends the same hash in it as well as in the two defaults.
 
 Known providers take the value from their [catwalk](https://github.com/charmbracelet/catwalk)
 entry, so OpenCode works with no configuration. For a custom provider, or to
@@ -145,7 +145,7 @@ override a known one, set it yourself:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add litellm \
   --type completions \
   --base-url "https://litellm.example.com/v1" \
@@ -153,7 +153,7 @@ provider add litellm \
   --session-affinity-header x-litellm-session-id
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "litellm": {

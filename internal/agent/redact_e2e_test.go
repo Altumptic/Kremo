@@ -13,12 +13,12 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
@@ -159,7 +159,7 @@ func TestE2E_ToolResultsReachModelWithoutSecrets(t *testing.T) {
 		require.Contains(t, noIDs(text), "postgres://app:[REDACTED:url-password]@localhost/app", id)
 		require.Contains(t, noIDs(text), "ADMIN_PASSWORD=[REDACTED:secret]", id)
 		require.Contains(t, noIDs(text), "LOG_LEVEL=debug", id)
-		require.Contains(t, noIDs(text), "Kremo hid", id)
+		require.Contains(t, noIDs(text), "Iskro hid", id)
 	}
 	require.Contains(t, noIDs(requestText(t, run.calls[0])), "GOOGLE_KEY=[REDACTED:google-api-key]")
 
@@ -184,7 +184,7 @@ func TestE2E_RedactSecretsOffPassesSecretsThrough(t *testing.T) {
 		require.Contains(t, prompt, secret)
 	}
 	require.NotContains(t, prompt, "[REDACTED:")
-	require.NotContains(t, prompt, "Kremo hid")
+	require.NotContains(t, prompt, "Iskro hid")
 }
 
 var placeholderID = regexp.MustCompile(`#[0-9a-f]{6}\]`)

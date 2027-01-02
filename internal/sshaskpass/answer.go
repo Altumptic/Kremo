@@ -16,7 +16,7 @@ import (
 var ErrNoSocket = errors.New("no ssh prompt socket configured (askpass unavailable)")
 
 // Answer resolves one askpass prompt: on the controlling terminal when a
-// driver such as sshpass owns it, otherwise through the Kremo UI of the
+// driver such as sshpass owns it, otherwise through the Iskro UI of the
 // app that scope names.
 func Answer(ctx context.Context, prompt, socketPath, scope string) (string, error) {
 	return answer(ctx, prompt, socketPath, scope, "/dev/tty")
@@ -34,7 +34,7 @@ func answer(ctx context.Context, prompt, socketPath, scope, ttyPath string) (str
 	return AskCredentialOverSocket(ctx, socketPath, scope, req)
 }
 
-// driverTerminal opens the controlling terminal, which a Kremo-spawned
+// driverTerminal opens the controlling terminal, which an Iskro-spawned
 // ssh only has when a driver like sshpass set one up (the shell starts
 // every command in a fresh session). Touch notices always go to the UI.
 func driverTerminal(ttyPath string, kind Kind) (*os.File, bool) {

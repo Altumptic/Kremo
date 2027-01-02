@@ -10,7 +10,7 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // The custom commands a thread offers are those of the server's machine,
@@ -18,9 +18,9 @@ import (
 func TestOverServerOffersTheServersCommands(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
-	writeFile(t, filepath.Join(cwd, ".kremo", "commands", "here.md"), "Only on the editor's machine.")
+	writeFile(t, filepath.Join(cwd, ".iskro", "commands", "here.md"), "Only on the editor's machine.")
 	p := script(t, cwd, func(request) reply { return say("Hi") })
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	up := *srv.handler.Load()
 	elsewhere := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/commands") {

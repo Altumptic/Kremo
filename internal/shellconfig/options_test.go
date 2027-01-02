@@ -14,7 +14,7 @@ func TestOption_Bool(t *testing.T) {
 	dir := t.TempDir()
 	script := `option debug true
 option progress false`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -34,7 +34,7 @@ func TestOption_BoolCaseInsensitive(t *testing.T) {
 	script := `option debug TRUE
 option progress False
 option metrics YES`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -52,9 +52,9 @@ func TestOption_String(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
-	script := `option data-directory .kremo
+	script := `option data-directory .iskro
 option notifications osc`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -63,7 +63,7 @@ option notifications osc`
 	require.NoError(t, json.Unmarshal(jsonBytes, &result))
 
 	opts := result["options"].(map[string]any)
-	require.Equal(t, ".kremo", opts["data_directory"])
+	require.Equal(t, ".iskro", opts["data_directory"])
 	require.Equal(t, "osc", opts["notifications"])
 }
 
@@ -72,8 +72,8 @@ func TestOption_List(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option context-path .cursorrules
-option context-path KREMO.md`
-	path := filepath.Join(dir, "kremorc")
+option context-path ISKRO.md`
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -85,7 +85,7 @@ option context-path KREMO.md`
 	paths := opts["context_paths"].([]any)
 	require.Len(t, paths, 2)
 	require.Equal(t, ".cursorrules", paths[0])
-	require.Equal(t, "KREMO.md", paths[1])
+	require.Equal(t, "ISKRO.md", paths[1])
 }
 
 // TestOption_EnableTool verifies that enable-tool appends to enabled_tools.
@@ -94,7 +94,7 @@ func TestOption_EnableTool(t *testing.T) {
 
 	script := `option enable-tool lsp_rename
 option enable-tool lsp_symbols`
-	jsonBytes, err := LoadShellConfig(t.Context(), filepath.Join(t.TempDir(), "kremorc"), []byte(script), nil)
+	jsonBytes, err := LoadShellConfig(t.Context(), filepath.Join(t.TempDir(), "iskrorc"), []byte(script), nil)
 	require.NoError(t, err)
 
 	var result map[string]any
@@ -110,7 +110,7 @@ func TestOption_Reset(t *testing.T) {
 	script := `option skill-path ./a
 option skill-path ./b
 option reset skill-path`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -130,7 +130,7 @@ func TestOption_ResetThenReadd(t *testing.T) {
 option skill-path ./inherited-b
 option reset skill-path
 option skill-path ./mine`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -149,7 +149,7 @@ func TestOption_ResetUnknownKey(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option reset bogus-key`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.Error(t, err)
@@ -161,7 +161,7 @@ func TestOption_ResetNonListKey(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option reset debug`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.Error(t, err)
@@ -171,7 +171,7 @@ func TestOption_ResetNonListKey(t *testing.T) {
 func TestOption_UIUnknownKey(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	_, err := LoadShellConfig(t.Context(), path, []byte(`option ui bogus true`), nil)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "unknown key")
@@ -180,7 +180,7 @@ func TestOption_UIUnknownKey(t *testing.T) {
 func TestOption_UIExitBanner(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`option ui exit-banner compact`), nil)
 	require.NoError(t, err)
 
@@ -198,7 +198,7 @@ func TestOption_UIExitBanner(t *testing.T) {
 func TestOption_UINerdFonts(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`option ui nerd-fonts true`), nil)
 	require.NoError(t, err)
 
@@ -216,7 +216,7 @@ func TestOption_UINerdFonts(t *testing.T) {
 func TestOption_UIImages(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`option ui images false`), nil)
 	require.NoError(t, err)
 
@@ -230,7 +230,7 @@ func TestOption_UIImages(t *testing.T) {
 func TestOption_UIKeyGlyphs(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`option ui key-glyphs false`), nil)
 	require.NoError(t, err)
 
@@ -248,7 +248,7 @@ func TestOption_UIKeyGlyphs(t *testing.T) {
 func TestOption_Experimental(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`
 option experimental client-server true
 option experimental server-ready-timeout 30
@@ -275,7 +275,7 @@ option experimental server-detach-grace 5
 func TestOption_Compaction(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(`
 option compaction tail-tokens 40000
 option compaction prune-tool-results false
@@ -310,7 +310,7 @@ func TestOption_UITimestamps(t *testing.T) {
 		t.Run(value, func(t *testing.T) {
 			t.Parallel()
 
-			path := filepath.Join(t.TempDir(), "kremorc")
+			path := filepath.Join(t.TempDir(), "iskrorc")
 			data, err := LoadShellConfig(t.Context(), path, []byte("option ui timestamps "+value), nil)
 			require.NoError(t, err)
 			var result map[string]any
@@ -319,7 +319,7 @@ func TestOption_UITimestamps(t *testing.T) {
 			require.Equal(t, value, ui["timestamps"])
 		})
 	}
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	_, err := LoadShellConfig(t.Context(), path, []byte("option ui timestamps auto"), nil)
 	require.ErrorContains(t, err, "expects 12h, 24h, or off")
 }
@@ -330,7 +330,7 @@ func TestOption_BoolShorthand(t *testing.T) {
 	dir := t.TempDir()
 	script := `option debug
 option metrics`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -348,7 +348,7 @@ func TestOption_InvertedBool(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option metrics false`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -365,7 +365,7 @@ func TestOption_UnknownKey(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option bogus-key value`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.Error(t, err)
@@ -378,7 +378,7 @@ func TestOption_RequestTimeout(t *testing.T) {
 	dir := t.TempDir()
 	script := `option request-timeout 300
 option request-timeout 0`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -395,7 +395,7 @@ func TestOption_MaxBackgroundJobs(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option max-background-jobs 200`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -412,7 +412,7 @@ func TestOption_MaxSubagentSteps(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option max-subagent-steps 300`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -429,7 +429,7 @@ func TestOption_RequestTimeoutInvalid(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option request-timeout soon`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.Error(t, err)
@@ -440,9 +440,9 @@ func TestOption_Prompt(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
-	script := `option prompt coder /etc/kremo/coder.md.tpl
-option prompt summary /etc/kremo/summary.md`
-	path := filepath.Join(dir, "kremorc")
+	script := `option prompt coder /etc/iskro/coder.md.tpl
+option prompt summary /etc/iskro/summary.md`
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -451,8 +451,8 @@ option prompt summary /etc/kremo/summary.md`
 	require.NoError(t, json.Unmarshal(jsonBytes, &result))
 
 	prompts := result["options"].(map[string]any)["prompts"].(map[string]any)
-	require.Equal(t, "/etc/kremo/coder.md.tpl", prompts["coder"])
-	require.Equal(t, "/etc/kremo/summary.md", prompts["summary"])
+	require.Equal(t, "/etc/iskro/coder.md.tpl", prompts["coder"])
+	require.Equal(t, "/etc/iskro/summary.md", prompts["summary"])
 }
 
 // The config is a shell script, so bash expands ~ before the builtin runs.
@@ -462,7 +462,7 @@ func TestOption_PromptExpandsTilde(t *testing.T) {
 	dir := t.TempDir()
 	script := `HOME=/home/someone
 option prompt coder ~/coder.md.tpl`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
@@ -479,7 +479,7 @@ func TestOption_PromptMissingPath(t *testing.T) {
 
 	dir := t.TempDir()
 	script := `option prompt coder`
-	path := filepath.Join(dir, "kremorc")
+	path := filepath.Join(dir, "iskrorc")
 
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.Error(t, err)

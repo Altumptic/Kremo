@@ -1,6 +1,6 @@
 ---
 title: Provider and Model Commands
-summary: The provider and model commands manage providers and models from your kremorc.
+summary: The provider and model commands manage providers and models from your iskrorc.
 description: Reference the provider and model commands, with flags for provider types, custom providers, models, reasoning tiers, sampling, and the large and small slots.
 tags: Command Reference, provider, model, provider add, model large, model small, model worker
 ---
@@ -20,7 +20,7 @@ Available Commands:
   hook          Manage hooks
   tool          Manage custom agent tools
   permissions   Configure tool permissions
-  option        Configure general Kremo behavior
+  option        Configure general Iskro behavior
 ```
 
 ### provider
@@ -41,7 +41,7 @@ Available Commands:
 
 Add a provider, or update an existing provider with the same ID. Calling it
 again for the same ID merges the new flags into the existing entry, and that
-includes the providers Kremo ships with: `provider add openai --extra-header
+includes the providers Iskro ships with: `provider add openai --extra-header
 ...` tweaks the built-in OpenAI provider rather than replacing it.
 
 ```text
@@ -104,14 +104,14 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add deepseek \
   --type completions \
   --base-url "https://api.deepseek.com/v1" \
   --api-key "${DEEPSEEK_API_KEY:?set DEEPSEEK_API_KEY}"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "deepseek": {
@@ -133,7 +133,7 @@ The type describes the API format the provider speaks: `completions`
 
 A few flags in more detail:
 
-- `--flat-rate true` stops Kremo from adding up per-token costs, which is the
+- `--flat-rate true` stops Iskro from adding up per-token costs, which is the
   honest setting for a subscription.
 - `--discover-models` reads the provider's `/models` listing. Discovery runs on
   its own for a custom provider with a base URL and no models; with
@@ -153,12 +153,12 @@ outgoing request. This makes env-gated headers safe:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add openai \
   --extra-header OpenAI-Organization "$OPENAI_ORG_ID"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "openai": {
@@ -193,7 +193,7 @@ Plugins themselves, including installing them from GitHub, are described in
 ### model
 
 Manage custom models and the large/small model slots. Model references use the
-same `<provider>/<id>` form printed by `kremo models`.
+same `<provider>/<id>` form printed by `iskro models`.
 
 ```text
 Usage:
@@ -212,7 +212,7 @@ Available Commands:
 Register a custom model on an existing provider. The provider has to be
 declared first, with `provider add`, or it's an error. Adding a model ID that's
 already registered replaces it. Model IDs use the same `<provider>/<id>` form
-printed by `kremo models`. Only the first slash separates the provider from the
+printed by `iskro models`. Only the first slash separates the provider from the
 model, so model IDs that contain slashes work as-is.
 
 ```text
@@ -237,7 +237,7 @@ Flags:
 `--reasoning-level` lists the reasoning tiers a model offers, so several tiers
 of one model show up as a single entry in the model picker.
 
-In `kremo.json`, `--supports-images` is `capabilities.vision`, the price flags
+In `iskro.json`, `--supports-images` is `capabilities.vision`, the price flags
 live under `pricing` (`input`, `output`, `cache_create`, `cache_hit`), and
 `--thinking`, `--reasoning-effort`, and `--reasoning-level` live under
 `reasoning` (`thinking`, `default_effort_level`, `effort_levels`).

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // DeviceAuthResponse contains the response from the device authorization endpoint.
@@ -50,7 +50,7 @@ func InitiateDeviceAuth(ctx context.Context) (*DeviceAuthResponse, error) {
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "kremo")
+	req.Header.Set("User-Agent", "iskro")
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
@@ -78,9 +78,9 @@ func InitiateDeviceAuth(ctx context.Context) (*DeviceAuthResponse, error) {
 
 func deviceName() string {
 	if hostname, err := os.Hostname(); err == nil && hostname != "" {
-		return "Kremo (" + hostname + ")"
+		return "Iskro (" + hostname + ")"
 	}
-	return "Kremo"
+	return "Iskro"
 }
 
 // PollForToken polls the /device/token endpoint until authorization is complete.
@@ -124,8 +124,8 @@ func pollOnce(ctx context.Context, deviceCode string) (TokenResponse, error) {
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "kremo")
-	req.Header.Set("x-kremo-id", event.GetID())
+	req.Header.Set("User-Agent", "iskro")
+	req.Header.Set("x-iskro-id", event.GetID())
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
@@ -176,7 +176,7 @@ func ExchangeToken(ctx context.Context, refreshToken string) (*oauth.Token, erro
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "kremo")
+	req.Header.Set("User-Agent", "iskro")
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
@@ -256,7 +256,7 @@ func IntrospectToken(ctx context.Context, accessToken string) (*IntrospectTokenR
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "kremo")
+	req.Header.Set("User-Agent", "iskro")
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)

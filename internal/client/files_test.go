@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
 	"github.com/stretchr/testify/require"
 )
 

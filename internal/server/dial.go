@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/coder/websocket"
 )
 
@@ -28,14 +28,14 @@ const NetworkDial = "dial"
 
 // DialTokenEnv names the environment variable holding the bearer token a
 // dialing server presents to the bridge.
-const DialTokenEnv = "KREMO_SERVER_DIAL_TOKEN"
+const DialTokenEnv = "ISKRO_SERVER_DIAL_TOKEN"
 
 // dialProtocolVersion is the tunnel protocol version sent in the hello.
 const dialProtocolVersion = 1
 
 // Close codes the bridge sends on the control socket.
 const (
-	// dialCloseSuperseded means another kremo took over the tunnel.
+	// dialCloseSuperseded means another iskro took over the tunnel.
 	dialCloseSuperseded websocket.StatusCode = 4000
 	// dialCloseUnsupported means the bridge does not speak our protocol
 	// version.
@@ -167,7 +167,7 @@ type dialListener struct {
 	client *http.Client
 	cfg    dialConfig
 	logger *slog.Logger
-	// onStop is called once the bridge asks kremo to exit (a bye or a
+	// onStop is called once the bridge asks iskro to exit (a bye or a
 	// superseded close), after redialing has stopped. It must close the
 	// listener eventually; the server does so from a graceful shutdown,
 	// so Accept keeps working until the server is shutting down and
@@ -421,7 +421,7 @@ const (
 )
 
 // run keeps a control socket up until the listener closes or the bridge
-// tells kremo to stop.
+// tells iskro to stop.
 func (l *dialListener) run() {
 	backoff := l.cfg.backoffMin
 	for {
@@ -438,7 +438,7 @@ func (l *dialListener) run() {
 			return
 		}
 		// Only a socket that stayed up resets the backoff, so a bridge
-		// that drops kremo right after each hello is not hammered.
+		// that drops iskro right after each hello is not hammered.
 		if upFor >= l.cfg.stableAfter {
 			backoff = l.cfg.backoffMin
 		}
@@ -458,7 +458,7 @@ type controlFrame struct {
 	Op    string  `json:"op"`
 	ID    *uint32 `json:"id,omitempty"`
 	V     int     `json:"v,omitempty"`
-	Kremo string  `json:"kremo,omitempty"`
+	Iskro string  `json:"iskro,omitempty"`
 }
 
 // control dials the control socket, says hello and serves its frames until
@@ -475,7 +475,7 @@ func (l *dialListener) control() (outcome controlOutcome, upFor time.Duration) {
 	}
 	defer c.CloseNow()
 
-	hello, _ := json.Marshal(controlFrame{Op: "hello", V: dialProtocolVersion, Kremo: version.Version})
+	hello, _ := json.Marshal(controlFrame{Op: "hello", V: dialProtocolVersion, Iskro: version.Version})
 	if err := c.Write(l.ctx, websocket.MessageText, hello); err != nil {
 		return l.controlEnded(err), 0
 	}
@@ -549,7 +549,7 @@ func (l *dialListener) controlEnded(err error) controlOutcome {
 		l.logger.Error("Tunnel bridge does not support this protocol version", "version", dialProtocolVersion)
 		return controlFatal
 	case dialCloseSuperseded:
-		l.logger.Info("Tunnel superseded by another kremo")
+		l.logger.Info("Tunnel superseded by another iskro")
 		return controlExit
 	}
 	l.logger.Warn("Tunnel control socket closed", "code", int(ce.Code))

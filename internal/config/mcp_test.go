@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -20,7 +20,7 @@ func TestSetMCPServerDisabledConfigRequiresConfiguredServer(t *testing.T) {
 func TestSetMCPServerDisabledConfigHandlesDottedName(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremo.json")
+	path := filepath.Join(t.TempDir(), "iskro.json")
 	store := NewTestStore(&Config{MCP: map[string]MCPConfig{"my.server": {}}})
 	store.globalDataPath = path
 	require.NoError(t, store.SetMCPServerDisabledConfig(ScopeGlobal, "my.server", true))
@@ -45,7 +45,7 @@ func TestRemoveRejectedMCPToken(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			path := filepath.Join(t.TempDir(), "kremo.json")
+			path := filepath.Join(t.TempDir(), "iskro.json")
 			require.NoError(t, os.WriteFile(path, []byte(tt.disk), 0o600))
 			store := NewTestStore(&Config{})
 			store.globalDataPath = path

@@ -70,13 +70,13 @@ type AuthSpec struct {
 	// TokenHeaders are sent on every call to the token endpoint (exchange,
 	// refresh, and device polling). Some authorization servers only answer a
 	// request that identifies the client they know, so a plugin declares the
-	// headers it demands instead of Kremo hardcoding any provider's.
+	// headers it demands instead of Iskro hardcoding any provider's.
 	TokenHeaders map[string]string `json:"token_headers,omitempty" jsonschema:"description=HTTP headers sent to the token endpoint"`
 
 	// TokenEncoding is how the token endpoint receives its request:
 	// "form" (the RFC 6749 default) or "json". A server that takes JSON
 	// also expects the authorization-code exchange to carry the flow's
-	// state, which Kremo adds.
+	// state, which Iskro adds.
 	TokenEncoding string `json:"token_encoding,omitempty" jsonschema:"description=How token requests are encoded,form or json,default=form"`
 
 	// ClientSecretBasic sends client credentials with HTTP Basic auth
@@ -143,7 +143,7 @@ func (s *AuthSpec) Usable() bool {
 
 // UsageSpec declares how to read the quota a provider reports for a
 // subscription-style plan, so a plugin can surface what is left without any
-// Kremo code. The response is walked with gjson paths: an optional list of
+// Iskro code. The response is walked with gjson paths: an optional list of
 // groups, then the meters inside each group.
 //
 // The defaults are shaped for the common report: meters under "buckets[*]",

@@ -1,4 +1,4 @@
-// Package credprompt is the request/response service behind Kremo's
+// Package credprompt is the request/response service behind Iskro's
 // integrated ssh and gpg credential prompts: it publishes a request,
 // blocks until a client answers it, and routes each command's prompts to
 // the app that ran it by scope.
@@ -9,13 +9,13 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 )
 
-// ScopeEnv tags a Kremo-spawned command with the scope of the app that
+// ScopeEnv tags an Iskro-spawned command with the scope of the app that
 // ran it, so its ssh and gpg prompts reach that app and no other.
-const ScopeEnv = "KREMO_PROMPT_SCOPE"
+const ScopeEnv = "ISKRO_PROMPT_SCOPE"
 
 // ErrCancelled is returned when the user cancelled the prompt.
 var ErrCancelled = errors.New("credential prompt cancelled by user")

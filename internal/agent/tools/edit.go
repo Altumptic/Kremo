@@ -11,14 +11,14 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/filetracker"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/history"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/filetracker"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/history"
 	"github.com/aymanbagabas/go-udiff"
 
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/permission"
 )
 
 type EditParams struct {
@@ -221,7 +221,7 @@ func recordEdit(ctx context.Context, files history.Service, sessionID, path stri
 	}
 }
 
-// recordWritten is [recordEdit] for files another part of Kremo wrote. old
+// recordWritten is [recordEdit] for files another part of Iskro wrote. old
 // holds what each was before; one that was not written after all is left out.
 func recordWritten(ctx context.Context, files history.Service, sessionID string, old map[string][]byte) {
 	for path, before := range old {

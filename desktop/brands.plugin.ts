@@ -57,7 +57,7 @@ export function brands(): { ai: Record<string, string>; services: Record<string,
 
 export function brandsPlugin(): Plugin {
   return {
-    name: "kremo-brands",
+    name: "iskro-brands",
     resolveId: (id) => (id === ID ? `\0${ID}` : undefined),
     load(id) {
       if (id !== `\0${ID}`) return;

@@ -5,7 +5,7 @@ description: Configure custom coder, task, plan, summary, title, and initializat
 tags: option prompt, coder, task, plan, summary, title, initialize
 ---
 
-Replace one of Kremo's built-in prompts with your own file.
+Replace one of Iskro's built-in prompts with your own file.
 
 ```text
 Usage:
@@ -17,22 +17,22 @@ Available Names:
   plan         the planning agent's system prompt
   summary      the instructions used to compact a long conversation
   title        the instructions used to name a session
-  initialize   the instructions used by kremo init
+  initialize   the instructions used by iskro init
 ```
 
 <code-group>
 
-```bash title="kremorc"
-option prompt coder ~/.config/kremo/prompts/coder.md.tpl
-option prompt summary ~/.config/kremo/prompts/summary.md
+```bash title="iskrorc"
+option prompt coder ~/.config/iskro/prompts/coder.md.tpl
+option prompt summary ~/.config/iskro/prompts/summary.md
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "prompts": {
-      "coder": "~/.config/kremo/prompts/coder.md.tpl",
-      "summary": "~/.config/kremo/prompts/summary.md"
+      "coder": "~/.config/iskro/prompts/coder.md.tpl",
+      "summary": "~/.config/iskro/prompts/summary.md"
     }
   }
 }
@@ -42,24 +42,24 @@ option prompt summary ~/.config/kremo/prompts/summary.md
 
 Paths go through the shell, so `~` and `$VARS` work. A relative path is
 resolved against the directory of the config file that sets it. So
-`option prompt coder .kremo/coder.md.tpl` in a project's `kremorc` finds the
+`option prompt coder .iskro/coder.md.tpl` in a project's `iskrorc` finds the
 project's file, and `option prompt summary prompts/summary.md` in your global
-`~/.config/kremo/kremorc` finds `~/.config/kremo/prompts/summary.md` from every
-project. Both hold when Kremo starts with `--cwd` or runs on a server.
+`~/.config/iskro/iskrorc` finds `~/.config/iskro/prompts/summary.md` from every
+project. Both hold when Iskro starts with `--cwd` or runs on a server.
 
 Overrides layer like every other option: one in your global
-`~/.config/kremo/kremorc` applies everywhere, and a project config replaces
+`~/.config/iskro/iskrorc` applies everywhere, and a project config replaces
 it name by name. Overriding `coder` in a project leaves a global `summary`
 override in place.
 
-In `kremo.json`, the same settings live under `options.prompts`:
+In `iskro.json`, the same settings live under `options.prompts`:
 
 ```json
 {
   "options": {
     "prompts": {
-      "coder": "~/.config/kremo/prompts/coder.md.tpl",
-      "summary": ".kremo/summary.md"
+      "coder": "~/.config/iskro/prompts/coder.md.tpl",
+      "summary": ".iskro/summary.md"
     }
   }
 }
@@ -70,11 +70,11 @@ any configured override, and resolves relative paths against the directory
 you ran the command from:
 
 ```bash
-kremo --prompt coder=./terse-coder.md.tpl
-kremo run --prompt summary=./summary.md "tidy up the changelog"
+iskro --prompt coder=./terse-coder.md.tpl
+iskro run --prompt summary=./summary.md "tidy up the changelog"
 ```
 
-When Kremo runs through a server, every session in a directory shares one
+When Iskro runs through a server, every session in a directory shares one
 workspace, so `--prompt` only applies to the session that opens it. A later
 `--prompt` asking for different prompts fails rather than being ignored; close
 the other sessions in that directory first.
@@ -82,14 +82,14 @@ the other sessions in that directory first.
 Start from the prompt you are replacing rather than a blank file:
 [coder][coder], [task][task], [plan][plan], [summary][summary], [title][title],
 [initialize][initialize]. They all live in
-[`internal/agent/templates`](https://github.com/Altumptic/Kremo/tree/main/internal/agent/templates).
+[`internal/agent/templates`](https://github.com/Altumptic/Iskro/tree/main/internal/agent/templates).
 
-[coder]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/coder.md.tpl
-[task]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/task.md.tpl
-[plan]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/plan.md.tpl
-[summary]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/summary.md
-[title]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/title.md
-[initialize]: https://github.com/Altumptic/Kremo/blob/main/internal/agent/templates/initialize.md.tpl
+[coder]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/coder.md.tpl
+[task]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/task.md.tpl
+[plan]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/plan.md.tpl
+[summary]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/summary.md
+[title]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/title.md
+[initialize]: https://github.com/Altumptic/Iskro/blob/main/internal/agent/templates/initialize.md.tpl
 
 The `coder`, `task`, `plan`, and `initialize` prompts are Go templates. Your file
 replaces the built-in one completely, so anything the built-in asked for is gone
@@ -97,7 +97,7 @@ unless you ask for it too. That includes the pieces you probably want:
 
 ```text
 {{.AvailSkillXML}}        available skills
-{{.WorkingDir}}           where Kremo is running
+{{.WorkingDir}}           where Iskro is running
 {{.Platform}}             the host OS
 {{.GitStatus}}            branch, status, and recent commits
 ```
@@ -124,5 +124,5 @@ Diagnostics (lint/typecheck) are included in tool output.
 ```
 
 A name that is not on the list above, a file that cannot be read, and a
-template Kremo cannot parse all fail at startup rather than mid-conversation.
+template Iskro cannot parse all fail at startup rather than mid-conversation.
 

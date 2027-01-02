@@ -18,17 +18,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/dirid"
-	"github.com/Altumptic/Kremo/internal/projects"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/dirid"
+	"github.com/Altumptic/Iskro/internal/projects"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/google/uuid"
 )
 
@@ -52,7 +52,7 @@ var (
 	ErrInvalidSessionContext   = errors.New("invalid session context")
 	ErrInvalidModel            = errors.New("invalid model selection")
 	ErrChannelOptInMismatch    = errors.New("requested channels differ from the existing workspace; channels are an explicit opt-in and are not shared across duplicate creates")
-	ErrPromptOverrideMismatch  = errors.New("another Kremo session already has this directory open with different prompts; --prompt only applies to the session that opens it, so close the others and try again")
+	ErrPromptOverrideMismatch  = errors.New("another Iskro session already has this directory open with different prompts; --prompt only applies to the session that opens it, so close the others and try again")
 )
 
 // DefaultCreateGrace is the window in which a client must open an SSE
@@ -73,7 +73,7 @@ var DefaultCreateGrace = 30 * time.Second
 // Any workspace create within the window cancels the pending shutdown.
 // A server that never hosts a workspace waits it out from the moment it
 // starts listening (see [Backend.ArmIdleShutdown]).
-// Overridable via KREMO_SERVER_IDLE_TIMEOUT (seconds; 0 restores the
+// Overridable via ISKRO_SERVER_IDLE_TIMEOUT (seconds; 0 restores the
 // old shut-down-immediately behavior).
 var DefaultIdleShutdownDelay = 60 * time.Second
 
@@ -84,14 +84,14 @@ var DefaultIdleShutdownDelay = 60 * time.Second
 // timeout) into a permanently lost workspace: the client's reconnect comes
 // back milliseconds later to an ID the server no longer knows. A client
 // that released its claim first (a clean exit) skips the grace. Overridable
-// via KREMO_SERVER_DETACH_GRACE (seconds; 0 restores immediate teardown).
+// via ISKRO_SERVER_DETACH_GRACE (seconds; 0 restores immediate teardown).
 var DefaultDetachGrace = 10 * time.Second
 
 // ShutdownFunc is called when the backend needs to trigger a server
 // shutdown (e.g. when the last workspace is removed).
 type ShutdownFunc func()
 
-// Backend provides transport-agnostic business logic for the Kremo
+// Backend provides transport-agnostic business logic for the Iskro
 // server. It manages workspaces and delegates to [app.App] services.
 //
 // Locking order: when both [Backend.mu] and [Workspace.clientsMu] are
@@ -136,13 +136,13 @@ type Backend struct {
 	// idleShutdown, when true (the default), lets the server shut itself
 	// down once it goes idle: the arm at startup and the linger after the
 	// last workspace leaves both stop it. It is cleared on a server
-	// started explicitly with `kremo server`, which runs until it is
+	// started explicitly with `iskro server`, which runs until it is
 	// stopped; one spawned on demand by a client keeps the default.
 	// Guarded by mu.
 	idleShutdown bool
 	// autoClose, when true (the default), lets client claims expire and
 	// releases workspaces once their last claim is gone. It is cleared on
-	// a server started explicitly with `kremo server`, where a headless
+	// a server started explicitly with `iskro server`, where a headless
 	// caller may exit after starting work that must keep running. Guarded
 	// by mu.
 	autoClose bool
@@ -409,7 +409,7 @@ func New(ctx context.Context, cfg *config.ConfigStore, addr string, shutdownFn S
 		addr:         addr,
 		createGrace:  DefaultCreateGrace,
 		lingerDelay:  idleShutdownDelayFromEnv(),
-		detachGrace:  durationFromEnv("KREMO_SERVER_DETACH_GRACE", DefaultDetachGrace),
+		detachGrace:  durationFromEnv("ISKRO_SERVER_DETACH_GRACE", DefaultDetachGrace),
 		idleShutdown: true,
 		autoClose:    true,
 	}
@@ -417,9 +417,9 @@ func New(ctx context.Context, cfg *config.ConfigStore, addr string, shutdownFn S
 }
 
 // idleShutdownDelayFromEnv returns the idle-shutdown delay, honoring a
-// KREMO_SERVER_IDLE_TIMEOUT override (in seconds; 0 disables lingering).
+// ISKRO_SERVER_IDLE_TIMEOUT override (in seconds; 0 disables lingering).
 func idleShutdownDelayFromEnv() time.Duration {
-	return durationFromEnv("KREMO_SERVER_IDLE_TIMEOUT", DefaultIdleShutdownDelay)
+	return durationFromEnv("ISKRO_SERVER_IDLE_TIMEOUT", DefaultIdleShutdownDelay)
 }
 
 // durationFromEnv reads a whole number of seconds from the named
@@ -464,7 +464,7 @@ func (b *Backend) SetIdleShutdownDelay(d time.Duration) {
 // DisableIdleShutdown turns off the automatic idle shutdown: the server
 // keeps running with no workspaces and no creates in flight until it is
 // stopped explicitly. A server spawned on demand by a client shuts down
-// once its client is gone, but one started explicitly with `kremo server`
+// once its client is gone, but one started explicitly with `iskro server`
 // was asked for on purpose. Intended to be called before the server starts
 // serving.
 func (b *Backend) DisableIdleShutdown() {
@@ -505,8 +505,8 @@ func (b *Backend) ListWorkspaces() []proto.Workspace {
 	return workspaces
 }
 
-// ListProjects returns the projects Kremo was used in on this machine, open
-// or not, the latest first. As in `kremo projects`, some may be gone by now.
+// ListProjects returns the projects Iskro was used in on this machine, open
+// or not, the latest first. As in `iskro projects`, some may be gone by now.
 func (b *Backend) ListProjects() ([]proto.Project, error) {
 	list, err := projects.List()
 	if err != nil {
@@ -644,12 +644,12 @@ func (b *Backend) CreateWorkspace(args proto.Workspace) (*Workspace, proto.Works
 		o.Prompts = args.Prompts
 	})
 
-	if err := createDotKremoDir(cfg.Config().Options.DataDirectory); err != nil {
+	if err := createDotIskroDir(cfg.Config().Options.DataDirectory); err != nil {
 		return nil, proto.Workspace{}, fmt.Errorf("failed to create data directory: %w", err)
 	}
 
-	// Record the project as local mode does, so `kremo projects` and
-	// `kremo stats --all` know about it. The list is only bookkeeping, so
+	// Record the project as local mode does, so `iskro projects` and
+	// `iskro stats --all` know about it. The list is only bookkeeping, so
 	// failing to update it must not keep the workspace from opening.
 	if err := projects.Register(args.Path, cfg.Config().Options.DataDirectory); err != nil {
 		slog.Warn("Failed to register project", "path", args.Path, "error", err)

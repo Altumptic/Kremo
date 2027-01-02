@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/ui/completions"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/ui/completions"
 )
 
 // ListFiles returns up to limit of the project's files and folders, as

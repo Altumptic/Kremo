@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Altumptic/Kremo/internal/skills"
+	"github.com/Altumptic/Iskro/internal/skills"
 )
 
 // RefreshSkills rebuilds the active skill list from the config's
 // disabled skills and the repository-scoped overrides, so slash
-// commands, skill attach, kremo_info and the load tracker follow a
+// commands, skill attach, iskro_info and the load tracker follow a
 // toggle without a restart.
 func (app *App) RefreshSkills(ctx context.Context) error {
 	repoDisabled, err := app.Sessions.SkillsDisabled(ctx)

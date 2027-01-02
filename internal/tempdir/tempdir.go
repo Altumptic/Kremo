@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 )
 
 // lockName is the file each directory's owner keeps locked while it runs.
@@ -78,7 +78,7 @@ type Dir struct {
 
 // Keep makes a directory like Make and has fill put files in it. The stop
 // that fill returns runs before the files are removed or made again. Systems
-// clean their temp folder while Kremo runs, so call Restore before each use.
+// clean their temp folder while Iskro runs, so call Restore before each use.
 func Keep(prefix string, fill func(dir string) (stop func(), err error)) (*Dir, error) {
 	path, _, err := Make(prefix)
 	if err != nil {

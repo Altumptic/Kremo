@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
 	"github.com/stretchr/testify/require"
 )
 

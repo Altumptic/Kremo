@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -39,7 +39,7 @@ func next[T any](t *testing.T, ch <-chan pubsub.Event[T], what string) T {
 }
 
 // TestTouchIsShownWhileGPGWaits checks that a gpg waiting for a touch, run by
-// Kremo's shell or by git through the wrapper, is shown until it is over, to
+// Iskro's shell or by git through the wrapper, is shown until it is over, to
 // the app that ran it and no other.
 func TestTouchIsShownWhileGPGWaits(t *testing.T) {
 	if runtime.GOOS == "windows" {
@@ -52,7 +52,7 @@ func TestTouchIsShownWhileGPGWaits(t *testing.T) {
 		DisableIntegration()
 	}()
 	for _, kv := range GitWrapperEnv(nil) {
-		if k, v, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(k, "KREMO_") {
+		if k, v, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(k, "ISKRO_") {
 			t.Setenv(k, v)
 		}
 	}

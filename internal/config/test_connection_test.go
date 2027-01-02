@@ -85,7 +85,7 @@ func TestTestConnection(t *testing.T) {
 				case key == "":
 					key = r.Header.Get("Authorization")[len("Bearer "):]
 				}
-				require.Equal(t, "kremo", r.Header.Get("X-Source"))
+				require.Equal(t, "iskro", r.Header.Get("X-Source"))
 				w.WriteHeader(tt.statusFor(r.URL.Path, key))
 			}))
 			t.Cleanup(srv.Close)
@@ -95,7 +95,7 @@ func TestTestConnection(t *testing.T) {
 				Type:         tt.typ,
 				APIKey:       tt.key,
 				BaseURL:      srv.URL + "/",
-				ExtraHeaders: map[string]string{"X-Source": "kremo"},
+				ExtraHeaders: map[string]string{"X-Source": "iskro"},
 			}
 			err := pc.TestConnection(IdentityResolver())
 			if tt.wantErr {

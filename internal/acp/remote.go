@@ -9,29 +9,29 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	kremoclient "github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/question"
-	sess "github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/version"
-	kremows "github.com/Altumptic/Kremo/internal/workspace"
+	iskroclient "github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/question"
+	sess "github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/version"
+	iskrows "github.com/Altumptic/Iskro/internal/workspace"
 )
 
-// remote is a Kremo server, shared with the TUIs and other clients on it.
+// remote is an Iskro server, shared with the TUIs and other clients on it.
 type remote struct {
-	c       *kremoclient.Client
+	c       *iskroclient.Client
 	respawn func(context.Context) error
 
 	mu       sync.Mutex
 	projects []*remoteProject
 }
 
-func newRemote(c *kremoclient.Client, respawn func(context.Context) error) *remote {
+func newRemote(c *iskroclient.Client, respawn func(context.Context) error) *remote {
 	return &remote{c: c, respawn: respawn}
 }
 
@@ -41,16 +41,16 @@ func (r *remote) Open(ctx context.Context, args proto.Workspace) (project, error
 		return nil, err
 	}
 	p := &remoteProject{c: r.c, path: ws.Path, reconnected: func() {}, events: make(chan any, 1024), lost: make(chan struct{}), done: make(chan struct{})}
-	opts := []kremows.ClientWorkspaceOption{kremows.WithEverySession(), kremows.WithAgentInit(func(ctx context.Context) error {
+	opts := []iskrows.ClientWorkspaceOption{iskrows.WithEverySession(), iskrows.WithAgentInit(func(ctx context.Context) error {
 		// The workspace was made anew. No prompt runs in it before its
 		// agent is ready, so none runs without its session's setup.
 		p.reconnected()
 		return p.InitAgent(ctx, p.asking())
 	})}
 	if r.respawn != nil {
-		opts = append(opts, kremows.WithServerRespawn(r.respawn))
+		opts = append(opts, iskrows.WithServerRespawn(r.respawn))
 	}
-	p.ws = kremows.NewClientWorkspace(r.c, *ws, opts...)
+	p.ws = iskrows.NewClientWorkspace(r.c, *ws, opts...)
 	r.mu.Lock()
 	r.projects = append(r.projects, p)
 	r.mu.Unlock()
@@ -73,10 +73,10 @@ func (r *remote) Close(context.Context) error {
 	return nil
 }
 
-// remoteProject is a project open on a [remote] Kremo.
+// remoteProject is a project open on a [remote] Iskro.
 type remoteProject struct {
-	c    *kremoclient.Client
-	ws   *kremows.ClientWorkspace
+	c    *iskroclient.Client
+	ws   *iskrows.ClientWorkspace
 	path string
 	// reconnected is called when the server may have lost what this
 	// client set for its sessions.
@@ -126,17 +126,17 @@ func (p *remoteProject) Events(ctx context.Context) (<-chan any, <-chan struct{}
 	return p.events, p.lost, nil
 }
 
-// receive takes one event from the kremows. It blocks while the client
+// receive takes one event from the iskrows. It blocks while the client
 // falls behind, which makes the server close the stream once its buffer
 // for this client is full: that is reported as lost events.
 func (p *remoteProject) receive(msg tea.Msg) {
-	if ev, ok := msg.(kremows.ConnectionEvent); ok {
-		if ev.State == kremows.ConnectionRecovered {
+	if ev, ok := msg.(iskrows.ConnectionEvent); ok {
+		if ev.State == iskrows.ConnectionRecovered {
 			// The server lets go of a client that stays away, so this is
 			// needed even when it did not restart.
 			p.reconnected()
 		}
-		if ev.State == kremows.ConnectionDegraded {
+		if ev.State == iskrows.ConnectionDegraded {
 			p.mu.Lock()
 			if !p.down {
 				p.down = true
@@ -196,7 +196,7 @@ func (p *remoteProject) CreateSession(ctx context.Context, title string) (sess.S
 
 func (p *remoteProject) GetSession(ctx context.Context, id string) (sess.Session, error) {
 	cs, err := p.ws.GetSession(ctx, id)
-	if errors.Is(err, kremoclient.ErrNotFound) {
+	if errors.Is(err, iskroclient.ErrNotFound) {
 		return sess.Session{}, errNoSession
 	}
 	return cs, err
@@ -249,14 +249,14 @@ func (p *remoteProject) SetSessionMCP(ctx context.Context, sessionID string, ser
 // supported explains an error from a server that predates what was asked
 // of it.
 func (p *remoteProject) supported(ctx context.Context, err error) error {
-	if !errors.Is(err, kremoclient.ErrUnsupported) {
+	if !errors.Is(err, iskroclient.ErrUnsupported) {
 		return err
 	}
 	server := "an older version"
 	if info, verr := p.c.VersionInfo(ctx); verr == nil && info.Version != "" {
 		server = info.Version
 	}
-	return fmt.Errorf("the running Kremo server (%s) does not support this; restart it so it runs the same version as kremo acp (%s)", server, version.Version)
+	return fmt.Errorf("the running Iskro server (%s) does not support this; restart it so it runs the same version as iskro acp (%s)", server, version.Version)
 }
 
 func (p *remoteProject) SetSessionContext(ctx context.Context, sessionID string, sc config.SessionContext) error {

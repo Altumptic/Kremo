@@ -60,20 +60,20 @@ func TestTracker_NilSafety(t *testing.T) {
 func TestTracker_BuiltinSkillTracking(t *testing.T) {
 	t.Parallel()
 
-	// Simulate active skills including a builtin skill (kremo-config).
+	// Simulate active skills including a builtin skill (iskro-config).
 	activeSkills := []*Skill{
-		{Name: "kremo-config", Description: "Kremo config", Builtin: true},
+		{Name: "iskro-config", Description: "Iskro config", Builtin: true},
 		{Name: "go-doc", Description: "Go docs", Builtin: false},
 	}
 	tracker := NewTracker(activeSkills)
 
 	// Initially not loaded.
-	require.False(t, tracker.IsLoaded("kremo-config"))
+	require.False(t, tracker.IsLoaded("iskro-config"))
 	require.False(t, tracker.IsLoaded("go-doc"))
 
-	// Mark builtin skill as loaded (simulating read via kremo://...).
-	tracker.MarkLoaded("kremo-config")
-	require.True(t, tracker.IsLoaded("kremo-config"))
+	// Mark builtin skill as loaded (simulating read via iskro://...).
+	tracker.MarkLoaded("iskro-config")
+	require.True(t, tracker.IsLoaded("iskro-config"))
 
 	// Mark user skill as loaded.
 	tracker.MarkLoaded("go-doc")

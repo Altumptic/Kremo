@@ -2,9 +2,9 @@ package oauth
 
 // CatalogSpec declares the endpoint a provider publishes its model catalog at,
 // and the jq program that reads it, so a provider whose listing speaks a
-// dialect Kremo has never seen can still fill in names, context windows, and
+// dialect Iskro has never seen can still fill in names, context windows, and
 // capability lists at load time. The alternative was a Go enricher per provider
-// type, which puts each provider's field names in Kremo; here they stay with
+// type, which puts each provider's field names in Iskro; here they stay with
 // the provider, in the plugin.
 //
 // The program receives the parsed listing document as its input and returns an

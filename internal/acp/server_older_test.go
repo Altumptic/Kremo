@@ -15,7 +15,7 @@ func TestOverAnOlderServer(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
 	script(t, cwd, func(request) reply { return say("Hi") })
-	srv := newKremoServer(t)
+	srv := newIskroServer(t)
 	up := *srv.handler.Load()
 	older := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/host") {

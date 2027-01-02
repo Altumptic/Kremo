@@ -7,7 +7,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { setWindowTheme } from "./lib/bridge";
 import { watchActivity } from "./lib/idle";
 import { startSettings } from "./lib/settings";
-import { KremoProvider, useKremo } from "./state/KremoStore";
+import { IskroProvider, useIskro } from "./state/IskroStore";
 import { UiProvider } from "./state/ui";
 import { WidgetView } from "./views/WidgetView";
 
@@ -22,7 +22,7 @@ watchActivity();
 /** While locked nothing of the app stays mounted, so none of it is in memory. */
 const Window: React.FC = () => {
   const widget = role === "widget";
-  if (useKremo().phase.status === "locked") return <LockScreen widget={widget} />;
+  if (useIskro().phase.status === "locked") return <LockScreen widget={widget} />;
   return widget ? <WidgetView /> : <App />;
 };
 
@@ -30,9 +30,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>
       <UiProvider>
-        <KremoProvider role={role}>
+        <IskroProvider role={role}>
           <Window />
-        </KremoProvider>
+        </IskroProvider>
       </UiProvider>
     </ErrorBoundary>
   </React.StrictMode>,

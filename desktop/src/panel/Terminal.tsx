@@ -7,7 +7,7 @@ import { agentName, tr } from "../lib/i18n";
 import { baseName } from "../lib/time";
 import { terminalKey, type TerminalKey } from "../lib/terminalKeys";
 import type { TerminalInfo, TerminalScreen, TerminalSpan } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 /** The 16 ANSI colors come from the theme, the rest of 256 are fixed. */
@@ -57,7 +57,7 @@ const Screen: React.FC<{ id: string; active: boolean; onGone: () => void; onInfo
   onGone,
   onInfo,
 }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const { notify } = useUi();
   const [screen, setScreen] = useState<TerminalScreen | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -260,7 +260,7 @@ const nameOf = (t: TerminalInfo) =>
   t.user_opened ? baseName(t.title || t.command || "") || tr("Terminal", "Термінал") : `${agentName()}: ${t.title || t.command}`;
 
 export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const { notify } = useUi();
   const [list, setList] = useState<TerminalInfo[]>([]);
   const [chosen, setChosen] = useState("");
@@ -298,7 +298,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
     setChosen("");
   }, [workspaceId]);
 
-  // A shell is there as soon as someone looks. Those that Kemchyk opens show
+  // A shell is there as soon as someone looks. Those that Vatra opens show
   // up by themselves.
   const state = useRef({ list, chosen });
   state.current = { list, chosen };
@@ -314,8 +314,8 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
       // The one that ended stays until the person leaves it.
       const ended = old.filter((t) => t.id === id && !live.some((l) => l.id === t.id));
       setList([...ended, ...live]);
-      const his = fresh.find((t) => !t.user_opened);
-      if (his) setChosen(his.id);
+      const own = fresh.find((t) => !t.user_opened);
+      if (own) setChosen(own.id);
       else if (!live.some((t) => t.id === id)) {
         if (first && live.length) setChosen(live[live.length - 1].id);
         else if (first) void open();
@@ -350,7 +350,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
       <Loading />
     ) : (
       <EmptyState title={problem ? tr("Could not open a terminal", "Не вдалося відкрити термінал") : tr("Your shell, next to the chat", "Ваш термінал поруч із чатом")}>
-        {problem || tr("Kemchyk does not see what you type here. His own terminals show up here too.", "Кемчик не бачить, що ви тут пишете. Його термінали теж з’являться тут.")}
+        {problem || tr("Vatra does not see what you type here. Its own terminals show up here too.", "Ватра не бачить, що ви тут пишете. Її термінали теж з’являться тут.")}
         <br />
         <button className="btn btn-primary panel-cta" disabled={!workspaceId} onClick={() => void open()}>
           <SquareTerminal size={14} /> {tr("New terminal", "Новий термінал")}
@@ -359,7 +359,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
     );
   }
 
-  const his = !current.user_opened;
+  const own = !current.user_opened;
   return (
     <>
       <div className="panel-bar strip">
@@ -385,7 +385,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
           <Plus size={14} />
         </button>
       </div>
-      {!current.exited && (his || !current.user_controlled) && (
+      {!current.exited && (own || !current.user_controlled) && (
         <div className="panel-bar">
           <span className="bar-path" title={current.command}>
             <bdi>{current.command}</bdi>
@@ -396,7 +396,7 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
             </button>
           ) : (
             <button className="btn btn-sm" onClick={() => void control("agent")}>
-              <Hand size={13} /> {tr(`Back to ${agentName()}`, "Повернути Кемчику")}
+              <Hand size={13} /> {tr(`Back to ${agentName()}`, "Повернути Ватрі")}
             </button>
           )}
         </div>

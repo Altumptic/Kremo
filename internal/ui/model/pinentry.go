@@ -4,11 +4,11 @@ import (
 	"log/slog"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 )
 
 // pinentryTouchMessage is shown in the status bar while gpg waits for a
@@ -33,7 +33,7 @@ func (m *UI) handlePinentryEvent(ev pinentry.Event) tea.Cmd {
 				cmds = append(cmds, cmd)
 			}
 			if cmd := m.sendNotification(notification.Notification{
-				Title:   i18n.T("Kremo is waiting..."),
+				Title:   i18n.T("Iskro is waiting..."),
 				Message: i18n.T("GPG is asking for your passphrase (pinentry)"),
 			}); cmd != nil {
 				cmds = append(cmds, cmd)
@@ -81,7 +81,7 @@ func (m *UI) releaseTerminalForPinentry() tea.Cmd {
 }
 
 // restoreTerminalForPinentry reinitializes the renderer and input reader
-// after a pinentry dialog closed, redrawing the Kremo UI.
+// after a pinentry dialog closed, redrawing the Iskro UI.
 func (m *UI) restoreTerminalForPinentry() tea.Cmd {
 	program := m.program
 	if program == nil {
@@ -132,7 +132,7 @@ func (m *UI) openPinentryDialog(req pinentry.PromptRequest) tea.Cmd {
 		what = i18n.T("security key PIN")
 	}
 	cmds := []tea.Cmd{m.sendNotification(notification.Notification{
-		Title:   i18n.T("Kremo is waiting..."),
+		Title:   i18n.T("Iskro is waiting..."),
 		Message: i18n.T("GPG needs your ") + what + i18n.T(" to continue"),
 	})}
 	// A retry carries why GPG rejected the previous attempt; surface it

@@ -5,14 +5,14 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/passcode"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/passcode"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
 
 func TestLockHidesTheScreenUntilThePasscode(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(t.TempDir(), "data"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(t.TempDir(), "data"))
 	vault.Reset()
 	t.Cleanup(vault.Reset)
 
@@ -49,7 +49,7 @@ func TestLockHidesTheScreenUntilThePasscode(t *testing.T) {
 	screen := func() string {
 		v := u.View()
 		if u.lock != nil {
-			require.Equal(t, "kremo", v.WindowTitle)
+			require.Equal(t, "iskro", v.WindowTitle)
 			require.Empty(t, v.Images)
 		}
 		return ansi.Strip(v.Content)
@@ -73,7 +73,7 @@ func TestLockHidesTheScreenUntilThePasscode(t *testing.T) {
 	lock()
 	require.True(t, u.Locked())
 	require.NotContains(t, screen(), "secret")
-	require.NotContains(t, screen(), "kremo-test")
+	require.NotContains(t, screen(), "iskro-test")
 
 	// Nothing reaches what is behind it.
 	press(tea.KeyEscape, 0)

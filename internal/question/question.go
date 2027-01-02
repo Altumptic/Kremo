@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // ErrCancelled is returned by Ask when the user cancels the question.

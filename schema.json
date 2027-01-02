@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Altumptic/Kremo/internal/config/config",
+  "$id": "https://github.com/Altumptic/Iskro/internal/config/config",
   "$ref": "#/$defs/Config",
   "$defs": {
     "Attribution": {
@@ -22,7 +22,7 @@
         },
         "generated_with": {
           "type": "boolean",
-          "description": "Add Generated with Kremo line to commit messages and issues and PRs",
+          "description": "Add Generated with Iskro line to commit messages and issues and PRs",
           "default": true
         }
       },
@@ -432,24 +432,24 @@
       "properties": {
         "client_server": {
           "type": "boolean",
-          "description": "Run the agent in a background server that the TUI attaches to. Overridden by KREMO_CLIENT_SERVER.",
+          "description": "Run the agent in a background server that the TUI attaches to. Overridden by ISKRO_CLIENT_SERVER.",
           "default": false
         },
         "server_ready_timeout": {
           "type": "integer",
-          "description": "Seconds a client waits for the server to become ready. Overridden by KREMO_SERVER_READY_TIMEOUT.",
+          "description": "Seconds a client waits for the server to become ready. Overridden by ISKRO_SERVER_READY_TIMEOUT.",
           "examples": [
             30
           ]
         },
         "server_idle_timeout": {
           "type": "integer",
-          "description": "Seconds the server stays alive after its last workspace closes. 0 shuts it down at once. Overridden by KREMO_SERVER_IDLE_TIMEOUT.",
+          "description": "Seconds the server stays alive after its last workspace closes. 0 shuts it down at once. Overridden by ISKRO_SERVER_IDLE_TIMEOUT.",
           "default": 60
         },
         "server_detach_grace": {
           "type": "integer",
-          "description": "Seconds a workspace survives after a client's connection drops. 0 tears it down at once. Overridden by KREMO_SERVER_DETACH_GRACE.",
+          "description": "Seconds a workspace survives after a client's connection drops. 0 tears it down at once. Overridden by ISKRO_SERVER_DETACH_GRACE.",
           "default": 10
         }
       },
@@ -739,7 +739,7 @@
         },
         "sessionless": {
           "type": "boolean",
-          "description": "Mark a sessionless MCP server (no Mcp-Session-Id) so Kremo skips the subscriptions/listen stream it would otherwise reject. Leave unset to auto-detect known sessionless servers (e.g. GitHub MCP)",
+          "description": "Mark a sessionless MCP server (no Mcp-Session-Id) so Iskro skips the subscriptions/listen stream it would otherwise reject. Leave unset to auto-detect known sessionless servers (e.g. GitHub MCP)",
           "default": false
         },
         "headers": {
@@ -895,7 +895,7 @@
             "type": "string",
             "examples": [
               ".cursorrules",
-              "KREMO.md"
+              "ISKRO.md"
             ]
           },
           "type": "array",
@@ -908,7 +908,7 @@
           "type": "array",
           "description": "Paths to files containing global context information for the AI",
           "default": [
-            "~/.config/kremo/KREMO.md",
+            "~/.config/iskro/ISKRO.md",
             "~/.config/AGENTS.md"
           ]
         },
@@ -916,7 +916,7 @@
           "items": {
             "type": "string",
             "examples": [
-              "~/.config/kremo/skills",
+              "~/.config/iskro/skills",
               "./skills"
             ]
           },
@@ -927,11 +927,11 @@
           "items": {
             "type": "string",
             "examples": [
-              "~/.config/kremo/skills"
+              "~/.config/iskro/skills"
             ]
           },
           "type": "array",
-          "description": "Global Agent Skills directories. When set, these replace the default global directories (~/.config/kremo/skills, ~/.config/agents/skills, ~/.agents/skills, ~/.claude/skills)"
+          "description": "Global Agent Skills directories. When set, these replace the default global directories (~/.config/iskro/skills, ~/.config/agents/skills, ~/.agents/skills, ~/.claude/skills)"
         },
         "tui": {
           "$ref": "#/$defs/TUIOptions",
@@ -969,9 +969,9 @@
         "data_directory": {
           "type": "string",
           "description": "Directory for storing application data. Relative paths are resolved against the working directory; absolute paths are used as-is.",
-          "default": ".kremo",
+          "default": ".iskro",
           "examples": [
-            ".kremo"
+            ".iskro"
           ]
         },
         "disabled_tools": {
@@ -1046,7 +1046,7 @@
           "default": "AGENTS.md",
           "examples": [
             "AGENTS.md",
-            "KREMO.md",
+            "ISKRO.md",
             "CLAUDE.md",
             "docs/LLMs.md"
           ]
@@ -1082,7 +1082,7 @@
           "items": {
             "type": "string",
             "examples": [
-              "kremo-config"
+              "iskro-config"
             ]
           },
           "type": "array",
@@ -1118,12 +1118,12 @@
         },
         "pinentry_integrated": {
           "type": "boolean",
-          "description": "Render GPG passphrase prompts as a native Kremo dialog instead of an external pinentry program. Works with file-based keys and security keys and never modifies GPG or git configuration.",
+          "description": "Render GPG passphrase prompts as a native Iskro dialog instead of an external pinentry program. Works with file-based keys and security keys and never modifies GPG or git configuration.",
           "default": true
         },
         "pinentry_cache_timeout": {
           "type": "integer",
-          "description": "Seconds Kremo keeps an entered GPG passphrase in memory so repeated signing operations do not re-prompt. 0 (the default) disables it; gpg-agent's own cache applies regardless.",
+          "description": "Seconds Iskro keeps an entered GPG passphrase in memory so repeated signing operations do not re-prompt. 0 (the default) disables it; gpg-agent's own cache applies regardless.",
           "default": 0,
           "examples": [
             300
@@ -1131,7 +1131,7 @@
         },
         "prompts": {
           "$ref": "#/$defs/PromptPaths",
-          "description": "Files that replace Kremo's built-in prompts, keyed by prompt name. A replacement is used verbatim, so anything the built-in template injected (skills, context files, LSP status) is lost unless the replacement asks for it too."
+          "description": "Files that replace Iskro's built-in prompts, keyed by prompt name. A replacement is used verbatim, so anything the built-in template injected (skills, context files, LSP status) is lost unless the replacement asks for it too."
         },
         "experimental": {
           "$ref": "#/$defs/ExperimentalOptions",
@@ -1145,7 +1145,7 @@
             "auto",
             "off"
           ],
-          "description": "How core utilities run in Kremo shells.",
+          "description": "How core utilities run in Iskro shells.",
           "default": "turtle"
         },
         "cache_warming": {
@@ -1164,7 +1164,7 @@
         },
         "save_plans": {
           "type": "boolean",
-          "description": "Save each finished plan from the plan agent as a Markdown file in .kremo/plans",
+          "description": "Save each finished plan from the plan agent as a Markdown file in .iskro/plans",
           "default": true
         },
         "compact_prompt": {
@@ -1198,7 +1198,7 @@
             "sysadmin",
             "plan"
           ],
-          "description": "Mode Kremo starts in. auto does routine work inside the project and asks about the rest, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands), plan starts the planning agent. The -y and -yy flags, --sysadmin, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.",
+          "description": "Mode Iskro starts in. auto does routine work inside the project and asks about the rest, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands), plan starts the planning agent. The -y and -yy flags, --sysadmin, and --normal take precedence over yolo and sysadmin. iskro run ignores this setting.",
           "default": "normal"
         }
       },
@@ -1336,7 +1336,7 @@
         },
         "auth": {
           "$ref": "#/$defs/AuthSpec",
-          "description": "OAuth configuration that lets kremo login authenticate this provider"
+          "description": "OAuth configuration that lets iskro login authenticate this provider"
         },
         "usage": {
           "$ref": "#/$defs/UsageSpec",
@@ -1582,7 +1582,7 @@
             "compact",
             "none"
           ],
-          "description": "Exit banner style after quitting Kremo",
+          "description": "Exit banner style after quitting Iskro",
           "default": "default"
         },
         "timestamps": {

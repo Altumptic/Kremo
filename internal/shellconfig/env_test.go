@@ -5,13 +5,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
 func loadEnv(t *testing.T, script string) map[string]any {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	jsonBytes, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	require.NoError(t, err)
 	var result map[string]any
@@ -44,17 +44,17 @@ option debug`)
 	require.Equal(t, "work", env["AWS_PROFILE"])
 	require.Equal(t, "bar", env["FOO"])
 	requireNoEnv(t, env, "NOT_EXPORTED", "PWD", "OLDPWD", "IFS", "OPTIND",
-		"HOME", "PATH", "KREMO_VERSION", "GIT_TERMINAL_PROMPT")
+		"HOME", "PATH", "ISKRO_VERSION", "GIT_TERMINAL_PROMPT")
 	require.Len(t, env, 2, "only the two exports should be reported")
 }
 
 func TestExportUnchangedInheritedVarIsSkipped(t *testing.T) {
-	t.Setenv("KREMO_TEST_INHERITED", "same")
+	t.Setenv("ISKRO_TEST_INHERITED", "same")
 
-	env := loadEnv(t, `export KREMO_TEST_INHERITED
+	env := loadEnv(t, `export ISKRO_TEST_INHERITED
 option debug`)
 
-	requireNoEnv(t, env, "KREMO_TEST_INHERITED")
+	requireNoEnv(t, env, "ISKRO_TEST_INHERITED")
 	require.Zero(t, len(env), "no env vars should be reported")
 }
 
@@ -69,9 +69,9 @@ func TestExportOnlyScriptIsNotEmpty(t *testing.T) {
 // loader expands a second time, come out exactly as the script wrote them.
 func TestEnvValuesSurviveReexpansion(t *testing.T) {
 	tricky := `p@$$w0rd \n $(echo nope) ` + "`id`" + ` "q" 'x' \`
-	t.Setenv("KREMO_TEST_TRICKY", tricky)
+	t.Setenv("ISKRO_TEST_TRICKY", tricky)
 
-	env := loadEnv(t, `export SECRET="$KREMO_TEST_TRICKY"`)
+	env := loadEnv(t, `export SECRET="$ISKRO_TEST_TRICKY"`)
 
 	got, err := shell.ExpandValue(t.Context(), env["SECRET"].(string), nil)
 	require.NoError(t, err)

@@ -18,10 +18,10 @@ import (
 // pointer, so a reader always sees an immutable snapshot. Run with -race.
 func TestScopeB_InPlaceMutationRace(t *testing.T) {
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	t.Cleanup(resetProviderState)
 

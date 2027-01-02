@@ -3,7 +3,7 @@ package permission
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/mcpname"
 	"github.com/stretchr/testify/require"
 )
 

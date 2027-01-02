@@ -6,27 +6,27 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/memory"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/memory"
 )
 
 var memoryCmd = &cobra.Command{
 	Use:   "memory",
-	Short: "Show what Kemchyk remembers between sessions",
-	Long:  "Show the notes Kemchyk keeps from one session to the next: about you, which apply everywhere, and about this project.",
+	Short: "Show what Vatra remembers between sessions",
+	Long:  "Show the notes Vatra keeps from one session to the next: about you, which apply everywhere, and about this project.",
 	Example: `
-# What he remembers here
-kremo memory
+# What it remembers here
+iskro memory
 
 # Add a note about this project
-kremo memory add "Run the tests with task test"
+iskro memory add "Run the tests with task test"
 
 # Add a note about you, for every project
-kremo memory add --user "I like short answers"
+iskro memory add --user "I like short answers"
 
 # Forget a note, named by its text
-kremo memory forget "Run the tests with task test"
+iskro memory forget "Run the tests with task test"
   `,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
@@ -39,10 +39,10 @@ kremo memory forget "Run the tests with task test"
 			return err
 		}
 		if cfg.Options.DisableMemory {
-			fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Memory is off: Kemchyk does not read or add notes."))
+			fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Memory is off: Vatra does not read or add notes."))
 		}
 		if notes.Empty() {
-			fmt.Fprintln(cmd.OutOrStdout(), i18n.T("Kemchyk remembers nothing yet."))
+			fmt.Fprintln(cmd.OutOrStdout(), i18n.T("Vatra remembers nothing yet."))
 			return nil
 		}
 		for _, part := range []struct {

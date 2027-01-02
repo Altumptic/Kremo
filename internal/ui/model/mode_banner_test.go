@@ -3,8 +3,8 @@ package model
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 	"github.com/stretchr/testify/require"
 )
 

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 )
 
 // Options describes one install: which repository, which plugins directory it
@@ -76,7 +76,7 @@ func Install(ctx context.Context, opts Options) (Result, error) {
 		}
 		if !localDiff.Empty() && !opts.Force {
 			return Result{}, fmt.Errorf(
-				"%s has local changes (%s); run kremo plugin trust %s to accept them, or pass --force to overwrite",
+				"%s has local changes (%s); run iskro plugin trust %s to accept them, or pass --force to overwrite",
 				opts.Source, strings.Join(localDiff.Names(), ", "), opts.Source,
 			)
 		}

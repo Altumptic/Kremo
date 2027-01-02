@@ -9,13 +9,13 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
 // anthropicCatalog is the shape a Claude plan publishes: a listing whose
 // capability tree says which effort levels a model takes, and how much context
-// it holds. Nothing here is a field name Kremo knows.
+// it holds. Nothing here is a field name Iskro knows.
 const anthropicCatalog = `{
   "data": [
     {"id": "claude-opus-5-5", "display_name": "Claude Opus 5.5",

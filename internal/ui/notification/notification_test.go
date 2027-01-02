@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
 	"github.com/stretchr/testify/require"
 )
 
@@ -64,12 +64,12 @@ func TestOSCBackend_Send(t *testing.T) {
 	icon := []byte("png")
 	backend := notification.NewOSCBackend(icon)
 	msg := backend.Send(notification.Notification{
-		Title:   "Kremo is waiting...",
+		Title:   "Iskro is waiting...",
 		Message: "Agent's turn completed",
 	})()
 
 	want := tea.SendNotification(tea.Notification{
-		Title: "Kremo is waiting...",
+		Title: "Iskro is waiting...",
 		Body:  "Agent's turn completed",
 		Icon:  icon,
 	})()

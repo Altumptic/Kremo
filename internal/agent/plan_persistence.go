@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/plan"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/plan"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 )
 
@@ -66,7 +66,7 @@ func saveReadyPlan(workingDir string, complete notify.RunComplete, at time.Time)
 	}
 	content += "\n"
 
-	dir := filepath.Join(workingDir, ".kremo", "plans")
+	dir := filepath.Join(workingDir, ".iskro", "plans")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", fmt.Errorf("create plan directory: %w", err)
 	}
@@ -77,7 +77,7 @@ func saveReadyPlan(workingDir string, complete notify.RunComplete, at time.Time)
 		if attempt > 1 {
 			name = fmt.Sprintf("%s-%d.md", base, attempt)
 		}
-		relativePath := filepath.Join(".kremo", "plans", name)
+		relativePath := filepath.Join(".iskro", "plans", name)
 		path := filepath.Join(dir, name)
 		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		if os.IsExist(err) {

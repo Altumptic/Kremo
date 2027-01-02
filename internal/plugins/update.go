@@ -44,7 +44,7 @@ func Update(ctx context.Context, opts UpdateOptions) (Result, error) {
 	}
 	if !diff.Empty() && !opts.Force {
 		return Result{}, fmt.Errorf(
-			"%s has local changes (%s); run kremo plugin trust %s to accept them, or pass --force to overwrite",
+			"%s has local changes (%s); run iskro plugin trust %s to accept them, or pass --force to overwrite",
 			opts.Source, strings.Join(diff.Names(), ", "), opts.Source,
 		)
 	}

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -171,7 +171,7 @@ func fillSession(t *testing.T, svc Service, q *db.Queries, title string) string 
 func dbSize(t *testing.T, dataDir string) int64 {
 	t.Helper()
 	var size int64
-	for _, name := range []string{"kremo.db", "kremo.db-wal"} {
+	for _, name := range []string{"iskro.db", "iskro.db-wal"} {
 		info, err := os.Stat(filepath.Join(dataDir, name))
 		if os.IsNotExist(err) {
 			continue

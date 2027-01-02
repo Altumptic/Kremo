@@ -11,14 +11,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 	"mvdan.cc/sh/v3/expand"
 	"mvdan.cc/sh/v3/interp"
 	"mvdan.cc/sh/v3/syntax"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/pinentry"
 )
 
 // RunOptions configures a single stateless shell execution via [Run].
@@ -33,7 +33,7 @@ type RunOptions struct {
 	Command string
 	// Cwd is the working directory for the execution. Required: callers
 	// must supply a non-empty value. Run does not silently fall back to
-	// the Kremo process cwd — hooks and the bash tool have different
+	// the Iskro process cwd — hooks and the bash tool have different
 	// notions of "default" and each owns that decision.
 	Cwd string
 	// Env is the full environment visible to the command. The caller is
@@ -238,7 +238,7 @@ func RunAndCapturePTY(ctx context.Context, opts RunOptions) (CaptureResult, erro
 }
 
 // newRunner constructs an [interp.Runner] configured with the standard
-// Kremo handler stack. Shared by the stateless [Run] entrypoint and the
+// Iskro handler stack. Shared by the stateless [Run] entrypoint and the
 // stateful [Shell] so the two surfaces cannot drift. opts.WorkingDir and
 // opts.Env are used as given, under the overrides ctx carries (see
 // [WithEnv]); opts.Logger is ignored.
@@ -253,7 +253,7 @@ func newRunner(ctx context.Context, opts *Options, stdin io.Reader, stdout, stde
 	)
 }
 
-// forcedEnv returns base under the variables Kremo forces on every command,
+// forcedEnv returns base under the variables Iskro forces on every command,
 // the overrides ctx carries and, with hardenGit, the git config overrides.
 func forcedEnv(ctx context.Context, base []string, hardenGit bool) []string {
 	environ := withNonInteractiveEnv(base)
@@ -266,22 +266,22 @@ func forcedEnv(ctx context.Context, base []string, hardenGit bool) []string {
 	return environ
 }
 
-// CommandEnv returns the environment a command run outside Kremo's shell,
+// CommandEnv returns the environment a command run outside Iskro's shell,
 // as in an editor's terminal, needs on top of the one it starts with to run
-// as it would in Kremo: vars, under what Kremo sets for its own commands.
+// as it would in Iskro: vars, under what Iskro sets for its own commands.
 func CommandEnv(ctx context.Context, vars []string, hardenGit bool) []string {
-	return forcedEnv(ctx, append(slices.Clone(vars), KremoEnvMarkers()...), hardenGit)
+	return forcedEnv(ctx, append(slices.Clone(vars), IskroEnvMarkers()...), hardenGit)
 }
 
 // execHandlerOption returns an interp.RunnerOption that installs the
-// standard Kremo middleware chain (builtins, script dispatch, block list)
+// standard Iskro middleware chain (builtins, script dispatch, block list)
 // on top of a process-group-isolated base exec handler.
 //
 // We use interp.ExecHandler (singular) with a manually-built chain rather
 // than interp.ExecHandlers because the latter always appends
 // interp.DefaultExecHandler as the final handler, which lacks process group
 // isolation. Without isolation, shells like zsh that set up job control
-// when sourcing framework files can send SIGINT/SIGTERM to Kremo's process
+// when sourcing framework files can send SIGINT/SIGTERM to Iskro's process
 // group and crash the parent.
 func execHandlerOption(blockFuncs []BlockFunc, coreutils CoreutilsMode) interp.RunnerOption {
 	base := processGroupExecHandler(defaultKillTimeout)
@@ -324,7 +324,7 @@ func panicError(cmd string, r any) error {
 
 // nonInteractiveEnvVars are forced on every shell execution to prevent
 // commands from hanging on a nonexistent TTY. These are always applied
-// regardless of the caller's environment because Kremo shells are never
+// regardless of the caller's environment because Iskro shells are never
 // interactive — preserving user preferences like EDITOR=nvim only causes
 // hangs, not useful behavior.
 var nonInteractiveEnvVars = []string{
@@ -405,7 +405,7 @@ type execMiddleware = func(next interp.ExecHandlerFunc) interp.ExecHandlerFunc
 //     builtin, a shebang script, and a binary are all subject to the same
 //     rules, and a script named after a denied command is caught by the
 //     name it was invoked under;
-//  2. builtins (so Kremo's in-process jq wins over any PATH binary);
+//  2. builtins (so Iskro's in-process jq wins over any PATH binary);
 //  3. script dispatch (shebang / binary / shell-source for path-prefixed
 //     argv[0], no-op for bare commands). The shell-source branch builds a
 //     nested runner carrying the same block list, so deny rules keep
@@ -436,7 +436,7 @@ func standardHandlers(base interp.ExecHandlerFunc, blockFuncs []BlockFunc, coreu
 	return handlers
 }
 
-// builtinHandler returns middleware that dispatches recognized Kremo
+// builtinHandler returns middleware that dispatches recognized Iskro
 // builtins to their in-process Go implementations. All builtins (jq plus the
 // config builtins registered by shellconfig) live in the builtins map; config
 // builtins are no-ops without a ConfigBuilder on the context.

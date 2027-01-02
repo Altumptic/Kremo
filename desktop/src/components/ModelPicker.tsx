@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Cpu } from "lucide-react";
 import type { Tab } from "../lib/storage";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { tr } from "../lib/i18n";
 import { hiddenModels, modelName } from "../lib/models";
 import { effortOf } from "../lib/effort";
@@ -13,7 +13,7 @@ import { LevelRow, OrchestratorRow, splitting, type Role } from "./OrchestratorR
 const SHOWN = 150;
 
 export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
-  const { config, agent, activeModel, orchestrator, strata, setModel, setWorker, setLevelModel, setEffort } = useKremo();
+  const { config, agent, activeModel, orchestrator, strata, setModel, setWorker, setLevelModel, setEffort } = useIskro();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<Role>("brain");

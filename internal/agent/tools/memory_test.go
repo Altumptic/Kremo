@@ -7,13 +7,13 @@ import (
 	"charm.land/fantasy"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 func TestMemoryTool(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 	dir := t.TempDir()
 	tool := NewMemoryTool(&mockBashPermissionService{Broker: pubsub.NewBroker[permission.PermissionRequest]()}, dir, dir)
 	call := func(params MemoryParams) fantasy.ToolResponse {

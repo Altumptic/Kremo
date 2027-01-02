@@ -268,14 +268,14 @@ func TestSearchWithRipgrepBinary(t *testing.T) {
 		{name: "b.txt", matches: 1},
 		{name: "ignored_git.txt", matches: 5, ignored: true},
 		{name: "sub/c.txt", matches: 4},
-		{name: "ignored_kremo.txt", matches: 5, ignored: true},
+		{name: "ignored_iskro.txt", matches: 5, ignored: true},
 		{name: "d.txt", matches: 2},
 		{name: "big.txt", matches: 12},
 	}
 
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(dir, ".gitignore"), []byte("ignored_git.txt\n"), 0o644))
-	require.NoError(t, os.WriteFile(filepath.Join(dir, ".kremoignore"), []byte("ignored_kremo.txt\n"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".iskroignore"), []byte("ignored_iskro.txt\n"), 0o644))
 
 	base := time.Now().Add(-time.Hour).Truncate(time.Second)
 	var all []grepMatch

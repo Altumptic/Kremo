@@ -5,7 +5,7 @@ import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
 import { withoutNotes } from "../lib/parts";
 import type { UndoPreview, UndoRequest } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { Loading, Toggle } from "./common";
 import { Counts } from "./Diff";
 import { Frame } from "./Frame";
@@ -16,7 +16,7 @@ export const RollbackDialog: React.FC<{
   onClose: () => void;
   onRun: (request: UndoRequest) => Promise<boolean>;
 }> = ({ messageId, onClose, onRun }) => {
-  const { workspaceId, sessionId } = useKremo();
+  const { workspaceId, sessionId } = useIskro();
   const [preview, setPreview] = useState<UndoPreview | null>(null);
   const [failed, setFailed] = useState("");
   const [files, setFiles] = useState(true);
@@ -81,7 +81,7 @@ export const RollbackDialog: React.FC<{
                   <li key={f.path} className={f.changed && !overwrite ? "is-kept" : ""}>
                     <span title={f.path}>{f.path}</span>
                     {f.removed && <em>{tr("will be deleted", "буде видалено")}</em>}
-                    {f.changed && <em className="is-changed">{tr("changed after Kemchyk", "змінено після Кемчика")}</em>}
+                    {f.changed && <em className="is-changed">{tr("changed after Vatra", "змінено після Ватри")}</em>}
                     <Counts added={f.additions} removed={f.removals} />
                   </li>
                 ))}
@@ -89,7 +89,7 @@ export const RollbackDialog: React.FC<{
               {changed.length > 0 && files && (
                 <div className="rollback-row">
                   <span>
-                    {tr("Also those changed after Kemchyk", "Також змінені після Кемчика")}
+                    {tr("Also those changed after Vatra", "Також змінені після Ватри")}
                     <small>{tr("Those later changes will be lost.", "Пізніші зміни в них зникнуть.")}</small>
                   </span>
                   <Toggle checked={overwrite} label={tr("Also changed files", "Також змінені файли")} onChange={setOverwrite} />
@@ -97,7 +97,7 @@ export const RollbackDialog: React.FC<{
               )}
             </section>
           ) : (
-            <p className="muted">{tr("Kemchyk edited no files here.", "Тут Кемчик не редагував файлів.")}</p>
+            <p className="muted">{tr("Vatra edited no files here.", "Тут Ватра не редагував файлів.")}</p>
           )}
           <div className="rollback-row">
             <span>

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/undo"
 )
 
 // UndoID is the identifier for the undo dialog.
@@ -43,7 +43,7 @@ func NewUndo(com *common.Common, sessionID string, preview undo.Preview) *Option
 	}
 	if len(changed) > 0 {
 		add("all", "Files, and those changed since",
-			fmt.Sprintf(i18n.T("Somebody changed these after Kemchyk, and that will be lost: %s"), strings.Join(changed, ", ")),
+			fmt.Sprintf(i18n.T("Somebody changed these after Vatra, and that will be lost: %s"), strings.Join(changed, ", ")),
 			true, false, true)
 	}
 	if len(options) == 0 {

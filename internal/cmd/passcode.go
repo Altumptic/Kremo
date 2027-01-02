@@ -10,19 +10,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/passcode"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/passcode"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
 
-// passcodeEnv carries the passcode to a Kremo that has no terminal to ask on.
-const passcodeEnv = "KREMO_PASSCODE"
+// passcodeEnv carries the passcode to an Iskro that has no terminal to ask on.
+const passcodeEnv = "ISKRO_PASSCODE"
 
 // spawnedUnlockTimeout is how long a server a client started waits for the
 // passcode. The client brings it right away unless it is gone.
@@ -30,24 +30,24 @@ const spawnedUnlockTimeout = 2 * time.Minute
 
 var passcodeCmd = &cobra.Command{
 	Use:   "passcode",
-	Short: "Lock Kremo and encrypt your data with a passcode",
-	Long: `With a passcode, Kremo encrypts your chats, saved settings and keys on this
+	Short: "Lock Iskro and encrypt your data with a passcode",
+	Long: `With a passcode, Iskro encrypts your chats, saved settings and keys on this
 computer and asks for the passcode when it starts. Ctrl+L then locks the
-screen at any time, and Kemchyk keeps working behind it.
+screen at any time, and Vatra keeps working behind it.
 
 There is no way to recover a forgotten passcode, or the data it protects.
 
-Files you write yourself (kremorc, kremo.json in your config directory or
+Files you write yourself (iskrorc, iskro.json in your config directory or
 project, skills) and logs are not encrypted.`,
 	Example: `
 # Set a passcode, or change it
-kremo passcode set
+iskro passcode set
 
 # Turn it off and decrypt everything
-kremo passcode off
+iskro passcode off
 
 # Without a terminal
-KREMO_PASSCODE=... kremo run "Summarize this repository"
+ISKRO_PASSCODE=... iskro run "Summarize this repository"
 `,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
@@ -56,9 +56,9 @@ KREMO_PASSCODE=... kremo run "Summarize this repository"
 			return err
 		}
 		if on {
-			cmd.Println(i18n.T("The passcode is on. Change it with `kremo passcode set`, turn it off with `kremo passcode off`."))
+			cmd.Println(i18n.T("The passcode is on. Change it with `iskro passcode set`, turn it off with `iskro passcode off`."))
 		} else {
-			cmd.Println(i18n.T("The passcode is off. Set one with `kremo passcode set`."))
+			cmd.Println(i18n.T("The passcode is off. Set one with `iskro passcode set`."))
 		}
 		return nil
 	},
@@ -135,7 +135,7 @@ func init() {
 
 func printSkipped(cmd *cobra.Command, skipped []string) {
 	for _, dir := range skipped {
-		cmd.Printf(i18n.T("Still open in another Kremo, and follows when opened next: %s\n"), dir)
+		cmd.Printf(i18n.T("Still open in another Iskro, and follows when opened next: %s\n"), dir)
 	}
 }
 
@@ -190,7 +190,7 @@ func setupPasscode() {
 		if again {
 			fmt.Fprintln(os.Stderr, i18n.T("Wrong passcode, try again."))
 		}
-		return readPasscode(i18n.T("Kremo passcode: "))
+		return readPasscode(i18n.T("Iskro passcode: "))
 	}
 }
 

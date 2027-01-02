@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"charm.land/cvt"
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/env"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/xpty"
@@ -62,7 +62,7 @@ type InteractiveSessionOptions struct {
 	Command string
 	// WorkingDir is the directory the session starts in.
 	WorkingDir string
-	// Env is the full environment. nil inherits the Kremo process
+	// Env is the full environment. nil inherits the Iskro process
 	// environment (minus herdr pane ownership variables).
 	Env []string
 	// BlockFuncs is an optional deny-list applied to the parsed command
@@ -1289,7 +1289,7 @@ func interactiveEnv(base []string) []string {
 	if base == nil {
 		base = os.Environ()
 	}
-	return env.Merge(withoutHerdrEnv(base), env.Parse(append(KremoEnvMarkers(), interactiveEnvVars...)))
+	return env.Merge(withoutHerdrEnv(base), env.Parse(append(IskroEnvMarkers(), interactiveEnvVars...)))
 }
 
 // cmpOr returns fallback when value is the zero value.

@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -174,7 +174,7 @@ func TestAgenticFetchKeepsDirectoryWhileInBackground(t *testing.T) {
 	receive(t, requested, "the subagent's request")
 
 	dirs := func() []string {
-		found, err := filepath.Glob(filepath.Join(c.cfg.Config().Options.DataDirectory, "kremo-fetch-*"))
+		found, err := filepath.Glob(filepath.Join(c.cfg.Config().Options.DataDirectory, "iskro-fetch-*"))
 		require.NoError(t, err)
 		return found
 	}

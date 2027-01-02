@@ -16,7 +16,7 @@ import (
 func TestDetachProcess_HiddenConsole(t *testing.T) {
 	t.Parallel()
 
-	c := exec.CommandContext(t.Context(), "kremo", "server")
+	c := exec.CommandContext(t.Context(), "iskro", "server")
 	detachProcess(c)
 	flags := c.SysProcAttr.CreationFlags
 	require.NotZero(t, flags&windows.CREATE_NO_WINDOW)

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 const (

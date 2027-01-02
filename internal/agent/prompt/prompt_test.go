@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -69,7 +69,7 @@ func TestContextFilesKeepConfiguredOrder(t *testing.T) {
 	store, err := config.Load(t.Context(), workDir, dataDir, false)
 	require.NoError(t, err)
 
-	names := []string{"KREMO.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "NOTES.md"}
+	names := []string{"ISKRO.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "NOTES.md"}
 	for _, name := range names {
 		path := filepath.Join(workDir, name)
 		require.NoError(t, os.WriteFile(path, []byte(name), 0o644))

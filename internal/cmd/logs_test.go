@@ -13,17 +13,17 @@ import (
 	"testing"
 
 	"charm.land/log/v2"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
 
 // childTestEnv marks a test binary re-run by runChildTest. Logging is set up
 // once per process, so tests that set it up do so in a child process.
-const childTestEnv = "KREMO_TEST_CHILD"
+const childTestEnv = "ISKRO_TEST_CHILD"
 
 // runChildTest re-runs the calling test in a child process with env added,
 // and returns the child's output. The child sees childTestEnv set. Its
@@ -47,15 +47,15 @@ func runChildTest(t *testing.T, env ...string) string {
 // it knows its workspace, and then to the workspace's log.
 func TestConnectToServer_ClientStaysOutOfServerLog(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		connectAndLog(t, os.Getenv("KREMO_TEST_DATA_DIR"))
+		connectAndLog(t, os.Getenv("ISKRO_TEST_DATA_DIR"))
 		return
 	}
 	t.Parallel()
 
 	runChildTest(t,
-		"KREMO_CACHE_DIR="+t.TempDir(),
-		"KREMO_TEST_DATA_DIR="+t.TempDir(),
-		"KREMO_DISABLE_METRICS=1",
+		"ISKRO_CACHE_DIR="+t.TempDir(),
+		"ISKRO_TEST_DATA_DIR="+t.TempDir(),
+		"ISKRO_DISABLE_METRICS=1",
 	)
 }
 
@@ -83,7 +83,7 @@ func connectAndLog(t *testing.T, dataDir string) {
 	// The server has already started its log.
 	perHostDir, err := perHostServerDir(hostURL)
 	require.NoError(t, err)
-	serverLog := filepath.Join(perHostDir, "kremo.log")
+	serverLog := filepath.Join(perHostDir, "iskro.log")
 	require.NoError(t, os.WriteFile(serverLog, []byte(`{"msg":"Server started"}`+"\n"), 0o600))
 
 	cmd := &cobra.Command{}
@@ -116,18 +116,18 @@ func connectAndLog(t *testing.T, dataDir string) {
 	require.NoError(t, os.Rename(clientLog, clientLog+".1"),
 		"the client must release its startup log once it knows its workspace")
 
-	got, err = os.ReadFile(filepath.Join(dataDir, "logs", "kremo.log"))
+	got, err = os.ReadFile(filepath.Join(dataDir, "logs", "iskro.log"))
 	require.NoError(t, err, "the client must log to its workspace once it knows it")
 	require.Contains(t, string(got), "Client record after connecting")
 }
 
-// TestLogs_ClientServerModeShowsServerLog covers `kremo logs` in
+// TestLogs_ClientServerModeShowsServerLog covers `iskro logs` in
 // client/server mode. The agent runs in the server, which logs to its own
 // file, so showing only the workspace's log finds nothing about it.
 func TestLogs_ClientServerModeShowsServerLog(t *testing.T) {
 	const host = "tcp://127.0.0.1:1"
 	if os.Getenv(childTestEnv) == "1" {
-		rootCmd.SetArgs([]string{"logs", "--cwd", os.Getenv("KREMO_TEST_PROJECT"), "--host", host})
+		rootCmd.SetArgs([]string{"logs", "--cwd", os.Getenv("ISKRO_TEST_PROJECT"), "--host", host})
 		require.NoError(t, rootCmd.ExecuteContext(t.Context()))
 		return
 	}
@@ -140,24 +140,24 @@ func TestLogs_ClientServerModeShowsServerLog(t *testing.T) {
 	writeLogLines(t, filepath.Join(cacheDir, "server-"+safeHostName(hostURL), "client.log"),
 		`{"time":"2026-01-02T03:04:04Z","level":"WARN","msg":"Client startup record"}`,
 	)
-	writeLogLines(t, filepath.Join(project, ".kremo", "logs", "kremo.log"),
+	writeLogLines(t, filepath.Join(project, ".iskro", "logs", "iskro.log"),
 		`{"time":"2026-01-02T03:04:05Z","level":"INFO","msg":"Client record first"}`,
 		`{"time":"2026-01-02T03:04:07Z","level":"INFO","msg":"Client record last"}`,
 	)
 	// The offset changes with daylight saving time, so records are ordered
 	// by the instant they were logged, not by their text.
-	writeLogLines(t, filepath.Join(cacheDir, "server-"+safeHostName(hostURL), "kremo.log"),
+	writeLogLines(t, filepath.Join(cacheDir, "server-"+safeHostName(hostURL), "iskro.log"),
 		`{"time":"2026-01-02T03:04:06Z","level":"INFO","msg":"Server record in UTC"}`,
 		`{"time":"2026-01-02T04:04:06.5+01:00","level":"INFO","msg":"Server record with offset"}`,
 	)
 
 	out := runChildTest(t,
-		"KREMO_CLIENT_SERVER=1",
-		"KREMO_CACHE_DIR="+cacheDir,
-		"KREMO_GLOBAL_CONFIG="+t.TempDir(),
-		"KREMO_GLOBAL_DATA="+t.TempDir(),
-		"KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1",
-		"KREMO_TEST_PROJECT="+project,
+		"ISKRO_CLIENT_SERVER=1",
+		"ISKRO_CACHE_DIR="+cacheDir,
+		"ISKRO_GLOBAL_CONFIG="+t.TempDir(),
+		"ISKRO_GLOBAL_DATA="+t.TempDir(),
+		"ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1",
+		"ISKRO_TEST_PROJECT="+project,
 	)
 
 	var order []int
@@ -169,7 +169,7 @@ func TestLogs_ClientServerModeShowsServerLog(t *testing.T) {
 		"Client record last",
 	} {
 		i := strings.Index(out, msg)
-		require.NotEqual(t, -1, i, "kremo logs must show %q:\n%s", msg, out)
+		require.NotEqual(t, -1, i, "iskro logs must show %q:\n%s", msg, out)
 		order = append(order, i)
 	}
 	require.IsIncreasing(t, order, "records must be shown in the order they were logged:\n%s", out)

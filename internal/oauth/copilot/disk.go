@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Iskro/internal/home"
 )
 
 func RefreshTokenFromDisk() (string, bool) {

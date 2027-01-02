@@ -1,5 +1,5 @@
 // Opens the question about rolling back, from the command palette.
-const EVENT = "kremo-rollback";
+const EVENT = "iskro-rollback";
 
 export const askRollback = () => window.dispatchEvent(new Event(EVENT));
 

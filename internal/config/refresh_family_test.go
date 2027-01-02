@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -70,7 +70,7 @@ func (p *familyProvider) requireIntact(t *testing.T) {
 func TestRefreshOAuthToken_TwoSessionsNeverSpendARetiredToken_Sequential(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	provider := newFamilyProvider("rt0")
 	a := newRefreshTestStore(t, configPath, provider.exchange)
 	b := newRefreshTestStore(t, configPath, provider.exchange)
@@ -93,7 +93,7 @@ func TestRefreshOAuthToken_TwoSessionsNeverSpendARetiredToken_Sequential(t *test
 func TestRefreshOAuthToken_TwoSessionsNeverSpendARetiredToken_Concurrent(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	provider := newFamilyProvider("rt0")
 	a := newRefreshTestStore(t, configPath, provider.exchange)
 	b := newRefreshTestStore(t, configPath, provider.exchange)

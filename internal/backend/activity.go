@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // UsageByDay adds up what was used in a workspace's project, or in every

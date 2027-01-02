@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/redact"
 	"github.com/stretchr/testify/require"
 )
 
@@ -82,7 +82,7 @@ func TestCapToolResultsHidesSecrets(t *testing.T) {
 		t.Parallel()
 		got, err := run(t, &fakeTool{name: "mcp", resp: fantasy.NewTextResponse(token + " " + strings.Repeat("x", maxToolResultBytes))})
 		require.NoError(t, err)
-		require.True(t, strings.HasPrefix(got.Content, "[Kremo hid 1 secret(s)"))
+		require.True(t, strings.HasPrefix(got.Content, "[Iskro hid 1 secret(s)"))
 		require.NotContains(t, got.Content, "ghp_")
 	})
 }
@@ -155,5 +155,5 @@ func TestSmallLimitStillHidesWhatItKeeps(t *testing.T) {
 	require.NoError(t, err)
 	require.Less(t, len(got.Content), 2*minToolResultBytes)
 	require.NotContains(t, got.Content, "ghp_")
-	require.Contains(t, got.Content, "[Kremo hid 2 secret(s)")
+	require.Contains(t, got.Content, "[Iskro hid 2 secret(s)")
 }

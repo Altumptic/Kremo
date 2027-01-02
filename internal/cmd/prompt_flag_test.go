@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
@@ -13,18 +13,18 @@ import (
 // --prompt flag as rootCmd, so tests never share mutable cobra state.
 func promptTestCmd(t *testing.T, args ...string) *cobra.Command {
 	t.Helper()
-	cmd := &cobra.Command{Use: "kremo"}
+	cmd := &cobra.Command{Use: "iskro"}
 	addPromptFlag(cmd.Flags())
 	require.NoError(t, cmd.ParseFlags(args))
 	return cmd
 }
 
-// The flag must be persistent so `kremo run --prompt ...` accepts it.
+// The flag must be persistent so `iskro run --prompt ...` accepts it.
 func TestPromptFlagAvailableOnRunCmd(t *testing.T) {
 	t.Parallel()
 
 	flag := runCmd.Flags().Lookup("prompt")
-	require.NotNil(t, flag, "--prompt must be available on `kremo run`")
+	require.NotNil(t, flag, "--prompt must be available on `iskro run`")
 	require.Equal(t, "stringArray", flag.Value.Type())
 }
 
@@ -79,21 +79,21 @@ func TestPromptOverridesRejectsBadInput(t *testing.T) {
 
 // TestResolveFlagPaths_BeforeCwd covers a relative unix --host and
 // --prompt being resolved against --cwd, which the command changes into,
-// instead of against the directory kremo was started in.
+// instead of against the directory iskro was started in.
 func TestResolveFlagPaths_BeforeCwd(t *testing.T) {
 	// Not parallel: it changes directory and swaps a package var.
 	start, err := filepath.EvalSymlinks(t.TempDir())
 	require.NoError(t, err)
 	t.Chdir(start)
 	origHost := clientHost
-	clientHost = "unix://kremo.sock"
+	clientHost = "unix://iskro.sock"
 	t.Cleanup(func() { clientHost = origHost })
 
 	cmd := promptTestCmd(t, "--prompt", "coder=./coder.md.tpl")
 	require.NoError(t, resolveFlagPaths(cmd))
 	t.Chdir(t.TempDir())
 
-	require.Equal(t, "unix://"+filepath.Join(start, "kremo.sock"), clientHost)
+	require.Equal(t, "unix://"+filepath.Join(start, "iskro.sock"), clientHost)
 	prompts, err := promptOverrides(cmd)
 	require.NoError(t, err)
 	require.Equal(t, config.PromptPaths{"coder": filepath.Join(start, "coder.md.tpl")}, prompts)

@@ -13,8 +13,8 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 //go:embed templates/agent_status_tool.md
@@ -219,7 +219,7 @@ func dispatchHistory(msgs []message.Message) dispatchRecords {
 }
 
 // reconcileDispatches tells a parent session about subagents that were cut
-// off when Kremo last exited. The transcript shows them dispatched and never
+// off when Iskro last exited. The transcript shows them dispatched and never
 // reporting, and nothing in this process is running them, so without this the
 // parent would wait forever on a report that is never coming.
 //
@@ -246,7 +246,7 @@ func (c *coordinator) reconcileDispatches(ctx context.Context, agent SessionAgen
 		}
 		c.recordReport(sessionID, message.SubAgentReport{
 			Label:  label,
-			Output: "Interrupted: Kremo exited while this subagent was running. Its session is kept; agent_send resumes it with its work in context.",
+			Output: "Interrupted: Iskro exited while this subagent was running. Its session is kept; agent_send resumes it with its work in context.",
 			Failed: true,
 		})
 	}
@@ -363,7 +363,7 @@ func (c *coordinator) summarizeDispatch(parentSessionID string, record *dispatch
 	entry, ok := c.dispatched.Get(dispatchKey(parentSessionID, record.Label))
 	if !ok || entry.SessionID != childID {
 		if record.Open {
-			sum.State, sum.Detail = SubagentInterrupted, "Kremo exited"
+			sum.State, sum.Detail = SubagentInterrupted, "Iskro exited"
 		}
 		return sum
 	}

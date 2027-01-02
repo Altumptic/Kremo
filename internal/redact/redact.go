@@ -27,14 +27,14 @@ var placeholder = regexp.MustCompile(`\[REDACTED:[a-z-]+#([0-9a-f]{6})\]`)
 // ErrUnknownPlaceholder is what file-writing tools tell the model when it
 // writes a placeholder that stands for no secret in the file.
 var ErrUnknownPlaceholder = errors.New("the new content contains a " + placeholderPrefix + "<kind>#<id>] placeholder " +
-	"that matches no secret in the file as it is now, so Kremo cannot put the real value back. " +
-	"View the file again for its current placeholders, which change when Kremo restarts, " +
+	"that matches no secret in the file as it is now, so Iskro cannot put the real value back. " +
+	"View the file again for its current placeholders, which change when Iskro restarts, " +
 	"and use each only where the file holds that secret")
 
 // ErrExposed is what file-writing tools tell the model when a change would
-// leave one of the file's secrets where Kremo no longer recognizes it, and
+// leave one of the file's secrets where Iskro no longer recognizes it, and
 // so would show it to the model the next time the file is read.
-var ErrExposed = errors.New("this change would leave a secret where Kremo can no longer hide it, " +
+var ErrExposed = errors.New("this change would leave a secret where Iskro can no longer hide it, " +
 	"such as under a name that does not look secret, so it would be shown in plain text. " +
 	"Keep each secret under a name like *_KEY, *_TOKEN, *_SECRET, or *_PASSWORD, or ask the user to make this change")
 
@@ -273,10 +273,10 @@ func Note(ctx context.Context, s string) string {
 	}
 	return fmt.Sprintf(notePrefix+"%d secret(s) in this output and replaced each with a %s<kind>#<id>] placeholder. "+
 		"The real values are unchanged on disk and in the environment; do not ask for them. "+
-		"To edit text around a secret, copy its placeholder exactly and Kremo writes the real value back.]\n\n", n, placeholderPrefix) + s
+		"To edit text around a secret, copy its placeholder exactly and Iskro writes the real value back.]\n\n", n, placeholderPrefix) + s
 }
 
-const notePrefix = "[Kremo hid "
+const notePrefix = "[Iskro hid "
 
 // StripNote removes the note Note puts in front of s, for showing the user
 // a tool result the model saw.

@@ -30,7 +30,7 @@ puts there is concatenated into what the model sees. That's fine for short notes
 - Large files can push the turn past the context window.
 
 `context_files` is the lazy alternative: the hook returns **paths**, not
-contents. Kremo tells the agent the files exist and are relevant, and the agent
+contents. Iskro tells the agent the files exist and are relevant, and the agent
 decides whether to open them with its existing `view` tool.
 
 ### Proposed shape
@@ -45,12 +45,12 @@ Additive envelope field. Accepts a list of strings:
 }
 ```
 
-Paths are resolved relative to `KREMO_CWD`. Non-existent paths are dropped with
+Paths are resolved relative to `ISKRO_CWD`. Non-existent paths are dropped with
 a debug log (don't fail the hook over a missing file).
 
 ### How the agent sees it
 
-Kremo appends a short note to the turn's context along the lines of:
+Iskro appends a short note to the turn's context along the lines of:
 
 ```
 ## Referenced files
@@ -76,7 +76,7 @@ envelopes keep working unchanged. No version bump required.
 
 ### Open questions
 
-- Should `context_files` paths be constrained to `KREMO_PROJECT_DIR`? Probably
+- Should `context_files` paths be constrained to `ISKRO_PROJECT_DIR`? Probably
   yes, to avoid hooks smuggling in arbitrary filesystem reads.
 - Do we want a per-file line range (`"README.md:1-40"`) or keep it dead simple
   (whole-file references only)? Start simple; add ranges only if asked for.
@@ -93,7 +93,7 @@ control features are still planned.
 
 ### Motivation
 
-Kremo now supports 13 hook events including `TurnStart`, which covers the basic
+Iskro now supports 13 hook events including `TurnStart`, which covers the basic
 observability use case. The remaining gap is **control**: letting hooks block
 prompts matching a policy or rewrite them before they reach the LLM. This would
 enable secret redaction from prompts, policy enforcement ("don't mention

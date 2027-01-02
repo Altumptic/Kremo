@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/activity"
+	"github.com/Altumptic/Iskro/internal/activity"
 )
 
 // handleGetWorkspaceActivity adds up what was used, by day.

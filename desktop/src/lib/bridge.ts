@@ -72,7 +72,7 @@ export const fileInfo = (path: string, base: string) => invoke<FileInfo | null>(
 /** Shows a file in the system's file manager, without opening it. */
 export const revealFile = (path: string) => invoke<void>("reveal_file", { path });
 /** The address of a picture, video or sound of this computer, for the page. */
-export const mediaUrl = (file: FileInfo) => `${convertFileSrc(file.path, "kremo-media")}?v=${file.modified}`;
+export const mediaUrl = (file: FileInfo) => `${convertFileSrc(file.path, "iskro-media")}?v=${file.modified}`;
 
 /** Asks for folders with the system's dialog. */
 export const pickFolders = (title: string, start: string) =>
@@ -115,7 +115,7 @@ export const requestAttention = () =>
 export const setWindowTheme = (scheme: "light" | "dark") => getCurrentWindow().setTheme(scheme);
 
 export const rawRequest = <T>(method: string, path: string, body?: unknown) =>
-  invoke<ProxyResponse<T>>("kremo_request", { method, path, body: body ?? null });
+  invoke<ProxyResponse<T>>("iskro_request", { method, path, body: body ?? null });
 
 /**
  * Subscribes to a shell event and returns a synchronous disposer that is safe

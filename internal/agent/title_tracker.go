@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/session"
 )
 
 // titleTimeout bounds one title generation so a stalled request ends.
@@ -74,14 +74,14 @@ type titleTracker struct {
 }
 
 // placeholderTitles are the lowercased names a session has until it gets a
-// real one, given by Kremo or by a client that had nothing better. The desktop
+// real one, given by Iskro or by a client that had nothing better. The desktop
 // says them in the user's language.
 var placeholderTitles = []string{
 	"", "new session", "non-interactive", "untitled", strings.ToLower(DefaultSessionName),
 	"new chat", "новий чат", "terminal", "термінал",
 }
 
-// mayReplace reports whether Kremo may retitle a session: its title is a
+// mayReplace reports whether Iskro may retitle a session: its title is a
 // placeholder or a generated one, not one the user chose.
 func (t *titleTracker) mayReplace(sess session.Session) bool {
 	if slices.Contains(placeholderTitles, strings.ToLower(strings.TrimSpace(sess.Title))) {
@@ -92,7 +92,7 @@ func (t *titleTracker) mayReplace(sess session.Session) bool {
 }
 
 // adopt marks a title that merely repeats the start of the first prompt, as
-// a client gives a new chat so that it has a name at once, as one Kremo may
+// a client gives a new chat so that it has a name at once, as one Iskro may
 // replace with a better one.
 func (t *titleTracker) adopt(sess session.Session, prompt string) {
 	// Cutting the prompt short can split its last character.

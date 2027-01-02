@@ -8,11 +8,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/undo"
 )
 
 // undoScope is the part of a chat that undoing takes back.
@@ -43,7 +43,7 @@ func (c *coordinator) undoScope(ctx context.Context, sessionID, messageID string
 		if msg.Role != message.User || (messageID != "" && msg.ID != messageID) {
 			continue
 		}
-		// Left to choose, take what the user wrote and not what Kremo did.
+		// Left to choose, take what the user wrote and not what Iskro did.
 		if messageID != "" || (msg.IsPrompt() && !msg.Content().Hidden) {
 			at = i
 			break

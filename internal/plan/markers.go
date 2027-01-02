@@ -4,6 +4,7 @@ package plan
 import "strings"
 
 // StartMarker marks the beginning of a final plan response.
+// The name in the markers is the former one of Iskro: saved chats have them.
 const StartMarker = "<!-- KREMO_PLAN_START -->"
 
 // ReadyMarker marks a plan that is ready for execution.

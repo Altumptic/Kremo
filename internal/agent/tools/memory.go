@@ -6,9 +6,9 @@ import (
 	"errors"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/redact"
 )
 
 // MemoryToolName is the name of the tool that keeps notes between chats.

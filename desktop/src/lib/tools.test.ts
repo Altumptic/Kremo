@@ -22,7 +22,7 @@ describe("describeStep", () => {
   it("shows no JSON, also while the input is streaming", () => {
     expect(describeStep("todos", '{"todos":[{"con').detail).toBe("");
     expect(describeStep("edit", '{"file_pa').detail).toBe("");
-    expect(describeStep("kremo_info", '{"a":1}').detail).toBe("");
+    expect(describeStep("iskro_info", '{"a":1}').detail).toBe("");
   });
 
   it("reads the names of server tools and keeps unknown ones", () => {

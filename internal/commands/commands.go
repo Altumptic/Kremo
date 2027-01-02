@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/subagents"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/subagents"
 )
 
 var namedArgPattern = regexp.MustCompile(`\$([A-Z][A-Z0-9_]*)`)
@@ -163,11 +163,11 @@ func buildCommandSources(cfg *config.Config) []commandSource {
 	}
 	return []commandSource{
 		{
-			path:   filepath.Join(home.Config(), "kremo", "commands"),
+			path:   filepath.Join(home.Config(), "iskro", "commands"),
 			prefix: userCommandPrefix,
 		},
 		{
-			path:   filepath.Join(home.Dir(), ".kremo", "commands"),
+			path:   filepath.Join(home.Dir(), ".iskro", "commands"),
 			prefix: userCommandPrefix,
 		},
 		{

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/permission"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -111,7 +111,7 @@ func awaitCancelled(t *testing.T, done <-chan error, msg string) {
 // waited headless forever, and since only one prompt is shown at a time,
 // the remaining client's own prompts never appeared either. However the
 // departing client's claim ends, the run of the session it was viewing
-// must be cancelled, as quitting kremo does in local mode.
+// must be cancelled, as quitting iskro does in local mode.
 func TestClientDeparture_CancelsRunNobodyViews(t *testing.T) {
 	t.Parallel()
 
@@ -187,11 +187,11 @@ func TestClientDeparture_KeepsRunAnotherClientViews(t *testing.T) {
 	awaitCancelled(t, done, "the run must be cancelled once its last viewer leaves")
 }
 
-// TestClientDeparture_KeepsNonInteractiveRun is the regression for kremo
-// run continuing (-C or -s) a session a TUI also has open. kremo run
+// TestClientDeparture_KeepsNonInteractiveRun is the regression for iskro
+// run continuing (-C or -s) a session a TUI also has open. iskro run
 // reports the session it drives as current once it knows it, so when the
 // TUI quits the run still has a viewer and keeps going. It is cancelled
-// only once kremo run itself leaves.
+// only once iskro run itself leaves.
 func TestClientDeparture_KeepsNonInteractiveRun(t *testing.T) {
 	t.Parallel()
 	b, _ := newTestBackend(t)
@@ -203,10 +203,10 @@ func TestClientDeparture_KeepsNonInteractiveRun(t *testing.T) {
 	run, done := coord.startRun(t, ws, "s-shared")
 
 	require.NoError(t, b.RetireClient(tui))
-	require.NoError(t, run.Err(), "a run driven by a connected kremo run must keep going")
+	require.NoError(t, run.Err(), "a run driven by a connected iskro run must keep going")
 
 	require.NoError(t, b.RetireClient(runner))
-	awaitCancelled(t, done, "the run must be cancelled once kremo run leaves too")
+	awaitCancelled(t, done, "the run must be cancelled once iskro run leaves too")
 }
 
 // viewerRaceCoordinator lets a test act between cancelUnwatchedRun's

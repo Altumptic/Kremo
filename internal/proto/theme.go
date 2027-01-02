@@ -2,12 +2,12 @@ package proto
 
 import "maps"
 
-// HostTheme is a theme supplied by a host application that runs Kremo in
-// one of its panes (an editor, for example). It is written in Kremo's own
+// HostTheme is a theme supplied by a host application that runs Iskro in
+// one of its panes (an editor, for example). It is written in Iskro's own
 // vocabulary, so any host can send one: Palette keys are theme-file keys
 // (see styles.PaletteFields) and Syntax keys name code highlighting tokens
 // (see styles.SyntaxFields). Colors the host leaves out come from Base.
-// Unknown keys are ignored, so a host can target newer Kremo versions.
+// Unknown keys are ignored, so a host can target newer Iskro versions.
 //
 // A host theme is never persisted: it lives in the server's memory for as
 // long as the workspace does, or until the host clears it.
@@ -16,7 +16,7 @@ type HostTheme struct {
 	Name string `json:"name,omitempty"`
 	// Source names the host application. It is informational only.
 	Source string `json:"source,omitempty"`
-	// Base is the Kremo built-in or user theme that supplies every color
+	// Base is the Iskro built-in or user theme that supplies every color
 	// the host leaves out. Empty means the built-in charmtone-panther.
 	Base string `json:"base,omitempty"`
 	// Palette maps theme-file keys (such as "primary" or "bg_base") to
@@ -25,8 +25,8 @@ type HostTheme struct {
 	// Syntax maps code highlighting token keys (such as "keyword" or
 	// "literal_string") to foreground colors, in the same formats.
 	Syntax map[string]string `json:"syntax,omitempty"`
-	// Transparent, when set, overrides Kremo's own options.tui.transparent
-	// while the host theme is applied. Nil keeps Kremo's setting.
+	// Transparent, when set, overrides Iskro's own options.tui.transparent
+	// while the host theme is applied. Nil keeps Iskro's setting.
 	Transparent *bool `json:"transparent,omitempty"`
 }
 

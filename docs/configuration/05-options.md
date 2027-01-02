@@ -1,11 +1,11 @@
 ---
 title: Options
 summary: Tune logging, providers, context, caching, skills, attribution, and terminal behavior from one config surface.
-description: Reference Kremo settings for core utilities, startup modes, cache warming, environment exports, prompt overrides, completions, terminal UI, scrollbars, and exit banners.
+description: Reference Iskro settings for core utilities, startup modes, cache warming, environment exports, prompt overrides, completions, terminal UI, scrollbars, and exit banners.
 tags: option, coreutils, option reset, Environment variables, option ui
 ---
 
-Configure general Kremo behavior, paths, attribution, and the terminal UI.
+Configure general Iskro behavior, paths, attribution, and the terminal UI.
 Boolean values are optional and default to `true`.
 
 ```text
@@ -24,10 +24,10 @@ Boolean Keys:
   auto-lsp                       automatically configure language servers
   progress                       show progress indicators
   pinentry-integrated            render GPG passphrase prompts as a native
-                                 Kremo dialog instead of an external
+                                 Iskro dialog instead of an external
                                  pinentry program; never modifies GPG or
                                  git configuration (default true)
-  save-plans                     save finished plans to .kremo/plans
+  save-plans                     save finished plans to .iskro/plans
                                  (default true)
   compact-prompt                 use the compact coder prompt; false restores
                                  the full one (default true)
@@ -45,17 +45,17 @@ Boolean Keys:
                                  calendar (default true)
   memory                         keep notes from one session to the next
                                  (default true)
-  attribution-generated-with     add the Generated with Kremo line
+  attribution-generated-with     add the Generated with Iskro line
 
 String Keys:
   data-directory string            directory for project data and state
-  initialize-as string             context filename created by kremo init
+  initialize-as string             context filename created by iskro init
   notifications string             notification style: auto, native, osc, bell,
                                    or disabled
   coreutils string                 core utilities used by shell commands:
                                    turtle, system, auto, or off (default
                                    turtle)
-  default-mode string              mode Kremo starts in: normal, auto,
+  default-mode string              mode Iskro starts in: normal, auto,
                                    yolo, sysadmin, or plan (default normal)
   strata string                    level every message runs at: off, base,
                                    ridge, peak, or summit (default off)
@@ -77,7 +77,7 @@ Integer Keys:
   max-subagent-steps int           model steps a subagent may take in one
                                    turn before it must wrap up and report
                                    (default 350)
-  pinentry-cache-timeout int       seconds Kremo keeps an entered GPG
+  pinentry-cache-timeout int       seconds Iskro keeps an entered GPG
                                    passphrase in memory so repeated signing
                                    does not re-prompt; 0 disables it
                                    (default 0)
@@ -103,13 +103,13 @@ List Keys:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option progress false
 option skill-path ./skills
 option attribution-trailer-style assisted-by
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "progress": false,
@@ -134,7 +134,7 @@ A few details worth knowing:
 - `default-providers false` ignores every built-in provider, so each provider
   must be fully defined in your config, with its base URL, models, and API key.
 - `data-directory` is resolved against the working directory when it's
-  relative. By default Kremo uses the closest existing `.kremo` directory up to
+  relative. By default Iskro uses the closest existing `.iskro` directory up to
   the root of the Git repository, or creates one in the working directory.
 - `max-background-jobs` applies per session. Across all sessions, at most 500
   jobs run at once, or this many if it is higher.
@@ -142,21 +142,21 @@ A few details worth knowing:
   gets one final tool-free step to report progress, and the parent can continue
   it with `agent_send`. Zero or negative restores the default.
 - `auto-summarize-threshold` sets how full the model's context window may get,
-  in percent, before Kremo summarizes the conversation. `option
+  in percent, before Iskro summarizes the conversation. `option
   auto-summarize-threshold 90` summarizes once 90% of the window is used.
-  Without it, Kremo summarizes when 20k tokens are left on windows larger
+  Without it, Iskro summarizes when 20k tokens are left on windows larger
   than 200k tokens, and at 80% on smaller ones. It has no effect when
   `auto-summarize` is off.
 - To tune what a compaction keeps, see [`option compaction`](#option-compaction).
 - For `export`ed variables, see [Environment variables](#environment-variables).
 
-## In kremo.json
+## In iskro.json
 
-Option keys are kebab-case in `kremorc` and snake_case under `options` in
-`kremo.json`. Keys phrased positively in `kremorc` are stored negated in JSON:
+Option keys are kebab-case in `iskrorc` and snake_case under `options` in
+`iskro.json`. Keys phrased positively in `iskrorc` are stored negated in JSON:
 `option metrics false` is `"disable_metrics": true`.
 
-| kremorc                              | kremo.json                                  |
+| iskrorc                              | iskro.json                                  |
 | ------------------------------------ | ------------------------------------------- |
 | `option debug`                       | `options.debug`                             |
 | `option debug-lsp`                   | `options.debug_lsp`                         |
@@ -216,7 +216,7 @@ Option keys are kebab-case in `kremorc` and snake_case under `options` in
 
 #### `option coreutils`
 
-Select which implementation of the Unix core utilities Kremo's shell runs
+Select which implementation of the Unix core utilities Iskro's shell runs
 for commands like `ls`, `find`, or `sed`.
 
 - `turtle` (default): always run
@@ -230,11 +230,11 @@ for commands like `ls`, `find`, or `sed`.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option coreutils turtle
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": { "coreutils": "turtle" }
 }
@@ -243,14 +243,14 @@ option coreutils turtle
 </code-group>
 
 The setting applies to the agent's bash tool, `!` commands, and hooks. A
-`kremorc` itself always runs with Turtle while its own configuration is
+`iskrorc` itself always runs with Turtle while its own configuration is
 being read.
 
 #### `option language`
 
-Kemchyk, Kremo's agent, speaks two languages: English and Ukrainian. This sets
+Vatra, Iskro's agent, speaks two languages: English and Ukrainian. This sets
 which one it answers in, both in the terminal and in the desktop app. The
-terminal interface, `kremo --help` and the messages of the commands follow it
+terminal interface, `iskro --help` and the messages of the commands follow it
 too; with `auto` they are in the language of your system.
 
 - `auto` (default): Ukrainian when you write in Ukrainian, English otherwise.
@@ -259,11 +259,11 @@ too; with `auto` they are in the language of your system.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option language uk
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": { "language": "uk" }
 }
@@ -272,12 +272,12 @@ option language uk
 </code-group>
 
 A change applies from the next message. In the TUI, open the command palette
-and choose Kemchyk's Language. Code, files, and quoted text keep whatever
+and choose Vatra's Language. Code, files, and quoted text keep whatever
 language the task needs.
 
 #### `option default-mode`
 
-Select the mode Kremo starts in.
+Select the mode Iskro starts in.
 
 - `normal` (default, shown as Request review): ask before running anything
   that needs permission.
@@ -293,11 +293,11 @@ Select the mode Kremo starts in.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option default-mode plan
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": { "default_mode": "plan" }
 }
@@ -308,7 +308,7 @@ option default-mode plan
 The `-y`, `-yy`, and `--sysadmin` flags take precedence over the configured
 mode, and `--normal` brings back permission prompts for one launch when the
 configured mode is `auto`, `yolo` or `sysadmin`. The configured mode only shapes
-interactive sessions: `kremo run` always codes, and skips the dangerous
+interactive sessions: `iskro run` always codes, and skips the dangerous
 command block list only when `-yy` or `--sysadmin` is given. In client/server
 mode a project the server already has open keeps the mode it is running in.
 To change which commands count as dangerous, see
@@ -337,7 +337,7 @@ config added. See [Composing configs](/configuration#composing-configs).
 
 #### `option compaction`
 
-Tune what Kremo keeps when it compacts a long session into a checkpoint.
+Tune what Iskro keeps when it compacts a long session into a checkpoint.
 
 ```text
 Usage:
@@ -363,13 +363,13 @@ Like `option ui`, `option compaction` keys always take a value.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option compaction tail-tokens 40000
 option compaction prune-tool-results false
 option compaction observe-memory true
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "compaction": {
@@ -385,21 +385,21 @@ option compaction observe-memory true
 
 #### Environment variables
 
-Variables you `export` in a `kremorc` are set in Kremo's environment when it
+Variables you `export` in an `iskrorc` are set in Iskro's environment when it
 starts, before providers are configured, the same as the `env` object in
-`kremo.json`. This is useful for variables that affect provider
+`iskro.json`. This is useful for variables that affect provider
 authentication (e.g. the AWS SDK credential chain) without wrapping the
-`kremo` command in a shell script or exporting them in your shell profile.
-Only variables the script exports or changes count; the environment Kremo
+`iskro` command in a shell script or exporting them in your shell profile.
+Only variables the script exports or changes count; the environment Iskro
 inherited is left alone.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 export AWS_PROFILE=work
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "env": {
     "AWS_PROFILE": "work"
@@ -445,7 +445,7 @@ Available Keys:
                                 always, or never
   exit-banner default|compact|none
                                 control the post-session banner: default shows
-                                the Kremo logo, compact shows only the resume
+                                the Iskro logo, compact shows only the resume
                                 hint, none hides it entirely
   timestamps 12h|24h|off        choose the completion timestamp format (default
                                 24h); off hides the timestamp
@@ -457,7 +457,7 @@ Unlike other boolean options, `option ui` keys always take a value.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 option ui compact true
 option ui diff unified
 option ui transparent true
@@ -472,7 +472,7 @@ option ui completions-max-depth 4
 option ui completions-max-items 200
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "options": {
     "tui": {
@@ -502,7 +502,7 @@ from an earlier day. The JSON equivalent is `options.tui.timestamps`.
 
 <callout type="warn">
 These skill paths load by default — you do NOT need `skill-path`
-for them: `.agents/skills`, `.kremo/skills`, `.claude/skills`,
+for them: `.agents/skills`, `.iskro/skills`, `.claude/skills`,
 `.cursor/skills`.
 </callout>
 

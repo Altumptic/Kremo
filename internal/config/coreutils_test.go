@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -57,14 +57,14 @@ func TestConfigValidateCoreutils(t *testing.T) {
 }
 
 func TestShellConfigOptionCoreutils(t *testing.T) {
-	store := loadKremoSh(t, `option coreutils turtle`)
+	store := loadIskroSh(t, `option coreutils turtle`)
 
 	require.Equal(t, config.CoreutilsTurtle, store.Config().Options.Coreutils)
 	require.Equal(t, config.CoreutilsTurtle, store.Config().Options.GetCoreutils())
 }
 
 func TestShellConfigOptionCoreutilsRejectsInvalidValue(t *testing.T) {
-	_, err := loadKremoShErr(t, `option coreutils bogus`)
+	_, err := loadIskroShErr(t, `option coreutils bogus`)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "expects turtle, system, auto, or off")
 }

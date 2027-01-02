@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/home"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/home"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// transportWrapper is implemented by every transport decorator kremo layers
+// transportWrapper is implemented by every transport decorator iskro layers
 // around a base transport, so diagnostics that need the innermost transport
 // can reach it without knowing which decorators are in play.
 type transportWrapper interface {

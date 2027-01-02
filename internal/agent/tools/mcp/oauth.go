@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
 )
 
 // newOAuthHandler builds the OAuth handler shared by the HTTP and SSE

@@ -8,8 +8,8 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
@@ -158,7 +158,7 @@ func TestProviderErrorDetailRebuildsOtherProviders(t *testing.T) {
 	}
 }
 
-// A body Kremo cannot read is the only account of the failure, so it is kept.
+// A body Iskro cannot read is the only account of the failure, so it is kept.
 func TestProviderErrorDetailKeepsAnUnparseableBody(t *testing.T) {
 	t.Parallel()
 

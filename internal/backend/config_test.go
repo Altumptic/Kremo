@@ -10,10 +10,10 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	mcptools "github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -216,12 +216,12 @@ func TestDisableDockerMCP_PublishesConfigChanged(t *testing.T) {
 // restart a server disabled for this repository.
 func TestGlobalToggles_KeepRepositoryMCPOverrides(t *testing.T) {
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	const name = "override-probe"
 	// The command does not exist, so a start only records an error.
 	cwd := t.TempDir()
-	cfg := fmt.Sprintf(`{"mcp": {%q: {"type": "stdio", "command": "kremo-override-probe-missing"}}}`, name)
-	require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(cfg), 0o644))
+	cfg := fmt.Sprintf(`{"mcp": {%q: {"type": "stdio", "command": "iskro-override-probe-missing"}}}`, name)
+	require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(cfg), 0o644))
 	b := New(t.Context(), nil, "", func() {})
 	t.Cleanup(func() { drainBackend(t, b) })
 	ws, _, err := b.CreateWorkspace(protoWS(cwd, t.TempDir(), newClientID(t)))

@@ -11,9 +11,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
@@ -252,7 +252,7 @@ func TestTerminalPanelResolvesThemedColors(t *testing.T) {
 	// The child paints a letter with the basic ANSI red code. The host
 	// terminal's palette must not decide that color: it has to resolve
 	// through the theme's palette so the embedded terminal matches the
-	// rest of Kremo.
+	// rest of Iskro.
 	dialog, session := newTerminalPanelForTest(t, "sh -c 'printf \"\\033[31mR\\033[0m\"; sleep 5'")
 	select {
 	case <-session.Dirty():

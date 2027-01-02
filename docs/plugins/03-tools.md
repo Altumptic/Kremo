@@ -17,8 +17,8 @@ This page covers the common cases. Every flag is listed in the
 
 <code-group>
 
-```bash title="kremorc"
-# ~/.config/kremo/plugins/jira.sh
+```bash title="iskrorc"
+# ~/.config/iskro/plugins/jira.sh
 tool add jira_search \
   --description "Search Jira issues with a JQL query" \
   --param jql "The JQL query" --required jql \
@@ -26,7 +26,7 @@ tool add jira_search \
     --data-urlencode "jql=$jql" https://jira.example.com/rest/api/2/search'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "jira_search": {
@@ -45,7 +45,7 @@ tool add jira_search \
 
 </code-group>
 
-Restart Kremo and ask it to find your open bugs. It'll call `jira_search` with
+Restart Iskro and ask it to find your open bugs. It'll call `jira_search` with
 a JQL query, and whatever the command prints is what it gets back.
 
 The pieces:
@@ -75,25 +75,25 @@ When the agent calls your tool:
 - Calls time out after 60 seconds. Change that with `--timeout`.
 
 A few environment variables are set too, which helps when the command is a
-longer script: `KREMO_TOOL_NAME`, `KREMO_TOOL_INPUT` (the JSON input),
-`KREMO_SESSION_ID`, `KREMO_PROJECT_DIR`, and `KREMO_VERSION`. When the tool
-comes from a plugin, `KREMO_PLUGIN_FILE` and `KREMO_PLUGIN_DIR` point at it,
+longer script: `ISKRO_TOOL_NAME`, `ISKRO_TOOL_INPUT` (the JSON input),
+`ISKRO_SESSION_ID`, `ISKRO_PROJECT_DIR`, and `ISKRO_VERSION`. When the tool
+comes from a plugin, `ISKRO_PLUGIN_FILE` and `ISKRO_PLUGIN_DIR` point at it,
 so you can ship a helper script next to the plugin and call it:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool add deploy \
   --description "Deploy the current branch to staging" \
-  --command '"$KREMO_PLUGIN_DIR/scripts/deploy.sh"'
+  --command '"$ISKRO_PLUGIN_DIR/scripts/deploy.sh"'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "deploy": {
       "description": "Deploy the current branch to staging",
-      "command": "\"$KREMO_PLUGIN_DIR/scripts/deploy.sh\""
+      "command": "\"$ISKRO_PLUGIN_DIR/scripts/deploy.sh\""
     }
   }
 }
@@ -113,16 +113,16 @@ parameters, values included, and the exact command, so you know what you're
 approving.
 
 If a tool only reads things and you don't want to be asked every time, add
-`--skip-permission true`. You can also decide from your own `kremorc`:
+`--skip-permission true`. You can also decide from your own `iskrorc`:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 permissions allow jira_search   # never ask for this tool
 permissions deny deploy         # hide it from the agent entirely
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "permissions": { "allowed_tools": ["jira_search"] },
   "options": { "disabled_tools": ["deploy"] }
@@ -139,12 +139,12 @@ ones.
 
 Wrapping a whole CLI as ten separate tools gets messy. Actions let one tool
 cover a set of related commands. The model picks one with an `action`
-parameter, and Kremo lists the actions and their parameters in the tool's
+parameter, and Iskro lists the actions and their parameters in the tool's
 description for you.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool add GitHub --description "Work with GitHub through the gh CLI" \
   --param repo "OWNER/REPO; defaults to the project's repository"
 
@@ -159,7 +159,7 @@ tool action GitHub pr_comment --description "Comment on a pull request" \
   --command 'printf "%s" "$body" | gh pr comment "$number" ${repo:+-R "$repo"} -F -'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "GitHub": {
@@ -193,7 +193,7 @@ on an action only belong to that action.
 Each action has its own permission, which is the nice part: reading a pull
 request can skip the prompt while commenting still asks. In the permission
 prompt, "Allow for Session" only approves that one action. To pre-approve a
-single action from your `kremorc`, use `permissions allow GitHub:pr_view`.
+single action from your `iskrorc`, use `permissions allow GitHub:pr_view`.
 
 ## Making calls readable in the chat
 
@@ -204,7 +204,7 @@ input. That's fine for debugging but not great to read. `--title` and
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool action GitHub pr_list --description "List pull requests" \
   --param limit "How many to show" \
   --title 'List PRs' \
@@ -212,7 +212,7 @@ tool action GitHub pr_list --description "List pull requests" \
   --command 'gh pr list --limit "${limit:-20}" ${repo:+-R "$repo"}'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "GitHub": {
@@ -233,7 +233,7 @@ tool action GitHub pr_list --description "List pull requests" \
 </code-group>
 
 Now a call shows as **List PRs** · Latest 5 pull requests in
-Altumptic/Kremo.
+Altumptic/Iskro.
 
 Every parameter is available as `.name`. There are two helpers:
 
@@ -254,12 +254,12 @@ You can set these on the tool, or on an action to override the tool's.
   objects, pass a full JSON Schema with `--schema` instead. Its top-level
   properties still become shell variables; anything that isn't a string
   arrives as JSON, ready for `jq`.
-- A mistake in a tool declaration stops Kremo from starting and names the
+- A mistake in a tool declaration stops Iskro from starting and names the
   tool, so you find out right away rather than in the middle of a task.
-- You can tweak a plugin's tool from your own `kremorc`, global or project,
+- You can tweak a plugin's tool from your own `iskrorc`, global or project,
   without copying it: `tool add jira_search --timeout 120`. To switch one
   off, use `tool add jira_search --disabled true`.
 - If a plugin skips the permission prompt for an action and you'd rather it
-  didn't, declare that action again in your `kremorc` with
+  didn't, declare that action again in your `iskrorc` with
   `--skip-permission false`.
 

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/pinentry"
 )
 
 func main() {

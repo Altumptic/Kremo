@@ -7,10 +7,10 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
@@ -33,7 +33,7 @@ func (pickerTestWorkspace) Config() *config.Config {
 	return &config.Config{Options: &config.Options{TUI: &config.TUIOptions{}}}
 }
 
-func (pickerTestWorkspace) WorkingDir() string { return "/nonexistent-kremo-test-dir" }
+func (pickerTestWorkspace) WorkingDir() string { return "/nonexistent-iskro-test-dir" }
 
 func newPickerTestCommon() *common.Common {
 	s := styles.CharmtonePantera()

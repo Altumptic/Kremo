@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -161,7 +161,7 @@ func TestRefreshTokenWithExplicitTokenURLSkipsDiscovery(t *testing.T) {
 	defer server.Close()
 
 	token, err := RefreshToken(context.Background(), &oauth.AuthSpec{
-		ClientID: "kremo",
+		ClientID: "iskro",
 		Issuer:   server.URL,
 		TokenURL: server.URL + "/token",
 	}, "old-refresh")
@@ -191,7 +191,7 @@ func TestStartFlowAutoPicksDeviceForDeviceOnlyIssuer(t *testing.T) {
 	}))
 	defer server.Close()
 
-	flow, prompt, err := StartFlow(context.Background(), &oauth.AuthSpec{ClientID: "kremo", Issuer: server.URL}, "Example")
+	flow, prompt, err := StartFlow(context.Background(), &oauth.AuthSpec{ClientID: "iskro", Issuer: server.URL}, "Example")
 	require.NoError(t, err)
 	defer flow.Close()
 	require.IsType(t, &DeviceFlow{}, flow)
@@ -222,7 +222,7 @@ func TestRefreshToken(t *testing.T) {
 	defer server.Close()
 
 	spec := &oauth.AuthSpec{
-		ClientID:     "kremo",
+		ClientID:     "iskro",
 		TokenURL:     server.URL + "/token",
 		TokenHeaders: map[string]string{"User-Agent": "example-cli/2.1.0"},
 	}
@@ -232,7 +232,7 @@ func TestRefreshToken(t *testing.T) {
 	require.Equal(t, "old-refresh", token.RefreshToken)
 	require.Equal(t, "refresh_token", form.Get("grant_type"))
 	require.Equal(t, "old-refresh", form.Get("refresh_token"))
-	require.Equal(t, "kremo", form.Get("client_id"))
+	require.Equal(t, "iskro", form.Get("client_id"))
 	// Declared headers ride on the token call; some servers only answer a
 	// request identifying the client they know.
 	require.Equal(t, "example-cli/2.1.0", ua)
@@ -290,7 +290,7 @@ func TestRefreshTokenSendsRefreshScopes(t *testing.T) {
 			defer server.Close()
 
 			spec := tt.spec
-			spec.ClientID = "kremo"
+			spec.ClientID = "iskro"
 			spec.TokenURL = server.URL + "/token"
 			_, err := RefreshToken(context.Background(), &spec, "old-refresh")
 			require.NoError(t, err)
@@ -312,7 +312,7 @@ func TestTokenCarriesAccountFromIDToken(t *testing.T) {
 	defer server.Close()
 
 	token, err := RefreshToken(context.Background(), &oauth.AuthSpec{
-		ClientID: "kremo",
+		ClientID: "iskro",
 		TokenURL: server.URL + "/token",
 	}, "old-refresh")
 	require.NoError(t, err)
@@ -388,7 +388,7 @@ func TestRefreshTokenWithBasicAuth(t *testing.T) {
 	defer server.Close()
 
 	spec := &oauth.AuthSpec{
-		ClientID:          "kremo",
+		ClientID:          "iskro",
 		ClientSecret:      "s3cret",
 		ClientSecretBasic: true,
 		TokenURL:          server.URL + "/token",
@@ -409,7 +409,7 @@ func TestRefreshTokenReportsRevokedGrant(t *testing.T) {
 	}))
 	defer server.Close()
 
-	spec := &oauth.AuthSpec{ClientID: "kremo", TokenURL: server.URL + "/token"}
+	spec := &oauth.AuthSpec{ClientID: "iskro", TokenURL: server.URL + "/token"}
 	_, err := RefreshToken(context.Background(), spec, "dead")
 	var exchangeErr *oauth.TokenExchangeError
 	require.ErrorAs(t, err, &exchangeErr)
@@ -442,7 +442,7 @@ func TestBrowserFlow(t *testing.T) {
 	defer server.Close()
 
 	spec := &oauth.AuthSpec{
-		ClientID:     "kremo",
+		ClientID:     "iskro",
 		Scopes:       []string{"openid", "offline_access"},
 		AuthorizeURL: server.URL + "/authorize",
 		TokenURL:     server.URL + "/token",
@@ -491,7 +491,7 @@ func TestRefreshTokenReportsRejectedClient(t *testing.T) {
 	}))
 	defer server.Close()
 
-	spec := &oauth.AuthSpec{ClientID: "kremo", ClientSecret: "wrong", TokenURL: server.URL + "/token"}
+	spec := &oauth.AuthSpec{ClientID: "iskro", ClientSecret: "wrong", TokenURL: server.URL + "/token"}
 	_, err := RefreshToken(context.Background(), spec, "refresh")
 	require.ErrorContains(t, err, "invalid_client")
 	require.ErrorContains(t, err, "auth.client_secret")
@@ -516,7 +516,7 @@ func TestBrowserFlowStateMismatch(t *testing.T) {
 	defer server.Close()
 
 	flow, err := newBrowserFlow(&oauth.AuthSpec{
-		ClientID:     "kremo",
+		ClientID:     "iskro",
 		AuthorizeURL: server.URL + "/authorize",
 		TokenURL:     server.URL + "/token",
 	}, "Example", Endpoints{})
@@ -571,7 +571,7 @@ func TestBrowserFlowCompleteWithCode(t *testing.T) {
 	defer server.Close()
 
 	flow, err := newBrowserFlow(&oauth.AuthSpec{
-		ClientID:     "kremo",
+		ClientID:     "iskro",
 		AuthorizeURL: server.URL + "/authorize",
 		TokenURL:     server.URL + "/token",
 	}, "Example", Endpoints{})
@@ -600,7 +600,7 @@ func TestDeviceFlow(t *testing.T) {
 		switch r.URL.Path {
 		case "/device":
 			require.NoError(t, r.ParseForm())
-			require.Equal(t, "kremo", r.PostForm.Get("client_id"))
+			require.Equal(t, "iskro", r.PostForm.Get("client_id"))
 			w.Header().Set("Content-Type", "application/json")
 			fmt.Fprint(w, `{"device_code":"dc","user_code":"ABCD-1234","verification_uri":"https://example.com/activate","expires_in":600,"interval":1}`)
 		case "/token":
@@ -622,7 +622,7 @@ func TestDeviceFlow(t *testing.T) {
 	defer server.Close()
 
 	flow := &DeviceFlow{spec: &oauth.AuthSpec{
-		ClientID:      "kremo",
+		ClientID:      "iskro",
 		AuthorizeURL:  server.URL + "/authorize",
 		TokenURL:      server.URL + "/token",
 		DeviceAuthURL: server.URL + "/device",
@@ -658,7 +658,7 @@ func TestDeviceFlowDenied(t *testing.T) {
 	defer server.Close()
 
 	flow := &DeviceFlow{spec: &oauth.AuthSpec{
-		ClientID:      "kremo",
+		ClientID:      "iskro",
 		TokenURL:      server.URL + "/token",
 		DeviceAuthURL: server.URL + "/device",
 	}}
@@ -680,7 +680,7 @@ func TestStartFlowSelectsDeclaredMode(t *testing.T) {
 
 	device, _, err := StartFlow(context.Background(), &oauth.AuthSpec{
 		Flow:          oauth.AuthFlowDevice,
-		ClientID:      "kremo",
+		ClientID:      "iskro",
 		TokenURL:      server.URL + "/token",
 		DeviceAuthURL: server.URL + "/device",
 	}, "Example")
@@ -696,7 +696,7 @@ func TestStartFlowSelectsDeclaredMode(t *testing.T) {
 func startBrowserFlow(t *testing.T) *BrowserFlow {
 	t.Helper()
 	flow, err := newBrowserFlow(&oauth.AuthSpec{
-		ClientID:     "kremo",
+		ClientID:     "iskro",
 		AuthorizeURL: "https://auth.example.com/authorize",
 		TokenURL:     "https://auth.example.com/token",
 	}, "Example", Endpoints{})
@@ -831,7 +831,7 @@ func TestBrowserFlowAcceptsAbsentStateForJSONTokenEndpoint(t *testing.T) {
 	defer server.Close()
 
 	flow, err := newBrowserFlow(&oauth.AuthSpec{
-		ClientID:      "kremo",
+		ClientID:      "iskro",
 		AuthorizeURL:  server.URL + "/authorize",
 		TokenURL:      server.URL + "/token",
 		TokenEncoding: "json",
@@ -871,7 +871,7 @@ func TestJSONTokenEncoding(t *testing.T) {
 	defer server.Close()
 
 	spec := &oauth.AuthSpec{
-		ClientID:      "kremo",
+		ClientID:      "iskro",
 		TokenURL:      server.URL + "/token",
 		TokenEncoding: "json",
 		Scopes:        []string{"user:inference", "user:profile"},
@@ -885,7 +885,7 @@ func TestJSONTokenEncoding(t *testing.T) {
 	require.Equal(t, "the-code", received["code"])
 	require.Equal(t, "the-state", received["state"])
 	require.Equal(t, "the-verifier", received["code_verifier"])
-	require.Equal(t, "kremo", received["client_id"])
+	require.Equal(t, "iskro", received["client_id"])
 
 	// A refresh against the same endpoint re-sends the declared scopes.
 	received = nil
@@ -961,7 +961,7 @@ func TestStartFlowAutoFallbackReportsBothErrors(t *testing.T) {
 			defer server.Close()
 
 			flow, prompt, err := StartFlow(context.Background(), &oauth.AuthSpec{
-				ClientID:     "kremo",
+				ClientID:     "iskro",
 				Issuer:       server.URL,
 				CallbackPort: busyPort(t),
 			}, "Example")
@@ -998,7 +998,7 @@ func TestStartFlowDeniedConsentIsAnError(t *testing.T) {
 	}))
 	defer server.Close()
 
-	flow, prompt, err := StartFlow(context.Background(), &oauth.AuthSpec{ClientID: "kremo", Issuer: server.URL}, "Example")
+	flow, prompt, err := StartFlow(context.Background(), &oauth.AuthSpec{ClientID: "iskro", Issuer: server.URL}, "Example")
 	require.NoError(t, err)
 	defer flow.Close()
 	browser, ok := flow.(*BrowserFlow)
@@ -1040,7 +1040,7 @@ func TestRequestTokenWithoutExpiresIn(t *testing.T) {
 			defer server.Close()
 
 			tok, err := ExchangeCode(context.Background(), &oauth.AuthSpec{
-				ClientID: "kremo",
+				ClientID: "iskro",
 				TokenURL: server.URL,
 			}, server.URL, "code", "http://127.0.0.1/cb", "ver", "st")
 			require.NoError(t, err)

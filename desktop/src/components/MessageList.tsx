@@ -35,12 +35,13 @@ import {
 } from "../lib/parts";
 import { isPlan } from "../lib/plan";
 import { asides, firstLine, splitThinking } from "../lib/thinking";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { modelName } from "../lib/models";
 import { isMedia } from "../lib/media";
 import { describeStep, fieldsOf, todosOf, type Fields } from "../lib/tools";
 import type { Message, MessagePart } from "../lib/types";
 import { Counts, Diff } from "./Diff";
+import { FoxFace } from "./Fox";
 import { CopyButton, Markdown } from "./Markdown";
 import { LocalMedia, Picture } from "./Media";
 import { agentName, tr } from "../lib/i18n";
@@ -325,7 +326,7 @@ const MessageCard = memo(
       >
         {!mine && opens && (
           <div className="msg-meta">
-            <img src="/kremo-ghost.png" alt="" />
+            <FoxFace size={19} />
             <strong>{agentName()}</strong>
             {model && <span>{model}</span>}
           </div>
@@ -377,7 +378,7 @@ export const MessageList: React.FC<{
   empty: React.ReactNode;
   onRollback?: (message: Message) => void;
 }> = ({ messages, footer, empty, onRollback }) => {
-  const { config } = useKremo();
+  const { config } = useIskro();
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);

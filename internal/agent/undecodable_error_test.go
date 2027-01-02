@@ -20,7 +20,7 @@ import (
 // The SDK decodes an error body into its typed error to read the status code
 // off it, and a body that is not the documented envelope fails that decode.
 // The upstream SDK returns the decode failure and the status goes with it;
-// the fork Kremo builds against keeps the status and carries the raw body
+// the fork Iskro builds against keeps the status and carries the raw body
 // through instead, which is the difference between "rate limited, wait" and
 // a line about JSON that nobody can act on.
 //

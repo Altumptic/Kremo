@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/tempdir"
+	"github.com/Altumptic/Iskro/internal/tempdir"
 	"github.com/google/uuid"
 )
 
@@ -21,7 +21,7 @@ import (
 const RequestTimeout = 10 * time.Minute
 
 // socketRequest is what the askpass wrapper subprocess sends to the
-// Kremo process hosting the socket.
+// Iskro process hosting the socket.
 type socketRequest struct {
 	Request PromptRequest `json:"request"`
 	// Scope is the wrapper's credprompt.ScopeEnv, naming the asking app.
@@ -80,7 +80,7 @@ func StartIntegration(ctx context.Context, executable string) (cleanup func(), e
 
 func startIntegration(ctx context.Context, executable string) (cleanup func(), err error) {
 	var wrapperPath, socketPath string
-	files, err := tempdir.Keep("kremo-sshaskpass-", func(dir string) (stop func(), err error) {
+	files, err := tempdir.Keep("iskro-sshaskpass-", func(dir string) (stop func(), err error) {
 		if runtime.GOOS != "windows" {
 			wrapperPath, err = WriteAskpassWrapper(dir, executable)
 			if err != nil {

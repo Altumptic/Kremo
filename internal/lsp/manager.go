@@ -13,11 +13,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	powernapconfig "github.com/charmbracelet/x/powernap/pkg/config"
 	powernap "github.com/charmbracelet/x/powernap/pkg/lsp"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
@@ -26,7 +26,7 @@ import (
 
 const (
 	// unavailableRetryDelay is how long a server whose command is missing,
-	// or could not be spawned, is skipped before Kremo looks for it again.
+	// or could not be spawned, is skipped before Iskro looks for it again.
 	unavailableRetryDelay = 30 * time.Second
 	// maxStartFailureRetryDelay caps how long a server that keeps failing to
 	// initialize is skipped. The first failure waits unavailableRetryDelay,
@@ -544,7 +544,7 @@ func handles(server *powernapconfig.ServerConfig, filePath, workDir string) bool
 // This is generally faster than [Manager.StopAll] because it doesn't wait for
 // the server to exit gracefully, but it can lead to data loss if the server is
 // in the middle of writing something.
-// Generally it doesn't matter when shutting down Kremo, though.
+// Generally it doesn't matter when shutting down Iskro, though.
 func (s *Manager) KillAll(ctx context.Context) {
 	work := s.endLife()
 	var wg sync.WaitGroup

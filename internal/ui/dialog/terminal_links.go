@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 

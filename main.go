@@ -1,4 +1,4 @@
-// Package main is the entry point for the Kremo CLI.
+// Package main is the entry point for the Iskro CLI.
 package main
 
 import (
@@ -6,36 +6,40 @@ import (
 	"os"
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/cmd"
-	_ "github.com/Altumptic/Kremo/internal/dns"
-	"github.com/Altumptic/Kremo/internal/migrate"
+	"github.com/Altumptic/Iskro/internal/cmd"
+	_ "github.com/Altumptic/Iskro/internal/dns"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/migrate"
 	_ "github.com/joho/godotenv/autoload"
 )
 
 func main() {
-	if os.Getenv("KREMO_PROFILE") != "" {
+	migrate.Env()
+	if os.Getenv("ISKRO_PROFILE") != "" {
 		startProfiling()
 	}
 
-	migrateLegacyData()
+	migrateFormerData()
 	cmd.Execute()
 }
 
-// migrateLegacyData copies sessions and settings saved before the rename to
-// Kremo. A clean run reads no user data, so it copies none either.
-func migrateLegacyData() {
-	if slices.Contains(os.Args[1:], "--clean") {
-		return
+// migrateFormerData brings over settings and keys saved under a former name.
+// Projects follow when they are opened. A clean run reads no user data, and
+// one that only says its version needs none.
+func migrateFormerData() {
+	for _, arg := range []string{"--clean", "--version", "-v"} {
+		if slices.Contains(os.Args[1:], arg) {
+			return
+		}
 	}
-	wd, err := os.Getwd()
-	if err != nil {
-		wd = ""
-	}
-	done, err := migrate.Run(migrate.Pairs(wd))
+	i18n.Use("")
+	done, err := migrate.Global()
 	for _, p := range done {
-		fmt.Fprintf(os.Stderr, "Kremo: copied %s to %s\n", p.From, p.To)
+		fmt.Fprintf(os.Stderr, "Iskro: %s → %s\n", p.From, p.To)
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Kremo: could not copy older data: %v\n", err)
+		// Starting anyway would leave the old settings behind for good.
+		fmt.Fprintf(os.Stderr, "Iskro: %s\n", i18n.Say(err.Error()))
+		os.Exit(1)
 	}
 }

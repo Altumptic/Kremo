@@ -1,4 +1,4 @@
-// Package agent is the core orchestration layer for Kremo AI agents.
+// Package agent is the core orchestration layer for Iskro AI agents.
 //
 // It provides session-based AI agent functionality for managing
 // conversations, tool execution, and message handling. It coordinates
@@ -34,24 +34,24 @@ import (
 	"charm.land/fantasy/providers/openai"
 	"charm.land/fantasy/providers/openrouter"
 	"charm.land/fantasy/providers/vercel"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/ledger"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/ledger"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -59,7 +59,7 @@ const (
 	DefaultSessionName = "Untitled Session"
 )
 
-var userAgent = fmt.Sprintf("Altumptic-Kremo/%s (https://github.com/Altumptic/Kremo)", version.Version)
+var userAgent = fmt.Sprintf("Altumptic-Iskro/%s (https://github.com/Altumptic/Iskro)", version.Version)
 
 // providerStoppedTurnMessage is the banner title recorded when a provider
 // ends the response on its own terms (fantasy's error/other finish
@@ -79,7 +79,7 @@ type SessionAgentCall struct {
 	// this turn. It is preserved when the call is enqueued behind a
 	// busy session so the queued turn's terminal event is still
 	// recognisable to the original caller. Callers that need a
-	// reliable completion contract (e.g. `kremo run` against a
+	// reliable completion contract (e.g. `iskro run` against a
 	// session that may be busy) MUST set it; SessionID alone is
 	// ambiguous when concurrent turns share the same session.
 	RunID string
@@ -151,7 +151,7 @@ type SessionAgentCall struct {
 	// stepLimit, when non-nil, is set once the turn has used its MaxSteps
 	// budget. It is a pointer so it survives continuations of the call.
 	stepLimit *atomic.Bool
-	// continuation is set when Kremo queued this call again on its own.
+	// continuation is set when Iskro queued this call again on its own.
 	continuation continuation
 }
 
@@ -678,7 +678,7 @@ func applyFoldedPromptInsertions(messages []fantasy.Message, insertions []folded
 // RunID gets a terminal cancelled RunComplete. A queued prompt removed
 // from the queue without ever running — covered by a pending cancel, or
 // cleared by Cancel/ClearQueue — would otherwise leave a caller blocked on
-// that RunID: `kremo run` ignores live message events and exits only on a
+// that RunID: `iskro run` ignores live message events and exits only on a
 // RunComplete whose RunID matches. Calls without a RunID had no such waiter
 // and are dropped silently as before. A detached, bounded context keeps the
 // must-deliver publish alive even when the run context that triggered the
@@ -708,7 +708,7 @@ func (a *sessionAgent) settleDroppedCalls(drops []SessionAgentCall) {
 
 // clearQueueAndNotify removes all queued prompts for the session and
 // publishes a terminal cancelled RunComplete for any that carried a RunID,
-// so callers waiting on those RunIDs (e.g. `kremo run`) are not left
+// so callers waiting on those RunIDs (e.g. `iskro run`) are not left
 // hanging when their queued prompt is discarded without running.
 func (a *sessionAgent) clearQueueAndNotify(sessionID string) {
 	queued, ok := a.messageQueue.Get(sessionID)
@@ -783,7 +783,7 @@ func (a *sessionAgent) persistCanceledTurn(ctx context.Context, call SessionAgen
 // ctx is used only for the bounded-blocking must-deliver publish; the
 // terminal payload is supplied by the caller. This is the single emit path
 // shared by the streaming defer and the cancel-on-entry early return so a
-// caller waiting on RunComplete (e.g. `kremo run` with a RunID) always
+// caller waiting on RunComplete (e.g. `iskro run` with a RunID) always
 // observes exactly one terminal event regardless of which Run branch ends
 // the turn.
 func (a *sessionAgent) publishRunComplete(ctx context.Context, call SessionAgentCall, complete notify.RunComplete) {
@@ -1172,7 +1172,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 			callContext = context.WithValue(callContext, tools.ChannelContextKey, call.Channel)
 			callContext = context.WithValue(callContext, tools.SupportsImagesContextKey, largeModel.CatwalkCfg.Capabilities.Vision)
 			callContext = context.WithValue(callContext, tools.ModelNameContextKey, largeModel.CatwalkCfg.Name)
-			// Tools that report the model (kremo_info) read it per call, so a
+			// Tools that report the model (iskro_info) read it per call, so a
 			// concurrent session swapping the shared tool list cannot misreport.
 			callContext = context.WithValue(callContext, tools.RunModelContextKey, largeModel.ModelCfg)
 			currentAssistant = &assistantMsg
@@ -1370,7 +1370,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 	}
 
 	call.continuation.stepsTaken += stepsSeen
-	// next is this call queued again, when Kremo has to go on by itself.
+	// next is this call queued again, when Iskro has to go on by itself.
 	var next *SessionAgentCall
 
 	// A request the provider rejects as too large would be rejected again
@@ -1444,7 +1444,7 @@ func (a *sessionAgent) runTurn(ctx, genCtx context.Context, call SessionAgentCal
 }
 
 func (a *sessionAgent) getCacheControlOptions() fantasy.ProviderOptions {
-	if t, _ := strconv.ParseBool(os.Getenv("KREMO_DISABLE_ANTHROPIC_CACHE")); t {
+	if t, _ := strconv.ParseBool(os.Getenv("ISKRO_DISABLE_ANTHROPIC_CACHE")); t {
 		return fantasy.ProviderOptions{}
 	}
 	return fantasy.ProviderOptions{
@@ -1525,7 +1525,7 @@ func (a *sessionAgent) createUserMessage(ctx context.Context, call SessionAgentC
 			Parts: []message.ContentPart{*call.Report},
 		})
 	}
-	// What Kremo itself writes to go on is for the model alone.
+	// What Iskro itself writes to go on is for the model alone.
 	hidden := call.HiddenUserMessage || call.modelPrompt() != call.Prompt
 	parts := []message.ContentPart{message.TextContent{Text: call.modelPrompt(), Hidden: hidden, Context: modelContext}}
 	var attachmentParts []message.ContentPart
@@ -2170,7 +2170,7 @@ func (a *sessionAgent) billUsage(model Model, sessionID string, usage fantasy.Us
 	return cost
 }
 
-// recordUsage passes a request on to the usage log. service marks Kremo's
+// recordUsage passes a request on to the usage log. service marks Iskro's
 // own work, such as titles.
 func (a *sessionAgent) recordUsage(model Model, sessionID string, usage fantasy.Usage, cost float64, service bool) {
 	if a.onUsage == nil || usageIsZero(usage) && cost == 0 {

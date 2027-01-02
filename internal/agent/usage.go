@@ -7,7 +7,7 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/activity"
+	"github.com/Altumptic/Iskro/internal/activity"
 )
 
 // usageTimeout bounds writing one entry of the usage log, so a locked

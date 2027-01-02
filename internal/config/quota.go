@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	hyperp "github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/usage"
+	hyperp "github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/usage"
 )
 
 // ErrNoUsageEndpoint reports a provider that is unknown, disabled, or declares no usage endpoint.

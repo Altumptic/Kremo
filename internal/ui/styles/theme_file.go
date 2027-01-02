@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // ThemeFile represents a standalone theme definition stored as JSON.
@@ -89,9 +89,9 @@ func SaveThemeFile(path string, tf *ThemeFile) error {
 var themeDirsOverride []string
 
 // ThemeDirs returns the user theme directory. Theme files are global so
-// launching Kremo from different working directories always resolves the same
-// themes. Themes live in the Kremo config directory (the one holding the
-// global config file) under themes/, which honors KREMO_GLOBAL_CONFIG and
+// launching Iskro from different working directories always resolves the same
+// themes. Themes live in the Iskro config directory (the one holding the
+// global config file) under themes/, which honors ISKRO_GLOBAL_CONFIG and
 // matches the README on every platform.
 func ThemeDirs() []string {
 	if themeDirsOverride != nil {

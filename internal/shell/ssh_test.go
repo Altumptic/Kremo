@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 	"github.com/stretchr/testify/require"
 )
 
@@ -24,7 +24,7 @@ func configureSSHAskpass(t *testing.T) string {
 	require.NoError(t, os.WriteFile(askpass, []byte("#!/bin/sh\necho secret\n"), 0o755))
 	sshaskpass.ConfigureIntegration(sshaskpass.IntegrationConfig{
 		AskpassPath: askpass,
-		SocketPath:  "/tmp/kremo-test.sock",
+		SocketPath:  "/tmp/iskro-test.sock",
 	})
 	return askpass
 }
@@ -36,7 +36,7 @@ func stripSSHEnv(env []string) []string {
 	for _, kv := range env {
 		switch {
 		case strings.HasPrefix(kv, "SSH_ASKPASS"),
-			strings.HasPrefix(kv, "KREMO_SSH_SOCK="):
+			strings.HasPrefix(kv, "ISKRO_SSH_SOCK="):
 			continue
 		}
 		out = append(out, kv)
@@ -93,7 +93,7 @@ func TestSSHAskpassEnvOverridesStaleValues(t *testing.T) {
 			append(stripSSHEnv(os.Environ()),
 				"SSH_ASKPASS=/nonexistent/stale-askpass",
 				"SSH_ASKPASS_REQUIRE=never"),
-			"KREMO_SSH_SOCK=/nonexistent/old.sock",
+			"ISKRO_SSH_SOCK=/nonexistent/old.sock",
 		),
 	})
 
@@ -105,5 +105,5 @@ func TestSSHAskpassEnvOverridesStaleValues(t *testing.T) {
 	require.Equal(t, 1, strings.Count(joined, "SSH_ASKPASS="), "stale SSH_ASKPASS replaced, got: %s", joined)
 	require.True(t, strings.Contains(joined, "SSH_ASKPASS="+askpass), "the fresh wrapper path is present, got: %s", joined)
 	require.True(t, strings.Contains(joined, "SSH_ASKPASS_REQUIRE=force"), "the stale mode is replaced, got: %s", joined)
-	require.True(t, strings.Contains(joined, "KREMO_SSH_SOCK=/tmp/kremo-test.sock"), "the stale socket is replaced, got: %s", joined)
+	require.True(t, strings.Contains(joined, "ISKRO_SSH_SOCK=/tmp/iskro-test.sock"), "the stale socket is replaced, got: %s", joined)
 }

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/discover"
+	"github.com/Altumptic/Iskro/internal/discover"
 )
 
 // discoveryProbeTimeout bounds the inline probe of a provider that has no

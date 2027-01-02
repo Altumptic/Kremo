@@ -15,10 +15,10 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
 	"charm.land/x/vcr"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -54,10 +54,10 @@ func setupAgent(t *testing.T, pair modelPair) (SessionAgent, fakeEnv) {
 }
 
 func TestCoderAgent(t *testing.T) {
-	// The recordings hold the upstream prompt and tool list, which Kremo
+	// The recordings hold the upstream prompt and tool list, which Iskro
 	// changed. Recording them again needs a hosted Hyper key.
-	if os.Getenv("KREMO_RUN_CASSETTE_TESTS") == "" {
-		t.Skip("recorded model traffic predates the Kremo prompt and tools")
+	if os.Getenv("ISKRO_RUN_CASSETTE_TESTS") == "" {
+		t.Skip("recorded model traffic predates the Iskro prompt and tools")
 	}
 	if runtime.GOOS == "windows" {
 		t.Skip("skipping on windows for now")
@@ -131,7 +131,7 @@ func TestCoderAgent(t *testing.T) {
 				require.NoError(t, err)
 
 				res, err := agent.Run(t.Context(), SessionAgentCall{
-					Prompt:          "update the main.go file by changing the print to say hello from kremo",
+					Prompt:          "update the main.go file by changing the print to say hello from iskro",
 					SessionID:       session.ID,
 					MaxOutputTokens: 10000,
 				})
@@ -174,7 +174,7 @@ func TestCoderAgent(t *testing.T) {
 				mainGoPath := filepath.Join(env.workingDir, "main.go")
 				content, err := os.ReadFile(mainGoPath)
 				require.NoError(t, err)
-				require.Contains(t, strings.ToLower(string(content)), "hello from kremo")
+				require.Contains(t, strings.ToLower(string(content)), "hello from iskro")
 			})
 			t.Run("bash tool", func(t *testing.T) {
 				agent, env := setupAgent(t, pair)

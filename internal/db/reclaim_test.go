@@ -37,13 +37,13 @@ func TestCompact_ConvertsExistingDatabase(t *testing.T) {
 	fillSession(t, conn, "drop")
 	_, err := conn.ExecContext(ctx, `DELETE FROM sessions WHERE id = 'drop'`)
 	require.NoError(t, err)
-	require.Greater(t, dbSize(t, filepath.Join(dataDir, "kremo.db")), int64(10<<20))
+	require.Greater(t, dbSize(t, filepath.Join(dataDir, "iskro.db")), int64(10<<20))
 
 	require.NoError(t, Compact(ctx, conn))
 
 	require.Equal(t, autoVacuumIncremental, pragmaInt(t, conn, "auto_vacuum"))
 	require.Equal(t, tempStoreMemory, pragmaInt(t, conn, "temp_store"))
-	size := dbSize(t, filepath.Join(dataDir, "kremo.db"))
+	size := dbSize(t, filepath.Join(dataDir, "iskro.db"))
 	require.Greater(t, size, int64(5<<20))
 	require.Less(t, size, int64(7<<20))
 
@@ -58,7 +58,7 @@ func TestReclaim_ShrinksDatabaseAfterDelete(t *testing.T) {
 	ctx := context.Background()
 	dataDir, conn := connectTemp(t)
 
-	dbFile := filepath.Join(dataDir, "kremo.db")
+	dbFile := filepath.Join(dataDir, "iskro.db")
 	for round := range 2 {
 		fillSession(t, conn, "s")
 		require.Greater(t, dbSize(t, dbFile), int64(5<<20))
@@ -79,7 +79,7 @@ func TestReclaim_LegacyDatabaseOnlyTruncatesWal(t *testing.T) {
 
 	require.NoError(t, Reclaim(ctx, conn))
 
-	info, err := os.Stat(filepath.Join(dataDir, "kremo.db-wal"))
+	info, err := os.Stat(filepath.Join(dataDir, "iskro.db-wal"))
 	require.NoError(t, err)
 	require.Zero(t, info.Size())
 }

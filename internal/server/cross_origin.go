@@ -44,7 +44,7 @@ func (s *Server) crossOriginHandler(next http.Handler) http.Handler {
 
 // isAllowedHost reports whether host, a request's Host header, names the
 // server in a way DNS rebinding cannot forge: localhost, an IP literal, or
-// the host the server listens on. The kremo client sends its --host
+// the host the server listens on. The iskro client sends its --host
 // address, which passes whenever the server was started with the same one.
 func (s *Server) isAllowedHost(host string) bool {
 	name := (&url.URL{Host: host}).Hostname()

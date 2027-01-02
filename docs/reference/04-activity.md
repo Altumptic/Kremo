@@ -1,8 +1,8 @@
 ---
 title: Activity
 summary: A calendar of what you used each day.
-description: See tokens, cost and requests by day, model and project in the desktop app, in the terminal and with kremo activity.
-tags: activity, kremo activity, tokens, cost, usage, calendar, statistics
+description: See tokens, cost and requests by day, model and project in the desktop app, in the terminal and with iskro activity.
+tags: activity, iskro activity, tokens, cost, usage, calendar, statistics
 ---
 
 ![The calendar in the desktop app](../img/desktop-activity.png)
@@ -23,10 +23,10 @@ in a row, and the busiest models and projects.
 - **Command line:**
 
 ```bash
-kremo activity                    # This project over the last year
-kremo activity --year 2026        # An earlier year
-kremo activity --all --by cost    # Every project, by cost
-kremo activity --all --json       # As data for a script
+iskro activity                    # This project over the last year
+iskro activity --year 2026        # An earlier year
+iskro activity --all --by cost    # Every project, by cost
+iskro activity --all --json       # As data for a script
 ```
 
 Everything comes from the databases on your computer and stays there. Deleting
@@ -35,13 +35,13 @@ a session does not lower the counts.
 ## Switch it off
 
 Turn **Activity** off in Settings, or press <kbd>o</kbd> in the terminal's
-calendar. In `kremorc` it is:
+calendar. In `iskrorc` it is:
 
 ```bash
 option activity false
 ```
 
-Kremo then keeps no more records and hides the page. What it kept before stays
+Iskro then keeps no more records and hides the page. What it kept before stays
 on your computer and comes back when you switch it on again.
 
 ## What is counted

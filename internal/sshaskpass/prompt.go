@@ -1,14 +1,14 @@
 // Package sshaskpass renders OpenSSH credential and confirmation
-// prompts as native Kremo dialogs. Commands Kremo spawns (ssh, scp,
+// prompts as native Iskro dialogs. Commands Iskro spawns (ssh, scp,
 // sftp, ssh-add, or anything that shells out to OpenSSH such as
-// git-over-ssh or rsync) run with SSH_ASKPASS pointed at a hidden Kremo
-// subcommand that forwards the prompt over a Unix socket to the Kremo
+// git-over-ssh or rsync) run with SSH_ASKPASS pointed at a hidden Iskro
+// subcommand that forwards the prompt over a Unix socket to the Iskro
 // process that owns the terminal; the UI shows a masked password dialog,
 // a confirm dialog for decisions (host key acceptance, ssh-add key use),
 // or a status warning while a security key waits for a touch.
 package sshaskpass
 
-import "github.com/Altumptic/Kremo/internal/credprompt"
+import "github.com/Altumptic/Iskro/internal/credprompt"
 
 // Kind identifies the kind of askpass question.
 type Kind string

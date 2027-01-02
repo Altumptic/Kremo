@@ -1,4 +1,4 @@
-// Package passcode turns the passcode on and off, and brings everything Kremo
+// Package passcode turns the passcode on and off, and brings everything Iskro
 // has stored in line with it: the chats of every project, the saved settings
 // and keys, and the list of projects.
 package passcode
@@ -11,11 +11,11 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/projects"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/projects"
+	"github.com/Altumptic/Iskro/internal/vault"
 )
 
 // Enabled reports whether a passcode is set.
@@ -59,7 +59,7 @@ func TurnOff(ctx context.Context, current string) (skipped []string, err error) 
 }
 
 // Apply encrypts or decrypts everything stored. It returns the data
-// directories another Kremo has open: they follow when they are opened next.
+// directories another Iskro has open: they follow when they are opened next.
 func Apply(ctx context.Context) (skipped []string, err error) {
 	var errs []error
 	list, err := projects.Load()
@@ -86,7 +86,7 @@ func Apply(ctx context.Context) (skipped []string, err error) {
 			err = nil
 		}
 		if err == nil {
-			err = config.ApplyVault(ctx, filepath.Join(dir, "kremo.json"), filepath.Join(dir, memory.FileName))
+			err = config.ApplyVault(ctx, filepath.Join(dir, "iskro.json"), filepath.Join(dir, memory.FileName))
 		}
 		if err != nil {
 			slog.Error("Failed to apply the passcode", "dir", dir, "error", err)

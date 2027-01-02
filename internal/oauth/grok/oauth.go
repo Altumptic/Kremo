@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 const (
@@ -104,7 +104,7 @@ func AuthorizeURL(redirectURI string, pkce PKCE, state, nonce string) string {
 		"code_challenge_method": {"S256"},
 		"state":                 {state},
 		"nonce":                 {nonce},
-		"referrer":              {"kremo"},
+		"referrer":              {"iskro"},
 	}
 	return authorizeEndpoint + "?" + vals.Encode()
 }

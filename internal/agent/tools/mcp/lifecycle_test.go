@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
@@ -39,7 +39,7 @@ func liveSession(t *testing.T, toolName string) (*ClientSession, context.Context
 	t.Cleanup(func() { _ = serverSession.Close() })
 
 	ctx, cancel := context.WithCancel(context.Background())
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil)
 	clientSession, err := client.Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 
@@ -78,7 +78,7 @@ func liveSessionWithCapabilities(t *testing.T, toolName, promptName, resourceURI
 	t.Cleanup(func() { _ = serverSession.Close() })
 
 	ctx, cancel := context.WithCancel(context.Background())
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil)
 	clientSession, err := client.Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 
@@ -90,7 +90,7 @@ func liveSessionWithCapabilities(t *testing.T, toolName, promptName, resourceURI
 // close it so its child process/pipes are released, and (3) clear its tools
 // from the registry. Before the fix updateState only did a bare
 // sessions.Del(name): the session was leaked and its tools lingered, so
-// kremo_info kept reading "connected, N tools" while the LLM's tool list and
+// iskro_info kept reading "connected, N tools" while the LLM's tool list and
 // the live session had diverged.
 func TestUpdateState_ErrorClosesSessionAndClearsTools(t *testing.T) {
 	mgr := NewManager(nil)

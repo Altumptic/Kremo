@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestIsolateProcess_NoPdeathsig guards killing a deliberately detached shell child (`nohup cmd &`) when Kremo exits.
+// TestIsolateProcess_NoPdeathsig guards killing a deliberately detached shell child (`nohup cmd &`) when Iskro exits.
 func TestIsolateProcess_NoPdeathsig(t *testing.T) {
 	t.Parallel()
 

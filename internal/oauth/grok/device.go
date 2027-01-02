@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // deviceCodeEndpoint is a variable so tests can point it at a stub
@@ -36,7 +36,7 @@ func RequestDeviceCode(ctx context.Context) (*DeviceCode, error) {
 	vals := url.Values{
 		"client_id": {ClientID},
 		"scope":     {Scope},
-		"referrer":  {"kremo"},
+		"referrer":  {"iskro"},
 	}
 	req, err := http.NewRequestWithContext(
 		ctx,

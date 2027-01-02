@@ -12,14 +12,14 @@ import (
 
 	"charm.land/glamour/v2"
 	"charm.land/glamour/v2/ansi"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/xchroma"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/xchroma"
 	"github.com/alecthomas/chroma/v3"
 	"github.com/alecthomas/chroma/v3/formatters"
 	chromastyles "github.com/alecthomas/chroma/v3/styles"
 )
 
-const formatterName = "kremo"
+const formatterName = "iskro"
 
 // Code block colors.
 //
@@ -34,7 +34,7 @@ const formatterName = "kremo"
 // So the registry is only written here, at init: it gets a fixed set of
 // empty placeholder styles. Each renderer's config names one placeholder
 // instead of carrying chroma settings ([codeBlockConfig]), a placeholder
-// stands for one distinct set of settings, and the "kremo" formatter every
+// stands for one distinct set of settings, and the "iskro" formatter every
 // renderer uses swaps the placeholder for the real style while it formats.
 // Placeholders are reused round-robin once all are taken; renderers are
 // rebuilt on every theme change, so the live ones always share the current
@@ -72,7 +72,7 @@ func init() {
 
 // codeBlockSlotName is the registry name of a code block placeholder.
 func codeBlockSlotName(slot int) string {
-	return fmt.Sprintf("kremo-code-block-%d", slot)
+	return fmt.Sprintf("iskro-code-block-%d", slot)
 }
 
 // codeBlockConfig returns cfg ready to hand to glamour: chroma settings in
@@ -107,7 +107,7 @@ func codeBlockSlot(c *ansi.Chroma) int {
 		delete(codeBlockByKey, old)
 	}
 	codeBlockKeys[slot] = key.String()
-	codeBlockStyles[slot] = chroma.MustNewStyle("kremo", entries)
+	codeBlockStyles[slot] = chroma.MustNewStyle("iskro", entries)
 	codeBlockByKey[key.String()] = slot
 	return slot
 }
@@ -148,7 +148,7 @@ var (
 //
 // The returned renderer is NOT safe for concurrent Render calls
 // (goldmark's BlockStack carries state across the public Render
-// API). Kremo's TUI is single-threaded so production never
+// API). Iskro's TUI is single-threaded so production never
 // contends, but parallel callers (most notably parallel tests)
 // must serialize via [LockMarkdownRenderer]. Treat the renderer
 // as effectively pinned to one goroutine at a time.
@@ -178,7 +178,7 @@ func MarkdownRenderer(sty *styles.Styles, width int) *glamour.TermRenderer {
 // so a lone newline is a line the user deliberately typed. Standard Markdown
 // treats it as a soft break and joins the lines when rendering, which makes a
 // submitted message display differently from what was typed (see
-// Altumptic/Kremo#3502). Preserving newlines keeps the display faithful.
+// Altumptic/Iskro#3502). Preserving newlines keeps the display faithful.
 //
 // This is deliberately NOT applied to [MarkdownRenderer]: assistant output and
 // dialog copy are genuine Markdown, where soft-wrapping a paragraph across

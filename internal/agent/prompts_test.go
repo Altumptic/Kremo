@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -76,9 +76,9 @@ func TestPromptTextUsesOverride(t *testing.T) {
 func TestPromptTextExpandsPath(t *testing.T) {
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "summary.md"), []byte("sum it up"), 0o644))
-	t.Setenv("KREMO_TEST_PROMPT_DIR", dir)
+	t.Setenv("ISKRO_TEST_PROMPT_DIR", dir)
 
-	store := promptStore(t, map[string]string{"summary": "$KREMO_TEST_PROMPT_DIR/summary.md"})
+	store := promptStore(t, map[string]string{"summary": "$ISKRO_TEST_PROMPT_DIR/summary.md"})
 
 	text, err := promptText(store, "summary")
 	require.NoError(t, err)
@@ -131,8 +131,8 @@ func TestValidatePromptsRejectsUnknownName(t *testing.T) {
 func TestPromptTextResolvesRelativeToWorkspace(t *testing.T) {
 	t.Parallel()
 
-	store := promptStore(t, map[string]string{"coder": ".kremo/coder.md.tpl"})
-	dir := filepath.Join(store.WorkingDir(), ".kremo")
+	store := promptStore(t, map[string]string{"coder": ".iskro/coder.md.tpl"})
+	dir := filepath.Join(store.WorkingDir(), ".iskro")
 	require.NoError(t, os.MkdirAll(dir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "coder.md.tpl"), []byte("workspace coder"), 0o644))
 

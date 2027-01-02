@@ -14,7 +14,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/glamour/v2/ansi"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/diffview"
+	"github.com/Altumptic/Iskro/internal/ui/diffview"
 	"github.com/alecthomas/chroma/v3"
 	uv "github.com/charmbracelet/ultraviolet"
 )
@@ -103,7 +103,7 @@ type Styles struct {
 	// basic 16-color SGR codes (red, green, blue, …) and leave the actual
 	// colors up to the terminal; without this palette they fall through
 	// to the user's terminal defaults, which are often illegible on
-	// Kremo's background. Defining them here keeps output readable and
+	// Iskro's background. Defining them here keeps output readable and
 	// on-brand regardless of terminal configuration.
 	ANSI [16]color.Color
 
@@ -119,9 +119,9 @@ type Styles struct {
 		GitBranch         lipgloss.Style // Style for the current git branch name
 		Separator         lipgloss.Style // Style for separator dots (•)
 		Wrapper           lipgloss.Style // Outer container for the entire header row
-		LogoGradCanvas    lipgloss.Style // Canvas for the compact "KREMO" gradient
-		LogoGradFromColor color.Color    // "KREMO" wordmark gradient start
-		LogoGradToColor   color.Color    // "KREMO" wordmark gradient end
+		LogoGradCanvas    lipgloss.Style // Canvas for the compact "ISKRO" gradient
+		LogoGradFromColor color.Color    // "ISKRO" wordmark gradient start
+		LogoGradToColor   color.Color    // "ISKRO" wordmark gradient end
 	}
 
 	CompactDetails struct {
@@ -253,20 +253,17 @@ type Styles struct {
 		SmallCharm         lipgloss.Style // "Charm™" label in SmallRender
 		SmallDiagonals     lipgloss.Style // Diagonal line fill in SmallRender
 		GradCanvas         lipgloss.Style // Blank canvas for gradient painting
-		SmallGradFromColor color.Color    // Small "Kremo" wordmark gradient start
-		SmallGradToColor   color.Color    // Small "Kremo" wordmark gradient end
+		SmallGradFromColor color.Color    // Small "Iskro" wordmark gradient start
+		SmallGradToColor   color.Color    // Small "Iskro" wordmark gradient end
 	}
 
 	// Welcome block of the landing page: the mascot and what is said beside it
 	Welcome struct {
-		GhostLight  color.Color    // Lit side of the mascot
-		GhostBody   color.Color    // Middle tone of the mascot
-		GhostShade  color.Color    // Shaded side of the mascot
-		GhostThread color.Color    // Stitches on the mascot's hem
-		Greeting    lipgloss.Style // The mascot introducing itself
-		Text        lipgloss.Style // The line under the greeting
-		Key         lipgloss.Style // Key names in the hints
-		Hint        lipgloss.Style // What a key does
+		Accent   color.Color    // Border of the passcode field
+		Greeting lipgloss.Style // The mascot introducing itself
+		Text     lipgloss.Style // The line under the greeting
+		Key      lipgloss.Style // Key names in the hints
+		Hint     lipgloss.Style // What a key does
 	}
 
 	// Working indicator gradient (spinners/shimmers on assistant "thinking",
@@ -628,7 +625,7 @@ type Styles struct {
 			Name       lipgloss.Style // Mode name
 			Desc       lipgloss.Style // What the mode does
 			Key        lipgloss.Style // Number that picks the mode
-			DefaultTag lipgloss.Style // Note on the mode Kremo starts in
+			DefaultTag lipgloss.Style // Note on the mode Iskro starts in
 			Check      lipgloss.Style // Check mark after the name of the mode in use
 
 			// Accents tint the focus bar and the focused mode's name with

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/tempdir"
+	"github.com/Altumptic/Iskro/internal/tempdir"
 )
 
 var homedir, homedirErr = userHomeDir()
@@ -24,15 +24,15 @@ func userHomeDir() (string, error) {
 		os.Unsetenv(key) //nolint:errcheck
 	}
 	// Never removed: its lock lasts the process, and the next test process sweeps it.
-	dir, _, err := tempdir.Make("kremo-test-home-")
+	dir, _, err := tempdir.Make("iskro-test-home-")
 	return dir, err
 }
 
 // testIgnoredEnv would point tests at real dirs; tests set them via t.Setenv.
 var testIgnoredEnv = []string{
-	"KREMO_GLOBAL_CONFIG",
-	"KREMO_GLOBAL_DATA",
-	"KREMO_DATA_DIR",
+	"ISKRO_GLOBAL_CONFIG",
+	"ISKRO_GLOBAL_DATA",
+	"ISKRO_DATA_DIR",
 	"XDG_CONFIG_HOME",
 	"XDG_DATA_HOME",
 	"XDG_CACHE_HOME",
@@ -44,7 +44,7 @@ func init() {
 	}
 }
 
-// LocalAppData returns %LOCALAPPDATA%, where Kremo keeps its files on Windows.
+// LocalAppData returns %LOCALAPPDATA%, where Iskro keeps its files on Windows.
 // Under go test it lies in the scratch home: the real one holds the settings,
 // keys and project list of whoever runs the tests.
 func LocalAppData() string {

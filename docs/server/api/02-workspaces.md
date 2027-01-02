@@ -10,13 +10,13 @@ tags: Workspaces, Opening one, Staying connected, Leaving
 ```bash
 client_id=$(uuidgen)
 
-curl --unix-socket "$sock" http://kremo/v1/workspaces \
+curl --unix-socket "$sock" http://iskro/v1/workspaces \
   -d "{\"path\": \"$PWD\", \"client_id\": \"$client_id\"}"
 ```
 
 `path` and `client_id` are required, and `path` must be an existing directory
 on the server's machine, or the request fails with a `400`. To let the user pick
-a project, list the ones Kremo was used in with
+a project, list the ones Iskro was used in with
 [`GET /v1/projects`](/server/api/endpoints#workspaces).
 
 The response is the workspace. Here's one without its `config` and `skills`
@@ -28,7 +28,7 @@ fields, which are long. API keys, tokens, headers, and environment values in
   "id": "87a8a3cb-354f-4372-a2cf-e1a2674da4fe",
   "path": "/home/me/src/app",
   "permission_mode": "normal",
-  "data_dir": "/home/me/src/app/.kremo",
+  "data_dir": "/home/me/src/app/.iskro",
   "version": "v0.101.0"
 }
 ```
@@ -43,10 +43,10 @@ up the new workspace:
 | Field             | What it does                                                                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_mode` | `normal` asks before anything risky. `auto` does routine work in the project and asks about the rest. `yolo` never asks, but blocks dangerous commands. `sysadmin` never asks and blocks nothing. Anything else returns `400`. |
-| `data_dir`        | Where the project's data goes. Defaults to the `data-directory` config option, or `.kremo` in the project.                                                    |
+| `data_dir`        | Where the project's data goes. Defaults to the `data-directory` config option, or `.iskro` in the project.                                                    |
 | `debug`           | Turns on the workspace's `debug` option.                                                                                                                      |
 | `env`             | A list of `KEY=value` strings for the `shell` endpoint and the terminals the user opens. The project's `env` config block overrides them.                     |
-| `version`         | Your Kremo version. The server logs a warning if it doesn't match its own.                                                                                    |
+| `version`         | Your Iskro version. The server logs a warning if it doesn't match its own.                                                                                    |
 | `channels`        | MCP servers to use as channels. If the directory is already open, this must match its list, or the request fails with a `500`.                                |
 
 ### Staying connected
@@ -55,7 +55,7 @@ Right after opening a workspace, connect to its event stream:
 
 ```bash
 curl -N --unix-socket "$sock" \
-  "http://kremo/v1/workspaces/$ws/events?client_id=$client_id"
+  "http://iskro/v1/workspaces/$ws/events?client_id=$client_id"
 ```
 
 Besides carrying events, the stream tells the server you're still around:
@@ -64,7 +64,7 @@ Besides carrying events, the stream tells the server you're still around:
   you don't, the server assumes you're gone.
 - As long as your stream is open, the workspace stays open.
 - If your stream drops, you have 10 seconds to reconnect before the server stops
-  counting you. `KREMO_SERVER_DETACH_GRACE` changes this (see
+  counting you. `ISKRO_SERVER_DETACH_GRACE` changes this (see
   [Options](/server/configuration#options)). Reconnect with the last event ID
   you got to pick up the events you missed (see
   [Resuming a stream](/server/api/events#resuming-a-stream)).
@@ -73,7 +73,7 @@ Besides carrying events, the stream tells the server you're still around:
 
 If a call returns `404` with the message `workspace not found`, your workspace
 is gone. Maybe the server restarted. Send the same `POST /v1/workspaces` again
-and switch to the ID you get back. That's what the Kremo TUI does.
+and switch to the ID you get back. That's what the Iskro TUI does.
 
 ### Leaving
 
@@ -81,7 +81,7 @@ When you're done, tell the server. This releases every workspace your client has
 open, and closes the ones nobody else is using:
 
 ```bash
-curl --unix-socket "$sock" -X DELETE "http://kremo/v1/clients/$client_id"
+curl --unix-socket "$sock" -X DELETE "http://iskro/v1/clients/$client_id"
 ```
 
 To let go of a single workspace instead, close its event stream and call

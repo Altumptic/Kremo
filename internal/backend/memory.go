@@ -3,7 +3,7 @@ package backend
 import (
 	"context"
 
-	"github.com/Altumptic/Kremo/internal/memory"
+	"github.com/Altumptic/Iskro/internal/memory"
 )
 
 // Memory returns what the agent remembers in a workspace.

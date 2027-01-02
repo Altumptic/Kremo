@@ -12,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 	"github.com/sourcegraph/jsonrpc2"
 )
 
 const (
 	// Env makes a test binary run as the fake server instead of its tests.
-	Env = "KREMO_TEST_FAKE_LSP_SERVER"
+	Env = "ISKRO_TEST_FAKE_LSP_SERVER"
 	// ApplyEditTrigger is a file name whose didOpen makes the server push a
 	// workspace/applyEdit deleting and recreating the path in the file's
 	// text, then publish the client's JSON reply as a diagnostic.
@@ -28,7 +28,7 @@ const (
 	// contents the server returns as the textDocument/rename result.
 	RenameResponse = "rename.json"
 	// DiagnosticEnv, when set, is the message the server publishes for every opened file.
-	DiagnosticEnv = "KREMO_TEST_FAKE_LSP_DIAGNOSTIC"
+	DiagnosticEnv = "ISKRO_TEST_FAKE_LSP_DIAGNOSTIC"
 	// Broken is text that, once a change puts it in a document, makes the
 	// server publish BrokenMessage as an error for that version.
 	Broken = "BROKEN"
@@ -60,10 +60,10 @@ const (
 	// server does, so the client's writes block once the pipe fills.
 	Wedge = "WEDGE"
 	// InitDelayEnv, set to a duration, delays the initialize reply.
-	InitDelayEnv = "KREMO_TEST_FAKE_LSP_INIT_DELAY"
+	InitDelayEnv = "ISKRO_TEST_FAKE_LSP_INIT_DELAY"
 	// PullEnv, set to 1, makes the server advertise pull diagnostics and
 	// never publish any.
-	PullEnv = "KREMO_TEST_FAKE_LSP_PULL"
+	PullEnv = "ISKRO_TEST_FAKE_LSP_PULL"
 )
 
 // Main runs the fake server when [Env] is set and the tests otherwise.

@@ -21,7 +21,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/pinentry"
 	"github.com/charmbracelet/x/exp/slice"
 	"mvdan.cc/sh/v3/expand"
 	"mvdan.cc/sh/v3/interp"
@@ -37,17 +37,17 @@ const (
 	ShellTypePowerShell
 )
 
-// KremoEnvMarkers returns a fresh slice of the environment variables that
-// Kremo unconditionally sets on every shell it spawns — both the interactive
+// IskroEnvMarkers returns a fresh slice of the environment variables that
+// Iskro unconditionally sets on every shell it spawns — both the interactive
 // bash tool's [Shell] and the hook runner's [Run] calls. Tools that want to
 // detect "am I being invoked by an AI agent?" can check any of these.
 // Keeping them in one place guarantees the two shell surfaces cannot drift.
 // A fresh slice is returned on every call so callers may append freely.
-func KremoEnvMarkers() []string {
+func IskroEnvMarkers() []string {
 	return []string{
-		"KREMO=1",
-		"AGENT=kremo",
-		"AI_AGENT=kremo",
+		"ISKRO=1",
+		"AGENT=iskro",
+		"AI_AGENT=iskro",
 	}
 }
 
@@ -84,7 +84,7 @@ type Options struct {
 	// Coreutils selects how core utilities execute. The zero value runs
 	// Turtle, used where no workspace configuration is available.
 	Coreutils CoreutilsMode
-	// HardenGit forces the git config overrides Kremo applies to commands
+	// HardenGit forces the git config overrides Iskro applies to commands
 	// run without the user's approval, so a repository's own config cannot
 	// make git run a program. Set it only for such commands: it also
 	// switches off hooks, which approved commands such as `git commit`
@@ -113,12 +113,12 @@ func NewShell(opts *Options) *Shell {
 	}
 
 	// Strip herdr pane-ownership vars so subprocesses (including test
-	// binaries and nested kremo instances) can't attach to or release
+	// binaries and nested iskro instances) can't attach to or release
 	// the parent pane's agent authority.
 	env = withoutHerdrEnv(env)
 
-	// Allow tools to detect execution by Kremo.
-	env = append(env, KremoEnvMarkers()...)
+	// Allow tools to detect execution by Iskro.
+	env = append(env, IskroEnvMarkers()...)
 
 	logger := opts.Logger
 	if logger == nil {

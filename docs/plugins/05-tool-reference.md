@@ -45,7 +45,7 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool add jira_search \
   --description "Search Jira issues with a JQL query" \
   --param jql "The JQL query" --required jql \
@@ -53,7 +53,7 @@ tool add jira_search \
     --data-urlencode "jql=$jql" https://jira.example.com/rest/api/2/search'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "jira_search": {
@@ -78,10 +78,10 @@ When the agent calls the tool:
   declared parameter is a shell variable of the same name (`$jql`), empty when
   the model leaves it out. Values are quoted, so input is never run as code.
   The raw JSON input is also on stdin.
-- The environment carries `KREMO_TOOL_NAME`, `KREMO_TOOL_ACTION` (with
-  actions), `KREMO_TOOL_INPUT` (the JSON), `KREMO_SESSION_ID`,
-  `KREMO_PROJECT_DIR`, `KREMO_VERSION`, and, when a plugin declared it,
-  `KREMO_PLUGIN_FILE` and `KREMO_PLUGIN_DIR`.
+- The environment carries `ISKRO_TOOL_NAME`, `ISKRO_TOOL_ACTION` (with
+  actions), `ISKRO_TOOL_INPUT` (the JSON), `ISKRO_SESSION_ID`,
+  `ISKRO_PROJECT_DIR`, `ISKRO_VERSION`, and, when a plugin declared it,
+  `ISKRO_PLUGIN_FILE` and `ISKRO_PLUGIN_DIR`.
 - Stdout is the result. A non-zero exit is reported to the model as an error
   with the exit code, stderr, and stdout. A call past its timeout is stopped.
 - Calls ask for permission, like an MCP tool, unless the tool or action says
@@ -108,7 +108,7 @@ declares, say after its plugin is removed, are ignored with a warning.
 ### `tool action`
 
 Give a tool named operations. The model picks one with an `action`
-parameter, and Kremo writes the list of actions and their parameters into the
+parameter, and Iskro writes the list of actions and their parameters into the
 tool's description, so one tool can cover a whole CLI. Each action has its
 own command and its own permission: reads can skip the prompt while writes
 still ask.
@@ -130,7 +130,7 @@ Flags:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool add GitHub --description "Work with GitHub through the gh CLI" \
   --param repo "OWNER/REPO; defaults to the project's repository"
 
@@ -145,7 +145,7 @@ tool action GitHub pr_comment --description "Comment on a pull request" \
   --command 'printf "%s" "$body" | gh pr comment "$number" ${repo:+-R "$repo"} -F -'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "GitHub": {
@@ -175,7 +175,7 @@ tool action GitHub pr_comment --description "Comment on a pull request" \
 
 The tool's own `--param`s are shared by every action. A plugin is trusted
 code already, so skipping a prompt grants it nothing new; to overrule a
-plugin, re-declare the action in your kremorc with `--skip-permission false`.
+plugin, re-declare the action in your iskrorc with `--skip-permission false`.
 
 ### How calls look in the chat
 
@@ -190,14 +190,14 @@ previews like a comment body:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 tool action GitHub pr_list --description "List pull requests" \
   --title 'List PRs' \
   --summary 'Latest {{plural .limit 20 "pull request"}}{{with .repo}} in {{.}}{{end}}' \
   ...
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "custom_tools": {
     "GitHub": {
@@ -215,8 +215,8 @@ tool action GitHub pr_list --description "List pull requests" \
 
 </code-group>
 
-A call to `{"action":"pr_list","limit":"1","repo":"Altumptic/Kremo"}` then
-shows as **List PRs** · Latest 1 pull request in Altumptic/Kremo. A
+A call to `{"action":"pr_list","limit":"1","repo":"Altumptic/Iskro"}` then
+shows as **List PRs** · Latest 1 pull request in Altumptic/Iskro. A
 template that does not parse fails the load. While the input is still
 streaming, or when nothing is declared, the call renders the default way.
 

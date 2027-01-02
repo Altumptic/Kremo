@@ -21,18 +21,19 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/discover"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/filepathext"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/gateway"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/jq"
-	"github.com/Altumptic/Kremo/internal/modelsdev"
-	"github.com/Altumptic/Kremo/internal/plugins"
-	"github.com/Altumptic/Kremo/internal/shellconfig"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/discover"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/gateway"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/jq"
+	"github.com/Altumptic/Iskro/internal/migrate"
+	"github.com/Altumptic/Iskro/internal/modelsdev"
+	"github.com/Altumptic/Iskro/internal/plugins"
+	"github.com/Altumptic/Iskro/internal/shellconfig"
 	powernapConfig "github.com/charmbracelet/x/powernap/pkg/config"
 	"github.com/qjebbs/go-jsons"
 	"github.com/tidwall/gjson"
@@ -239,20 +240,43 @@ func migrateCatwalkV2Model(model map[string]any) bool {
 	return changed
 }
 
+// migrateProject brings over the data directory that a former name of Iskro
+// left in the project, unless the project has one of the current name.
+func migrateProject(workingDir string) error {
+	boundary := ProjectBoundary(workingDir)
+	if _, ok := fsext.LookupClosestBounded(workingDir, boundary, defaultDataDirectory); ok {
+		return nil
+	}
+	for _, name := range migrate.ProjectDirs {
+		if path, ok := fsext.LookupClosestBounded(workingDir, boundary, name); ok {
+			return migrate.Project(filepath.Dir(path))
+		}
+	}
+	// The lookup passes over the home directory, which is a project as well
+	// when Iskro works in it.
+	return migrate.Project(workingDir)
+}
+
 // Load loads the configuration from the default paths and returns a
 // ConfigStore that owns both the pure-data Config and all runtime state.
 func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigStore, error) {
-	// The KREMO_DATA_DIR env var overrides the per-project data directory
+	// The ISKRO_DATA_DIR env var overrides the per-project data directory
 	// when no --data-dir flag is given. Relative paths resolve against the
 	// working directory, like the data_directory config option.
 	// Config env blocks never set it, so one project can't move another's.
-	dataDir = cmp.Or(dataDir, os.Getenv("KREMO_DATA_DIR"))
+	dataDir = cmp.Or(dataDir, os.Getenv("ISKRO_DATA_DIR"))
 
 	if err := RequireVault(ctx); err != nil {
 		return nil, err
 	}
 	if err := ApplyVault(ctx, GlobalConfigData()); err != nil {
 		slog.Warn("Failed to apply the passcode to the saved settings", "error", err)
+	}
+
+	if dataDir == "" && !IsClean() {
+		if err := migrateProject(workingDir); err != nil {
+			return nil, err
+		}
 	}
 
 	// Migrate deprecated disable_notifications before loading config.
@@ -266,6 +290,9 @@ func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigS
 	}
 
 	cfg.setDefaults(workingDir, dataDir)
+	if err := migrate.Files(cfg.Options.DataDirectory); err != nil {
+		return nil, fmt.Errorf("%s: %w", cfg.Options.DataDirectory, err)
+	}
 
 	store := &ConfigStore{
 		config:         cfg,
@@ -398,7 +425,7 @@ func Load(ctx context.Context, workingDir, dataDir string, debug bool) (*ConfigS
 
 	// Capture initial staleness snapshot. Track every discovered config path,
 	// not just the ones that loaded, so a config file created after startup
-	// (e.g. a kremorc added mid-session) is detected as a change.
+	// (e.g. an iskrorc added mid-session) is detected as a change.
 	store.captureStalenessSnapshotLocked(append(slices.Clone(configPaths), loadedPaths...))
 
 	return store, nil
@@ -816,7 +843,7 @@ func fromModelsDev(id string, pc ProviderConfig, resolver VariableResolver) Prov
 }
 
 // inheritCatalogModel fills the fields a user model leaves unset from the
-// catalog model with the same ID, so a partial override (a kremorc
+// catalog model with the same ID, so a partial override (an iskrorc
 // `model add` that only sets a name or a default effort, say) doesn't drop
 // the catalog's effort levels, context window, pricing, or capabilities.
 // Fields the user did set always win.
@@ -936,7 +963,7 @@ func prepareGateway(id string, pc *ProviderConfig) error {
 // NormalizeOptions allocates Options and Options.TUI and fills in the option
 // defaults the UI relies on, so readers can dereference them without guarding.
 // Configs loaded from disk get this via setDefaults; configs arriving over the
-// wire from a Kremo server need the same treatment before the UI reads them.
+// wire from an Iskro server need the same treatment before the UI reads them.
 //
 // DiffMode is deliberately left alone: the permissions dialog reads its zero
 // value as "choose split or unified from the terminal width".
@@ -962,10 +989,10 @@ func (c *Config) setDefaults(workingDir, dataDir string) {
 	c.NormalizeOptions()
 	c.upgradeRetiredToolNames()
 	if len(c.Options.GlobalContextPaths) == 0 {
-		kremoConfigDir := filepath.Dir(GlobalConfig())
+		iskroConfigDir := filepath.Dir(GlobalConfig())
 		c.Options.GlobalContextPaths = []string{
-			filepath.Join(kremoConfigDir, "KREMO.md"),
-			filepath.Join(filepath.Dir(kremoConfigDir), "AGENTS.md"),
+			filepath.Join(iskroConfigDir, "ISKRO.md"),
+			filepath.Join(filepath.Dir(iskroConfigDir), "AGENTS.md"),
 		}
 	}
 	slices.Sort(c.Options.GlobalContextPaths)
@@ -994,7 +1021,7 @@ func (c *Config) setDefaults(workingDir, dataDir string) {
 		c.MCP = make(map[string]MCPConfig)
 	}
 	// Drop orphaned OAuth token entries left behind when a user removes
-	// an MCP from kremo.json. See MCPConfig.isOrphanedToken.
+	// an MCP from iskro.json. See MCPConfig.isOrphanedToken.
 	for name, m := range c.MCP {
 		if m.isOrphanedToken() {
 			delete(c.MCP, name)
@@ -1033,11 +1060,11 @@ func (c *Config) setDefaults(workingDir, dataDir string) {
 		c.Options.SkillsPaths = append(c.Options.SkillsPaths, ProjectSkillsDir(workingDir)...)
 	}
 
-	if str, ok := os.LookupEnv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE"); ok {
+	if str, ok := os.LookupEnv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE"); ok {
 		c.Options.DisableProviderAutoUpdate, _ = strconv.ParseBool(str)
 	}
 
-	if str, ok := os.LookupEnv("KREMO_DISABLE_DEFAULT_PROVIDERS"); ok {
+	if str, ok := os.LookupEnv("ISKRO_DISABLE_DEFAULT_PROVIDERS"); ok {
 		c.Options.DisableDefaultProviders, _ = strconv.ParseBool(str)
 	}
 
@@ -1179,7 +1206,7 @@ func (c *Config) defaultModelSelection(knownProviders []catwalk.Provider) (large
 	if len(enabledProviders) == 0 {
 		if c.Providers.Len() > 0 {
 			// Every provider declared either still needs a sign-in or could
-			// not load its catalog yet. Leave selection empty so Kremo still
+			// not load its catalog yet. Leave selection empty so Iskro still
 			// starts and the user can sign in or retry.
 			return largeModel, smallModel, nil
 		}
@@ -1304,7 +1331,7 @@ func applySelection(cfg *Config, def, sel SelectedModel) SelectedModel {
 // lookupConfigs searches config files starting at cwd and walking up
 // through the current project. The upward walk stops at the git
 // working tree root when one can be detected, otherwise at cwd itself,
-// so an unrelated kremo.json placed above the project is never picked
+// so an unrelated iskro.json placed above the project is never picked
 // up. Global user-level config locations are always included
 // regardless of the boundary.
 func lookupConfigs(cwd string) []string {
@@ -1315,7 +1342,7 @@ func lookupConfigs(cwd string) []string {
 	}
 
 	// Prepend global user config and machine-owned data JSON. Only the user
-	// config directory contributes a kremorc; the data directory is writable
+	// config directory contributes an iskrorc; the data directory is writable
 	// machine state and must never be executed as Bash. Missing files are
 	// skipped when loaded.
 	configPaths := []string{
@@ -1327,13 +1354,15 @@ func lookupConfigs(cwd string) []string {
 
 	// Ordered high-to-low priority within a directory. LookupBounded returns
 	// matches in this order, and the later reverse + merge make the earliest
-	// listed name win on conflict. So: .kremorc beats kremorc, both beat the
-	// JSON configs, and .kremo.json beats kremo.json.
+	// listed name win on conflict. So: .iskrorc beats iskrorc, both beat the
+	// JSON configs, and .iskro.json beats iskro.json.
 	configNames := []string{
 		"." + appName + "rc",
 		appName + "rc",
 		"." + appName + ".json",
 		appName + ".json",
+		// The names that Iskro 0.1 used, when it was called Kremo.
+		".kremorc", "kremorc", ".kremo.json", "kremo.json",
 	}
 
 	foundConfigs, err := fsext.LookupBounded(cwd, ProjectBoundary(cwd), configNames...)
@@ -1345,16 +1374,16 @@ func lookupConfigs(cwd string) []string {
 	// reverse order so last config has more priority
 	slices.Reverse(foundConfigs)
 
-	// Plugins come before the project configs so a project's own kremorc can
+	// Plugins come before the project configs so a project's own iskrorc can
 	// still override anything a plugin declares, while a plugin can still
 	// override the user's global config. Custom tools are the exception; see
 	// loadFromConfigPaths.
 	return append(append(configPaths, lookupPlugins(cwd)...), foundConfigs...)
 }
 
-// ProjectPluginsDir returns the project's .kremo/plugins directory, walking up
-// to ProjectBoundary(cwd) to find the nearest existing .kremo directory and
-// falling back to ProjectBoundary(cwd)/.kremo/plugins when none exists yet.
+// ProjectPluginsDir returns the project's .iskro/plugins directory, walking up
+// to ProjectBoundary(cwd) to find the nearest existing .iskro directory and
+// falling back to ProjectBoundary(cwd)/.iskro/plugins when none exists yet.
 func ProjectPluginsDir(cwd string) string {
 	boundary := ProjectBoundary(cwd)
 	if dir, ok := fsext.LookupClosestBounded(cwd, boundary, defaultDataDirectory); ok {
@@ -1370,11 +1399,13 @@ func lookupPlugins(cwd string) []string {
 }
 
 // isShellConfig reports whether a config path is executed as Bash rather
-// than parsed as JSON: a kremorc, the hidden .kremorc, or a plugin script.
+// than parsed as JSON: an iskrorc, the hidden .iskrorc, one under the former
+// name, or a plugin script.
 func isShellConfig(path string) bool {
 	base := filepath.Base(path)
 	return base == appName+"rc" ||
 		base == "."+appName+"rc" ||
+		base == "kremorc" || base == ".kremorc" ||
 		strings.HasSuffix(base, ".sh")
 }
 
@@ -1384,12 +1415,12 @@ func loadFromConfigPaths(ctx context.Context, configPaths []string) (*Config, []
 
 	// The user's global tool settings are applied again after the plugins,
 	// so turning off a plugin's tool or its prompt skipping in the global
-	// kremorc holds, as it does in a project's.
+	// iskrorc holds, as it does in a project's.
 	globalUser := []string{GlobalConfig(), shellConfigSibling(GlobalConfig())}
 	var globalTools [][]byte
 	afterPlugins := -1
 
-	// Track directories that have both kremo.json and kremorc to warn
+	// Track directories that have both iskro.json and iskrorc to warn
 	// about potential confusion, along with the top-level keys each
 	// defines so we can report conflicts.
 	jsonDirKeys := make(map[string]map[string]bool)
@@ -1413,7 +1444,7 @@ func loadFromConfigPaths(ctx context.Context, configPaths []string) (*Config, []
 		dir := filepath.Dir(path)
 		before := len(configs)
 		if isShellConfig(path) {
-			// Without Kremo's exports, or a reload would not see them as exports.
+			// Without Iskro's exports, or a reload would not see them as exports.
 			jsonBytes, err := shellconfig.LoadShellConfig(ctx, path, data, startEnviron())
 			if err != nil {
 				return nil, nil, fmt.Errorf("failed to load shell config %s: %w", path, err)
@@ -1450,7 +1481,7 @@ func loadFromConfigPaths(ctx context.Context, configPaths []string) (*Config, []
 		configs = slices.Insert(configs, afterPlugins, globalTools...)
 	}
 
-	// Warn if both a JSON config and a kremorc exist in the same directory
+	// Warn if both a JSON config and an iskrorc exist in the same directory
 	// and define overlapping top-level keys. Disjoint coexistence is
 	// intentional and not worth warning about.
 	for dir, jKeys := range jsonDirKeys {
@@ -1466,7 +1497,7 @@ func loadFromConfigPaths(ctx context.Context, configPaths []string) (*Config, []
 		}
 		if len(conflicts) > 0 {
 			slices.Sort(conflicts)
-			slog.Warn("Found both a JSON config and a kremorc in the same directory; merging with kremorc taking precedence",
+			slog.Warn("Found both a JSON config and an iskrorc in the same directory; merging with iskrorc taking precedence",
 				"dir", dir, "conflicting_keys", strings.Join(conflicts, ", "))
 		}
 	}
@@ -1525,7 +1556,7 @@ func loadFromBytes(configs [][]byte) (*Config, error) {
 		return nil, err
 	}
 	// Safety net for sources that cannot be rewritten on disk (e.g.
-	// kremorc builtins producing JSON): migrate the merged result in
+	// iskrorc builtins producing JSON): migrate the merged result in
 	// memory so decoding always sees the v3 schema.
 	data, _ = migrateCatwalkV2(data)
 	var config Config
@@ -1658,30 +1689,30 @@ func migrateDisableNotifications() {
 	}
 }
 
-// IsClean reports whether Kremo was started with --clean, which keeps its
+// IsClean reports whether Iskro was started with --clean, which keeps its
 // config and data in a scratch directory and reads no system or project
 // config, plugins, skills, context files, or custom commands.
 func IsClean() bool {
-	clean, _ := strconv.ParseBool(os.Getenv("KREMO_CLEAN"))
+	clean, _ := strconv.ParseBool(os.Getenv("ISKRO_CLEAN"))
 	return clean
 }
 
 // GlobalConfig returns the global configuration file path for the application.
 func GlobalConfig() string {
-	if kremoGlobal := os.Getenv("KREMO_GLOBAL_CONFIG"); kremoGlobal != "" {
-		return filepath.Join(kremoGlobal, fmt.Sprintf("%s.json", appName))
+	if iskroGlobal := os.Getenv("ISKRO_GLOBAL_CONFIG"); iskroGlobal != "" {
+		return filepath.Join(iskroGlobal, fmt.Sprintf("%s.json", appName))
 	}
 	return filepath.Join(home.Config(), appName, fmt.Sprintf("%s.json", appName))
 }
 
-// shellConfigSibling returns the kremorc path that sits alongside a given
-// kremo.json path (same directory). Used so global config locations pick up a
+// shellConfigSibling returns the iskrorc path that sits alongside a given
+// iskro.json path (same directory). Used so global config locations pick up a
 // shell config, not just JSON.
 func shellConfigSibling(jsonPath string) string {
 	return filepath.Join(filepath.Dir(jsonPath), appName+"rc")
 }
 
-// GlobalShellConfigs returns where the user's own kremorc can be, the one that
+// GlobalShellConfigs returns where the user's own iskrorc can be, the one that
 // wins first.
 func GlobalShellConfigs() []string {
 	dir := filepath.Dir(GlobalConfig())
@@ -1691,8 +1722,8 @@ func GlobalShellConfigs() []string {
 // GlobalCacheDir returns the path to the global cache directory for the
 // application.
 func GlobalCacheDir() string {
-	if kremoCache := os.Getenv("KREMO_CACHE_DIR"); kremoCache != "" {
-		return kremoCache
+	if iskroCache := os.Getenv("ISKRO_CACHE_DIR"); iskroCache != "" {
+		return iskroCache
 	}
 	if xdgCacheHome := os.Getenv("XDG_CACHE_HOME"); xdgCacheHome != "" {
 		return filepath.Join(xdgCacheHome, appName)
@@ -1712,16 +1743,16 @@ func ProjectConfigs(cwd string) []string {
 // GlobalConfigData returns the path to the main data directory for the application.
 // this config is used when the app overrides configurations instead of updating the global config.
 func GlobalConfigData() string {
-	if kremoData := os.Getenv("KREMO_GLOBAL_DATA"); kremoData != "" {
-		return filepath.Join(kremoData, fmt.Sprintf("%s.json", appName))
+	if iskroData := os.Getenv("ISKRO_GLOBAL_DATA"); iskroData != "" {
+		return filepath.Join(iskroData, fmt.Sprintf("%s.json", appName))
 	}
 	if xdgDataHome := os.Getenv("XDG_DATA_HOME"); xdgDataHome != "" {
 		return filepath.Join(xdgDataHome, appName, fmt.Sprintf("%s.json", appName))
 	}
 
 	// return the path to the main data directory
-	// for windows, it should be in `%LOCALAPPDATA%/kremo/`
-	// for linux and macOS, it should be in `$HOME/.local/share/kremo/`
+	// for windows, it should be in `%LOCALAPPDATA%/iskro/`
+	// for linux and macOS, it should be in `$HOME/.local/share/iskro/`
 	if runtime.GOOS == "windows" {
 		localAppData := home.LocalAppData()
 		return filepath.Join(localAppData, appName, fmt.Sprintf("%s.json", appName))
@@ -1797,7 +1828,7 @@ func computeWorktreeRoot(dir string) string {
 // ProjectBoundary returns the directory at which an upward configuration
 // search rooted at dir should stop. It is the git working tree root when
 // one can be detected, otherwise dir itself. Returning dir as a
-// fallback keeps Kremo from silently adopting state files placed above
+// fallback keeps Iskro from silently adopting state files placed above
 // the current project.
 func ProjectBoundary(dir string) string {
 	if root := worktreeRoot(dir); root != "" {
@@ -1828,12 +1859,12 @@ func SkillsBoundary(dir string) string {
 }
 
 // GlobalSkillsDirs returns the global directories for Agent Skills:
-// KREMO_SKILLS_DIR if set, else configured if non-empty, else the defaults.
+// ISKRO_SKILLS_DIR if set, else configured if non-empty, else the defaults.
 // Skills in these directories are auto-discovered and their files can be read
 // without permission prompts.
 func GlobalSkillsDirs(configured []string) []string {
-	if kremoSkills := os.Getenv("KREMO_SKILLS_DIR"); kremoSkills != "" {
-		return []string{kremoSkills}
+	if iskroSkills := os.Getenv("ISKRO_SKILLS_DIR"); iskroSkills != "" {
+		return []string{iskroSkills}
 	}
 	if len(configured) > 0 {
 		return configured
@@ -1847,7 +1878,7 @@ func GlobalSkillsDirs(configured []string) []string {
 		filepath.Join(home.Dir(), ".claude", "skills"),
 	}
 
-	// On Windows, also load from app data on top of `$HOME/.config/kremo`.
+	// On Windows, also load from app data on top of `$HOME/.config/iskro`.
 	// This is here mostly for backwards compatibility.
 	if runtime.GOOS == "windows" {
 		appData := home.LocalAppData()
@@ -1866,12 +1897,12 @@ func GlobalSkillsDirs(configured []string) []string {
 // git-root lookups to prevent drift when a new convention is added.
 var projectSkillSubdirs = []string{
 	".agents/skills",
-	".kremo/skills",
+	".iskro/skills",
 	".claude/skills",
 	".cursor/skills",
 }
 
-// ProjectSkillsDir returns the default project directories for which Kremo
+// ProjectSkillsDir returns the default project directories for which Iskro
 // will look for skills. In addition to the working directory, it also
 // checks the git working tree root so that monorepo-level skills are
 // discovered when the user is inside a subdirectory.
@@ -1987,7 +2018,7 @@ var customToolParam = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 
 // ValidateCustomTools checks every declared custom tool so a broken plugin
 // fails the load naming the tool, rather than failing the first request.
-// A tool that only carries overrides, such as a kremorc turning off a tool
+// A tool that only carries overrides, such as an iskrorc turning off a tool
 // whose plugin is gone, is dropped with a warning instead.
 func (c *Config) ValidateCustomTools() error {
 	for _, name := range c.Options.EnabledTools {

@@ -30,16 +30,16 @@ func twoProviderConfig(provider, model string) string {
 }
 
 // TestModelSelectionSurvivesPeerWrite is a regression test for the model
-// switching out from under the user when several Kremo instances share the
+// switching out from under the user when several Iskro instances share the
 // global config file. A sibling instance selecting a different model must
 // not change ours, even though an unrelated config write (a token refresh,
 // for example) reloads the file we both write to.
 func TestModelSelectionSurvivesPeerWrite(t *testing.T) {
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	t.Cleanup(resetProviderState)
 
@@ -72,10 +72,10 @@ func TestModelSelectionSurvivesPeerWrite(t *testing.T) {
 // instance: the reload must not bring the choice back.
 func TestRemovedModelSelectionStaysRemoved(t *testing.T) {
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	t.Cleanup(resetProviderState)
 
@@ -95,13 +95,13 @@ func TestRemovedModelSelectionStaysRemoved(t *testing.T) {
 
 // TestModelSelectionYieldsToDiskWhenUnchosen verifies the other half of the
 // rule: a model type this instance never selected still follows the config
-// file, so external edits and `kremo login` defaults keep working.
+// file, so external edits and `iskro login` defaults keep working.
 func TestModelSelectionYieldsToDiskWhenUnchosen(t *testing.T) {
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	t.Setenv("KREMO_GLOBAL_DATA", dir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	t.Cleanup(resetProviderState)
 
@@ -121,7 +121,7 @@ func TestModelSelectionYieldsToDiskWhenUnchosen(t *testing.T) {
 }
 
 // TestFallbackModelIsNotSaved covers a selected model that is not available,
-// here or at all. Kremo uses another one then, but what the user chose for
+// here or at all. Iskro uses another one then, but what the user chose for
 // every project stays in their config.
 func TestFallbackModelIsNotSaved(t *testing.T) {
 	const provider = `{"base_url": "http://127.0.0.1:1", "api_key": "key", "models": [{"id": "first"}, {"id": "chosen"}]}`
@@ -152,7 +152,7 @@ func TestFallbackModelIsNotSaved(t *testing.T) {
 			saved := `{"options": {"disable_default_providers": true}, "providers": {"mine": ` + provider + `}, "models": {"large": ` + model + `, "small": ` + model + `}}`
 			require.NoError(t, os.MkdirAll(filepath.Dir(GlobalConfigData()), 0o755))
 			require.NoError(t, os.WriteFile(GlobalConfigData(), []byte(saved), 0o600))
-			require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremo.json"), []byte(tt.project), 0o600))
+			require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskro.json"), []byte(tt.project), 0o600))
 
 			store, err := Load(t.Context(), workDir, dataDir, false)
 			require.NoError(t, err)

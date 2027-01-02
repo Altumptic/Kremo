@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 // ModelInfo mirrors one entry of the Codex backend model catalog.
@@ -34,7 +34,7 @@ type modelsResponse struct {
 
 // clientVersion is the codex client version reported to the models
 // endpoint, which requires it. The backend gates models by the codex
-// client's feature support; kremo runs its own agent loop and does not
+// client's feature support; iskro runs its own agent loop and does not
 // depend on those features, so a deliberately high version requests the
 // full catalog the subscription grants.
 const clientVersion = "999.0.0"
@@ -56,7 +56,7 @@ func Models(ctx context.Context, token *oauth.Token) ([]catwalk.Model, error) {
 	if token.AccountID != "" {
 		req.Header.Set("chatgpt-account-id", token.AccountID)
 	}
-	req.Header.Set("originator", "kremo")
+	req.Header.Set("originator", "iskro")
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)

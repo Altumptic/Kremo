@@ -130,12 +130,12 @@ func TestThemePath_UsesGlobalDirectory(t *testing.T) {
 func TestThemeDirs_HasOnlyGlobalUserDirectory(t *testing.T) {
 	dirs := ThemeDirs()
 	require.Len(t, dirs, 1)
-	require.NotEqual(t, filepath.Join(".kremo", "themes"), dirs[0])
+	require.NotEqual(t, filepath.Join(".iskro", "themes"), dirs[0])
 }
 
 func TestThemeDirs_HonorsGlobalConfigEnv(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("KREMO_GLOBAL_CONFIG", dir)
+	t.Setenv("ISKRO_GLOBAL_CONFIG", dir)
 
 	dirs := ThemeDirs()
 	require.Len(t, dirs, 1)

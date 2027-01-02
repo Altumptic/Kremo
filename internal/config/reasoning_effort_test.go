@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Iskro/internal/csync"
 	"github.com/stretchr/testify/require"
 )
 

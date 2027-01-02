@@ -1,4 +1,4 @@
-// Package logo renders a Kremo wordmark in a stylized way.
+// Package logo renders an Iskro wordmark in a stylized way.
 package logo
 
 import (
@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -34,7 +34,7 @@ func vyshyvankaLine(row, width int) string {
 	return ansi.Truncate(b.String(), width, "")
 }
 
-// Opts are the options for rendering the Kremo title art.
+// Opts are the options for rendering the Iskro title art.
 type Opts struct {
 	FieldColor   color.Color // diagonal lines
 	TitleColorA  color.Color // left gradient ramp point
@@ -42,7 +42,7 @@ type Opts struct {
 	CharmColor   color.Color // Charm™ text color
 	VersionColor color.Color // version text color
 	Width        int         // width of the rendered logo, used for truncation
-	Hyper        bool        // whether it is Kremo or Hyperkremo
+	Hyper        bool        // whether it is Iskro or Hyperiskro
 
 	// When true, stretch a random letterform on each render. Has no effect in
 	// compact mode. Mainly for testing. In production you will want to cache
@@ -50,7 +50,7 @@ type Opts struct {
 	Unstable bool
 }
 
-// Render renders the Kremo logo. Set the argument to true to render the narrow
+// Render renders the Iskro logo. Set the argument to true to render the narrow
 // version, intended for use in a sidebar.
 //
 // The compact argument determines whether it renders compact for the sidebar
@@ -64,46 +64,46 @@ func Render(base lipgloss.Style, version string, compact bool, o Opts) string {
 
 	// Title.
 	const spacing = 1
-	kremoLetterforms := []letterform{
+	iskroLetterforms := []letterform{
+		LetterI,
+		LetterS,
 		LetterK,
 		LetterR,
-		LetterE,
-		LetterM,
 		LetterO,
 	}
 
 	stretchIndex := -1 // -1 means no stretching.
 	if !compact && !o.Unstable {
-		stretchIndex = cachedRandN(len(kremoLetterforms))
+		stretchIndex = cachedRandN(len(iskroLetterforms))
 	} else if !compact && o.Unstable {
-		stretchIndex = rand.IntN(len(kremoLetterforms))
+		stretchIndex = rand.IntN(len(iskroLetterforms))
 	}
-	kremo := renderWord(spacing, stretchIndex, kremoLetterforms...)
-	kremoWidth := lipgloss.Width(kremo)
+	iskro := renderWord(spacing, stretchIndex, iskroLetterforms...)
+	iskroWidth := lipgloss.Width(iskro)
 	b := new(strings.Builder)
-	for r := range strings.SplitSeq(kremo, "\n") {
+	for r := range strings.SplitSeq(iskro, "\n") {
 		fmt.Fprintln(b, styles.ApplyForegroundGrad(base, r, o.TitleColorA, o.TitleColorB))
 	}
-	kremo = b.String()
+	iskro = b.String()
 
 	// Altumptic signature and version.
 	metaRowGap := 1
-	maxVersionWidth := max(0, kremoWidth-lipgloss.Width(charm)-metaRowGap)
+	maxVersionWidth := max(0, iskroWidth-lipgloss.Width(charm)-metaRowGap)
 	version = ansi.Truncate(version, maxVersionWidth, "…")
-	gap := max(0, kremoWidth-lipgloss.Width(charm)-lipgloss.Width(version))
+	gap := max(0, iskroWidth-lipgloss.Width(charm)-lipgloss.Width(version))
 	metaRow := fg(o.CharmColor, charm) + strings.Repeat(" ", gap) + fg(o.VersionColor, version)
 
-	// Join the meta row and big KREMO title.
-	kremo = strings.TrimSpace(metaRow + "\n" + kremo)
+	// Join the meta row and big ISKRO title.
+	iskro = strings.TrimSpace(metaRow + "\n" + iskro)
 
 	// Narrow version with subtle vyshyvanka border.
 	if compact {
-		top := fg(o.FieldColor, vyshyvankaLine(0, kremoWidth))
-		bottom := fg(o.FieldColor, vyshyvankaLine(1, kremoWidth))
-		return strings.Join([]string{top, kremo, bottom, ""}, "\n")
+		top := fg(o.FieldColor, vyshyvankaLine(0, iskroWidth))
+		bottom := fg(o.FieldColor, vyshyvankaLine(1, iskroWidth))
+		return strings.Join([]string{top, iskro, bottom, ""}, "\n")
 	}
 
-	fieldHeight := lipgloss.Height(kremo)
+	fieldHeight := lipgloss.Height(iskro)
 
 	// Left vyshyvanka field.
 	const leftWidth = 6
@@ -113,7 +113,7 @@ func Render(base lipgloss.Style, version string, compact bool, o Opts) string {
 	}
 
 	// Right vyshyvanka field.
-	rightWidth := max(15, o.Width-kremoWidth-leftWidth-2) // 2 for the gap.
+	rightWidth := max(15, o.Width-iskroWidth-leftWidth-2) // 2 for the gap.
 	rightField := new(strings.Builder)
 	for i := range fieldHeight {
 		width := max(4, rightWidth-i)
@@ -122,7 +122,7 @@ func Render(base lipgloss.Style, version string, compact bool, o Opts) string {
 
 	// Return the wide version.
 	const hGap = " "
-	logo := lipgloss.JoinHorizontal(lipgloss.Top, leftField.String(), hGap, kremo, hGap, rightField.String())
+	logo := lipgloss.JoinHorizontal(lipgloss.Top, leftField.String(), hGap, iskro, hGap, rightField.String())
 	if o.Width > 0 {
 		// Truncate the logo to the specified width.
 		lines := strings.Split(logo, "\n")
@@ -134,10 +134,10 @@ func Render(base lipgloss.Style, version string, compact bool, o Opts) string {
 	return logo
 }
 
-// SmallRender renders a smaller version of the Kremo logo, suitable for
+// SmallRender renders a smaller version of the Iskro logo, suitable for
 // smaller windows or sidebar usage.
 func SmallRender(t *styles.Styles, width int, o Opts) string {
-	name := "KREMO"
+	name := "ISKRO"
 	charm := "Altumptic"
 	title := t.Logo.SmallCharm.Render(charm)
 	title = fmt.Sprintf("%s %s", title, styles.ApplyBoldForegroundGrad(t.Logo.GradCanvas, name, t.Logo.SmallGradFromColor, t.Logo.SmallGradToColor))

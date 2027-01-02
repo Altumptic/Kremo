@@ -3,12 +3,12 @@ package config_test
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/hooks"
 	"github.com/stretchr/testify/require"
 )
 
 func TestShellConfigHookAdd(t *testing.T) {
-	store := loadKremoSh(t, `hook add PreToolUse --matcher "^bash$" --command "echo hi" --name greet --timeout 10`)
+	store := loadIskroSh(t, `hook add PreToolUse --matcher "^bash$" --command "echo hi" --name greet --timeout 10`)
 
 	hs := store.Config().Hooks[hooks.EventPreToolUse]
 	require.Len(t, hs, 1)
@@ -19,7 +19,7 @@ func TestShellConfigHookAdd(t *testing.T) {
 }
 
 func TestShellConfigHookRemoveByName(t *testing.T) {
-	store := loadKremoSh(t, `hook add PreToolUse --command a --name keep
+	store := loadIskroSh(t, `hook add PreToolUse --command a --name keep
 hook add PreToolUse --command b --name drop
 hook remove PreToolUse --name drop`)
 
@@ -29,7 +29,7 @@ hook remove PreToolUse --name drop`)
 }
 
 func TestShellConfigHookClearEvent(t *testing.T) {
-	store := loadKremoSh(t, `hook add PreToolUse --command a --name a
+	store := loadIskroSh(t, `hook add PreToolUse --command a --name a
 hook add PreToolUse --command b --name b
 hook remove PreToolUse`)
 

@@ -1,7 +1,7 @@
 package backend
 
 import (
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // AnswerSSH answers the workspace's pending SSH prompt, reporting false when it has no such prompt.

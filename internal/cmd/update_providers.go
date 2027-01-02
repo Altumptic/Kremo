@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/spf13/cobra"
 )
 
@@ -17,16 +17,16 @@ var updateProvidersCmd = &cobra.Command{
 	Long:  `Update provider information from a specified local path or remote URL.`,
 	Example: `
 # Update Catwalk providers remotely (default)
-kremo update-providers
+iskro update-providers
 
 # Update Catwalk providers from a custom URL
-kremo update-providers https://example.com/providers.json
+iskro update-providers https://example.com/providers.json
 
 # Update Catwalk providers from a local file
-kremo update-providers /path/to/local-providers.json
+iskro update-providers /path/to/local-providers.json
 
 # Update Catwalk providers from embedded version
-kremo update-providers embedded
+iskro update-providers embedded
 `,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// NOTE(@andreynering): We want to skip logging output do stdout here.

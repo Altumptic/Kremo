@@ -15,14 +15,14 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/retrieval"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/retrieval"
+	"github.com/Altumptic/Iskro/internal/session"
 )
 
 //go:embed templates/strata_base.md.tpl
@@ -316,7 +316,7 @@ func chatState(msgs []message.Message, todos []session.Todo, size int) string {
 	}
 
 	var sb strings.Builder
-	sb.WriteString("<chat_state>\nKremo folded the older messages of this chat into this note to keep requests small. It is a record, not a new request.\n")
+	sb.WriteString("<chat_state>\nIskro folded the older messages of this chat into this note to keep requests small. It is a record, not a new request.\n")
 	if summary != "" {
 		fmt.Fprintf(&sb, "\nSummary of the beginning:\n%s\n", clip(summary, size/3))
 	}

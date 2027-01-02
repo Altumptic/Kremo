@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +25,7 @@ func replayDispatchItem(t *testing.T, sty *styles.Styles, messageID, callID, lab
 
 // TestReplayDispatchReportsSettlesDeadSubAgents covers reloading a session
 // whose subagents are not all running. Only the latest, unreported, live
-// dispatch under a label may keep spinning; one cut off when Kremo exited, an
+// dispatch under a label may keep spinning; one cut off when Iskro exited, an
 // older dispatch under a reused label, and a refused dispatch all settle.
 func TestReplayDispatchReportsSettlesDeadSubAgents(t *testing.T) {
 	t.Parallel()

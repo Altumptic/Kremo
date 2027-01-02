@@ -18,18 +18,18 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	hyperp "github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/discover"
-	"github.com/Altumptic/Kremo/internal/env"
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/oauth/copilot"
-	"github.com/Altumptic/Kremo/internal/oauth/generic"
-	"github.com/Altumptic/Kremo/internal/oauth/grok"
-	"github.com/Altumptic/Kremo/internal/oauth/hyper"
-	"github.com/Altumptic/Kremo/internal/oauth/openai"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/shell"
+	hyperp "github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/discover"
+	"github.com/Altumptic/Iskro/internal/env"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth/copilot"
+	"github.com/Altumptic/Iskro/internal/oauth/generic"
+	"github.com/Altumptic/Iskro/internal/oauth/grok"
+	"github.com/Altumptic/Iskro/internal/oauth/hyper"
+	"github.com/Altumptic/Iskro/internal/oauth/openai"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 	"golang.org/x/sync/singleflight"
@@ -155,8 +155,8 @@ type ConfigStore struct {
 	config             *Config
 	workingDir         string
 	resolver           VariableResolver
-	globalDataPath     string   // ~/.local/share/kremo/kremo.json
-	workspacePath      string   // .kremo/kremo.json
+	globalDataPath     string   // ~/.local/share/iskro/iskro.json
+	workspacePath      string   // .iskro/iskro.json
 	loadedPaths        []string // config files that were successfully loaded
 	configuredFromFile bool
 	knownProviders     []catwalk.Provider
@@ -261,7 +261,7 @@ func (s *ConfigStore) publish(cfg *Config, envVars map[string]string, resolver V
 	}
 }
 
-// SetShellEnv sets the entries, from the app's ShellEnv, that tag kremorc
+// SetShellEnv sets the entries, from the app's ShellEnv, that tag iskrorc
 // runs on reload so their ssh and gpg prompts reach the app.
 func (s *ConfigStore) SetShellEnv(entries []string) {
 	s.configMu.Lock()
@@ -759,7 +759,7 @@ func (s *ConfigStore) OverridePreferredModel(modelType SelectedModelType, model 
 
 // pinPreferredModelLocked records a model choice made in this instance so
 // that a later config reload cannot replace it with a choice made
-// somewhere else. Several Kremo instances share one global config file, so
+// somewhere else. Several Iskro instances share one global config file, so
 // a reload triggered by an unrelated write (a token refresh, say) would
 // otherwise import whichever model a sibling instance last selected and
 // switch models out from under the user mid-session.
@@ -1117,7 +1117,7 @@ func (s *ConfigStore) RefetchGrokModels(ctx context.Context) {
 //
 // Providers like Hyper rotate refresh tokens: each exchange consumes the
 // caller's refresh token, issues a new pair, and revokes the old one. If
-// two kremo instances (or two goroutines) refresh concurrently with the
+// two iskro instances (or two goroutines) refresh concurrently with the
 // same stored refresh token, the second exchange reuses an already-revoked
 // token, trips the provider's reuse detection, and revokes the entire
 // token family. Both are then left with dead tokens even though each

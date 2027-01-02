@@ -7,14 +7,14 @@ import { tr } from "../lib/i18n";
 import { joinRoots, samePath } from "../lib/places";
 import { baseName } from "../lib/time";
 import type { Project } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 const RECENT = 7;
 
-/** Where Kemchyk works: a folder, a project of several, or the computer. */
+/** Where Vatra works: a folder, a project of several, or the computer. */
 export const FolderPicker: React.FC<{ below?: boolean }> = ({ below }) => {
-  const { place, openPlace, setRoots } = useKremo();
+  const { place, openPlace, setRoots } = useIskro();
   const { notify } = useUi();
   const [open, setOpen] = useState(false);
   const [recent, setRecent] = useState<Project[]>([]);
@@ -86,7 +86,7 @@ export const FolderPicker: React.FC<{ below?: boolean }> = ({ below }) => {
         aria-haspopup="true"
         aria-expanded={open}
         title={place.whole ? undefined : [place.path, ...place.roots].join("\n")}
-        aria-label={`${tr("Kemchyk works in", "Кемчик працює в")}: ${name}`}
+        aria-label={`${tr("Vatra works in", "Ватра працює в")}: ${name}`}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon size={14} />

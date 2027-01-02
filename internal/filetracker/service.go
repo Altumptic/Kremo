@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/db"
+	"github.com/Altumptic/Iskro/internal/db"
 )
 
 // Service defines the interface for tracking file reads in sessions.

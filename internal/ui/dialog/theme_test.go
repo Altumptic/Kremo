@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/list"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

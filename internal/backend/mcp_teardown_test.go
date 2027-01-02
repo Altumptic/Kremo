@@ -10,8 +10,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	mcptools "github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
@@ -23,7 +23,7 @@ import (
 // afresh with a working event broker.
 func TestTeardown_KeepsOtherWorkspacesMCP(t *testing.T) {
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	const name = "teardown-probe"
 	httpSrv := httptest.NewServer(mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server {
 		return mcp.NewServer(&mcp.Implementation{Name: name}, nil)
@@ -36,7 +36,7 @@ func TestTeardown_KeepsOtherWorkspacesMCP(t *testing.T) {
 	// Only workspace A uses the MCP server.
 	dirA, dataA := t.TempDir(), t.TempDir()
 	cfg := fmt.Sprintf(`{"mcp": {%q: {"type": "http", "url": %q}}}`, name, httpSrv.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(dirA, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(dirA, "iskro.json"), []byte(cfg), 0o644))
 	connected := func(ws *Workspace) (got *mcptools.ClientSession) {
 		t.Helper()
 		require.Eventually(t, func() bool {

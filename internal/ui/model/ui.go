@@ -32,47 +32,47 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	agenttools "github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/clipboard"
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/plan"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/completions"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	fimage "github.com/Altumptic/Kremo/internal/ui/image"
-	"github.com/Altumptic/Kremo/internal/ui/keyhint"
-	"github.com/Altumptic/Kremo/internal/ui/logo"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/usage"
-	"github.com/Altumptic/Kremo/internal/version"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	agenttools "github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/clipboard"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/plan"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/completions"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	fimage "github.com/Altumptic/Iskro/internal/ui/image"
+	"github.com/Altumptic/Iskro/internal/ui/keyhint"
+	"github.com/Altumptic/Iskro/internal/ui/logo"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/usage"
+	"github.com/Altumptic/Iskro/internal/version"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/ultraviolet/layout"
 	"github.com/charmbracelet/ultraviolet/screen"
@@ -100,14 +100,14 @@ const sessionDetailsMaxHeight = 20
 const hyperCreditsPollInterval = 60 * time.Second
 
 // gitBranchPollInterval is how often the workspace's checked-out branch is
-// re-read. A checkout emits no event Kremo can subscribe to, so the branch
+// re-read. A checkout emits no event Iskro can subscribe to, so the branch
 // has to be polled to stay current.
 const gitBranchPollInterval = 5 * time.Second
 
 // gitBranchBlurredPollInterval replaces gitBranchPollInterval while the
 // terminal window is known to be unfocused. Each poll also wakes the TTL
 // backstop, which re-probes every workspace state and redraws, so an idle,
-// unfocused Kremo polls rarely. The branch is read again on focus.
+// unfocused Iskro polls rarely. The branch is read again on focus.
 const gitBranchBlurredPollInterval = 30 * time.Second
 
 // gitBranchFetchTimeout bounds one branch read. Locally this is a file
@@ -304,7 +304,7 @@ type UI struct {
 
 	// mouseEnabled controls whether Bubble Tea mouse reporting is active.
 	// When false, the terminal emulator (or tmux) handles text selection,
-	// copy/paste, right-click, and scrolling instead of Kremo.
+	// copy/paste, right-click, and scrolling instead of Iskro.
 	mouseEnabled bool
 
 	// imagesEnabled shows pictures the agent views.
@@ -611,13 +611,13 @@ type UI struct {
 	// pinentry dialog takes over the screen.
 	program *tea.Program
 
-	// resumeCommand brings Kremo back after the terminal restarts, and
+	// resumeCommand brings Iskro back after the terminal restarts, and
 	// quitting is set once the user quits so the terminal forgets it. See
 	// programResume.
 	resumeCommand []string
 	quitting      bool
 
-	// lock covers the screen while Kremo is locked, and is nil otherwise.
+	// lock covers the screen while Iskro is locked, and is nil otherwise.
 	lock *lockScreen
 
 	// pinentryActive tracks whether the terminal is currently handed over
@@ -724,8 +724,8 @@ func New(com *common.Common, initialSessionID string, continueLast bool) *UI {
 		key.WithKeys("ctrl+shift+a"),
 		key.WithHelp("ctrl+shift+a", i18n.T("select all")),
 	)
-	// Copying is handled by kremo's keymap (Editor.CopySelection) so it can
-	// use kremo's clipboard backend and user feedback; disable the
+	// Copying is handled by iskro's keymap (Editor.CopySelection) so it can
+	// use iskro's clipboard backend and user feedback; disable the
 	// textarea's built-in copy binding.
 	ta.KeyMap.CopySelection = key.NewBinding()
 	ta.Focus()
@@ -884,7 +884,7 @@ func (m *UI) Init() tea.Cmd {
 		cmds = append(cmds, cmd)
 	}
 	// The credits balance is shown from the first frame on, so fetch it
-	// right away and keep polling it while Kremo sits idle. The poll runs
+	// right away and keep polling it while Iskro sits idle. The poll runs
 	// for every provider: it is a no-op unless Hyper is selected.
 	if m.com.IsHyper() {
 		cmds = append(cmds, m.fetchHyperCredits())
@@ -894,7 +894,7 @@ func (m *UI) Init() tea.Cmd {
 	// model's provider declares where to read it.
 	cmds = append(cmds, m.fetchUsage(), m.usageTicker())
 	// The branch is shown from the first frame on, so read it now and keep
-	// polling for checkouts made outside Kremo.
+	// polling for checkouts made outside Iskro.
 	cmds = append(cmds, m.fetchGitBranch(), m.gitBranchTicker())
 	cmds = append(cmds, detectNerdFonts(m.com.Config().Options.TUI))
 	cmds = append(cmds, m.hyperCreditsTicker())
@@ -940,7 +940,7 @@ func (m *UI) sendNotification(n notification.Notification) tea.Cmd {
 	}
 
 	if m.Locked() {
-		n.Message = i18n.T("Unlock Kremo to see more.")
+		n.Message = i18n.T("Unlock Iskro to see more.")
 	}
 	return m.notifyBackend.Send(n)
 }
@@ -1549,7 +1549,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmds = append(cmds, cmd)
 		}
 		if cmd := m.sendNotification(notification.Notification{
-			Title:   i18n.T("Kremo is waiting..."),
+			Title:   i18n.T("Iskro is waiting..."),
 			Message: fmt.Sprintf(i18n.T("Permission required to execute \"%s\""), msg.Payload.ToolName),
 		}); cmd != nil {
 			cmds = append(cmds, cmd)
@@ -1563,11 +1563,11 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case pubsub.Event[pinentry.Notification]:
 		m.handlePinentryNotification(msg.Payload)
 	case pubsub.Event[question.Request]:
-		// KREMO_QUESTIONS_PIPED=1: another client (an editor Kremo runs in)
+		// ISKRO_QUESTIONS_PIPED=1: another client (an editor Iskro runs in)
 		// shows the questions and answers them, so this UI doesn't ask twice.
 		// Skip the scroll and notification too: the server re-sends a pending
 		// batch whenever a client reports its session, so both would repeat.
-		if piped, _ := strconv.ParseBool(os.Getenv("KREMO_QUESTIONS_PIPED")); piped {
+		if piped, _ := strconv.ParseBool(os.Getenv("ISKRO_QUESTIONS_PIPED")); piped {
 			break
 		}
 		if !m.openBatchFormDialog(msg.Payload) {
@@ -1575,7 +1575,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.chat.ScrollToBottom()
 		if cmd := m.sendNotification(notification.Notification{
-			Title:   i18n.T("Kremo is waiting..."),
+			Title:   i18n.T("Iskro is waiting..."),
 			Message: fmt.Sprintf(i18n.T("%d questions need your input"), len(msg.Payload.Questions)),
 		}); cmd != nil {
 			cmds = append(cmds, cmd)
@@ -2064,9 +2064,9 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		cmds = append(cmds, m.status.Show(msg))
 	case app.UpdateAvailableMsg:
-		text := fmt.Sprintf(i18n.T("Kremo update available: v%s → v%s."), msg.CurrentVersion, msg.LatestVersion)
+		text := fmt.Sprintf(i18n.T("Iskro update available: v%s → v%s."), msg.CurrentVersion, msg.LatestVersion)
 		if msg.IsDevelopment {
-			text = fmt.Sprintf(i18n.T("This is a development version of Kremo. The latest version is v%s."), msg.LatestVersion)
+			text = fmt.Sprintf(i18n.T("This is a development version of Iskro. The latest version is v%s."), msg.LatestVersion)
 		}
 		cmds = append(cmds, m.status.Show(util.InfoMsg{
 			Type: util.InfoTypeUpdate,
@@ -2322,7 +2322,7 @@ func (m *UI) setSessionMessagesWithBusy(msgs []message.Message, dispatchBusy map
 // and the warning shown when quitting.
 //
 // Only the latest dispatch under a label can still be working, and only if
-// it has not reported since. Even then it may have been cut off when Kremo
+// it has not reported since. Even then it may have been cut off when Iskro
 // last exited, so busy asks the backend whether its session is live.
 func replayDispatchReports(items []chat.MessageItem, msgs []*message.Message, busy func(messageID, toolCallID string) bool) {
 	states := agent.DispatchStates(msgs)
@@ -2369,7 +2369,7 @@ func forEachToolItem(items []chat.MessageItem, visit func(chat.ToolMessageItem))
 func (m *UI) handleConnectionEvent(msg workspace.ConnectionEvent) []tea.Cmd {
 	info := util.InfoMsg{
 		Type: util.InfoTypeWarn,
-		Msg:  i18n.T("Lost connection to the Kremo server — reconnecting…"),
+		Msg:  i18n.T("Lost connection to the Iskro server — reconnecting…"),
 		TTL:  30 * time.Second,
 	}
 	switch msg.State {
@@ -2377,13 +2377,13 @@ func (m *UI) handleConnectionEvent(msg workspace.ConnectionEvent) []tea.Cmd {
 		slog.Warn("Server connection degraded", "error", msg.Err, "stuck", msg.Stuck)
 		if msg.Stuck {
 			info.Type = util.InfoTypeError
-			info.Msg = i18n.T("Can't restore the connection to the Kremo server. Restart Kremo to recover.")
+			info.Msg = i18n.T("Can't restore the connection to the Iskro server. Restart Iskro to recover.")
 			info.TTL = time.Minute
 		}
 	case workspace.ConnectionRecovered:
 		info = util.InfoMsg{
 			Type: util.InfoTypeSuccess,
-			Msg:  i18n.T("Reconnected to the Kremo server."),
+			Msg:  i18n.T("Reconnected to the Iskro server."),
 			TTL:  DefaultStatusTTL,
 		}
 	}
@@ -3444,13 +3444,13 @@ func (m *UI) refreshHyperAndRetrySelect(msg dialog.ActionSelectModel) tea.Cmd {
 	}
 }
 
-// updateHyperCredits is a no-op; Hyper is removed in Kremo.
+// updateHyperCredits is a no-op; Hyper is removed in Iskro.
 func (m *UI) updateHyperCredits() {}
 
-// fetchHyperCredits is a no-op; Hyper is removed in Kremo.
+// fetchHyperCredits is a no-op; Hyper is removed in Iskro.
 func (m *UI) fetchHyperCredits() tea.Cmd { return nil }
 
-// hyperCreditsTicker is a no-op; Hyper is removed in Kremo.
+// hyperCreditsTicker is a no-op; Hyper is removed in Iskro.
 func (m *UI) hyperCreditsTicker() tea.Cmd { return nil }
 
 // fetchGitBranch reads the workspace's checked-out branch off the render
@@ -3717,7 +3717,7 @@ func (m *UI) handleSelectModel(msg dialog.ActionSelectModel) tea.Cmd {
 
 func (m *UI) openAuthenticationDialog(provider catwalk.Provider, model config.SelectedModel, modelType config.SelectedModelType) tea.Cmd {
 	isOnboarding := m.state == uiOnboarding
-	// Kremo runs in 100% local / BYOK mode: always use direct API key input
+	// Iskro runs in 100% local / BYOK mode: always use direct API key input
 	// and never open cloud OAuth or Charm Hyper sign-in dialogs.
 	dlg, cmd := dialog.NewAPIKeyInput(m.com, isOnboarding, provider, model, modelType)
 
@@ -3730,7 +3730,7 @@ func (m *UI) openAuthenticationDialog(provider catwalk.Provider, model config.Se
 	return cmd
 }
 
-// openAuthenticationDialogWithMethod always opens direct API key input in Kremo.
+// openAuthenticationDialogWithMethod always opens direct API key input in Iskro.
 func (m *UI) openAuthenticationDialogWithMethod(provider catwalk.Provider, model config.SelectedModel, modelType config.SelectedModelType, _ bool) tea.Cmd {
 	return m.openAuthenticationDialog(provider, model, modelType)
 }
@@ -4487,7 +4487,7 @@ func (m *UI) drawBackdrop(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	}
 
 	// Debugging rendering (visually see when the tui rerenders)
-	if os.Getenv("KREMO_UI_DEBUG") == "true" {
+	if os.Getenv("ISKRO_UI_DEBUG") == "true" {
 		debugView := lipgloss.NewStyle().Background(lipgloss.ANSIColor(rand.Intn(256))).Width(4).Height(2)
 		debug := uv.NewStyledString(debugView.String())
 		debug.Draw(scr, image.Rectangle{
@@ -4577,7 +4577,7 @@ func mouseMode(enabled, wantsMotion bool) tea.MouseMode {
 // windowTitle names the working directory. The name of a directory can have
 // control characters, which would end the title and send the terminal commands.
 func windowTitle(dir string) string {
-	return "kremo " + stringext.Printable(home.Short(dir))
+	return "iskro " + stringext.Printable(home.Short(dir))
 }
 
 // View renders the UI model's view.
@@ -4591,7 +4591,7 @@ func (m *UI) View() tea.View {
 	v.ReportFocus = m.caps.ReportFocusEvents
 	if m.lock != nil {
 		v.MouseMode = tea.MouseModeNone
-		v.WindowTitle = "kremo"
+		v.WindowTitle = "iskro"
 		v.Content, v.Cursor = m.renderer.frame(m.width, m.height, false, m.drawLock, nil)
 		m.applyTerminalStatus(&v)
 		return v
@@ -4636,7 +4636,7 @@ func (m *UI) View() tea.View {
 	return v
 }
 
-// applyTerminalStatus attaches the program status, how to resume Kremo, and
+// applyTerminalStatus attaches the program status, how to resume Iskro, and
 // the terminal progress bar while the agent is busy. Kept outside the frame
 // cache so the randomized progress value stays fresh.
 func (m *UI) applyTerminalStatus(v *tea.View) {
@@ -5585,7 +5585,7 @@ func (m *UI) openEditor(value string) tea.Cmd {
 		return util.ReportError(err)
 	}
 	cmd, err := editor.Command(
-		"kremo",
+		"iskro",
 		tmpPath,
 		editor.AtPosition(
 			m.textarea.Line()+1,
@@ -5836,7 +5836,7 @@ func (m *UI) switchPlanToYolo() tea.Cmd {
 
 // Mode banner copy shown in the status bar after switching modes.
 const (
-	planModeBannerMsg     = "Plan with Kremo before generating any code."
+	planModeBannerMsg     = "Plan with Iskro before generating any code."
 	yoloModeBannerMsg     = "System level commands stay blocked. The rest run unprompted."
 	sysadminModeBannerMsg = "All commands are unblocked. Use wisely."
 	autoModeBannerMsg     = "Routine work runs by itself. The rest asks first."
@@ -6233,12 +6233,12 @@ var workingPlaceholders = [...]string{
 	"Working!",
 	"Working...",
 	"Brrrrr...",
-	"Prrrrrrrr...",
+	"Crackling...",
 	"Processing...",
 	"Thinking...",
 }
 
-// useLanguage switches the interface to the language Kemchyk answers in, or to
+// useLanguage switches the interface to the language Vatra answers in, or to
 // that of the system when it is automatic, and redraws everything in it.
 func (m *UI) useLanguage(language config.Language) {
 	i18n.Use(string(language))
@@ -6838,11 +6838,11 @@ func (m *UI) openLanguageDialog() {
 func languageChanged(lang config.Language) string {
 	switch lang {
 	case config.LanguageUkrainian:
-		return "Кемчик відповідатиме українською"
+		return "Ватра відповідатиме українською"
 	case config.LanguageEnglish:
-		return i18n.T("Kemchyk will answer in English")
+		return i18n.T("Vatra will answer in English")
 	default:
-		return i18n.T("Kemchyk will answer in English or Ukrainian, like you")
+		return i18n.T("Vatra will answer in English or Ukrainian, like you")
 	}
 }
 
@@ -6903,9 +6903,9 @@ func (m *UI) openFilesDialog() tea.Cmd {
 
 // openPermissionsDialog opens the permissions dialog for a permission request.
 func (m *UI) openPermissionsDialog(perm permission.PermissionRequest) tea.Cmd {
-	// KREMO_PERMISSIONS_PIPED=1: another client (an editor Kremo runs in)
+	// ISKRO_PERMISSIONS_PIPED=1: another client (an editor Iskro runs in)
 	// shows the prompts and answers them, so this UI doesn't ask twice.
-	if piped, _ := strconv.ParseBool(os.Getenv("KREMO_PERMISSIONS_PIPED")); piped {
+	if piped, _ := strconv.ParseBool(os.Getenv("ISKRO_PERMISSIONS_PIPED")); piped {
 		return nil
 	}
 	// Close any existing permissions dialog first.
@@ -7656,7 +7656,7 @@ func (m *UI) handleAgentNotification(n notify.Notification) tea.Cmd {
 	switch n.Type {
 	case notify.TypeAgentFinished:
 		cmds = append(cmds, m.sendNotification(notification.Notification{
-			Title:   i18n.T("Kremo is waiting..."),
+			Title:   i18n.T("Iskro is waiting..."),
 			Message: fmt.Sprintf(i18n.T("Agent's turn completed in \"%s\""), n.SessionTitle),
 		}))
 		// Show what the stored balance says right away, and fetch again:
@@ -8207,7 +8207,7 @@ func (m *UI) disableDockerMCP() tea.Msg {
 	return util.NewInfoMsg(i18n.T("Docker MCP disabled successfully"))
 }
 
-// renderLogo renders the Kremo logo with the given styles and dimensions.
+// renderLogo renders the Iskro logo with the given styles and dimensions.
 func renderLogo(t *styles.Styles, compact, hyper bool, width int) string {
 	return logo.Render(t.Logo.GradCanvas, version.Version, compact, logo.Opts{
 		FieldColor:   t.Logo.FieldColor,

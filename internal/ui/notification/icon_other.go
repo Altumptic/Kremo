@@ -6,5 +6,5 @@ import (
 	_ "embed"
 )
 
-//go:embed kremo-icon-solo.png
+//go:embed iskro-icon-solo.png
 var Icon []byte

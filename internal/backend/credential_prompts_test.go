@@ -9,12 +9,12 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/credprompt"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/credprompt"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -78,7 +78,7 @@ func TestCredentialPromptsStayInTheirWorkspace(t *testing.T) {
 	t.Cleanup(cleanup)
 	var socketPath, scopeA string
 	for _, kv := range sshaskpass.AskpassEnv() {
-		if v, ok := strings.CutPrefix(kv, "KREMO_SSH_SOCK="); ok {
+		if v, ok := strings.CutPrefix(kv, "ISKRO_SSH_SOCK="); ok {
 			socketPath = v
 		}
 	}
@@ -155,7 +155,7 @@ func TestCredentialPromptsNeedAttachedTUI(t *testing.T) {
 	// No client at all, as on a headless server.
 	noPrompter()
 
-	// A client that cannot show the prompts, such as `kremo run`.
+	// A client that cannot show the prompts, such as `iskro run`.
 	require.NoError(t, b.AttachClient(ws.ID, uuid.New().String()))
 	noPrompter()
 

@@ -14,11 +14,11 @@ import (
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
@@ -50,7 +50,7 @@ const overrideTestConfig = `{
 func newOverrideTestCoordinator(t *testing.T) (*coordinator, fakeEnv) {
 	t.Helper()
 	env := testEnv(t)
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(overrideTestConfig), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(overrideTestConfig), 0o644))
 
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)
@@ -858,10 +858,10 @@ func TestPlanModeSubagentsCannotRunCommands(t *testing.T) {
 	require.True(t, rebuilt.awaitSettled(10*time.Second))
 }
 
-// TestDispatchDescriptionLeavesModelsToKremoInfo verifies the per-provider
+// TestDispatchDescriptionLeavesModelsToIskroInfo verifies the per-provider
 // model list, which grows with every configured provider, is no longer paid
-// on every request: agent_dispatch points to kremo_info instead.
-func TestDispatchDescriptionLeavesModelsToKremoInfo(t *testing.T) {
+// on every request: agent_dispatch points to iskro_info instead.
+func TestDispatchDescriptionLeavesModelsToIskroInfo(t *testing.T) {
 	t.Parallel()
 	c, _ := newOverrideTestCoordinator(t)
 	require.NotEmpty(t, dispatchModelCatalog(c.cfg.Config()))
@@ -870,16 +870,16 @@ func TestDispatchDescriptionLeavesModelsToKremoInfo(t *testing.T) {
 	desc := tool.Info().Description
 	require.NotContains(t, desc, "Models available to")
 	require.NotContains(t, desc, "mock-reasoner")
-	require.Contains(t, desc, "kremo_info")
+	require.Contains(t, desc, "iskro_info")
 }
 
-// TestDispatchDescriptionListsModelsWithoutKremoInfo verifies the model list
-// comes back inline when kremo_info, which normally serves it, is disabled.
-func TestDispatchDescriptionListsModelsWithoutKremoInfo(t *testing.T) {
+// TestDispatchDescriptionListsModelsWithoutIskroInfo verifies the model list
+// comes back inline when iskro_info, which normally serves it, is disabled.
+func TestDispatchDescriptionListsModelsWithoutIskroInfo(t *testing.T) {
 	t.Parallel()
 	c, _ := newOverrideTestCoordinator(t)
-	c.cfg.Config().Options.DisabledTools = []string{"kremo_info"}
+	c.cfg.Config().Options.DisabledTools = []string{"iskro_info"}
 	desc := c.agentDispatchDescription()
-	require.NotContains(t, desc, "kremo_info")
+	require.NotContains(t, desc, "iskro_info")
 	require.Contains(t, desc, "mock-reasoner")
 }

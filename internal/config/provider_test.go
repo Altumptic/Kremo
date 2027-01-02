@@ -77,8 +77,8 @@ func TestProviders_Integration_WithMockClients(t *testing.T) {
 		},
 	}
 
-	catwalkPath := tmpDir + "/kremo/providers.json"
-	hyperPath := tmpDir + "/kremo/hyper.json"
+	catwalkPath := tmpDir + "/iskro/providers.json"
+	hyperPath := tmpDir + "/iskro/hyper.json"
 
 	testCatwalkSyncer.Init(mockCatwalkClient.GetProviders, catwalkPath, true)
 	testHyperSyncer.Init(mockHyperClient.Get, hyperPath, true)
@@ -102,10 +102,10 @@ func TestProviders_Integration_WithCachedData(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", tmpDir)
 
 	// Create cache files.
-	catwalkPath := tmpDir + "/kremo/providers.json"
-	hyperPath := tmpDir + "/kremo/hyper.json"
+	catwalkPath := tmpDir + "/iskro/providers.json"
+	hyperPath := tmpDir + "/iskro/hyper.json"
 
-	require.NoError(t, os.MkdirAll(tmpDir+"/kremo", 0o755))
+	require.NoError(t, os.MkdirAll(tmpDir+"/iskro", 0o755))
 
 	// Write Catwalk cache.
 	catwalkProviders := []catwalk.Provider{
@@ -173,8 +173,8 @@ func TestProviders_Integration_CatwalkFailsHyperSucceeds(t *testing.T) {
 		},
 	}
 
-	catwalkPath := tmpDir + "/kremo/providers.json"
-	hyperPath := tmpDir + "/kremo/hyper.json"
+	catwalkPath := tmpDir + "/iskro/providers.json"
+	hyperPath := tmpDir + "/iskro/hyper.json"
 
 	testCatwalkSyncer.Init(mockCatwalkClient.GetProviders, catwalkPath, true)
 	testHyperSyncer.Init(mockHyperClient.Get, hyperPath, true)
@@ -203,8 +203,8 @@ func TestProviders_Integration_BothFail(t *testing.T) {
 		provider: catwalk.Provider{}, // Empty provider.
 	}
 
-	catwalkPath := tmpDir + "/kremo/providers.json"
-	hyperPath := tmpDir + "/kremo/hyper.json"
+	catwalkPath := tmpDir + "/iskro/providers.json"
+	hyperPath := tmpDir + "/iskro/hyper.json"
 
 	testCatwalkSyncer.Init(mockCatwalkClient.GetProviders, catwalkPath, true)
 	testHyperSyncer.Init(mockHyperClient.Get, hyperPath, true)
@@ -274,25 +274,25 @@ func TestCache_GetInvalidJSON(t *testing.T) {
 func TestCachePathFor(t *testing.T) {
 	tests := []struct {
 		name            string
-		kremoGlobalData string
+		iskroGlobalData string
 		xdgDataHome     string
 		expected        string
 	}{
 		{
-			name:            "with KREMO_GLOBAL_DATA",
-			kremoGlobalData: "/scratch/data",
+			name:            "with ISKRO_GLOBAL_DATA",
+			iskroGlobalData: "/scratch/data",
 			expected:        "/scratch/data/providers.json",
 		},
 		{
-			name:            "KREMO_GLOBAL_DATA takes priority over XDG_DATA_HOME",
-			kremoGlobalData: "/scratch/data",
+			name:            "ISKRO_GLOBAL_DATA takes priority over XDG_DATA_HOME",
+			iskroGlobalData: "/scratch/data",
 			xdgDataHome:     "/custom/data",
 			expected:        "/scratch/data/providers.json",
 		},
 		{
 			name:        "with XDG_DATA_HOME",
 			xdgDataHome: "/custom/data",
-			expected:    "/custom/data/kremo/providers.json",
+			expected:    "/custom/data/iskro/providers.json",
 		},
 		{
 			name:     "without either",
@@ -302,14 +302,14 @@ func TestCachePathFor(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("KREMO_GLOBAL_DATA", tt.kremoGlobalData)
+			t.Setenv("ISKRO_GLOBAL_DATA", tt.iskroGlobalData)
 			t.Setenv("XDG_DATA_HOME", tt.xdgDataHome)
 
 			result := cachePathFor("providers")
 			if tt.expected != "" {
 				require.Equal(t, tt.expected, filepath.ToSlash(result))
 			} else {
-				require.Contains(t, result, "kremo")
+				require.Contains(t, result, "iskro")
 				require.Contains(t, result, "providers.json")
 			}
 		})
@@ -480,7 +480,7 @@ func TestProviders_HonorsDisableDefaultProviders(t *testing.T) {
 }
 
 // TestCacheStore_ReplacesFileInsteadOfRewritingIt guards the property that
-// several Kremo instances depend on: the provider cache is swapped into place
+// several Iskro instances depend on: the provider cache is swapped into place
 // as a finished file, never truncated and refilled underneath a reader that is
 // already reading it. A reader that loses that race cannot parse the catalog
 // and silently falls back to the bundled copy.

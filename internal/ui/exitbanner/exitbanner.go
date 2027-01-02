@@ -1,4 +1,4 @@
-// Package exitbanner renders what Kremo prints after the TUI exits.
+// Package exitbanner renders what Iskro prints after the TUI exits.
 package exitbanner
 
 import (
@@ -6,13 +6,13 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/logo"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/logo"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -54,7 +54,7 @@ func Render(t *styles.Styles, banner config.ExitBanner, sess *session.Session, w
 
 // logoSection returns the ASCII art logo followed by the parting message.
 func logoSection(t *styles.Styles, contentWidth int) string {
-	kremoLogo := logo.Render(t.Logo.GradCanvas, version.Version, true, logo.Opts{
+	iskroLogo := logo.Render(t.Logo.GradCanvas, version.Version, true, logo.Opts{
 		FieldColor:   t.Logo.FieldColor,
 		TitleColorA:  t.Logo.TitleColorA,
 		TitleColorB:  t.Logo.TitleColorB,
@@ -64,11 +64,11 @@ func logoSection(t *styles.Styles, contentWidth int) string {
 	})
 	// Wrap the greeting and the message together: wrapping only the message
 	// leaves the greeting's own width unaccounted for and overflows the frame.
-	return kremoLogo + "\n" +
-		t.ExitBanner.Text.Width(contentWidth).Render(i18n.T("Kremo · Altumptic — Local Autonomous Agent"))
+	return iskroLogo + "\n" +
+		t.ExitBanner.Text.Width(contentWidth).Render(i18n.T("Iskro · Altumptic — Local Autonomous Agent"))
 }
 
-// sessionResumeLines returns the "Session  <title>\nContinue kremo -s <hash>"
+// sessionResumeLines returns the "Session  <title>\nContinue iskro -s <hash>"
 // pair used by the exit banner.
 func sessionResumeLines(t *styles.Styles, sess *session.Session, contentWidth int) string {
 	title := stringext.Printable(strings.ReplaceAll(sess.Title, "\n", " "))
@@ -81,7 +81,7 @@ func sessionResumeLines(t *styles.Styles, sess *session.Session, contentWidth in
 
 	hash := session.HashID(sess.ID)[:7]
 	sessionLine := t.ExitBanner.Label.Render(i18n.T("Session  ")) + t.ExitBanner.Text.Render(title)
-	continueLine := t.ExitBanner.Label.Render(i18n.T("Continue ")) + t.ExitBanner.Text.Render("kremo -s "+hash)
+	continueLine := t.ExitBanner.Label.Render(i18n.T("Continue ")) + t.ExitBanner.Text.Render("iskro -s "+hash)
 	return sessionLine + "\n" + continueLine
 }
 

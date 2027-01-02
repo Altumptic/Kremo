@@ -1,4 +1,4 @@
-// Package login authenticates Kremo with OAuth-capable platforms from the
+// Package login authenticates Iskro with OAuth-capable platforms from the
 // command line. In interactive terminals it runs a small Bubble Tea program
 // that guides the user through opening a browser and waiting for the
 // callback. When stdin is not a terminal, it falls back to a plain,
@@ -15,13 +15,13 @@ import (
 	"github.com/charmbracelet/x/term"
 	"github.com/pkg/browser"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/oauth/copilot"
-	"github.com/Altumptic/Kremo/internal/oauth/generic"
-	"github.com/Altumptic/Kremo/internal/oauth/grok"
-	"github.com/Altumptic/Kremo/internal/oauth/hyper"
-	"github.com/Altumptic/Kremo/internal/oauth/openai"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth/copilot"
+	"github.com/Altumptic/Iskro/internal/oauth/generic"
+	"github.com/Altumptic/Iskro/internal/oauth/grok"
+	"github.com/Altumptic/Iskro/internal/oauth/hyper"
+	"github.com/Altumptic/Iskro/internal/oauth/openai"
+	"github.com/Altumptic/Iskro/internal/stringext"
 )
 
 // Platforms accepted by Run.
@@ -80,7 +80,7 @@ func Run(ctx context.Context, platform string) (*oauth.Token, error) {
 
 // RunOAuth authenticates with a provider whose OAuth flow is declared in
 // config, which is how a provider added by a plugin signs in: same prompts,
-// no Kremo release. The flow is chosen from the spec's declared mode.
+// no Iskro release. The flow is chosen from the spec's declared mode.
 func RunOAuth(ctx context.Context, title string, spec *oauth.AuthSpec) (*oauth.Token, error) {
 	return run(ctx, title, "Starting authorization...", func() flow {
 		return &specFlow{spec: spec, title: title}

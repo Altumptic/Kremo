@@ -81,13 +81,13 @@ Prevent the agent from running `rm -rf` in bash:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^bash$' \
   --command "./hooks/no-rm-rf.sh"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [{ "matcher": "^bash$", "command": "./hooks/no-rm-rf.sh" }]
@@ -104,7 +104,7 @@ hook add PreToolUse \
 # Block rm -rf commands in the bash tool. Otherwise stay silent so the
 # normal permission flow runs.
 
-if echo "$KREMO_TOOL_INPUT_COMMAND" | grep -qE 'rm\s+-(rf|fr)\s+/'; then
+if echo "$ISKRO_TOOL_INPUT_COMMAND" | grep -qE 'rm\s+-(rf|fr)\s+/'; then
   echo "Refusing to run rm -rf against root" >&2
   exit 2
 fi
@@ -115,17 +115,17 @@ exit 0
 ### Auto-approve read-only tools
 
 Skip the permission prompt for tools that can't change anything. The hook
-returns `decision: "allow"`, which tells Kremo to pre-approve the call:
+returns `decision: "allow"`, which tells Iskro to pre-approve the call:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^(view|ls|grep|glob)$' \
   --command "echo '{\"decision\":\"allow\"}'"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -148,7 +148,7 @@ risk; consider a more targeted allowlist instead:
 #!/usr/bin/env bash
 # hooks/safe-bash.sh — auto-approve read-only bash commands.
 
-case "$KREMO_TOOL_INPUT_COMMAND" in
+case "$ISKRO_TOOL_INPUT_COMMAND" in
   ls*|cat*|grep*|rg*|echo*|pwd*)
     echo '{"decision":"allow"}'
     ;;
@@ -165,13 +165,13 @@ Add a reminder to the model whenever it writes a Go file:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^(edit|write)$' \
   --command "./hooks/go-context.sh"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -194,7 +194,7 @@ hook add PreToolUse \
 # Emit context only; stay silent on `decision` so the normal permission
 # prompt still runs for edits/writes.
 
-if [[ "$KREMO_TOOL_INPUT_FILE_PATH" == *.go ]]; then
+if [[ "$ISKRO_TOOL_INPUT_FILE_PATH" == *.go ]]; then
   echo '{"context": "Remember: run gofumpt after editing Go files."}'
 else
   echo '{}'
@@ -208,13 +208,13 @@ them:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^mcp_' \
   --command "echo 'MCP tools are disabled' >&2; exit 2"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -232,23 +232,23 @@ hook add PreToolUse \
 ### Log every tool call
 
 With no `matcher` this fires for every tool. It exits 0 with no stdout so the
-tool call always proceeds. In `kremorc`, keep the command in single quotes so
-`$(date ...)` and `$KREMO_TOOL_NAME` expand when the hook runs, not when the
+tool call always proceeds. In `iskrorc`, keep the command in single quotes so
+`$(date ...)` and `$ISKRO_TOOL_NAME` expand when the hook runs, not when the
 config loads.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
-  --command 'echo "$(date -Iseconds) $KREMO_TOOL_NAME" >> ./tools.log'
+  --command 'echo "$(date -Iseconds) $ISKRO_TOOL_NAME" >> ./tools.log'
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
       {
-        "command": "echo \"$(date -Iseconds) $KREMO_TOOL_NAME\" >> ./tools.log"
+        "command": "echo \"$(date -Iseconds) $ISKRO_TOOL_NAME\" >> ./tools.log"
       }
     ]
   }
@@ -265,7 +265,7 @@ to rewrite tool input using [RTK](https://github.com/rtk-ai/rtk) to save tokens:
 ```bash
 #!/usr/bin/env bash
 
-# RTK hook for Kremo
+# RTK hook for Iskro
 # This hook rewrites bash commands to use rtk for token savings.
 #
 # https://github.com/rtk-ai/rtk
@@ -304,7 +304,7 @@ if [ -n "$RTK_VERSION" ]; then
     fi
 fi
 
-CMD="${KREMO_TOOL_INPUT_COMMAND:-}"
+CMD="${ISKRO_TOOL_INPUT_COMMAND:-}"
 if [ -z "$CMD" ]; then
     exit 0
 fi
@@ -334,13 +334,13 @@ Hooks aren't limited to shell scripts: any executable works. Here's the same
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^bash$' \
   --command "lua ./hooks/no-rm-rf.lua"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -366,13 +366,13 @@ end
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 hook add PreToolUse \
   --matcher '^bash$' \
   --command "node ./hooks/no-rm-rf.js"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -399,16 +399,16 @@ process.stdin.on("end", () => {
 
 ## Claude Code compatibility
 
-Kremo hooks are largely compatible with [Claude Code
+Iskro hooks are largely compatible with [Claude Code
 hooks](https://code.claude.com/docs/en/hooks). Most hook scripts written for
-Claude Code run under Kremo unchanged:
+Claude Code run under Iskro unchanged:
 
 - **Payload fields** use Claude Code's names where one exists:
   `hook_event_name`, `session_id`, `cwd`, `tool_name`, `tool_input`,
   `tool_use_id`, `tool_response`, `error`, `last_assistant_message`, `source`,
   `reason`, `trigger`. `CLAUDE_PROJECT_DIR` is exported alongside
-  `KREMO_PROJECT_DIR`.
-- **Output** accepts Claude Code's forms as well as Kremo's:
+  `ISKRO_PROJECT_DIR`.
+- **Output** accepts Claude Code's forms as well as Iskro's:
   `hookSpecificOutput` (`permissionDecision`, `permissionDecisionReason`,
   `updatedInput`, `updatedToolOutput`, `additionalContext`), the top-level
   `decision: "block"` with `reason`, and `continue: false` with `stopReason`.
@@ -416,22 +416,22 @@ Claude Code run under Kremo unchanged:
   the reason, and any other code is a non-blocking error unless stdout held a
   JSON object.
 
-Where Kremo differs:
+Where Iskro differs:
 
-- **`on_error`** is a Kremo-only, opt-in field: a `PreToolUse` hook with
+- **`on_error`** is an Iskro-only, opt-in field: a `PreToolUse` hook with
   `"on_error": "deny"` blocks the tool call when the hook itself fails.
   Without it, failures behave as in Claude Code.
 - **Config shape** is flat: a list of `{matcher, command}` per event, not
   Claude Code's nested `matcher` groups with `hooks` arrays. Only `command`
   hooks exist; there are no `http`, `prompt`, or `agent` hooks.
 - **Event names**: `TurnStart`, `TurnEnd`, `Interrupt`, and `PermissionResult`
-  are Kremo's names for the per-turn events; the table in [Events](/integrations/hooks/execution#events)
+  are Iskro's names for the per-turn events; the table in [Events](/integrations/hooks/execution#events)
   maps each one to its Claude Code counterpart. `PermissionRequest` is
   observe-only here; use `PreToolUse` to allow or deny.
 - **`updated_input` on `PreToolUse`** is a shallow-merge patch against the
   original `tool_input` rather than a full replacement, so keys you omit are
   preserved. Claude Code's `updatedInput` is treated the same way.
 - **`tool_response`** is the tool's text output as one string, not a
-  per-tool object. Kremo's own field for replacing it is `updated_output`;
+  per-tool object. Iskro's own field for replacing it is `updated_output`;
   Claude Code's `updatedToolOutput` maps onto it.
 - **`halt` and exit 49** have no Claude Code equivalent; they end the turn.

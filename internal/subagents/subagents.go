@@ -13,8 +13,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/home"
 )
 
 // Access levels of a subagent, as the agent tool takes them.
@@ -59,7 +59,7 @@ type Agent struct {
 // Dir returns the folder that holds the agents of a scope.
 func Dir(cfg *config.Config, scope string) string {
 	if scope == ScopeGlobal {
-		return filepath.Join(home.Config(), "kremo", "agents")
+		return filepath.Join(home.Config(), "iskro", "agents")
 	}
 	return filepath.Join(cfg.Options.DataDirectory, "agents")
 }

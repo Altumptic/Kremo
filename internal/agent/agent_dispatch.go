@@ -16,9 +16,9 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/subagents"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/subagents"
 )
 
 //go:embed templates/agent_dispatch_tool.md
@@ -36,11 +36,11 @@ const (
 	AgentStopToolName     = "agent_stop"
 )
 
-// stopForShutdown is the stop reason used when Kremo itself is quitting.
+// stopForShutdown is the stop reason used when Iskro itself is quitting.
 // Nobody is left to read a report then, so none is written; the next run on
 // the parent session finds the dispatch unanswered and reports it as
 // interrupted instead.
-const stopForShutdown = "Kremo is shutting down"
+const stopForShutdown = "Iskro is shutting down"
 
 // stopForDelete is the stop reason used when the parent session is being
 // deleted. A report would go into its transcript, so none is written.
@@ -1023,17 +1023,17 @@ func (c *coordinator) subSessionBusy(sessionID string) bool {
 	return c.subSessions[sessionID] > 0
 }
 
-// agentDispatchDescription points the model at kremo_info for the models it
-// can pick, or lists them inline when kremo_info is disabled.
+// agentDispatchDescription points the model at iskro_info for the models it
+// can pick, or lists them inline when iskro_info is disabled.
 func (c *coordinator) agentDispatchDescription() string {
 	desc := strings.TrimSpace(agentDispatchToolDescription) + subagents.Catalog(subagents.Load(c.cfg.Config()))
-	if !slices.Contains(c.cfg.Config().Options.DisabledTools, tools.KremoInfoToolName) {
+	if !slices.Contains(c.cfg.Config().Options.DisabledTools, tools.IskroInfoToolName) {
 		return desc
 	}
 	catalog := dispatchModelCatalog(c.cfg.Config())
 	if catalog == "" {
 		return desc
 	}
-	desc = strings.Replace(desc, "call the kremo_info tool with `models: true` for", "the list below has", 1)
+	desc = strings.Replace(desc, "call the iskro_info tool with `models: true` for", "the list below has", 1)
 	return desc + "\n\nModels available to `model`, by `provider`:\n" + catalog
 }

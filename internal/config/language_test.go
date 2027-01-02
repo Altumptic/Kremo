@@ -3,7 +3,7 @@ package config_test
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -33,9 +33,9 @@ func TestConfigValidateLanguage(t *testing.T) {
 }
 
 func TestShellConfigOptionLanguage(t *testing.T) {
-	store := loadKremoSh(t, `option language uk`)
+	store := loadIskroSh(t, `option language uk`)
 	require.Equal(t, config.LanguageUkrainian, store.Config().Options.Language)
 
-	_, err := loadKremoShErr(t, `option language fr`)
+	_, err := loadIskroShErr(t, `option language fr`)
 	require.ErrorContains(t, err, "expects auto, en, or uk")
 }

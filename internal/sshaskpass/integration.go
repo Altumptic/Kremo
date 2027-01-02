@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/tempdir"
+	"github.com/Altumptic/Iskro/internal/tempdir"
 )
 
 // IntegrationConfig configures the process-wide integrated ssh askpass.
@@ -15,7 +15,7 @@ type IntegrationConfig struct {
 	// AskpassPath is the path to the SSH_ASKPASS wrapper script. Empty
 	// on platforms without a POSIX shell (integration is disabled there).
 	AskpassPath string
-	// SocketPath is the KREMO_SSH_SOCK socket path that the wrapper
+	// SocketPath is the ISKRO_SSH_SOCK socket path that the wrapper
 	// subprocess connects to.
 	SocketPath string
 
@@ -54,7 +54,7 @@ func IntegrationEnabled() bool {
 
 // AskpassEnv returns environment variables that redirect OpenSSH's
 // credential and confirmation prompts (the SSH_ASKPASS program) to the
-// integrated prompt service for Kremo-spawned processes, without
+// integrated prompt service for Iskro-spawned processes, without
 // changing any user or ssh configuration files. Empty when integration
 // is disabled or the askpass wrapper is unavailable.
 //
@@ -63,7 +63,7 @@ func IntegrationEnabled() bool {
 //
 // SSH_ASKPASS_REQUIRE=force makes OpenSSH (>= 8.4) consult askpass even
 // when DISPLAY is unset or a tty is present, which is exactly the
-// headless environment Kremo shells run in.
+// headless environment Iskro shells run in.
 func AskpassEnv() []string {
 	integrationMu.RLock()
 	defer integrationMu.RUnlock()
@@ -77,12 +77,12 @@ func AskpassEnv() []string {
 	return []string{
 		"SSH_ASKPASS=" + integrationCfg.AskpassPath,
 		"SSH_ASKPASS_REQUIRE=force",
-		"KREMO_SSH_SOCK=" + integrationCfg.SocketPath,
+		"ISKRO_SSH_SOCK=" + integrationCfg.SocketPath,
 	}
 }
 
 // WriteAskpassWrapper creates a POSIX sh wrapper in dir that invokes the
-// Kremo binary's hidden __ssh-askpass subcommand and returns its path.
+// Iskro binary's hidden __ssh-askpass subcommand and returns its path.
 // OpenSSH execs SSH_ASKPASS directly as a single program path (commands
 // are never parsed from the value), so a file that carries the
 // subcommand is required.

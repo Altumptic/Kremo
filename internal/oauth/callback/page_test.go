@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/stretchr/testify/require"
 )
 
@@ -66,7 +66,7 @@ func TestWrite_Ukrainian(t *testing.T) {
 		require.NoError(t, Write(&b, result))
 		page := b.String()
 		require.Contains(t, page, `<html lang="uk">`)
-		for _, english := range []string{"Kremo is", "Kremo was", "authoriz", "tab.", ">Continue<"} {
+		for _, english := range []string{"Iskro is", "Iskro was", "authoriz", "tab.", ">Continue<"} {
 			_, body, _ := strings.Cut(page, "<body>")
 			body, _, _ = strings.Cut(body, "<script>")
 			require.False(t, strings.Contains(body, english), english)
@@ -87,7 +87,7 @@ func TestWrite_TerseFailure(t *testing.T) {
 	require.Contains(t, page, "did not")
 	// With no subject the sentence must not dangle on a preposition.
 	require.NotContains(t, page, "access to <span")
-	require.Contains(t, page, "Kremo was not granted access.")
+	require.Contains(t, page, "Iskro was not granted access.")
 }
 
 // TestWrite_EscapesUntrustedText proves provider-supplied strings cannot

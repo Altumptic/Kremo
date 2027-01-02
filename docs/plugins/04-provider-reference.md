@@ -6,8 +6,8 @@ tags: Provider Plugin Reference, OAuth, usage, gateway, catalog
 ---
 
 These flags extend `provider add` — a plugin is a Bash script that runs at
-config load through the same embedded interpreter as your `kremorc`, so the
-same builtin adds a provider without a Kremo release. The flags themselves
+config load through the same embedded interpreter as your `iskrorc`, so the
+same builtin adds a provider without an Iskro release. The flags themselves
 are listed under [`provider add`](/providers/reference#provider); this page
 explains what each family does.
 
@@ -15,21 +15,21 @@ explains what each family does.
 
 A provider authenticates with `--api-key` unless the `--oauth-*` flags
 declare a flow. Any `--oauth-*` flag marks the provider as one that signs
-in when you pick one of its models, even if Kremo does not ship it:
+in when you pick one of its models, even if Iskro does not ship it:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --type openai-compat \
   --base-url "https://api.example.com/v1" \
   --oauth-issuer "https://auth.example.com" \
-  --oauth-client-id kremo \
+  --oauth-client-id iskro \
   --oauth-scope openid \
   --oauth-scope offline_access
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -37,7 +37,7 @@ provider add example \
       "base_url": "https://api.example.com/v1",
       "auth": {
         "issuer": "https://auth.example.com",
-        "client_id": "kremo",
+        "client_id": "iskro",
         "scopes": [
           "openid",
           "offline_access"
@@ -71,7 +71,7 @@ also carries the flow's state, which those servers expect:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --type completions \
   --base-url "https://api.example.com/v1" \
@@ -79,7 +79,7 @@ provider add example \
   --oauth-token-encoding json
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -106,7 +106,7 @@ The equivalent JSON lives under the provider's `auth` object:
       "base_url": "https://api.example.com/v1",
       "auth": {
         "issuer": "https://auth.example.com",
-        "client_id": "kremo",
+        "client_id": "iskro",
         "scopes": ["openid", "offline_access"]
       }
     }
@@ -116,19 +116,19 @@ The equivalent JSON lives under the provider's `auth` object:
 
 ## Remaining quota
 
-A plan that reports how much allowance is left can be read without any Kremo
-code: declare where the report lives, and `kremo usage` prints it.
+A plan that reports how much allowance is left can be read without any Iskro
+code: declare where the report lives, and `iskro usage` prints it.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --usage-url "https://api.example.com/v1/remaining-quota" \
   --usage-method POST \
   --usage-groups groups
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -145,7 +145,7 @@ provider add example \
 </code-group>
 
 ```text
-$ kremo usage
+$ iskro usage
 Example Plan
   Standard Models · Weekly Limit Remaining: 1% used · resets in 6d 22h
   Standard Models · Five Hour Limit Remaining: 1% used · resets in 3h 57m
@@ -180,7 +180,7 @@ display shows the two limits that apply rather than every limit on the plan:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --usage-url "https://api.example.com/quota" \
   --usage-groups groups \
@@ -188,7 +188,7 @@ provider add example \
   --usage-model-group pro "Pro models"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -217,7 +217,7 @@ when it is not.
 Some plans are served by a gateway whose wire format differs from the API the
 SDK speaks: a different envelope, different model naming, a differently framed
 stream. `--gateway-request` and `--gateway-response` declare that translation
-as jq programs, so the provider stays configuration and Kremo stays
+as jq programs, so the provider stays configuration and Iskro stays
 provider-blind.
 
 The request program receives
@@ -312,12 +312,12 @@ default effort costs you nothing else about it:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example --catalog-url "/v1/models" --catalog-program '…'
 model add example/big-model --reasoning-effort medium
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -351,13 +351,13 @@ the provider keeps whatever models it declared.
 
 ## Pricing
 
-Kremo prices models from the catalog it ships (`catwalk`) and from the
+Iskro prices models from the catalog it ships (`catwalk`) and from the
 `--price-input`, `--price-output`, `--price-cache-create`, and
 `--price-cache-hit` flags on `model add`. There is no pricing endpoint to
 fetch from: providers that serve a subscription often publish none at all,
 and their model ids are specific to that plan.
 
-For a subscription, `--flat-rate true` is the accurate setting: Kremo then
+For a subscription, `--flat-rate true` is the accurate setting: Iskro then
 skips per-token cost accumulation rather than reporting dollars that were
 never spent. If you still want nominal figures in the UI, declare them
 yourself — a plugin is Bash, so it can fetch a price list and pass the flags:
@@ -371,6 +371,6 @@ model add example/code-1 --name "Code 1" --price-input "$price"
 ```
 
 A provider that declares an OAuth flow is a sign-in candidate until
-you sign in and Kremo stores its token: it appears in the model picker but is
-not treated as a configured provider, so Kremo asks you to authenticate
+you sign in and Iskro stores its token: it appears in the model picker but is
+not treated as a configured provider, so Iskro asks you to authenticate
 rather than selecting it with no credential.

@@ -11,9 +11,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/agent/prompt"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/prompt"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -52,7 +52,7 @@ func TestSubAgentRetriesWithRenewedCredential(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	env := testEnv(t)
-	kremoJSON := fmt.Sprintf(`{
+	iskroJSON := fmt.Sprintf(`{
   "options": {"disable_default_providers": true, "disable_provider_auto_update": true},
   "providers": {"mock": {"id": "mock", "name": "Mock", "type": "openai-compat",
     "base_url": %q, "api_key": "first",
@@ -60,7 +60,7 @@ func TestSubAgentRetriesWithRenewedCredential(t *testing.T) {
   "models": {"large": {"provider": "mock", "model": "mock-model"},
              "small": {"provider": "mock", "model": "mock-model"}}
 }`, srv.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(kremoJSON), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(iskroJSON), 0o644))
 	cfg, err := config.Init(t.Context(), env.workingDir, "", false)
 	require.NoError(t, err)
 	cfg.SetupAgents()
@@ -82,10 +82,10 @@ func TestSubAgentRetriesWithRenewedCredential(t *testing.T) {
 
 	// The credential is renewed from a key template, the simplest refresh
 	// that needs no token endpoint.
-	t.Setenv("KREMO_SHARED_MODELS_TEST_KEY", "second")
+	t.Setenv("ISKRO_SHARED_MODELS_TEST_KEY", "second")
 	pc, ok := cfg.Config().Providers.Get("mock")
 	require.True(t, ok)
-	pc.APIKeyTemplate = "$KREMO_SHARED_MODELS_TEST_KEY"
+	pc.APIKeyTemplate = "$ISKRO_SHARED_MODELS_TEST_KEY"
 	cfg.Config().Providers.Set("mock", pc)
 
 	parent, err := env.sessions.Create(t.Context(), "parent")

@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/session"
 	"github.com/stretchr/testify/require"
 )
 

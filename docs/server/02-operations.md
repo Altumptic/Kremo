@@ -1,6 +1,6 @@
 ---
 title: Starting and stopping
-summary: Start, stop, reload, and upgrade a shared Kremo server safely.
+summary: Start, stop, reload, and upgrade a shared Iskro server safely.
 description: Learn automatic startup, startup locking, idle and ready timeouts, graceful termination, SIGHUP reload, version upgrades, and manual server commands with custom hosts and debug logging.
 tags: Starting, Stopping, Reloading config, Upgrading, Running the server yourself
 ---
@@ -11,22 +11,22 @@ When a client can't reach a server, it starts one:
 
 1. If there's a socket file but nothing is listening on it (left over from a
    crash, for example), the client deletes it.
-2. It runs `kremo server` in the background, apart from your terminal, so
+2. It runs `iskro server` in the background, apart from your terminal, so
    closing the terminal doesn't close the server.
 3. It waits for the server to answer. By default it gives up after 2 minutes,
    since a new server loads its config before it answers, and that can take a
    while on a slow network. A server that was already running gets 10 seconds.
-   To change both, set `KREMO_SERVER_READY_TIMEOUT` to something like `30s`.
+   To change both, set `ISKRO_SERVER_READY_TIMEOUT` to something like `30s`.
 
-If two terminals start Kremo at the same moment, you still get one server. The
+If two terminals start Iskro at the same moment, you still get one server. The
 first terminal takes a lock while it starts the server, and the second one waits
 for it and then uses that server.
 
 ### Stopping
 
 The server shuts itself down 60 seconds after its last workspace closes. If you
-open Kremo again before then, it reuses the running server. You can change the
-delay with `KREMO_SERVER_IDLE_TIMEOUT`, in seconds. Set it to `0` to have the
+open Iskro again before then, it reuses the running server. You can change the
+delay with `ISKRO_SERVER_IDLE_TIMEOUT`, in seconds. Set it to `0` to have the
 server exit as soon as its last workspace closes.
 
 This timer only starts once a workspace has closed. A server that no client
@@ -35,7 +35,7 @@ ever uses shuts itself down the same way, counting from when it started.
 To stop the server yourself, send it `SIGTERM`:
 
 ```bash
-pkill -f 'kremo server'
+pkill -f 'iskro server'
 ```
 
 If it's running in your terminal, `ctrl+c` does the same. Either way, it closes
@@ -50,7 +50,7 @@ closing the workspaces first.
 of every open workspace, from disk:
 
 ```bash
-pkill -HUP -f 'kremo server'
+pkill -HUP -f 'iskro server'
 ```
 
 If a config fails to load, the workspace keeps its old settings and the error
@@ -58,14 +58,14 @@ goes to the log.
 
 ### Upgrading
 
-When a client starts, it checks the server's version. If you've upgraded Kremo
+When a client starts, it checks the server's version. If you've upgraded Iskro
 and the server is still running the old version, the client asks it to shut down
 so it can start a new one. The server only agrees when no workspaces are open,
-so if you still have Kremo open somewhere, the client keeps using the old server
+so if you still have Iskro open somewhere, the client keeps using the old server
 for now. Once you close everything, the old server exits within a minute, and
-the next `kremo` you run starts the new version.
+the next `iskro` you run starts the new version.
 
-The check also looks at when the `kremo` binary was built or installed. So a
+The check also looks at when the `iskro` binary was built or installed. So a
 rebuilt or reinstalled binary counts as new, even if the version number is the
 same.
 
@@ -75,7 +75,7 @@ You can start the server by hand. That's useful when you want to watch its logs
 or run it somewhere other than the default socket:
 
 ```bash
-kremo server
+iskro server
 ```
 
 Without flags, it listens where clients look by default. To use a different
@@ -83,10 +83,10 @@ address, pass `--host`, and give clients the same `--host` so they can find it:
 
 ```bash
 # In one terminal
-kremo server --host unix:///tmp/kremo-dev.sock
+iskro server --host unix:///tmp/iskro-dev.sock
 
 # In another
-KREMO_CLIENT_SERVER=1 kremo --host unix:///tmp/kremo-dev.sock
+ISKRO_CLIENT_SERVER=1 iskro --host unix:///tmp/iskro-dev.sock
 ```
 
 When the server runs in a terminal, it logs there as well as to its log file.
@@ -108,22 +108,22 @@ instead. It dials a bridge, a program you run elsewhere that passes API requests
 back to it over websockets:
 
 ```bash
-export KREMO_SERVER_DIAL_TOKEN=<your token>
-kremo server --dial wss://bridge.example.com/tunnel/team/key
+export ISKRO_SERVER_DIAL_TOKEN=<your token>
+iskro server --dial wss://bridge.example.com/tunnel/team/key
 ```
 
-The bridge gets the token as a bearer token. Kremo doesn't check who sends
+The bridge gets the token as a bearer token. Iskro doesn't check who sends
 requests through the tunnel, and whoever does can run commands as you, so the
 bridge has to do that.
 
-Kremo only dials `ws://` addresses on your own machine, because nothing sent
+Iskro only dials `ws://` addresses on your own machine, because nothing sent
 over `ws://` is encrypted, not even the token. Use `wss://` for any other
 machine. `--allow-remote` turns this check off.
 
 If the connection drops, or the bridge doesn't answer a ping within 20 seconds,
-Kremo dials again, waiting up to 30 seconds between tries. The bridge has to
+Iskro dials again, waiting up to 30 seconds between tries. The bridge has to
 keep reading the control socket to answer those pings, which most websocket
 libraries do by themselves. The server exits when the bridge tells it to, or
-when another Kremo takes over the tunnel.
+when another Iskro takes over the tunnel.
 
 You can't combine `--dial` with `--host`.

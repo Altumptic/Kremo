@@ -9,7 +9,7 @@ import { hiddenModels, withHidden } from "../lib/models";
 import { tr } from "../lib/i18n";
 import type { CatalogProvider, LocalServer, PingResult, ProviderConfig } from "../lib/types";
 import { say } from "../lib/ukrainian";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 import { EmptyState, ErrorNotice, Loading, Segmented, ViewHeader, useLeaving, type ViewProps } from "../components/common";
 
@@ -64,7 +64,7 @@ const Connected: React.FC<{
   onEdit: () => void;
   onRemove: () => void;
 }> = ({ id, provider: p, open, onOpen, onEdit, onRemove }) => {
-  const { workspaceId, config, activeModel, setModel, setOption } = useKremo();
+  const { workspaceId, config, activeModel, setModel, setOption } = useIskro();
   const [changing, setChanging] = useState(false);
   const [query, setQuery] = useState("");
   const [ping, setPing] = useState<PingResult | null>(null);
@@ -188,7 +188,7 @@ const Connected: React.FC<{
 };
 
 export const ProvidersView: React.FC<ViewProps> = ({ active }) => {
-  const { workspaceId, config, activeModel, applyProviderChange } = useKremo();
+  const { workspaceId, config, activeModel, applyProviderChange } = useIskro();
   const { notify, confirm } = useUi();
   const [catalog, setCatalog] = useState<CatalogProvider[] | null>(null);
   const [servers, setServers] = useState<LocalServer[] | null>(null);
@@ -355,7 +355,7 @@ export const ProvidersView: React.FC<ViewProps> = ({ active }) => {
         <section>
           {connected.length === 0 ? (
             <EmptyState title={tr("Nothing is connected yet", "Ще нічого не підключено")}>
-              {tr("Kemchyk needs a model: a hosted one with your key, or one on your computer.", "Кемчику потрібна модель: хмарна з вашим ключем або та, що працює на вашому комп’ютері.")}
+              {tr("Vatra needs a model: a hosted one with your key, or one on your computer.", "Ватрі потрібна модель: хмарна з вашим ключем або та, що працює на вашому комп’ютері.")}
             </EmptyState>
           ) : (
             <div className="provider-list">
@@ -387,8 +387,8 @@ export const ProvidersView: React.FC<ViewProps> = ({ active }) => {
             </div>
             <p className="muted">
               {tr(
-                "Free, and nothing leaves your computer. Kremo does not limit the choice: uncensored models from Ollama, LM Studio or your own files work the same.",
-                "Безкоштовно, і нічого не виходить за межі комп’ютера. Kremo не обмежує вибір: моделі без цензури з Ollama, LM Studio чи ваших файлів працюють так само.",
+                "Free, and nothing leaves your computer. Iskro does not limit the choice: uncensored models from Ollama, LM Studio or your own files work the same.",
+                "Безкоштовно, і нічого не виходить за межі комп’ютера. Iskro не обмежує вибір: моделі без цензури з Ollama, LM Studio чи ваших файлів працюють так само.",
               )}
             </p>
             {running.length > 0 && (

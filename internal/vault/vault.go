@@ -1,8 +1,8 @@
-// Package vault keeps Kremo's data encrypted while a passcode is set.
+// Package vault keeps Iskro's data encrypted while a passcode is set.
 //
 // A random key encrypts the data, and the passcode only wraps that key, so
 // changing the passcode rewrites one small file. The key lives in the memory
-// of a running Kremo: locking the screen hides everything from whoever sits
+// of a running Iskro: locking the screen hides everything from whoever sits
 // at the keyboard, while the agent keeps working with the key.
 //
 // Without a passcode there is no vault file and nothing here does anything.
@@ -26,7 +26,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 	"golang.org/x/crypto/argon2"
 	"golang.org/x/crypto/chacha20poly1305"
 )
@@ -54,7 +54,7 @@ var (
 
 	// ErrLocked is returned when data is encrypted and nobody can be asked
 	// for the passcode.
-	ErrLocked = errors.New("Kremo is protected with a passcode: run it in a terminal, or set KREMO_PASSCODE") //nolint:staticcheck
+	ErrLocked = errors.New("Iskro is protected with a passcode: run it in a terminal, or set ISKRO_PASSCODE") //nolint:staticcheck
 
 	// ErrPasscodeLength is returned for a new passcode of a wrong length.
 	ErrPasscodeLength = fmt.Errorf("a passcode needs %d to %d characters", MinPasscode, maxPasscode)
@@ -157,7 +157,7 @@ func Enabled(path string) (bool, error) {
 }
 
 func wrapper(passcode string, f *file) ([]byte, error) {
-	// The file could be tampered with: a huge cost would hang Kremo.
+	// The file could be tampered with: a huge cost would hang Iskro.
 	if f.Time == 0 || f.Time > 64 || f.Memory > 1<<20 || f.Threads == 0 || len(f.Salt) < 16 {
 		return nil, errors.New("the passcode file is damaged")
 	}

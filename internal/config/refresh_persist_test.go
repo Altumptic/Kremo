@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -23,7 +23,7 @@ func freshToken(at, rt string) *oauth.Token {
 func TestRefreshOAuthToken_PersistsBeforePublishing(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
 		return freshToken("at1", "rt1"), nil
 	})
@@ -49,7 +49,7 @@ func TestRefreshOAuthToken_PersistsBeforePublishing(t *testing.T) {
 func TestRefreshOAuthToken_RetriesAFailedSaveWithoutSpending(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
 		if exchanges.Add(1) > 1 {
@@ -98,7 +98,7 @@ func TestRefreshOAuthToken_RetriesAFailedSaveWithoutSpending(t *testing.T) {
 func TestRefreshOAuthToken_AbortsWhileWaitingForTheLock(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
 		exchanges.Add(1)
@@ -129,7 +129,7 @@ func TestRefreshOAuthToken_AbortsWhileWaitingForTheLock(t *testing.T) {
 func TestRefreshOAuthToken_DoesNotExchangeWithATruncatedConfigFile(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	var exchanges atomic.Int64
 	store := newRefreshTestStore(t, configPath, func(context.Context, string, string) (*oauth.Token, error) {
 		exchanges.Add(1)
@@ -147,7 +147,7 @@ func TestRefreshOAuthToken_DoesNotExchangeWithATruncatedConfigFile(t *testing.T)
 func TestRefreshRejectedOAuthToken_SpendsDiskRefreshTokenWhenDiskHoldsTheRejectedToken(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	held := tokenIssuedAgo(50*time.Minute, time.Hour)
 	var spent []string
 	store := newStoreHoldingToken(t, configPath, held, func(_ context.Context, _, refreshToken string) (*oauth.Token, error) {

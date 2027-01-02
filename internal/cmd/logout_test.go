@@ -42,31 +42,31 @@ func TestLogoutCmd_ValidArgs(t *testing.T) {
 }
 
 // TestLogout_LocalModeStartsNoServer guards logout in local mode, which used
-// to start a background kremo server just to remove credentials from the
+// to start a background iskro server just to remove credentials from the
 // config.
 func TestLogout_LocalModeStartsNoServer(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		logoutWithoutServer(t, os.Getenv("KREMO_TEST_PROJECT"))
+		logoutWithoutServer(t, os.Getenv("ISKRO_TEST_PROJECT"))
 		return
 	}
 	t.Parallel()
 
 	runChildTest(t,
-		"KREMO_CLIENT_SERVER=0",
-		"KREMO_GLOBAL_CONFIG="+t.TempDir(),
-		"KREMO_GLOBAL_DATA="+t.TempDir(),
-		"KREMO_CACHE_DIR="+t.TempDir(),
-		"KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1",
-		"KREMO_DISABLE_METRICS=1",
-		"KREMO_TEST_PROJECT="+t.TempDir(),
+		"ISKRO_CLIENT_SERVER=0",
+		"ISKRO_GLOBAL_CONFIG="+t.TempDir(),
+		"ISKRO_GLOBAL_DATA="+t.TempDir(),
+		"ISKRO_CACHE_DIR="+t.TempDir(),
+		"ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1",
+		"ISKRO_DISABLE_METRICS=1",
+		"ISKRO_TEST_PROJECT="+t.TempDir(),
 	)
 }
 
-// logoutWithoutServer runs `kremo logout` from project and fails if it
+// logoutWithoutServer runs `iskro logout` from project and fails if it
 // tries to start a server. It runs in a child process: the command changes
 // into project and opens its log and database there.
 func logoutWithoutServer(t *testing.T, project string) {
-	clientHost = "unix://" + filepath.Join(t.TempDir(), "kremo.sock")
+	clientHost = "unix://" + filepath.Join(t.TempDir(), "iskro.sock")
 	spawned := 0
 	startDetachedServer = func(*cobra.Command, *url.URL) (*spawnedServer, error) {
 		spawned++
@@ -85,5 +85,5 @@ func logoutWithoutServer(t *testing.T, project string) {
 	cmd.SetContext(t.Context())
 
 	require.NoError(t, logoutCmd.RunE(cmd, []string{"hyper"}))
-	require.Zero(t, spawned, "logout started a kremo server in local mode")
+	require.Zero(t, spawned, "logout started an iskro server in local mode")
 }

@@ -8,17 +8,17 @@ tags: Sending a prompt, Waiting prompts, Answering prompts, Permissions, Questio
 If you don't have a session to add to, create one:
 
 ```bash
-curl --unix-socket "$sock" "http://kremo/v1/workspaces/$ws/sessions" \
+curl --unix-socket "$sock" "http://iskro/v1/workspaces/$ws/sessions" \
   -d '{"title": "Fix the flaky test"}'
 ```
 
-Kremo keeps a title you set. Leave `title` out, and Kremo names the session
+Iskro keeps a title you set. Leave `title` out, and Iskro names the session
 after your first prompt.
 
 The response is the new session. Put its `id` in `$sid` and send the prompt:
 
 ```bash
-curl --unix-socket "$sock" "http://kremo/v1/workspaces/$ws/agent" \
+curl --unix-socket "$sock" "http://iskro/v1/workspaces/$ws/agent" \
   -d "{\"session_id\": \"$sid\", \"run_id\": \"run-1\", \"prompt\": \"Why does TestLogin fail on CI?\"}"
 ```
 
@@ -45,7 +45,7 @@ the session is busy when you send your prompt, the prompt waits in line, and the
 first `run_complete` you see may belong to the turn ahead of yours.
 
 When a request to the provider fails with an error worth another try, like a
-rate limit or a server error, Kremo waits a few seconds and sends it again. You
+rate limit or a server error, Iskro waits a few seconds and sends it again. You
 get an `agent_event` before each wait, so you can tell the user why nothing is
 happening. Its payload looks like this, plus an empty `message`:
 
@@ -70,7 +70,7 @@ doesn't stop it. To stop it, cancel it:
 
 ```bash
 curl --unix-socket "$sock" -X POST \
-  "http://kremo/v1/workspaces/$ws/agent/sessions/$sid/cancel"
+  "http://iskro/v1/workspaces/$ws/agent/sessions/$sid/cancel"
 ```
 
 The agent can't do anything until a provider is configured.
@@ -97,7 +97,7 @@ have to poll for them. Its payload looks like this:
 
 `prompts` is the same list `GET {id}/agent/sessions/{sid}/prompts/list` returns,
 in the order the prompts will run. `count` can be higher, because it includes
-prompts Kremo queues for itself, like the one that picks a turn up again after a
+prompts Iskro queues for itself, like the one that picks a turn up again after a
 compaction. Once nothing is waiting, `prompts` is empty and `count` is `0`.
 
 You only hear about changes, so fetch the list once when you open a session.
@@ -137,7 +137,7 @@ To answer, send the request back to
 ```bash
 jq -n --argjson req "$req" '{permission: $req, action: "allow"}' |
   curl --unix-socket "$sock" -d @- \
-    "http://kremo/v1/workspaces/$ws/permissions/grant"
+    "http://iskro/v1/workspaces/$ws/permissions/grant"
 ```
 
 Send the whole request as you received it, not just its `id`. A request without
@@ -193,7 +193,7 @@ already over. To dismiss a batch instead, call
 ### Passwords and passphrases
 
 When a command the agent runs asks for a GPG passphrase, a security key PIN, or
-an SSH password, Kremo catches the prompt and sends it to clients:
+an SSH password, Iskro catches the prompt and sends it to clients:
 
 - `pinentry_prompt_request` is for GPG. Its `kind` is `passphrase`, `pin`, or
   `touch`.
@@ -203,7 +203,7 @@ an SSH password, Kremo catches the prompt and sends it to clients:
 Answer with the prompt's `id`:
 
 ```bash
-curl --unix-socket "$sock" "http://kremo/v1/workspaces/$ws/ssh/answer" \
+curl --unix-socket "$sock" "http://iskro/v1/workspaces/$ws/ssh/answer" \
   -d '{"request_id": "<id>", "secret": "<password>"}'
 ```
 
@@ -217,7 +217,7 @@ A `touch` prompt means the user needs to touch their security key, which is
 plugged into the server's machine. There's nothing to answer. Show the user a
 notice until a `pinentry_prompt_notification` or `ssh_prompt_notification` comes
 with the prompt's `id` as its `request_id`. GPG doesn't say that it's waiting for
-a touch, so Kremo assumes it when a GPG command that has its passphrase or PIN
+a touch, so Iskro assumes it when a GPG command that has its passphrase or PIN
 takes longer than 0.8 seconds. Signing or decrypting a very large file can look
 the same.
 
@@ -245,7 +245,7 @@ open your event stream with `terminal_view=1`:
 
 ```bash
 curl -N --unix-socket "$sock" \
-  "http://kremo/v1/workspaces/$ws/events?client_id=$client_id&terminal_view=1"
+  "http://iskro/v1/workspaces/$ws/events?client_id=$client_id&terminal_view=1"
 ```
 
 If you can also answer [password prompts](#passwords-and-passphrases), add
@@ -322,7 +322,7 @@ escape sequences. Ask for it with the terminal's `id` in `$tid`:
 
 ```bash
 curl --unix-socket "$sock" \
-  "http://kremo/v1/workspaces/$ws/terminals/$tid/screen"
+  "http://iskro/v1/workspaces/$ws/terminals/$tid/screen"
 ```
 
 ```json
@@ -353,7 +353,7 @@ many seconds you're willing to wait, up to 30:
 
 ```bash
 curl --unix-socket "$sock" \
-  "http://kremo/v1/workspaces/$ws/terminals/$tid/screen?after=1&wait=25"
+  "http://iskro/v1/workspaces/$ws/terminals/$tid/screen?after=1&wait=25"
 ```
 
 The server answers as soon as something changed after that version. If nothing

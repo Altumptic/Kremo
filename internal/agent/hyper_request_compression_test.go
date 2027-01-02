@@ -17,8 +17,8 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/hyper"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/agent/hyper"
+	"github.com/Altumptic/Iskro/internal/config"
 	brrr "github.com/molecule-man/go-brrr"
 	"github.com/stretchr/testify/require"
 )
@@ -89,7 +89,7 @@ func longPrompt() fantasy.Prompt {
 	return fantasy.Prompt{
 		{
 			Role:    fantasy.MessageRoleSystem,
-			Content: []fantasy.MessagePart{fantasy.TextPart{Text: strings.Repeat("You are Kremo. ", 200)}},
+			Content: []fantasy.MessagePart{fantasy.TextPart{Text: strings.Repeat("You are Iskro. ", 200)}},
 		},
 		{
 			Role:    fantasy.MessageRoleUser,

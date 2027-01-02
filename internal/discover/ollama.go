@@ -41,7 +41,7 @@ type ollamaRunningModel struct {
 
 // ollamaEnricher fetches model metadata from Ollama's /api/show
 // endpoint and populates context window on discovered models. A model
-// Ollama says cannot call tools is left out, since Kremo sends tools on
+// Ollama says cannot call tools is left out, since Iskro sends tools on
 // every request and Ollama refuses them for such a model.
 type ollamaEnricher struct{}
 
@@ -123,10 +123,10 @@ func (e *ollamaEnricher) EnrichModels(ctx context.Context, cfg Config, resolver 
 	return kept, nil
 }
 
-// contextWindow picks the window Kremo should assume for a model: the
+// contextWindow picks the window Iskro should assume for a model: the
 // configured serving window, capped by the trained maximum, else the trained
 // maximum. A loaded model's running window only ever lowers it, since another
-// client may have loaded it with a window Kremo will not get.
+// client may have loaded it with a window Iskro will not get.
 func contextWindow(show ollamaShowResponse, running int64) int64 {
 	trained := extractContextLength(show.ModelInfo)
 	serving := show.ServingContextLength

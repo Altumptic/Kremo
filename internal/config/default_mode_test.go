@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
 	"github.com/stretchr/testify/require"
 )
 
@@ -58,12 +58,12 @@ func TestConfigValidateDefaultMode(t *testing.T) {
 }
 
 func TestShellConfigOptionDefaultMode(t *testing.T) {
-	store := loadKremoSh(t, `option default-mode plan`)
+	store := loadIskroSh(t, `option default-mode plan`)
 	require.Equal(t, config.DefaultModePlan, store.Config().Options.DefaultMode)
 }
 
 func TestShellConfigOptionDefaultModeRejectsInvalidValue(t *testing.T) {
-	_, err := loadKremoShErr(t, `option default-mode bogus`)
+	_, err := loadIskroShErr(t, `option default-mode bogus`)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "expects normal, auto, yolo, sysadmin, or plan")
 }

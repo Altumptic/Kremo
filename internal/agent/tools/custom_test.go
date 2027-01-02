@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/stretchr/testify/require"
 )
 
@@ -67,7 +67,7 @@ func TestCustomToolRunReadsInputFromStdin(t *testing.T) {
 
 	source := filepath.Join(t.TempDir(), "plugin.sh")
 	resp := runCustom(t, newTestCustomTool(t, config.CustomToolConfig{
-		Command: `echo "$(jq -r .q) $KREMO_TOOL_NAME $(basename "$KREMO_PLUGIN_DIR") $GREETING"`,
+		Command: `echo "$(jq -r .q) $ISKRO_TOOL_NAME $(basename "$ISKRO_PLUGIN_DIR") $GREETING"`,
 		Env:     map[string]string{"GREETING": "hi"},
 		Source:  source,
 	}), `{"q":"hello"}`)

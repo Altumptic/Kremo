@@ -50,7 +50,7 @@ func TestSayFindsErrorsByTheirFormat(t *testing.T) {
 	for en, uk := range map[string]string{
 		"no sessions found":               "чатів ще немає",
 		"unknown flag: --wat":             "невідома опція: --wat",
-		`unknown command "x" for "kremo"`: `невідома команда "x" для "kremo"`,
+		`unknown command "x" for "iskro"`: `невідома команда "x" для "iskro"`,
 		`invalid argument "a" for "-t, --tail" flag: strconv.ParseInt: parsing "a": invalid syntax`: `значення "a" не підходить для опції "-t, --tail": "a" не є числом`,
 		"failed to connect to database: disk full":                                                  "не вдалося відкрити базу даних: disk full",
 		"failed to unlock the server: wrong passcode":                                               "не вдалося розблокувати сервер: неправильний код",

@@ -53,7 +53,7 @@ func (l StrataLevel) String() string { return cmp.Or(string(l), StrataOffName) }
 
 // StrataLimits bound a turn. Zero means no bound.
 type StrataLimits struct {
-	// ContextTokens is the size Kremo keeps a request to: the system prompt,
+	// ContextTokens is the size Iskro keeps a request to: the system prompt,
 	// the tools, the history and the message together.
 	ContextTokens int64 `json:"context_tokens"`
 	// OutputTokens caps one reply, thinking included.

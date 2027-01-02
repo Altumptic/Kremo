@@ -6,14 +6,14 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// SetResumeCommand sets the command that brings Kremo back after the
+// SetResumeCommand sets the command that brings Iskro back after the
 // terminal restarts. The open session is added to it.
 func (m *UI) SetResumeCommand(args []string) {
 	m.resumeCommand = args
 }
 
 // programResume tells terminals that support the Program Resume Protocol
-// (OSC 7577) how to bring Kremo back, with the open session, after they
+// (OSC 7577) how to bring Iskro back, with the open session, after they
 // restart. It is nil once the user quits, so the terminal forgets it.
 // Terminals without support ignore it.
 func (m *UI) programResume() *tea.ProgramResume {

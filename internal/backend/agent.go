@@ -5,18 +5,18 @@ import (
 	"errors"
 	"os"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	mcptools "github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/undo"
 )
 
 // SendMessage validates and accepts a prompt for the workspace's agent,
@@ -99,7 +99,7 @@ func (w *Workspace) beginRun(b *Backend) (done func(), err error) {
 // On a non-cancel error it surfaces the failure to observers via a
 // notify.TypeAgentError notification (lossy, best-effort). That alone is
 // not a reliable terminal signal: the agent-event fan-in uses lossy
-// subscribers, so a `kremo run` caller blocking on its RunID could hang
+// subscribers, so an `iskro run` caller blocking on its RunID could hang
 // if the event is dropped. To guarantee termination, when msg.RunID is
 // non-empty and the coordinator did not already publish the run's
 // authoritative terminal RunComplete (e.g. the error was returned before
@@ -252,7 +252,7 @@ func (w *Workspace) initAgent(ctx context.Context, b *Backend, interactive, askQ
 // attaching. The agent is created, with the interactivity the client asks
 // for, only when the workspace has none yet. Otherwise the shared agent is
 // kept, made interactive if this client is, and its models and tools are
-// refreshed from the current config. A non-interactive client (`kremo run`)
+// refreshed from the current config. A non-interactive client (`iskro run`)
 // gets one shot at the tool palette, so for it the refresh first waits,
 // within the usual budget, for MCP initialization, as a non-interactive
 // agent's run would.

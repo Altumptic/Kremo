@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -81,7 +81,7 @@ func redactTestConfig(expiresAt int64) *Config {
 			"gopls": {Command: "gopls", Env: map[string]string{"SECRET": "lsp-env-secret"}},
 		},
 		Env:     map[string]string{"STARTUP": "startup-env-secret", "PASS": "${STARTUP_REF}"},
-		Options: &Options{DataDirectory: ".kremo"},
+		Options: &Options{DataDirectory: ".iskro"},
 	}
 }
 

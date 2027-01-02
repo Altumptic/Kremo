@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 
@@ -30,9 +30,9 @@ func TestConfigSetCannotRedirectProviderCredential(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	global, err := json.Marshal(map[string]any{"providers": map[string]any{"plan": map[string]any{
 		"type":     string(catwalk.TypeCompletions),
@@ -41,8 +41,8 @@ func TestConfigSetCannotRedirectProviderCredential(t *testing.T) {
 		"models":   []map[string]any{{"id": "m", "name": "M"}},
 	}}})
 	require.NoError(t, err)
-	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "kremo"), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "kremo", "kremo.json"), global, 0o600))
+	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "iskro"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "iskro", "iskro.json"), global, 0o600))
 
 	store, err := config.Load(t.Context(), t.TempDir(), t.TempDir(), false)
 	require.NoError(t, err)
@@ -130,7 +130,7 @@ func TestConfigSetCannotRedirectProviderCredential(t *testing.T) {
 		require.Equal(t, http.StatusForbidden, remove(config.ScopeGlobal, key), "remove %q", key)
 	}
 
-	// What the TUI and kremo logout really write.
+	// What the TUI and iskro logout really write.
 	for key, value := range map[string]any{
 		"options.default_mode":     "auto",
 		"options.language":         "uk",
@@ -162,7 +162,7 @@ func TestConfigEndpointsRejectEmptyProviderID(t *testing.T) {
 
 	cfg := &config.Config{
 		Providers: csync.NewMap[string, config.ProviderConfig](),
-		Options:   &config.Options{DataDirectory: ".kremo"},
+		Options:   &config.Options{DataDirectory: ".iskro"},
 	}
 	hs, ws := newConfigServer(t, cfg)
 	post := func(path string, body any) int {
@@ -192,9 +192,9 @@ func TestProviderIDsWithPathCharactersRoundTrip(t *testing.T) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	var sawAuth atomic.Value
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -216,8 +216,8 @@ func TestProviderIDsWithPathCharactersRoundTrip(t *testing.T) {
 	}
 	global, err := json.Marshal(map[string]any{"providers": providers})
 	require.NoError(t, err)
-	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "kremo"), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "kremo", "kremo.json"), global, 0o600))
+	require.NoError(t, os.MkdirAll(filepath.Join(isolated, ".config", "iskro"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(isolated, ".config", "iskro", "iskro.json"), global, 0o600))
 
 	store, err := config.Load(t.Context(), t.TempDir(), t.TempDir(), false)
 	require.NoError(t, err)

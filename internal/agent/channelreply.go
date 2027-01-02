@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 // channelReplyTimeout bounds the auto-reply tool call so a wedged MCP
@@ -123,7 +123,7 @@ func channelReplyDelivered(reply *config.MCPChannelReply, channel string, comple
 // channel sender that something went wrong. Only channel-originated turns
 // qualify, and cancellation is excluded: it is the operator stopping the
 // turn (Esc, or CancelAll on shutdown), not a failure, and answering it
-// would message every in-flight sender each time Kremo quits.
+// would message every in-flight sender each time Iskro quits.
 func channelErrorReplyWanted(channel string, err error) bool {
 	return channel != "" && !errors.Is(err, context.Canceled)
 }

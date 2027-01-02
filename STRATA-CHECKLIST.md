@@ -1,8 +1,8 @@
-# Strata 1.2 Alignment Checklist — Kremo by Altumptic
+# Strata 1.2 Alignment Checklist — Iskro by Altumptic
 
 > **Status:** Aligned in design; **formal self-assessment pending**. Do not claim *"Built to Strata 1.2"* until every applicable rule across the 11 domains (51 rules) is assessed and signed off.
 
-| Domain / Rule | Mechanism in Kremo | Status |
+| Domain / Rule | Mechanism in Iskro | Status |
 | --- | --- | --- |
 | Telemetry / Privacy (`NO-TELEMETRY`) | `internal/event/` replaced with pure no-ops; zero PostHog or `machineid`. | Implemented |
 | Local-First / Auth (`LOCAL-FIRST`) | No account: BYOK + local HTTP endpoints (`Ollama`, `LM Studio`). `login` is not registered; the hidden `logout` only deletes stored sign-ins. | Implemented |

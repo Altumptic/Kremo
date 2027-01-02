@@ -1,7 +1,7 @@
 // Cross-stitch drawn on canvas: the mascot that sews itself, and the band over
 // the composer that keeps sewing while the agent works.
 import React, { useEffect, useRef } from "react";
-import { GHOST } from "../lib/ghost";
+import { FOX_CHART, FOX_FIRE } from "../lib/fox";
 import { useSettings } from "../lib/settings";
 
 const token = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -95,31 +95,41 @@ const cross = (p: Path2D, x: number, y: number, r: number) => {
   p.lineTo(x - r, y + r);
 };
 
-const COLS = GHOST[0].length;
-const ROWS = GHOST.length;
-const THREADS: Record<string, string> = {
-  "1": "--ghost-1",
-  "2": "--ghost-2",
-  "3": "--ghost-3",
-  e: "--ghost-eye",
-  r: "--accent",
-  k: "--ghost-eye",
-};
-const CELLS = GHOST.flatMap((row, y) =>
-  [...row].flatMap((c, x) => (c === "." ? [] : [{ x, y, c: c === "h" ? "1" : c }])),
-);
-const EYE_ROWS = CELLS.filter((s) => s.c === "e").map((s) => s.y);
-const EYE_TOP = Math.min(...EYE_ROWS);
-const EYE_BOTTOM = Math.max(...EYE_ROWS);
+const COLS = FOX_CHART[0].length;
+const ROWS = FOX_CHART.length;
+const CELLS = FOX_CHART.flatMap((row, y) => [...row].flatMap((c, x) => (c === "." ? [] : [{ x, y, c }])));
 const SEW_MS = 1500;
-const BLINK_EVERY = 4600;
-const BLINK_MS = 130;
+/** Room over the ears for the sparks. */
+const AIR = 46;
+const SPARKS = ["#f4a43a", "#ff7a45", "#ffd08a"];
+
+/** Steps from a color to the one it glows in. */
+const GLOWS = 5;
+const glow = (color: string, step: number) => {
+  const part = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const t = (step / (GLOWS - 1)) * 0.34;
+  return `rgb(${[0, 1, 2].map((i) => Math.round(part(color, i) * (1 - t) + part("#ffb45e", i) * t)).join(" ")})`;
+};
+const THREADS = Object.fromEntries(
+  Object.entries(FOX_FIRE).map(([c, color]) => [c, Array.from({ length: GLOWS }, (_, step) => glow(color, step))]),
+);
+
+interface Spark {
+  x: number;
+  y: number;
+  drift: number;
+  rise: number;
+  born: number;
+  life: number;
+  color: string;
+}
 
 /**
- * The mascot, sewn row by row. Its eyes blink, or stay shut while asleep, and
- * its threads shy from the pointer.
+ * The fox of the logo, sewn from the chin up like a fire that catches. Then a
+ * glow runs through its threads and sparks fly off, and the threads shy from
+ * the pointer. Asleep it is banked down.
  */
-export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ size = 240, asleep = false }) => {
+export const StitchFox: React.FC<{ size?: number; asleep?: boolean }> = ({ size = 240, asleep = false }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const { shown, calm } = useSettings();
   const started = useRef(0);
@@ -127,37 +137,38 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const colors = Object.fromEntries(
-      Object.entries(THREADS).map(([c, name]) => [c, token(canvas, name)]),
-    );
-    const pointer = { x: -999, y: -999, pull: 0 };
+    const pointer = { x: -999, y: -999 };
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
       pointer.x = e.clientX - box.left;
       pointer.y = e.clientY - box.top;
     };
+    let sparks: Spark[] = [];
+    let previous = 0;
 
-    const draw = ({ now, clock }: Pick<Moment, "now" | "clock">) => {
+    const draw = ({ now, clock, awake }: Moment) => {
       const ctx = fit(canvas);
       if (!ctx) return;
       started.current ||= now;
       const age = calm ? Infinity : now - started.current;
-      const cell = Math.min(canvas.clientWidth / COLS, canvas.clientHeight / ROWS);
-      const left = (canvas.clientWidth - cell * COLS) / 2;
-      const shut = asleep || (!calm && age > SEW_MS && now % BLINK_EVERY < BLINK_MS);
-      const paths: Record<string, Path2D> = {};
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      const dt = Math.min(0.1, (now - previous) / 1000);
+      previous = now;
+      const width = canvas.clientWidth;
+      const cell = Math.min(width / COLS, (canvas.clientHeight - AIR) / ROWS);
+      const left = (width - cell * COLS) / 2;
+      const paths: Record<string, Path2D[]> = {};
+      ctx.clearRect(0, 0, width, canvas.clientHeight);
 
       for (const s of CELLS) {
-        // Sewing starts at the hem, each row running back from the last.
+        // Each row runs back from where the last one ended.
         const row = ROWS - 1 - s.y;
         const along = row % 2 ? COLS - 1 - s.x : s.x;
         const grown = Math.min(1, (age - ((row + along / COLS) / ROWS) * SEW_MS) / 160);
         if (grown <= 0) continue;
         let x = left + (s.x + 0.5) * cell;
-        let y = (s.y + 0.5) * cell;
+        let y = AIR + (s.y + 0.5) * cell;
+        let heat = 0;
         if (!calm) {
-          x += Math.sin(clock / 1400 + s.y * 0.16) * (1 - s.y / ROWS) * 1.6;
           const dx = x - pointer.x;
           const dy = y - pointer.y;
           const near = Math.max(0, 1 - Math.hypot(dx, dy) / 46);
@@ -166,22 +177,54 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
             x += (dx / d) * near * 9;
             y += (dy / d) * near * 9;
           }
+          if (!asleep) {
+            const wave = Math.sin(clock / 620 + s.y * 0.2 + Math.sin(s.x * 0.34 + clock / 1500) * 1.3);
+            // New stitches are hot and cool down.
+            heat = Math.max(near, wave > 0 ? wave ** 3 : 0, 1 - (age - ((row + along / COLS) / ROWS) * SEW_MS) / 700);
+          }
         }
-        let c = s.c;
-        if (shut && c === "e" && Math.abs(s.y - (EYE_TOP + EYE_BOTTOM) / 2) > 0.6) c = "2";
-        cross((paths[c] ??= new Path2D()), x, y, cell * 0.36 * grown);
+        const step = Math.round(Math.max(0, Math.min(1, heat)) * (GLOWS - 1));
+        cross(((paths[s.c] ??= [])[step] ??= new Path2D()), x, y, cell * 0.36 * grown);
       }
       ctx.lineCap = "round";
-      for (const [c, path] of Object.entries(paths)) {
-        // Eyes are sewn dense, so that they stay dark on light themes.
-        ctx.lineWidth = Math.max(1.2, cell * (c === "e" ? 0.6 : 0.3));
-        ctx.strokeStyle = colors[c];
+      ctx.lineWidth = Math.max(1.2, cell * 0.34);
+      ctx.globalAlpha = asleep ? 0.42 : 1;
+      for (const [c, steps] of Object.entries(paths)) {
+        steps.forEach((path, step) => {
+          ctx.strokeStyle = THREADS[c][step];
+          ctx.stroke(path);
+        });
+      }
+
+      if (calm || asleep) return;
+      if (awake && age > SEW_MS * 0.6 && Math.random() < dt * 2.4) {
+        sparks.push({
+          x: width * (0.24 + Math.random() * 0.52),
+          y: AIR + cell * ROWS * (0.2 + Math.random() * 0.2),
+          drift: (Math.random() - 0.5) * 18,
+          rise: 20 + Math.random() * 26,
+          born: now,
+          life: 1700 + Math.random() * 1300,
+          color: SPARKS[Math.floor(Math.random() * SPARKS.length)],
+        });
+      }
+      sparks = sparks.filter((s) => now - s.born < s.life);
+      ctx.lineWidth = 1.5;
+      for (const s of sparks) {
+        const t = (now - s.born) / s.life;
+        s.x += (s.drift + Math.sin(now / 260 + s.born) * 9) * dt;
+        s.y -= s.rise * dt;
+        const path = new Path2D();
+        cross(path, s.x, s.y, 2 * (1 - t * 0.5));
+        ctx.globalAlpha = Math.sin(Math.PI * t) * Math.min(1, Math.max(0, s.y / 20));
+        ctx.strokeStyle = s.color;
         ctx.stroke(path);
       }
+      ctx.globalAlpha = 1;
     };
 
     if (calm) {
-      const still = () => draw({ now: 0, clock: 0 });
+      const still = () => draw({ now: 0, clock: 0, awake: false });
       still();
       const again = new ResizeObserver(still);
       again.observe(canvas);
@@ -189,14 +232,7 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
     }
     window.addEventListener("pointermove", move);
     const { stop } = animate(canvas, draw, {
-      busy: (now) => now - started.current < SEW_MS + 200,
-      // Asleep nothing moves. Awake the eyes still blink.
-      rest: asleep
-        ? undefined
-        : (now) => {
-            const at = now % BLINK_EVERY;
-            return at < BLINK_MS ? BLINK_MS - at + 5 : BLINK_EVERY - at + 5;
-          },
+      busy: (now) => now - started.current < SEW_MS + 900 || sparks.length > 0,
     });
     return () => {
       stop();
@@ -207,8 +243,8 @@ export const StitchGhost: React.FC<{ size?: number; asleep?: boolean }> = ({ siz
   return (
     <canvas
       ref={ref}
-      className="stitch-ghost"
-      style={{ width: (size * COLS) / ROWS + 24, height: size }}
+      className="stitch-fox"
+      style={{ width: (size * COLS) / ROWS + 24, height: size + AIR, marginTop: -AIR }}
       aria-hidden="true"
     />
   );
@@ -271,7 +307,7 @@ export const StitchBand: React.FC<{ running: boolean; strokes: number }> = ({ ru
     const canvas = ref.current;
     if (!canvas) return;
     const accent = token(canvas, "--accent");
-    const thread = token(canvas, "--ghost-1");
+    const thread = token(canvas, "--thread-1");
     let previous = 0;
 
     const draw = ({ now, clock, awake }: Moment) => {

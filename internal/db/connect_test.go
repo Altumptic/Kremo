@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/lock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -60,7 +60,7 @@ func TestConnect_PathWithURIMetacharacters(t *testing.T) {
 	_, err := Connect(context.Background(), dataDir)
 	require.NoError(t, err)
 	require.NoError(t, Release(dataDir))
-	require.FileExists(t, filepath.Join(dataDir, "kremo.db"))
+	require.FileExists(t, filepath.Join(dataDir, "iskro.db"))
 }
 
 func TestRelease_NoopForUnknownDataDir(t *testing.T) {
@@ -69,7 +69,7 @@ func TestRelease_NoopForUnknownDataDir(t *testing.T) {
 	require.NoError(t, Release("/nonexistent/path"), "releasing unknown data dir should not error")
 }
 
-// TestConnect_FailsWhenDataDirLocked simulates a second kremo process by
+// TestConnect_FailsWhenDataDirLocked simulates a second iskro process by
 // taking the data-dir lock directly via the OS primitive on a separate
 // file descriptor and then asserting that Connect surfaces a clean
 // ErrDataDirLocked instead of opening the database under contention.
@@ -198,7 +198,7 @@ func TestConnect_SkipLockEnvBypassesAcquisition(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(release)
 
-	t.Setenv("KREMO_SKIP_DATADIR_LOCK", "1")
+	t.Setenv("ISKRO_SKIP_DATADIR_LOCK", "1")
 
 	conn, err := Connect(context.Background(), dataDir, WithDataDirLock(true))
 	require.NoError(t, err, "skip-lock env should bypass contention")

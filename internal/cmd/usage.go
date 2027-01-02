@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/stringext"
 	"github.com/spf13/cobra"
 )
 
@@ -16,8 +16,8 @@ var usageCmd = &cobra.Command{
 	Long: `Show the remaining quota reported by providers that declare a usage endpoint.
 
 A provider declares where its allowance is read with the usage block of a
-plugin or kremorc, which is how a subscription plan surfaces what is left
-without any Kremo code:
+plugin or iskrorc, which is how a subscription plan surfaces what is left
+without any Iskro code:
 
   provider add example --usage-url "https://api.example.com/quota" \
     --usage-groups groups --usage-meters buckets
@@ -25,10 +25,10 @@ without any Kremo code:
 Providers with no declared endpoint are skipped.`,
 	Example: `
 # Show the quota for every provider that reports one
-kremo usage
+iskro usage
 
 # Show it for a single provider
-kremo usage example-plan`,
+iskro usage example-plan`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cwd, err := ResolveCwd(cmd)
@@ -76,7 +76,7 @@ kremo usage example-plan`,
 
 		if reported == 0 {
 			fmt.Println(i18n.T("No provider declares a usage endpoint."))
-			fmt.Println(i18n.T("Add --usage-url to a provider in a plugin or kremorc to see the quota left."))
+			fmt.Println(i18n.T("Add --usage-url to a provider in a plugin or iskrorc to see the quota left."))
 			return nil
 		}
 		return firstErr

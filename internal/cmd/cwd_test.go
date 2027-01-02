@@ -11,7 +11,7 @@ import (
 
 const (
 	remoteHost = "tcp://example.com:4096"
-	localHost  = "unix:///tmp/kremo-test.sock"
+	localHost  = "unix:///tmp/iskro-test.sock"
 )
 
 func cmdWithCwd(t testing.TB, cwd, host string) *cobra.Command {
@@ -95,9 +95,9 @@ func TestResolveCwd_StillRequiresLocalDirectory(t *testing.T) {
 }
 
 func TestClientServerModeDoesNotRequireLocalDirectory(t *testing.T) {
-	t.Setenv("KREMO_CLIENT_SERVER", "1")
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_CLIENT_SERVER", "1")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 
 	before, err := os.Getwd()
 	require.NoError(t, err)

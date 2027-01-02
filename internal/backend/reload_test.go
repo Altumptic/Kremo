@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -18,15 +18,15 @@ func TestReloadConfig_ReloadsEachWorkspace(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(home, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(home, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(home, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(home, ".local", "share", "iskro"))
 
 	b, _ := newTestBackend(t)
 	good := insertReloadWorkspace(t, b)
 	bad := insertReloadWorkspace(t, b)
 
-	writeKremorc(t, good, "option notifications osc\n")
-	writeKremorc(t, bad, "exit 1\n")
+	writeIskrorc(t, good, "option notifications osc\n")
+	writeIskrorc(t, bad, "exit 1\n")
 
 	err := b.ReloadConfig(t.Context())
 	require.ErrorContains(t, err, bad.ID)
@@ -39,7 +39,7 @@ func insertReloadWorkspace(t *testing.T, b *Backend) *Workspace {
 	t.Helper()
 	wd := t.TempDir()
 	ws := &Workspace{ID: uuid.New().String(), Path: wd}
-	writeKremorc(t, ws, "option notifications bell\n")
+	writeIskrorc(t, ws, "option notifications bell\n")
 	cfg, err := config.Init(t.Context(), wd, "", false)
 	require.NoError(t, err)
 	ws.Cfg = cfg
@@ -47,7 +47,7 @@ func insertReloadWorkspace(t *testing.T, b *Backend) *Workspace {
 	return ws
 }
 
-func writeKremorc(t *testing.T, ws *Workspace, body string) {
+func writeIskrorc(t *testing.T, ws *Workspace, body string) {
 	t.Helper()
-	require.NoError(t, os.WriteFile(filepath.Join(ws.Path, "kremorc"), []byte(body), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(ws.Path, "iskrorc"), []byte(body), 0o644))
 }

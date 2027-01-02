@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -15,7 +15,7 @@ func TestModels(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		require.Equal(t, "Bearer at-models", r.Header.Get("Authorization"))
 		require.Equal(t, "acct-9", r.Header.Get("chatgpt-account-id"))
-		require.Equal(t, "kremo", r.Header.Get("originator"))
+		require.Equal(t, "iskro", r.Header.Get("originator"))
 
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{

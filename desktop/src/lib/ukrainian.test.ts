@@ -14,7 +14,7 @@ describe("ukrainian", () => {
   });
 
   it("goes down a chain of causes", () => {
-    expect(ukrainian("Request to the Kremo core failed: dial tcp 127.0.0.1:1: connection refused")).toBe("Ядро Kremo не відповіло: сервер не відповідає");
+    expect(ukrainian("Request to the Iskro core failed: dial tcp 127.0.0.1:1: connection refused")).toBe("Ядро Iskro не відповіло: сервер не відповідає");
     expect(ukrainian("Failed after 3 attempts. Overloaded.")).toBe("Невдалих спроб: 3. Сервіс перевантажено.");
   });
 

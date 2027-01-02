@@ -11,9 +11,9 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/stretchr/testify/require"
 
-	kremoagent "github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/diff"
+	iskroagent "github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/diff"
 )
 
 func TestToolInfo(t *testing.T) {
@@ -63,15 +63,15 @@ func TestToolInfo(t *testing.T) {
 		{"agentic fetch url", tools.AgenticFetchToolName, `{"url":"https://go.dev","prompt":"Summarize it"}`, acp.ToolKindFetch, "Fetch https://go.dev", nil},
 		{"agentic fetch prompt", tools.AgenticFetchToolName, `{"prompt":"Find the latest Go release\nand summarize it"}`, acp.ToolKindFetch, "Find the latest Go release", nil},
 		{"web search", tools.WebSearchToolName, `{"query":"bubble tea v2"}`, acp.ToolKindSearch, "Search the web for bubble tea v2", nil},
-		{"sourcegraph", tools.SourcegraphToolName, `{"query":"repo:Altumptic/Kremo toolInfo"}`, acp.ToolKindSearch, "Search Sourcegraph for repo:Altumptic/Kremo toolInfo", nil},
-		{"agent", kremoagent.AgentToolName, `{"prompt":"\nReview the diff\nThen report"}`, acp.ToolKindThink, "Review the diff", nil},
-		{"agent long prompt", kremoagent.AgentToolName, `{"prompt":"` + strings.Repeat("ü", 100) + `"}`, acp.ToolKindThink, strings.Repeat("ü", 79) + "…", nil},
-		{"agent dispatch", kremoagent.AgentDispatchToolName, `{"prompt":"Write tests","label":"tests"}`, acp.ToolKindThink, "Start subagent tests", nil},
-		{"agent dispatch without label", kremoagent.AgentDispatchToolName, `{"prompt":"Write tests"}`, acp.ToolKindThink, "Write tests", nil},
-		{"agent send", kremoagent.AgentSendToolName, `{"label":"tests","message":"Hurry"}`, acp.ToolKindThink, "Message subagent tests", nil},
-		{"agent status", kremoagent.AgentStatusToolName, `{}`, acp.ToolKindRead, "Check subagents", nil},
-		{"agent status label", kremoagent.AgentStatusToolName, `{"label":"tests"}`, acp.ToolKindRead, "Check subagent tests", nil},
-		{"agent stop", kremoagent.AgentStopToolName, `{"label":"tests","reason":"Done"}`, acp.ToolKindOther, "Stop subagent tests", nil},
+		{"sourcegraph", tools.SourcegraphToolName, `{"query":"repo:Altumptic/Iskro toolInfo"}`, acp.ToolKindSearch, "Search Sourcegraph for repo:Altumptic/Iskro toolInfo", nil},
+		{"agent", iskroagent.AgentToolName, `{"prompt":"\nReview the diff\nThen report"}`, acp.ToolKindThink, "Review the diff", nil},
+		{"agent long prompt", iskroagent.AgentToolName, `{"prompt":"` + strings.Repeat("ü", 100) + `"}`, acp.ToolKindThink, strings.Repeat("ü", 79) + "…", nil},
+		{"agent dispatch", iskroagent.AgentDispatchToolName, `{"prompt":"Write tests","label":"tests"}`, acp.ToolKindThink, "Start subagent tests", nil},
+		{"agent dispatch without label", iskroagent.AgentDispatchToolName, `{"prompt":"Write tests"}`, acp.ToolKindThink, "Write tests", nil},
+		{"agent send", iskroagent.AgentSendToolName, `{"label":"tests","message":"Hurry"}`, acp.ToolKindThink, "Message subagent tests", nil},
+		{"agent status", iskroagent.AgentStatusToolName, `{}`, acp.ToolKindRead, "Check subagents", nil},
+		{"agent status label", iskroagent.AgentStatusToolName, `{"label":"tests"}`, acp.ToolKindRead, "Check subagent tests", nil},
+		{"agent stop", iskroagent.AgentStopToolName, `{"label":"tests","reason":"Done"}`, acp.ToolKindOther, "Stop subagent tests", nil},
 		{"todos", tools.TodosToolName, `{"todos":[{"content":"x","status":"pending"}]}`, acp.ToolKindThink, "Update plan", nil},
 		{"question", tools.QuestionToolName, `{"questions":[]}`, acp.ToolKindOther, "Ask a question", nil},
 		{"diagnostics", tools.DiagnosticsToolName, `{}`, acp.ToolKindRead, "Project diagnostics", nil},
@@ -88,9 +88,9 @@ func TestToolInfo(t *testing.T) {
 		{"job output", tools.JobOutputToolName, `{"shell_id":"003","wait":true}`, acp.ToolKindRead, "Read output of job 003", nil},
 		{"job kill", tools.JobKillToolName, `{"shell_id":"003"}`, acp.ToolKindExecute, "Kill job 003", nil},
 		{"job list", tools.JobListToolName, `{}`, acp.ToolKindRead, "List background jobs", nil},
-		{"kremo info", tools.KremoInfoToolName, `{}`, acp.ToolKindRead, "Read Kremo info", nil},
+		{"iskro info", tools.IskroInfoToolName, `{}`, acp.ToolKindRead, "Read Iskro info", nil},
 		{"list mcp resources", tools.ListMCPResourcesToolName, `{"mcp_name":"github"}`, acp.ToolKindRead, "List MCP resources of github", nil},
-		{"read mcp resource", tools.ReadMCPResourceToolName, `{"mcp_name":"github","uri":"repo://Altumptic/Kremo"}`, acp.ToolKindRead, "Read repo://Altumptic/Kremo", nil},
+		{"read mcp resource", tools.ReadMCPResourceToolName, `{"mcp_name":"github","uri":"repo://Altumptic/Iskro"}`, acp.ToolKindRead, "Read repo://Altumptic/Iskro", nil},
 		{"recall", tools.RecallToolName, `{"id":"e-1f2a3b4c"}`, acp.ToolKindRead, "Recall memory e-1f2a3b4c", nil},
 	}
 	for _, tt := range tests {
@@ -104,7 +104,7 @@ func TestToolInfo(t *testing.T) {
 	}
 }
 
-// TestToolKindsCoverEveryTool fails when a Kremo tool is added without an
+// TestToolKindsCoverEveryTool fails when an Iskro tool is added without an
 // ACP kind and title, or removed without dropping its entry.
 func TestToolKindsCoverEveryTool(t *testing.T) {
 	t.Parallel()

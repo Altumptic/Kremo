@@ -1,25 +1,32 @@
-# Kremo
+# Iskro
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg" />
-    <img width="420" alt="Kremo" src="brand/logo-light.svg" />
+    <img width="420" alt="Iskro" src="brand/logo-light.svg" />
   </picture>
 </p>
 
 <p align="center">A local-first AI coding assistant for your terminal and desktop,
-by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
+by <a href="https://github.com/Altumptic">Altumptic</a>. Called Kremo until version 0.2.</p>
 
 <p align="center"><b>NO-TELEMETRY · LOCAL-FIRST · FAIL-CLOSED</b></p>
 
-![The desktop app: Kemchyk has fixed two bugs and shows the changes](docs/img/desktop.png)
+![The desktop app: Vatra, a stitched fox, waits for a task](docs/img/desktop-start.png)
+
+*Iskro* comes from the Ukrainian *iskra*, a spark. *Vatra* is the bonfire it
+lights, and the name of the agent that does the work.
+
+![The desktop app: Vatra has fixed two bugs and shows the changes](docs/img/desktop.png)
 
 | | |
 | --- | --- |
 | ![Four Strata levels to choose from](docs/img/desktop-strata.png) | ![A year of activity by day and model](docs/img/desktop-activity.png) |
 | ![The catalog of MCP servers](docs/img/desktop-connectors.png) | ![Themes and three app icons](docs/img/desktop-icons.png) |
 
-![The terminal: Kemchyk asks before it changes a file](docs/img/terminal-permission.png)
+| | |
+| --- | --- |
+| ![The terminal app](docs/img/terminal.png) | ![The terminal: Vatra asks before it changes a file](docs/img/terminal-permission.png) |
 
 ## What it does
 
@@ -31,7 +38,7 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   have works, uncensored ones included.
 - **Where you want it.** One folder, a project of several folders, or the whole
   computer.
-- **Kemchyk.** The agent you talk to. It answers in English or Ukrainian: by
+- **Vatra.** The agent you talk to. It answers in English or Ukrainian: by
   itself, or always in the one you pick.
 - **Terminal and desktop.** A TUI, and a Tauri desktop app with a quick widget
   (<kbd>Alt+Space</kbd>) and a command palette (<kbd>Ctrl+K</kbd>).
@@ -41,7 +48,7 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   ([more](docs/reference/05-side-panel.md)).
 - **Pictures and videos in the chat.** In full quality, from your disk. A click
   opens them large, or on the right.
-- **Your browser.** Links open in the one you pick, Tor Browser too. Kemchyk can
+- **Your browser.** Links open in the one you pick, Tor Browser too. Vatra can
   drive Chrome, Edge, Firefox or Zen when you switch that on (needs Node.js).
 - **You set the limits.** Three modes: *Request review* asks before every
   change, *Auto* does the routine work in the project and asks about the rest,
@@ -50,10 +57,11 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   ([permissions](docs/configuration/03-permissions.md)).
 - **Lock it.** With an optional passcode, <kbd>Ctrl+L</kbd> hides the screen and
   your chats and keys are [encrypted on disk](docs/advanced/09-passcode.md).
-  Kemchyk keeps working behind the lock.
+  Vatra keeps working behind the lock.
 - **Yours to set up.** Themes in both, colour-blind ones included, and in the
-  desktop app three app icons to choose from, interface language, text size, chat width, sounds, sleep and more.
-- **Plan first.** In *Plan* mode Kemchyk studies the project, changes nothing and
+  desktop app three app icons to choose from, interface language, text size, chat
+  width, sounds, sleep and more.
+- **Plan first.** In *Plan* mode Vatra studies the project, changes nothing and
   waits until you agree.
 - **Undo.** Roll back any step: the files, the messages, or both. Your text
   returns to the editor, so you can change it and send it again
@@ -68,19 +76,19 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   lets a strong model plan and check while a cheaper one of your choice does the
   work, and shows what that saved.
 - **Activity.** A [calendar](docs/reference/04-activity.md) of tokens, cost and
-  requests by day, model and project, in both and as `kremo activity`.
-- **Memory.** Tell Kemchyk to remember something and later chats start with it.
-  [Read and delete his notes](docs/reference/06-memory.md) any time.
-- **Steer while he works.** What you write meanwhile he reads after his current
+  requests by day, model and project, in both and as `iskro activity`.
+- **Memory.** Tell Vatra to remember something and later chats start with it.
+  [Read and delete its notes](docs/reference/06-memory.md) any time.
+- **Steer while it works.** What you write meanwhile Vatra reads after its current
   step, or at once with **Send now**.
-- **For scripts.** `kremo run --output-format json` prints the result as JSON.
-- **Sessions per project,** stored locally in SQLite under `.kremo/`.
+- **For scripts.** `iskro run --output-format json` prints the result as JSON.
+- **Sessions per project,** stored locally in SQLite under `.iskro/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,
   authorized bug bounty work and more.
 - **MCP servers in one click.** A [catalog](docs/integrations/01-mcps.md) of
   recommended ones, search in the official MCP registry, sign-in in your browser
   and import from Claude, Cursor, VS Code or OpenCode. In the terminal it is
-  `kremo mcp`. When the agent wants to connect a server it asks you first.
+  `iskro mcp`. When the agent wants to connect a server it asks you first.
 - **LSP, skills, hooks and plugins.**
 - **No telemetry.** The provider catalog is embedded; nothing is fetched unless
   you ask for it.
@@ -88,21 +96,23 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 ## Install
 
 Windows: take the installer from
-[Releases](https://github.com/Altumptic/Kremo/releases/latest). It has the
-desktop app and, beside it, `kremo.exe` for the terminal. For Linux and macOS
-there is the terminal app. Nothing is signed yet, so Windows and macOS ask before the first start:
-compare the file with `SHA256SUMS` first.
+[Releases](https://github.com/Altumptic/Iskro/releases/latest). It has the
+desktop app and, beside it, `iskro.exe` for the terminal. For Linux and macOS
+there is the terminal app. Nothing is signed yet, so Windows and macOS ask
+before the first start: compare the file with `SHA256SUMS` first. Coming from
+Kremo? Install Iskro and start it: your chats, keys and settings
+[move along](docs/01-installation.md#coming-from-kremo).
 [More](docs/01-installation.md).
 
 ## Build
 
 ```bash
-git clone https://github.com/Altumptic/Kremo.git
-cd Kremo
-CGO_ENABLED=0 go build -o kremo .
+git clone https://github.com/Altumptic/Iskro.git
+cd Iskro
+CGO_ENABLED=0 go build -o iskro .
 ```
 
-The desktop app and notes for users coming from Crush are in
+The desktop app and notes for users coming from Kremo or Crush are in
 [Installation](docs/01-installation.md). More in [`docs/`](docs/index.md).
 
 ## Status
@@ -113,12 +123,12 @@ pending ([checklist](STRATA-CHECKLIST.md)). Security reports:
 
 ## Support
 
-Kremo is free. If it saves you time, you can support its author, Altumptic (the
+Iskro is free. If it saves you time, you can support its author, Altumptic (the
 fear078), on [Ko-fi](https://ko-fi.com/thefear).
 
 ## License and origin
 
-Kremo is a modified version of [Crush](https://github.com/charmbracelet/crush)
+Iskro is a modified version of [Crush](https://github.com/charmbracelet/crush)
 by Charmbracelet, Inc., and is **source-available, not open source**: it is
 distributed under [FSL-1.1-MIT](LICENSE.md), which forbids competing commercial
 use and turns into MIT two years after each version's release. Altumptic is not

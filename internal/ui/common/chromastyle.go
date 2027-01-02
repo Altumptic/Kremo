@@ -4,7 +4,7 @@ import (
 	"image/color"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/alecthomas/chroma/v3"
 	chromastyles "github.com/alecthomas/chroma/v3/styles"
 )
@@ -55,7 +55,7 @@ func ChromaStyle(st *styles.Styles, bg color.Color) *chroma.Style {
 		chromaStyleByBg = nil
 	}
 	if chromaStyleBase == nil {
-		chromaStyleBase = chroma.MustNewStyle("kremo", st.ChromaTheme())
+		chromaStyleBase = chroma.MustNewStyle("iskro", st.ChromaTheme())
 	}
 	if bg == nil {
 		return chromaStyleBase

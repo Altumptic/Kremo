@@ -17,18 +17,18 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/oauth"
-	"github.com/Altumptic/Kremo/internal/oauth/copilot"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth/copilot"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/shell"
 	"github.com/invopop/jsonschema"
 )
 
 const (
-	appName              = "kremo"
-	defaultDataDirectory = ".kremo"
+	appName              = "iskro"
+	defaultDataDirectory = ".iskro"
 	defaultInitializeAs  = "AGENTS.md"
 )
 
@@ -40,10 +40,13 @@ var defaultContextPaths = []string{
 	"CLAUDE.local.md",
 	"GEMINI.md",
 	"gemini.md",
+	"iskro.md",
+	"iskro.local.md",
+	"Iskro.md",
+	"Iskro.local.md",
+	"ISKRO.md",
+	"ISKRO.local.md",
 	"kremo.md",
-	"kremo.local.md",
-	"Kremo.md",
-	"Kremo.local.md",
 	"KREMO.md",
 	"KREMO.local.md",
 	"AGENTS.md",
@@ -124,14 +127,14 @@ type ProviderConfig struct {
 	APIKeyTemplate string `json:"-"`
 	// OAuthToken for providers that use OAuth2 authentication.
 	OAuthToken *oauth.Token `json:"oauth,omitempty" jsonschema:"description=OAuth2 token for authentication with the provider"`
-	// Auth describes an OAuth flow for a provider that Kremo does not
+	// Auth describes an OAuth flow for a provider that Iskro does not
 	// ship, so signing in needs no code: declare the issuer and client,
-	// then run kremo login. Absent means the provider authenticates with
+	// then run iskro login. Absent means the provider authenticates with
 	// APIKey alone, which is how every custom provider always has.
-	Auth *oauth.AuthSpec `json:"auth,omitempty" jsonschema:"description=OAuth configuration that lets kremo login authenticate this provider"`
+	Auth *oauth.AuthSpec `json:"auth,omitempty" jsonschema:"description=OAuth configuration that lets iskro login authenticate this provider"`
 	// Usage declares an endpoint that reports the quota left on a
 	// subscription plan, so a plugin can surface remaining allowance with no
-	// Kremo code. See [oauth.UsageSpec].
+	// Iskro code. See [oauth.UsageSpec].
 	Usage *oauth.UsageSpec `json:"usage,omitempty" jsonschema:"description=Endpoint that reports the quota remaining on this provider's plan"`
 	// Gateway rewrites the provider's traffic through jq programs a plugin
 	// declares, which is how a provider whose wire format differs from what
@@ -139,7 +142,7 @@ type ProviderConfig struct {
 	Gateway *oauth.GatewaySpec `json:"gateway,omitempty" jsonschema:"description=jq programs rewriting requests and responses to the provider's wire format"`
 	// Catalog reads the provider's own model listing at load time through a
 	// jq program a plugin declares, which is how a provider whose catalog
-	// names fields Kremo has never seen still reports context windows and
+	// names fields Iskro has never seen still reports context windows and
 	// capability lists. See [oauth.CatalogSpec].
 	Catalog *oauth.CatalogSpec `json:"catalog,omitempty" jsonschema:"description=Endpoint and jq program that read the provider's model catalog"`
 	// Marks the provider as disabled.
@@ -185,7 +188,7 @@ type ProviderConfig struct {
 	FlatRate bool `json:"flat_rate,omitempty" jsonschema:"description=Flat-rate mode for this provider"`
 
 	// AutoDiscoverModels controls model discovery via /v1/models endpoint.
-	// When Models is empty and this is nil or true, Kremo auto-discovers
+	// When Models is empty and this is nil or true, Iskro auto-discovers
 	// models. When true and Models is non-empty, discovered models are
 	// merged in (user-specified models take precedence). When false,
 	// only explicitly listed models are used.
@@ -273,7 +276,7 @@ type MCPConfig struct {
 	ToolTimeout   *int              `json:"tool_timeout,omitempty" jsonschema:"description=Timeout in seconds for one tool call\\, resource read or prompt. 0 or less disables it.,default=600,example=60,example=1800,example=0"`
 
 	// Sessionless marks a server that does not maintain an MCP session (it
-	// never issues a Mcp-Session-Id). When true, Kremo omits the
+	// never issues a Mcp-Session-Id). When true, Iskro omits the
 	// tools/prompts/resources list-changed handlers: the go-sdk opens a
 	// SEP-2575 "subscriptions/listen" stream whenever any of those handlers
 	// is set, and sessionless streamable-HTTP servers (e.g. GitHub MCP)
@@ -281,9 +284,9 @@ type MCPConfig struct {
 	// as fatal. The cost is no live list-changed notifications from this
 	// server.
 	//
-	// When nil, Kremo auto-detects a set of known sessionless servers (see
+	// When nil, Iskro auto-detects a set of known sessionless servers (see
 	// IsSessionless); set it explicitly to override that detection.
-	Sessionless *bool `json:"sessionless,omitempty" jsonschema:"description=Mark a sessionless MCP server (no Mcp-Session-Id) so Kremo skips the subscriptions/listen stream it would otherwise reject. Leave unset to auto-detect known sessionless servers (e.g. GitHub MCP),default=false"`
+	Sessionless *bool `json:"sessionless,omitempty" jsonschema:"description=Mark a sessionless MCP server (no Mcp-Session-Id) so Iskro skips the subscriptions/listen stream it would otherwise reject. Leave unset to auto-detect known sessionless servers (e.g. GitHub MCP),default=false"`
 
 	// Headers are HTTP headers for HTTP/SSE MCP servers. Values run
 	// through shell expansion at MCP startup, so $VAR and $(cmd)
@@ -314,7 +317,7 @@ type MCPConfig struct {
 	// OAuthCallbackPort pins the localhost port used for the OAuth
 	// redirect listener. Set this when the OAuth provider requires an
 	// exact-match callback URL (e.g. GitHub OAuth Apps). When omitted,
-	// Kremo picks the first free port from its default range.
+	// Iskro picks the first free port from its default range.
 	OAuthCallbackPort int `json:"oauth_callback_port,omitempty" jsonschema:"description=Fixed localhost port for the OAuth callback, required by providers that enforce exact-match redirect URIs"`
 
 	// OAuthToken is the persisted OAuth token for this server. It is
@@ -323,11 +326,11 @@ type MCPConfig struct {
 
 	// ChannelEnabled enables an MCP server as a channel directly from config,
 	// equivalent to passing its name via --channels on the CLI. This lets
-	// channels be declared persistently in kremo.json without needing a CLI
+	// channels be declared persistently in iskro.json without needing a CLI
 	// flag on every launch.
 	ChannelEnabled bool `json:"channel_enabled,omitempty" jsonschema:"description=Enable this MCP server as a channel (equivalent to --channels),default=false"`
 
-	// ChannelReply, when set on a server enabled as a channel, makes Kremo
+	// ChannelReply, when set on a server enabled as a channel, makes Iskro
 	// route the final assistant response of every turn that originated from
 	// this channel back through one of the server's own tools, so a message
 	// received on the channel gets a reply on the channel even when the
@@ -433,7 +436,7 @@ type TUIOptions struct {
 	Mouse       *bool           `json:"mouse,omitempty" jsonschema:"description=Enable terminal mouse capture for selection\\, clicks\\, and scrolling in the TUI. Disable to let the terminal emulator or tmux handle text selection and copy/paste,default=true"`
 	NerdFonts   *bool           `json:"nerd_fonts,omitempty" jsonschema:"description=Override Nerd Font glyph detection for the TUI: true forces glyphs on\\, false forces them off\\, and unset keeps automatic detection"`
 	KeyGlyphs   *bool           `json:"key_glyphs,omitempty" jsonschema:"description=Show ctrl\\, alt\\, and shift as glyphs (⌃ ⌥ ⇧) in key hints (off by default)"`
-	ExitBanner  ExitBanner      `json:"exit_banner,omitempty" jsonschema:"description=Exit banner style after quitting Kremo,enum=default,enum=compact,enum=none,default=default"`
+	ExitBanner  ExitBanner      `json:"exit_banner,omitempty" jsonschema:"description=Exit banner style after quitting Iskro,enum=default,enum=compact,enum=none,default=default"`
 	Timestamps  TimestampFormat `json:"timestamps,omitempty" jsonschema:"description=Completion timestamp format. Off hides the timestamp.,enum=12h,enum=24h,enum=off,default=24h"`
 	Images      *bool           `json:"images,omitempty" jsonschema:"description=Show pictures the agent views in the TUI. Terminals without graphics support get colored half blocks,default=true"`
 }
@@ -466,7 +469,7 @@ func (t *TUIOptions) ScrollSpeedValue() float64 {
 }
 
 // UnmarshalJSON tolerates the legacy string form of the "theme" field.
-// Older Kremo builds stored the selected theme as `"theme":
+// Older Iskro builds stored the selected theme as `"theme":
 // "gruvbox-dark"`. When that string is encountered it is promoted to the
 // active theme name so existing configs keep loading.
 func (t *TUIOptions) UnmarshalJSON(data []byte) error {
@@ -521,7 +524,7 @@ const (
 	ScrollbarNever   = "never"   // Never show scrollbar
 )
 
-// ExitBanner selects what Kremo prints after the TUI exits.
+// ExitBanner selects what Iskro prints after the TUI exits.
 type ExitBanner string
 
 const (
@@ -530,7 +533,7 @@ const (
 	ExitBannerDefault ExitBanner = "default"
 	// ExitBannerCompact renders only the session and resume lines, with no
 	// logo and no padding. With no active session it renders nothing at all,
-	// so Kremo exits silently.
+	// so Iskro exits silently.
 	ExitBannerCompact ExitBanner = "compact"
 	// ExitBannerNone renders nothing.
 	ExitBannerNone ExitBanner = "none"
@@ -569,7 +572,7 @@ const (
 type Attribution struct {
 	TrailerStyle  TrailerStyle `json:"trailer_style,omitempty" jsonschema:"description=Style of attribution trailer to add to commits,enum=none,enum=co-authored-by,enum=assisted-by,default=assisted-by"`
 	CoAuthoredBy  *bool        `json:"co_authored_by,omitempty" jsonschema:"description=Deprecated: use trailer_style instead"`
-	GeneratedWith bool         `json:"generated_with,omitempty" jsonschema:"description=Add Generated with Kremo line to commit messages and issues and PRs,default=true"`
+	GeneratedWith bool         `json:"generated_with,omitempty" jsonschema:"description=Add Generated with Iskro line to commit messages and issues and PRs,default=true"`
 }
 
 // JSONSchemaExtend marks the co_authored_by field as deprecated in the schema.
@@ -583,10 +586,10 @@ func (Attribution) JSONSchemaExtend(schema *jsonschema.Schema) {
 
 type Options struct {
 	Language             Language    `json:"language,omitempty" jsonschema:"description=Language the agent writes to you in. auto answers in Ukrainian when you write in Ukrainian and in English otherwise.,enum=auto,enum=en,enum=uk,default=auto"`
-	ContextPaths         []string    `json:"context_paths,omitempty" jsonschema:"description=Paths to files containing context information for the AI,example=.cursorrules,example=KREMO.md"`
-	GlobalContextPaths   []string    `json:"global_context_paths,omitempty" jsonschema:"description=Paths to files containing global context information for the AI,default=~/.config/kremo/KREMO.md,default=~/.config/AGENTS.md"`
-	SkillsPaths          []string    `json:"skills_paths,omitempty" jsonschema:"description=Paths to directories containing Agent Skills (folders with SKILL.md files),example=~/.config/kremo/skills,example=./skills"`
-	GlobalSkillsPaths    []string    `json:"global_skills_paths,omitempty" jsonschema:"description=Global Agent Skills directories. When set\\, these replace the default global directories (~/.config/kremo/skills\\, ~/.config/agents/skills\\, ~/.agents/skills\\, ~/.claude/skills),example=~/.config/kremo/skills"`
+	ContextPaths         []string    `json:"context_paths,omitempty" jsonschema:"description=Paths to files containing context information for the AI,example=.cursorrules,example=ISKRO.md"`
+	GlobalContextPaths   []string    `json:"global_context_paths,omitempty" jsonschema:"description=Paths to files containing global context information for the AI,default=~/.config/iskro/ISKRO.md,default=~/.config/AGENTS.md"`
+	SkillsPaths          []string    `json:"skills_paths,omitempty" jsonschema:"description=Paths to directories containing Agent Skills (folders with SKILL.md files),example=~/.config/iskro/skills,example=./skills"`
+	GlobalSkillsPaths    []string    `json:"global_skills_paths,omitempty" jsonschema:"description=Global Agent Skills directories. When set\\, these replace the default global directories (~/.config/iskro/skills\\, ~/.config/agents/skills\\, ~/.agents/skills\\, ~/.claude/skills),example=~/.config/iskro/skills"`
 	TUI                  *TUIOptions `json:"tui,omitempty" jsonschema:"description=Terminal user interface options"`
 	Debug                bool        `json:"debug,omitempty" jsonschema:"description=Enable debug logging,default=false"`
 	DebugLSP             bool        `json:"debug_lsp,omitempty" jsonschema:"description=Enable debug logging for LSP servers,default=false"`
@@ -596,11 +599,11 @@ type Options struct {
 	// keeps the built-in thresholds.
 	AutoSummarizeThreshold *int               `json:"auto_summarize_threshold,omitempty" jsonschema:"description=Percentage of the model's context window that may fill before the conversation is automatically summarized. Unset keeps the default: 20k tokens left for windows over 200k tokens\\, otherwise 80% used.,minimum=1,maximum=99,example=70,example=90"`
 	Compaction             *CompactionOptions `json:"compaction,omitempty" jsonschema:"description=Context compaction options"`
-	// DataDirectory is where Kremo keeps per-project state such as
+	// DataDirectory is where Iskro keeps per-project state such as
 	// the SQLite database and workspace overrides. Relative paths are
 	// resolved against the working directory; absolute paths are used
 	// verbatim. After defaulting the stored value is always absolute.
-	DataDirectory             string       `json:"data_directory,omitempty" jsonschema:"description=Directory for storing application data. Relative paths are resolved against the working directory; absolute paths are used as-is.,default=.kremo,example=.kremo"`
+	DataDirectory             string       `json:"data_directory,omitempty" jsonschema:"description=Directory for storing application data. Relative paths are resolved against the working directory; absolute paths are used as-is.,default=.iskro,example=.iskro"`
 	DisabledTools             []string     `json:"disabled_tools,omitempty" jsonschema:"description=List of built-in tools to disable and hide from the agent,example=bash,example=sourcegraph"`
 	EnabledTools              []string     `json:"enabled_tools,omitempty" jsonschema:"description=Opt-in built-in tools to give the agent. Only the LSP refactoring and lookup tools are opt-in.,example=lsp_rename,example=lsp_replace_symbol"`
 	DisableProviderAutoUpdate bool         `json:"disable_provider_auto_update,omitempty" jsonschema:"description=Disable providers auto-update,default=false"`
@@ -611,34 +614,34 @@ type Options struct {
 	DisableActivity           bool         `json:"disable_activity,omitempty" jsonschema:"description=Do not keep what every request used and hide the activity calendar. What was kept before stays on disk.,default=false"`
 	DisableMemory             bool         `json:"disable_memory,omitempty" jsonschema:"description=Do not remember anything from one chat to the next. What was remembered before stays on disk.,default=false"`
 	HiddenModels              []string     `json:"hidden_models,omitempty" jsonschema:"description=Models left out of the lists to choose from\\, each as provider/model. A hidden model still works where it is already chosen.,example=openai/gpt-4o-mini"`
-	InitializeAs              string       `json:"initialize_as,omitempty" jsonschema:"description=Name of the context file to create/update during project initialization,default=AGENTS.md,example=AGENTS.md,example=KREMO.md,example=CLAUDE.md,example=docs/LLMs.md"`
+	InitializeAs              string       `json:"initialize_as,omitempty" jsonschema:"description=Name of the context file to create/update during project initialization,default=AGENTS.md,example=AGENTS.md,example=ISKRO.md,example=CLAUDE.md,example=docs/LLMs.md"`
 	AutoLSP                   *bool        `json:"auto_lsp,omitempty" jsonschema:"description=Automatically setup LSPs based on root markers,default=true"`
 	RedactSecrets             *bool        `json:"redact_secrets,omitempty" jsonschema:"description=Hide API keys\\, tokens\\, passwords\\, and private keys found in tool output\\, shell commands\\, and attachments before they reach the model,default=true"`
 	Progress                  *bool        `json:"progress,omitempty" jsonschema:"description=Show indeterminate progress updates during long operations,default=true"`
 	Notifications             string       `json:"notifications,omitempty" jsonschema:"description=Notification style to use. Options: auto (default)\\, native\\, osc\\, bell\\, disabled. Auto selects based on environment: native for local sessions\\, osc for SSH (with automatic OSC 99/777/9 detection).,enum=auto,enum=native,enum=osc,enum=bell,enum=disabled,default=auto"`
-	DisabledSkills            []string     `json:"disabled_skills,omitempty" jsonschema:"description=List of skill names to disable and hide from the agent,example=kremo-config"`
+	DisabledSkills            []string     `json:"disabled_skills,omitempty" jsonschema:"description=List of skill names to disable and hide from the agent,example=iskro-config"`
 	RequestTimeout            *int         `json:"request_timeout,omitempty" jsonschema:"description=Timeout in seconds for each LLM API request. Streaming responses are aborted only after this much inactivity between tokens\\, so slow but active streams are never killed; the wait for the first token gets at least five minutes for prompt prefill. 0 disables it\\, negative values are invalid.,default=60,example=120,example=300,example=0"`
 	MaxBackgroundJobs         *int         `json:"max_background_jobs,omitempty" jsonschema:"description=How many background shell jobs may run at once in each session. Jobs that have finished never count against it. Across all sessions at most 500 run at once\\, or this many if it is higher. 0 or negative restores the default.,default=50,example=10,example=200"`
 	MaxSubagentSteps          *int         `json:"max_subagent_steps,omitempty" jsonschema:"description=Maximum number of model steps a subagent may take in one turn before it must stop and report. 0 or negative restores the default.,default=350,example=100,example=300"`
 	// PinentryIntegrated renders GPG passphrase/PIN prompts as a native
-	// Kremo dialog (loopback pinentry) instead of handing the terminal
+	// Iskro dialog (loopback pinentry) instead of handing the terminal
 	// over to an external pinentry program. No GPG or git configuration
-	// is modified: the redirect only applies to processes Kremo spawns.
-	PinentryIntegrated   *bool                `json:"pinentry_integrated,omitempty" jsonschema:"description=Render GPG passphrase prompts as a native Kremo dialog instead of an external pinentry program. Works with file-based keys and security keys and never modifies GPG or git configuration.,default=true"`
-	PinentryCacheTimeout *int                 `json:"pinentry_cache_timeout,omitempty" jsonschema:"description=Seconds Kremo keeps an entered GPG passphrase in memory so repeated signing operations do not re-prompt. 0 (the default) disables it; gpg-agent's own cache applies regardless.,default=0,example=300"`
-	Prompts              PromptPaths          `json:"prompts,omitempty" jsonschema:"description=Files that replace Kremo's built-in prompts\\, keyed by prompt name. A replacement is used verbatim\\, so anything the built-in template injected (skills\\, context files\\, LSP status) is lost unless the replacement asks for it too."`
+	// is modified: the redirect only applies to processes Iskro spawns.
+	PinentryIntegrated   *bool                `json:"pinentry_integrated,omitempty" jsonschema:"description=Render GPG passphrase prompts as a native Iskro dialog instead of an external pinentry program. Works with file-based keys and security keys and never modifies GPG or git configuration.,default=true"`
+	PinentryCacheTimeout *int                 `json:"pinentry_cache_timeout,omitempty" jsonschema:"description=Seconds Iskro keeps an entered GPG passphrase in memory so repeated signing operations do not re-prompt. 0 (the default) disables it; gpg-agent's own cache applies regardless.,default=0,example=300"`
+	Prompts              PromptPaths          `json:"prompts,omitempty" jsonschema:"description=Files that replace Iskro's built-in prompts\\, keyed by prompt name. A replacement is used verbatim\\, so anything the built-in template injected (skills\\, context files\\, LSP status) is lost unless the replacement asks for it too."`
 	Experimental         *ExperimentalOptions `json:"experimental,omitempty" jsonschema:"description=Experimental features. They are unfinished and may change or be removed in any release."`
-	Coreutils            CoreutilsMode        `json:"coreutils,omitempty" jsonschema:"description=How core utilities run in Kremo shells.,enum=turtle,enum=system,enum=auto,enum=off,default=turtle"`
+	Coreutils            CoreutilsMode        `json:"coreutils,omitempty" jsonschema:"description=How core utilities run in Iskro shells.,enum=turtle,enum=system,enum=auto,enum=off,default=turtle"`
 	CacheWarming         bool                 `json:"cache_warming,omitempty" jsonschema:"description=Keep the provider prompt cache warm while a tool runs for a long time by sending small background requests,default=false"`
 	CacheWarmingInterval *int                 `json:"cache_warming_interval,omitempty" jsonschema:"description=Seconds a tool must run before each cache warming request. Keep it below the provider's cache lifetime.,default=240,example=240,example=3000"`
-	SavePlans            *bool                `json:"save_plans,omitempty" jsonschema:"description=Save each finished plan from the plan agent as a Markdown file in .kremo/plans,default=true"`
+	SavePlans            *bool                `json:"save_plans,omitempty" jsonschema:"description=Save each finished plan from the plan agent as a Markdown file in .iskro/plans,default=true"`
 	CompactPrompt        *bool                `json:"compact_prompt,omitempty" jsonschema:"description=Use the compact coder system prompt\\, which keeps the core rules and drops the extended guidance to save context on every request. Models with a context window of 64K tokens or less also go without a few optional tools. Set to false for the full prompt.,default=true"`
 	Orchestrator         bool                 `json:"orchestrator,omitempty" jsonschema:"description=Let the chat's model plan and check while subagents do the work on the cheaper worker model (models.worker\\, or models.small when it is not set),default=false"`
 	Strata               StrataLevel          `json:"strata,omitempty" jsonschema:"description=How much model\\, context and tooling every message gets. base is a light model with one tool for quick questions\\, ridge is for daily coding\\, peak thinks hard and checks its work\\, summit has no limits and verifies with subagents. off leaves every message to the chat's model with all tools. models.base\\, models.ridge\\, models.peak and models.summit give a level a model of its own.,enum=off,enum=base,enum=ridge,enum=peak,enum=summit,default=off"`
-	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Kremo starts in. auto does routine work inside the project and asks about the rest\\, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. kremo run ignores this setting.,enum=normal,enum=auto,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
+	DefaultMode          DefaultMode          `json:"default_mode,omitempty" jsonschema:"description=Mode Iskro starts in. auto does routine work inside the project and asks about the rest\\, yolo and sysadmin skip permission prompts (sysadmin also allows dangerous commands)\\, plan starts the planning agent. The -y and -yy flags\\, --sysadmin\\, and --normal take precedence over yolo and sysadmin. iskro run ignores this setting.,enum=normal,enum=auto,enum=yolo,enum=sysadmin,enum=plan,default=normal"`
 }
 
-// Language is the language the agent writes to the user in. Kremo's agent
+// Language is the language the agent writes to the user in. Iskro's agent
 // speaks only English and Ukrainian.
 type Language string
 
@@ -681,7 +684,7 @@ func (o *Options) GetLanguage() Language {
 	return o.Language
 }
 
-// DefaultMode is the mode Kremo starts in.
+// DefaultMode is the mode Iskro starts in.
 type DefaultMode string
 
 // Default mode values.
@@ -711,7 +714,7 @@ func (o *Options) DefaultPermissionMode() permission.PermissionMode {
 	}
 }
 
-// StartsInPlanMode reports whether Kremo starts with the plan agent.
+// StartsInPlanMode reports whether Iskro starts with the plan agent.
 func (o *Options) StartsInPlanMode() bool {
 	return o != nil && o.DefaultMode == DefaultModePlan
 }
@@ -750,10 +753,10 @@ func (o *Options) GetCoreutils() CoreutilsMode {
 // ExperimentalOptions holds unfinished features. Each mirrors an environment
 // variable, which wins over the config value when set.
 type ExperimentalOptions struct {
-	ClientServer       *bool `json:"client_server,omitempty" jsonschema:"description=Run the agent in a background server that the TUI attaches to. Overridden by KREMO_CLIENT_SERVER.,default=false"`
-	ServerReadyTimeout *int  `json:"server_ready_timeout,omitempty" jsonschema:"description=Seconds a client waits for the server to become ready. Overridden by KREMO_SERVER_READY_TIMEOUT.,example=30"`
-	ServerIdleTimeout  *int  `json:"server_idle_timeout,omitempty" jsonschema:"description=Seconds the server stays alive after its last workspace closes. 0 shuts it down at once. Overridden by KREMO_SERVER_IDLE_TIMEOUT.,default=60"`
-	ServerDetachGrace  *int  `json:"server_detach_grace,omitempty" jsonschema:"description=Seconds a workspace survives after a client's connection drops. 0 tears it down at once. Overridden by KREMO_SERVER_DETACH_GRACE.,default=10"`
+	ClientServer       *bool `json:"client_server,omitempty" jsonschema:"description=Run the agent in a background server that the TUI attaches to. Overridden by ISKRO_CLIENT_SERVER.,default=false"`
+	ServerReadyTimeout *int  `json:"server_ready_timeout,omitempty" jsonschema:"description=Seconds a client waits for the server to become ready. Overridden by ISKRO_SERVER_READY_TIMEOUT.,example=30"`
+	ServerIdleTimeout  *int  `json:"server_idle_timeout,omitempty" jsonschema:"description=Seconds the server stays alive after its last workspace closes. 0 shuts it down at once. Overridden by ISKRO_SERVER_IDLE_TIMEOUT.,default=60"`
+	ServerDetachGrace  *int  `json:"server_detach_grace,omitempty" jsonschema:"description=Seconds a workspace survives after a client's connection drops. 0 tears it down at once. Overridden by ISKRO_SERVER_DETACH_GRACE.,default=10"`
 }
 
 // DefaultMaxBackgroundJobs is how many background shell jobs may run at once
@@ -863,7 +866,7 @@ func (o *Options) UseCompactPrompt() bool {
 }
 
 // GetPinentryCacheTimeout returns how long an entered GPG passphrase may
-// stay in Kremo's memory, or 0 when caching is disabled.
+// stay in Iskro's memory, or 0 when caching is disabled.
 func (o *Options) GetPinentryCacheTimeout() time.Duration {
 	if o == nil || o.PinentryCacheTimeout == nil {
 		return 0
@@ -1189,7 +1192,7 @@ func (t ToolGlob) GetTimeout() time.Duration {
 type HookConfig = hooks.HookConfig
 
 // CustomToolConfig declares an agent tool whose implementation is a shell
-// command, which is how a plugin adds a tool without a Kremo release. The
+// command, which is how a plugin adds a tool without an Iskro release. The
 // command runs in the embedded shell with the call's JSON input on stdin.
 type CustomToolConfig struct {
 	// Description tells the model what the tool does and when to use it.
@@ -1302,7 +1305,7 @@ func (c *Config) enabledCustomToolNames() []string {
 	return names
 }
 
-// Config holds the configuration for kremo.
+// Config holds the configuration for iskro.
 type Config struct {
 	Schema string `json:"$schema,omitempty"`
 
@@ -1567,7 +1570,7 @@ func allToolNames() []string {
 		"agent_status",
 		"agent_stop",
 		"bash",
-		"kremo_info",
+		"iskro_info",
 		"job_output",
 		"job_kill",
 		"terminal",

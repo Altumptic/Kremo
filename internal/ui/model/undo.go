@@ -6,10 +6,10 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/undo"
 )
 
 // undoPreviewMsg carries what undoing the latest step would do.
@@ -69,7 +69,7 @@ func (m *UI) finishUndo(msg undoneMsg) tea.Cmd {
 	}
 	cmds := []tea.Cmd{util.ReportInfo(note)}
 	if len(msg.result.Kept) > 0 {
-		cmds = []tea.Cmd{util.ReportWarn(fmt.Sprintf(i18n.T("Changed after Kemchyk and left alone: %s"), strings.Join(msg.result.Kept, ", ")))}
+		cmds = []tea.Cmd{util.ReportWarn(fmt.Sprintf(i18n.T("Changed after Vatra and left alone: %s"), strings.Join(msg.result.Kept, ", ")))}
 	}
 	if m.hasSession() && m.session.ID == msg.sessionID {
 		cmds = append(cmds, m.loadSession(msg.sessionID))

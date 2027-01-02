@@ -79,7 +79,7 @@ func (b *fakeBridge) nextControl() *websocket.Conn {
 	case c := <-b.controls:
 		return c
 	case <-time.After(5 * time.Second):
-		b.t.Fatal("kremo did not dial the control socket")
+		b.t.Fatal("iskro did not dial the control socket")
 		return nil
 	}
 }
@@ -96,7 +96,7 @@ func readHello(t *testing.T, c *websocket.Conn) {
 	require.NoError(t, json.Unmarshal(data, &hello))
 	require.Equal(t, "hello", hello["op"])
 	require.EqualValues(t, 1, hello["v"])
-	require.NotEmpty(t, hello["kremo"])
+	require.NotEmpty(t, hello["iskro"])
 }
 
 func sendFrame(t *testing.T, c *websocket.Conn, frame string) {
@@ -128,7 +128,7 @@ func startDialServerWith(t *testing.T, b *fakeBridge, cfg dialConfig, handler ht
 }
 
 // openData sends an open frame on c and returns the bridge's end of the
-// data socket kremo dials for it.
+// data socket iskro dials for it.
 func openData(t *testing.T, b *fakeBridge, c *websocket.Conn, id int) net.Conn {
 	t.Helper()
 	sendFrame(t, c, fmt.Sprintf(`{"op":"open","id":%d}`, id))
@@ -137,12 +137,12 @@ func openData(t *testing.T, b *fakeBridge, c *websocket.Conn, id int) net.Conn {
 		<-b.auth
 		return websocket.NetConn(t.Context(), ds.conn, websocket.MessageBinary)
 	case <-time.After(5 * time.Second):
-		t.Fatal("kremo did not dial the data socket")
+		t.Fatal("iskro did not dial the data socket")
 		return nil
 	}
 }
 
-// connectBridge waits for kremo's control socket and its hello.
+// connectBridge waits for iskro's control socket and its hello.
 func connectBridge(t *testing.T, b *fakeBridge) *websocket.Conn {
 	t.Helper()
 	c := b.nextControl()
@@ -196,14 +196,14 @@ func TestDial_OpenServesHTTP(t *testing.T) {
 	select {
 	case ds = <-b.data:
 	case <-time.After(5 * time.Second):
-		t.Fatal("kremo did not dial the data socket")
+		t.Fatal("iskro did not dial the data socket")
 	}
 	require.Equal(t, "7", ds.id)
 	require.Equal(t, "Bearer secret", <-b.auth)
 
 	nc := websocket.NetConn(t.Context(), ds.conn, websocket.MessageBinary)
 	defer nc.Close()
-	_, err := fmt.Fprint(nc, "GET /v1/health HTTP/1.1\r\nHost: kremo\r\nOrigin: https://evil.example\r\n\r\n")
+	_, err := fmt.Fprint(nc, "GET /v1/health HTTP/1.1\r\nHost: iskro\r\nOrigin: https://evil.example\r\n\r\n")
 	require.NoError(t, err)
 	res, err := http.ReadResponse(bufio.NewReader(nc), nil)
 	require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestDial_OpenServesHTTP(t *testing.T) {
 
 	// The data socket survives the control socket dropping.
 	c.CloseNow()
-	_, err = fmt.Fprint(nc, "GET /v1/health HTTP/1.1\r\nHost: kremo\r\n\r\n")
+	_, err = fmt.Fprint(nc, "GET /v1/health HTTP/1.1\r\nHost: iskro\r\n\r\n")
 	require.NoError(t, err)
 	res2, err := http.ReadResponse(bufio.NewReader(nc), nil)
 	require.NoError(t, err)
@@ -233,7 +233,7 @@ func TestDial_ByeStopsCleanly(t *testing.T) {
 
 	require.ErrorIs(t, waitErr(t, errc), ErrServerClosed)
 	time.Sleep(100 * time.Millisecond)
-	require.Equal(t, int32(1), b.dials.Load(), "kremo redialed after bye")
+	require.Equal(t, int32(1), b.dials.Load(), "iskro redialed after bye")
 }
 
 func TestDial_SupersededStopsCleanly(t *testing.T) {
@@ -247,7 +247,7 @@ func TestDial_SupersededStopsCleanly(t *testing.T) {
 
 	require.ErrorIs(t, waitErr(t, errc), ErrServerClosed)
 	time.Sleep(100 * time.Millisecond)
-	require.Equal(t, int32(1), b.dials.Load(), "kremo redialed after superseded")
+	require.Equal(t, int32(1), b.dials.Load(), "iskro redialed after superseded")
 }
 
 func TestDial_RedialsAfterDrop(t *testing.T) {
@@ -277,7 +277,7 @@ func TestDial_UnsupportedVersionIsFatal(t *testing.T) {
 	err := waitErr(t, errc)
 	require.ErrorIs(t, err, ErrDialUnsupported)
 	time.Sleep(100 * time.Millisecond)
-	require.Equal(t, int32(1), b.dials.Load(), "kremo redialed after 4001")
+	require.Equal(t, int32(1), b.dials.Load(), "iskro redialed after 4001")
 }
 
 func TestDialListener_CloseStopsAccept(t *testing.T) {
@@ -334,7 +334,7 @@ func TestDial_LargeResponseDeliveredBeforeClose(t *testing.T) {
 	defer nc.Close()
 
 	deadline(t, nc, 10*time.Second)
-	_, err := io.WriteString(nc, "GET /big HTTP/1.1\r\nHost: kremo\r\nConnection: close\r\n\r\n")
+	_, err := io.WriteString(nc, "GET /big HTTP/1.1\r\nHost: iskro\r\nConnection: close\r\n\r\n")
 	require.NoError(t, err)
 	br := bufio.NewReader(nc)
 	res, err := http.ReadResponse(br, nil)
@@ -343,7 +343,7 @@ func TestDial_LargeResponseDeliveredBeforeClose(t *testing.T) {
 	body, err := io.ReadAll(res.Body)
 	require.NoError(t, err)
 	require.Equal(t, bigBody, string(body))
-	// Kremo closes the websocket normally once the response is out.
+	// Iskro closes the websocket normally once the response is out.
 	rest, err := io.ReadAll(br)
 	require.NoError(t, err)
 	require.Empty(t, rest)
@@ -369,7 +369,7 @@ func TestDial_ByeDrainsActiveDataSocket(t *testing.T) {
 	nc := openData(t, b, c, 1)
 	defer nc.Close()
 
-	_, err := io.WriteString(nc, "GET /slow HTTP/1.1\r\nHost: kremo\r\n\r\n")
+	_, err := io.WriteString(nc, "GET /slow HTTP/1.1\r\nHost: iskro\r\n\r\n")
 	require.NoError(t, err)
 	select {
 	case <-entered:
@@ -408,7 +408,7 @@ func TestDial_CloseCutsOffActiveDataSocket(t *testing.T) {
 	nc := openData(t, b, c, 1)
 	defer nc.Close()
 
-	_, err := io.WriteString(nc, "GET /hang HTTP/1.1\r\nHost: kremo\r\n\r\n")
+	_, err := io.WriteString(nc, "GET /hang HTTP/1.1\r\nHost: iskro\r\n\r\n")
 	require.NoError(t, err)
 	select {
 	case <-entered:
@@ -510,7 +510,7 @@ func TestDial_StalledRequestBodyAbortsRelay(t *testing.T) {
 
 	const size = 8 << 20
 	go func() {
-		_, _ = io.WriteString(nc, "POST /ignore HTTP/1.1\r\nHost: kremo\r\nContent-Length: "+strconv.Itoa(size)+"\r\n\r\n")
+		_, _ = io.WriteString(nc, "POST /ignore HTTP/1.1\r\nHost: iskro\r\nContent-Length: "+strconv.Itoa(size)+"\r\n\r\n")
 		chunk := make([]byte, 64<<10)
 		for range size / len(chunk) {
 			if _, err := nc.Write(chunk); err != nil {
@@ -547,9 +547,9 @@ func TestDial_UnreadResponseAbortsRelay(t *testing.T) {
 	defer nc.Close()
 
 	deadline(t, nc, 10*time.Second)
-	_, err := io.WriteString(nc, "GET /flood HTTP/1.1\r\nHost: kremo\r\n\r\n")
+	_, err := io.WriteString(nc, "GET /flood HTTP/1.1\r\nHost: iskro\r\n\r\n")
 	require.NoError(t, err)
-	// Stop reading for well past the write bound; kremo must give up.
+	// Stop reading for well past the write bound; iskro must give up.
 	time.Sleep(time.Second)
 	start := time.Now()
 	n, _ := io.Copy(io.Discard, nc)
@@ -590,7 +590,7 @@ func TestDial_KeepsBridgeThatAnswersPings(t *testing.T) {
 	c := connectBridge(t, b)
 	c.CloseRead(t.Context())
 	time.Sleep(5 * cfg.pingEvery)
-	require.Equal(t, int32(1), b.dials.Load(), "kremo redialed a live bridge")
+	require.Equal(t, int32(1), b.dials.Load(), "iskro redialed a live bridge")
 	defer openData(t, b, c, 1).Close()
 }
 

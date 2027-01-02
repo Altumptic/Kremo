@@ -27,13 +27,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 
-	mcptools "github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/backend"
-	kremoclient "github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
+	mcptools "github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/backend"
+	iskroclient "github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
 )
 
 // timeout bounds every wait of a test.
@@ -73,7 +73,7 @@ func script(t *testing.T, cwd string, turn func(request) reply) *provider {
       {"id": "mock-small", "name": "Mock Small", "context_window": 200000, "default_max_tokens": 4096}]}},
   "models": {"large": {"provider": "mock", "model": "mock-model"}, "small": {"provider": "mock", "model": "mock-small"}}
 }`, p.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(cfg), 0o644))
 	return p
 }
 
@@ -365,7 +365,7 @@ func (c *client) WriteTextFile(_ context.Context, p acp.WriteTextFileRequest) (a
 	return acp.WriteTextFileResponse{}, os.WriteFile(p.Path, []byte(p.Content), 0o644)
 }
 
-// shellArgs is how Kremo asks the client's terminal to run a command
+// shellArgs is how Iskro asks the client's terminal to run a command
 // line: through sh on Unix, and cmd on Windows.
 var shellArgs = map[bool]string{true: "/C", false: "-c"}[runtime.GOOS == "windows"]
 
@@ -544,7 +544,7 @@ var cancelled = acp.RequestPermissionResponse{Outcome: acp.RequestPermissionOutc
 	Cancelled: &acp.RequestPermissionOutcomeCancelled{Outcome: "cancelled"},
 }}
 
-// harness is an agent serving a client over pipes, as `kremo acp` serves
+// harness is an agent serving a client over pipes, as `iskro acp` serves
 // an editor over stdio.
 type harness struct {
 	t      *testing.T
@@ -565,9 +565,9 @@ func connect(t *testing.T, cwd string, mode proto.WorkspacePermissionMode) *harn
 	return connectWith(t, cwd, Options{PermissionMode: mode})
 }
 
-// kremoServer is a Kremo server in the test's process, as `kremo server`
+// iskroServer is an Iskro server in the test's process, as `iskro server`
 // runs one.
-type kremoServer struct {
+type iskroServer struct {
 	t    *testing.T
 	host string
 	b    *backend.Backend
@@ -576,9 +576,9 @@ type kremoServer struct {
 	handler atomic.Pointer[http.Handler]
 }
 
-func newKremoServer(t *testing.T) *kremoServer {
+func newIskroServer(t *testing.T) *iskroServer {
 	t.Helper()
-	s := &kremoServer{t: t}
+	s := &iskroServer{t: t}
 	s.start()
 	s.hs = clienttest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		(*s.handler.Load()).ServeHTTP(w, r)
@@ -590,7 +590,7 @@ func newKremoServer(t *testing.T) *kremoServer {
 	return s
 }
 
-func (s *kremoServer) start() {
+func (s *iskroServer) start() {
 	srv := server.NewServer(nil, "tcp", "127.0.0.1:0")
 	trackBackend(srv.Backend())
 	s.b = srv.Backend()
@@ -600,7 +600,7 @@ func (s *kremoServer) start() {
 
 // restart replaces the server with a new one on the same address, which
 // knows nothing of what the old one had open.
-func (s *kremoServer) restart() {
+func (s *iskroServer) restart() {
 	s.t.Helper()
 	old := s.b
 	s.start()
@@ -608,19 +608,19 @@ func (s *kremoServer) restart() {
 	s.hs.CloseClientConnections()
 }
 
-// client connects a new client to the server, as one more TUI or `kremo
+// client connects a new client to the server, as one more TUI or `iskro
 // acp` would. It leaves the server when the test ends.
-func (s *kremoServer) client(cwd string) *kremoclient.Client {
+func (s *iskroServer) client(cwd string) *iskroclient.Client {
 	s.t.Helper()
-	c, err := kremoclient.NewClient(cwd, "tcp", s.host)
+	c, err := iskroclient.NewClient(cwd, "tcp", s.host)
 	require.NoError(s.t, err)
 	s.t.Cleanup(func() { _ = c.RetireClient(context.Background()) })
 	return c
 }
 
-// connectServer starts an agent in cwd that works through the Kremo server
+// connectServer starts an agent in cwd that works through the Iskro server
 // srv, and connects a client to it.
-func connectServer(t *testing.T, cwd string, srv *kremoServer) *harness {
+func connectServer(t *testing.T, cwd string, srv *iskroServer) *harness {
 	t.Helper()
 	return connectWith(t, cwd, Options{Server: srv.client(cwd)})
 }
@@ -690,22 +690,22 @@ func (h *harness) newSession() acp.NewSessionResponse {
 }
 
 // newSessionWithMCP starts a session that brings the MCP server at url, and
-// waits until Kremo has connected to it. It returns the session and the
-// name Kremo gave the server.
+// waits until Iskro has connected to it. It returns the session and the
+// name Iskro gave the server.
 func (h *harness) newSessionWithMCP(url string) (acp.SessionId, string) {
 	h.t.Helper()
 	resp, err := h.conn.NewSession(h.ctx(), acp.NewSessionRequest{Cwd: h.cwd, McpServers: []acp.McpServer{
 		{Http: &acp.McpServerHttpInline{Type: "http", Name: "probe", Url: url, Headers: []acp.HttpHeader{}}},
 	}})
 	require.NoError(h.t, err)
-	eventually(h.t, func() bool { return len(mcpServersAt(url)) > 0 }, "Kremo never connected to the session's MCP server")
+	eventually(h.t, func() bool { return len(mcpServersAt(url)) > 0 }, "Iskro never connected to the session's MCP server")
 	servers := mcpServersAt(url)
-	require.Len(h.t, servers, 1, "Kremo runs the MCP server more than once")
+	require.Len(h.t, servers, 1, "Iskro runs the MCP server more than once")
 	return resp.SessionId, servers[0]
 }
 
-// mcpServersAt names the MCP servers at url that Kremo is connected to.
-// backends are the Kremo backends the tests started, whose projects' MCP
+// mcpServersAt names the MCP servers at url that Iskro is connected to.
+// backends are the Iskro backends the tests started, whose projects' MCP
 // servers [mcpStates] reports.
 var backends struct {
 	mu  sync.Mutex
@@ -793,7 +793,7 @@ func oauthMCP(t *testing.T) string {
 		})
 	})
 	mux.HandleFunc("/register", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, map[string]any{"client_id": "kremo", "token_endpoint_auth_method": "none"})
+		writeJSON(w, map[string]any{"client_id": "iskro", "token_endpoint_auth_method": "none"})
 	})
 	mux.HandleFunc("/token", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, map[string]any{"access_token": "signed-in", "token_type": "Bearer", "expires_in": 3600})
@@ -808,7 +808,7 @@ func oauthMCP(t *testing.T) string {
 }
 
 // followSignIn does what a browser following a sign-in link does: the
-// authorization server sends it back to Kremo with a code.
+// authorization server sends it back to Iskro with a code.
 func followSignIn(t *testing.T, link string) {
 	t.Helper()
 	u, err := url.Parse(link)
@@ -839,7 +839,7 @@ func freePort(t *testing.T) int {
 // addMCP adds an MCP server to the project's config.
 func addMCP(t *testing.T, cwd, name string, m map[string]any) {
 	t.Helper()
-	path := filepath.Join(cwd, "kremo.json")
+	path := filepath.Join(cwd, "iskro.json")
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
 	var cfg map[string]any

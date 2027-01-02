@@ -15,9 +15,9 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/google/uuid"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // maxAttachmentSize caps a file attached to a prompt, as in the TUI.
@@ -26,7 +26,7 @@ const maxAttachmentSize = 5 << 20
 // Prompt runs one prompt turn: it sends the prompt to the agent and answers
 // once the agent's run of it is over, while the run's updates stream through
 // the workspace's events. A prompt sent while the session is busy waits in
-// Kremo's queue, as one typed in the TUI does, and runs as its own turn.
+// Iskro's queue, as one typed in the TUI does, and runs as its own turn.
 //
 // Only session/cancel stops a run. The SDK also ends a prompt's context
 // when a newer prompt of the session arrives, which here only means the
@@ -119,7 +119,7 @@ func (a *agent) Prompt(ctx context.Context, p acp.PromptRequest) (_ acp.PromptRe
 		}
 		return acp.PromptResponse{}, acp.NewInternalError(map[string]string{"error": "the client fell behind and updates of this turn were lost; the turn was cancelled"})
 	case <-a.ctx.Done():
-		return acp.PromptResponse{}, acp.NewInternalError(map[string]string{"error": "kremo is shutting down"})
+		return acp.PromptResponse{}, acp.NewInternalError(map[string]string{"error": "iskro is shutting down"})
 	}
 }
 
@@ -154,7 +154,7 @@ func stopReason(res runResult, cancelled bool) (acp.PromptResponse, error) {
 	case reason == message.FinishReasonMaxTokens:
 		stop = acp.StopReasonMaxTokens
 	case reason == message.FinishReasonToolUse:
-		// The model still wanted to call tools when the run stopped: Kremo
+		// The model still wanted to call tools when the run stopped: Iskro
 		// stops a run whose model repeats the same tool calls.
 		stop = acp.StopReasonMaxTurnRequests
 	case res.complete.Error != "" || reason == message.FinishReasonError:

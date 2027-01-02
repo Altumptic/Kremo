@@ -1,14 +1,14 @@
 ---
 name: builtin-skills
 description:
-  Use when creating a new builtin skill for Kremo, editing an existing builtin
+  Use when creating a new builtin skill for Iskro, editing an existing builtin
   skill (internal/skills/builtin/), or when the user needs to understand how the
   embedded skill system works.
 ---
 
 # Builtin Skills
 
-Kremo embeds skills directly into the binary via `internal/skills/builtin/`.
+Iskro embeds skills directly into the binary via `internal/skills/builtin/`.
 These are always available without user configuration.
 
 ## How It Works
@@ -17,8 +17,8 @@ These are always available without user configuration.
 - The tree is embedded at compile time via `//go:embed builtin/*` in
   `internal/skills/embed.go`.
 - `DiscoverBuiltin()` walks the embedded FS, parses each `SKILL.md`, and sets
-  paths with the `kremo://skills/` prefix (e.g., `kremo://skills/jq/SKILL.md`).
-- The View tool resolves `kremo://` paths from the embedded FS, not disk.
+  paths with the `iskro://skills/` prefix (e.g., `iskro://skills/jq/SKILL.md`).
+- The View tool resolves `iskro://` paths from the embedded FS, not disk.
 - User skills with the same name override builtins (last occurrence wins in
   `Deduplicate()`).
 
@@ -37,6 +37,6 @@ These are always available without user configuration.
 
 | Skill          | Directory               | Description                                |
 | -------------- | ----------------------- | ------------------------------------------ |
-| `kremo-config` | `builtin/kremo-config/` | Kremo configuration help                   |
-| `kremo-hooks`  | `builtin/kremo-hooks/`  | Authoring, configuring and debugging hooks |
+| `iskro-config` | `builtin/iskro-config/` | Iskro configuration help                   |
+| `iskro-hooks`  | `builtin/iskro-hooks/`  | Authoring, configuring and debugging hooks |
 | `jq`           | `builtin/jq/`           | jq JSON processor usage guide              |

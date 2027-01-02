@@ -3,13 +3,13 @@ package chat
 import (
 	"encoding/json"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 )
 
-// MemoryToolRenderContext renders what Kemchyk noted or forgot, on one line.
+// MemoryToolRenderContext renders what Vatra noted or forgot, on one line.
 type MemoryToolRenderContext struct{}
 
 // NewMemoryToolMessageItem creates an item for a call of the memory tool.

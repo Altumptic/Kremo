@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/redact"
+	"github.com/Altumptic/Iskro/internal/redact"
 	"github.com/stretchr/testify/require"
 )
 
@@ -40,7 +40,7 @@ func TestViewFileContent_ReadsViewOutput(t *testing.T) {
 				require.Contains(t, output, "(File has more lines.")
 			}
 			if strings.Contains(tc.content, "[REDACTED:") {
-				require.True(t, strings.HasPrefix(output, "[Kremo hid "), "the note is in front")
+				require.True(t, strings.HasPrefix(output, "[Iskro hid "), "the note is in front")
 			}
 
 			got, ok := ViewFileContent(output, ViewResponseMetadata{})
@@ -95,7 +95,7 @@ func TestBashDisplayOutput_ReadsBashOutput(t *testing.T) {
 			}
 			require.Contains(t, content, "<cwd>/repo</cwd>")
 			if strings.Contains(tc.stdout, "[REDACTED:") {
-				require.True(t, strings.HasPrefix(content, "[Kremo hid "), "the note is in front")
+				require.True(t, strings.HasPrefix(content, "[Iskro hid "), "the note is in front")
 			}
 			require.Equal(t, want, BashDisplayOutput(content, BashResponseMetadata{}))
 		})

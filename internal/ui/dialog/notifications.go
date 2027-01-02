@@ -3,9 +3,9 @@ package dialog
 import (
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
 )
 
 // NotificationsID is the identifier for the notification style picker dialog.

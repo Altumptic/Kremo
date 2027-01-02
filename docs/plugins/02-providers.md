@@ -1,13 +1,13 @@
 ---
 title: Provider plugins
-summary: Add model providers and custom model catalogs to Kremo using the configuration commands you already know.
+summary: Add model providers and custom model catalogs to Iskro using the configuration commands you already know.
 description: Build provider plugins with API keys, OAuth, automatic model discovery, quota displays, pricing, and jq adaptations for nonstandard APIs.
 tags: Provider plugins, model add, provider add, OAuth, remaining quota, model catalog
 ---
 
-A provider plugin teaches Kremo about a model provider it doesn't ship with.
+A provider plugin teaches Iskro about a model provider it doesn't ship with.
 It's a Bash script that uses the same `provider add` and `model add` commands
-you'd put in a `kremorc`. If you've written a `kremorc` before, you already
+you'd put in an `iskrorc`. If you've written an `iskrorc` before, you already
 know most of this.
 
 This page walks through the common cases. For every flag in detail, see the
@@ -19,8 +19,8 @@ Most providers just want a URL and a key:
 
 <code-group>
 
-```bash title="kremorc"
-# ~/.config/kremo/plugins/example.sh
+```bash title="iskrorc"
+# ~/.config/iskro/plugins/example.sh
 provider add example \
   --type completions \
   --base-url "https://api.example.com/v1" \
@@ -29,7 +29,7 @@ provider add example \
 model add example/code-1 --name "Code 1" --context-window 200000
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -50,7 +50,7 @@ model add example/code-1 --name "Code 1" --context-window 200000
 
 </code-group>
 
-Save that, export `EXAMPLE_API_KEY`, and start Kremo. "Code 1" shows up in the
+Save that, export `EXAMPLE_API_KEY`, and start Iskro. "Code 1" shows up in the
 model picker.
 
 `--type` is the API the provider speaks: `completions` for OpenAI-style chat
@@ -62,22 +62,22 @@ you can skip the `model add` lines.
 
 ## Signing in with OAuth
 
-Some providers want you to sign in instead of pasting a key. Tell Kremo where
+Some providers want you to sign in instead of pasting a key. Tell Iskro where
 the authorization server is and which client to use:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --type completions \
   --base-url "https://api.example.com/v1" \
   --oauth-issuer "https://auth.example.com" \
-  --oauth-client-id kremo \
+  --oauth-client-id iskro \
   --oauth-scope openid \
   --oauth-scope offline_access
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -85,7 +85,7 @@ provider add example \
       "base_url": "https://api.example.com/v1",
       "auth": {
         "issuer": "https://auth.example.com",
-        "client_id": "kremo",
+        "client_id": "iskro",
         "scopes": ["openid", "offline_access"]
       }
     }
@@ -95,13 +95,13 @@ provider add example \
 
 </code-group>
 
-Then pick one of its models in the model dialog and Kremo will ask you to sign
+Then pick one of its models in the model dialog and Iskro will ask you to sign
 in. Until you do, the provider shows up
 in the picker but isn't treated as set up.
 
 A few things happen for you:
 
-- Kremo finds the authorization and token endpoints from the issuer's
+- Iskro finds the authorization and token endpoints from the issuer's
   well-known documents, so usually the issuer is all you need.
 - It opens your browser and catches the redirect on a local port. When it
   can't do that (say, over SSH), it falls back to the device flow, where you
@@ -109,7 +109,7 @@ A few things happen for you:
   `--oauth-flow device` to force one.
 - Tokens are saved and refreshed on their own, same as the built-in
   subscription providers.
-- Once you're signed in, Kremo fetches the models your account can use.
+- Once you're signed in, Iskro fetches the models your account can use.
 
 Not every server is that tidy. If yours doesn't publish its endpoints, or
 only accepts one fixed redirect URL, spell them out with `--oauth-auth-url`,
@@ -124,13 +124,13 @@ variable instead:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --oauth-client-id "$EXAMPLE_CLIENT_ID" \
   --oauth-client-secret "$EXAMPLE_CLIENT_SECRET"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -148,17 +148,17 @@ provider add example \
 ## Showing how much quota is left
 
 Subscription plans usually have limits, like "this much every five hours".
-If the provider has an endpoint that reports what's left, point Kremo at it:
+If the provider has an endpoint that reports what's left, point Iskro at it:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --usage-url "https://api.example.com/v1/remaining-quota" \
   --usage-groups groups
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -173,10 +173,10 @@ provider add example \
 
 </code-group>
 
-Now `kremo usage` prints it:
+Now `iskro usage` prints it:
 
 ```text
-$ kremo usage
+$ iskro usage
 Example Subscription
   Models · Weekly Limit Remaining: 1% used · resets in 6d 22h
   Models · Five Hour Limit Remaining: 1% used · resets in 3h 57m
@@ -184,24 +184,24 @@ Example Subscription
 
 The same numbers show up in the header and sidebar while you work.
 
-Every response looks different, so the `--usage-*` flags tell Kremo which
+Every response looks different, so the `--usage-*` flags tell Iskro which
 fields to read. They default to a common shape (groups of `buckets`, each
 with a `displayName`, `remainingFraction`, and `resetTime`). If your
 provider's JSON matches, you're done. If not, the
 [reference](/plugins/provider-reference#remaining-quota) explains each flag.
 
 If the plan has separate limits per model family, map model IDs to groups so
-Kremo only shows the limits that apply to the model you're using:
+Iskro only shows the limits that apply to the model you're using:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 provider add example \
   --usage-model-group fast "Fast models" \
   --usage-model-group pro "Pro models"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -222,7 +222,7 @@ provider add example \
 
 `--discover-models` only gets model IDs. Some providers list a lot more:
 display names, context windows, which reasoning levels each model supports.
-To use all of that, give Kremo the URL and a small
+To use all of that, give Iskro the URL and a small
 [jq](https://jqlang.org) program that turns the response into models:
 
 ```bash
@@ -246,11 +246,11 @@ you can pin one setting on a model without losing the rest:
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 model add example/big-model --reasoning-effort medium
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "example": {
@@ -269,12 +269,12 @@ model add example/big-model --reasoning-effort medium
 
 </code-group>
 
-If the request fails, Kremo keeps going with whatever models you declared.
+If the request fails, Iskro keeps going with whatever models you declared.
 
 ## When the API doesn't quite match
 
 Sometimes a provider is *almost* a standard API but wraps requests in its own
-envelope, or names things differently. Instead of waiting for Kremo to
+envelope, or names things differently. Instead of waiting for Iskro to
 support it, you can rewrite the traffic with jq using `--gateway-request` and
 `--gateway-response`. This is an advanced feature; the
 [gateway adapter reference](/plugins/provider-reference#gateway-adapters) has the
@@ -282,8 +282,8 @@ details and an example.
 
 ## Pricing
 
-Kremo has no way to ask a provider what it charges, so prices come from your
-config. For a subscription, set `--flat-rate true` and Kremo stops counting
+Iskro has no way to ask a provider what it charges, so prices come from your
+config. For a subscription, set `--flat-rate true` and Iskro stops counting
 per-token cost, which is accurate for a plan you pay for monthly. If you
 still want numbers, add them with `model add --price-input` and friends.
 Since a plugin is just Bash, you can even fetch them:
@@ -298,11 +298,11 @@ flag.
 
 ## Tips
 
-- Plugins run every time Kremo starts, so keep them fast. Avoid slow network
+- Plugins run every time Iskro starts, so keep them fast. Avoid slow network
   calls if you can.
-- Errors stop Kremo from starting and tell you which plugin failed. Run
-  `kremo` from a terminal to see the message.
-- You can override anything a plugin sets from your own `kremorc`. To turn a
+- Errors stop Iskro from starting and tell you which plugin failed. Run
+  `iskro` from a terminal to see the message.
+- You can override anything a plugin sets from your own `iskrorc`. To turn a
   provider off without deleting the plugin: `provider add example --disable true`.
 - Publishing your plugin? Put the `.sh` files at the root of a GitHub repo
-  and people can install it with `kremo plugin install you/your-repo`.
+  and people can install it with `iskro plugin install you/your-repo`.

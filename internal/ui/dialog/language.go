@@ -1,9 +1,9 @@
 package dialog
 
 import (
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 )
 
 // LanguageID is the identifier for the agent language picker dialog.
@@ -22,7 +22,7 @@ func NewLanguage(com *common.Common) *OptionPicker {
 	if cfg := com.Config(); cfg != nil {
 		current = cfg.Options.GetLanguage()
 	}
-	return newOptionPicker(com, LanguageID, i18n.T("Kemchyk's Language"), agentLanguages, string(current), func(id string) Action {
+	return newOptionPicker(com, LanguageID, i18n.T("Vatra's Language"), agentLanguages, string(current), func(id string) Action {
 		return ActionSelectLanguage{Language: config.Language(id)}
 	})
 }

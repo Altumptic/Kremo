@@ -9,9 +9,9 @@ import (
 type Scope int
 
 const (
-	// ScopeGlobal targets the global data config (~/.local/share/kremo/kremo.json).
+	// ScopeGlobal targets the global data config (~/.local/share/iskro/iskro.json).
 	ScopeGlobal Scope = iota
-	// ScopeWorkspace targets the workspace config (.kremo/kremo.json).
+	// ScopeWorkspace targets the workspace config (.iskro/iskro.json).
 	ScopeWorkspace
 )
 

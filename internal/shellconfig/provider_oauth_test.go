@@ -15,7 +15,7 @@ func TestProviderOAuthFlags(t *testing.T) {
   --base-url "https://api.example.com/v1" \
   --api-key "$EXAMPLE_KEY" \
   --oauth-issuer "https://auth.example.com" \
-  --oauth-client-id "kremo-example" \
+  --oauth-client-id "iskro-example" \
   --oauth-client-secret "$EXAMPLE_SECRET" \
   --oauth-flow device \
   --oauth-scope openid \
@@ -31,7 +31,7 @@ func TestProviderOAuthFlags(t *testing.T) {
 
 	auth := p["auth"].(map[string]any)
 	require.Equal(t, "https://auth.example.com", auth["issuer"])
-	require.Equal(t, "kremo-example", auth["client_id"])
+	require.Equal(t, "iskro-example", auth["client_id"])
 	require.Equal(t, "device", auth["flow"])
 	require.Equal(t, "http://127.0.0.1:8979/callback", auth["redirect_uri"])
 	require.Equal(t, float64(8979), auth["callback_port"])
@@ -49,19 +49,19 @@ func TestProviderOAuthFlags(t *testing.T) {
 
 // A provider whose token endpoint only answers a request identifying the
 // client declares the headers it demands; the declaration is what keeps
-// Kremo from hardcoding any provider's identity.
+// Iskro from hardcoding any provider's identity.
 func TestProviderOAuthTokenHeaders(t *testing.T) {
 	t.Parallel()
 
 	result := loadScript(t, `provider add example \
   --oauth-token-url "https://auth.example.com/token" \
   --oauth-token-header User-Agent "example-cli/2.1.0" \
-  --oauth-token-header X-Client "kremo"`)
+  --oauth-token-header X-Client "iskro"`)
 
 	auth := result["providers"].(map[string]any)["example"].(map[string]any)["auth"].(map[string]any)
 	require.Equal(t, map[string]any{
 		"User-Agent": "example-cli/2.1.0",
-		"X-Client":   "kremo",
+		"X-Client":   "iskro",
 	}, auth["token_headers"].(map[string]any))
 }
 
@@ -157,7 +157,7 @@ func TestProviderCatalogFlags(t *testing.T) {
 // loadScriptErr runs a script that is expected to fail at load time.
 func loadScriptErr(t *testing.T, script string) error {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "kremorc")
+	path := filepath.Join(t.TempDir(), "iskrorc")
 	_, err := LoadShellConfig(t.Context(), path, []byte(script), nil)
 	return err
 }

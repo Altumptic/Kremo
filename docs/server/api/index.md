@@ -1,13 +1,13 @@
 ---
 title: Server API
-summary: Connect programs to Kremo through its local HTTP API.
+summary: Connect programs to Iskro through its local HTTP API.
 description: Learn API transports, Unix socket curl examples, generated OpenAPI documentation, JSON conventions, status codes, and UUID client identity for workspaces and event streams.
 tags: Server API, Connecting, Conventions, Client IDs
 ---
 
-The Kremo server has an HTTP API. In [client/server mode](/server), the TUI
+The Iskro server has an HTTP API. In [client/server mode](/server), the TUI
 talks to the server through it, and other programs can do the same: an editor
-plugin that runs Kremo in a side panel, a script that hands the agent a task, or
+plugin that runs Iskro in a side panel, a script that hands the agent a task, or
 a status bar item that lights up while the agent is working.
 
 This page explains how the API fits together. For the details of each endpoint,
@@ -21,35 +21,35 @@ with curl, use `--unix-socket`:
 
 ```bash
 uid=$(id -u)
-sock="/tmp/kremo-$uid/kremo-$uid.sock"
+sock="/tmp/iskro-$uid/iskro-$uid.sock"
 for dir in "$XDG_RUNTIME_DIR" "/run/user/$uid"; do
   case "$dir" in /*) ;; *) continue ;; esac
   mode=$(stat -c %a "$dir" 2>/dev/null || stat -f %Lp "$dir" 2>/dev/null)
-  cand="${dir%/}/kremo-$uid.sock"
+  cand="${dir%/}/iskro-$uid.sock"
   if [ -d "$dir" ] && [ -O "$dir" ] && [ "$mode" = 700 ] && [ ${#cand} -le 104 ]; then
     sock="$cand"
     break
   fi
 done
 
-curl --unix-socket "$sock" http://kremo/v1/version
+curl --unix-socket "$sock" http://iskro/v1/version
 ```
 
-The host part of the URL doesn't matter when you go through a socket, so `kremo`
+The host part of the URL doesn't matter when you go through a socket, so `iskro`
 is as good as anything. The examples throughout this API guide use `$sock`.
 
 If you'd rather not depend on the default path, start a server at an address you
 pick:
 
 ```bash
-kremo server --host unix:///tmp/kremo-dev.sock
+iskro server --host unix:///tmp/iskro-dev.sock
 ```
 
 If a TCP server was started with a [token](/server/configuration#tokens), send
 it with every request, including the event stream:
 
 ```bash
-curl -H "Authorization: Bearer $KREMO_SERVER_AUTH_TOKEN" http://127.0.0.1:8080/v1/version
+curl -H "Authorization: Bearer $ISKRO_SERVER_AUTH_TOKEN" http://127.0.0.1:8080/v1/version
 ```
 
 For the exact body of every request and response, ask the server. `/v1/docs/`
@@ -58,10 +58,10 @@ you can feed to code generators. To read the HTML reference in a browser, save
 it to a file and open that:
 
 ```bash
-curl -s --unix-socket "$sock" http://kremo/v1/docs/ > kremo-api.html
+curl -s --unix-socket "$sock" http://iskro/v1/docs/ > iskro-api.html
 ```
 
-If you want working code to read, `kremo run` uses this API in client/server
+If you want working code to read, `iskro run` uses this API in client/server
 mode. It lives in `internal/cmd/run.go`. The TUI's side is in
 `internal/workspace/client_workspace.go`.
 
@@ -95,7 +95,7 @@ These are the status codes you'll see:
 
 ## Versioning
 
-`GET /v1/version` reports a `protocol_version` number alongside the Kremo
+`GET /v1/version` reports a `protocol_version` number alongside the Iskro
 version:
 
 ```json
@@ -108,7 +108,7 @@ version:
 The protocol version only goes up when a change would break existing
 clients; new endpoints and events don't bump it. Servers from before
 protocol versioning leave it out, so treat a missing `protocol_version` as
-`0`. Workspaces the server returns carry it too, and Kremo's own client
+`0`. Workspaces the server returns carry it too, and Iskro's own client
 warns when the server speaks a newer protocol than it does, meaning you
 should upgrade the client.
 

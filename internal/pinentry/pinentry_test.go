@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -118,7 +118,7 @@ func TestResolveFlavor(t *testing.T) {
 func newTestService() *Service {
 	s := NewService()
 	// Tests run without a terminal; treat every pinentry as drawing on
-	// Kremo's unless a test says otherwise.
+	// Iskro's unless a test says otherwise.
 	s.onTerminal = func(context.Context, int) bool { return true }
 	s.reopenWindow = 300 * time.Millisecond
 	s.touchGrace = 800 * time.Millisecond
@@ -611,8 +611,8 @@ func TestServiceTouchAfterLingeringGPGExitsWhileIdle(t *testing.T) {
 	expectEvent(Event{TouchPending: true})
 }
 
-// A pinentry drawing on another terminal is none of Kremo's business:
-// handing the terminal over to it types a Ctrl-L into Kremo, which opens
+// A pinentry drawing on another terminal is none of Iskro's business:
+// handing the terminal over to it types a Ctrl-L into Iskro, which opens
 // the model picker. It must be ignored, and checked only once.
 func TestServiceIgnoresPinentryOnAnotherTerminal(t *testing.T) {
 	t.Parallel()

@@ -65,7 +65,7 @@ func TestIcons(t *testing.T) {
 	require.Equal(t, before, asked)
 }
 
-// TestIconsStayOutside makes sure an entry cannot make Kremo visit a service
+// TestIconsStayOutside makes sure an entry cannot make Iskro visit a service
 // of the local network.
 func TestIconsStayOutside(t *testing.T) {
 	t.Parallel()

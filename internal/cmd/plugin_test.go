@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/plugins"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/plugins"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
@@ -66,14 +66,14 @@ func (f *fakePluginAPI) serve(w http.ResponseWriter, r *http.Request) {
 	case "commits":
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"sha":      f.sha,
-			"html_url": "https://github.com/example/kremo-plugins/commit/" + f.sha,
+			"html_url": "https://github.com/example/iskro-plugins/commit/" + f.sha,
 		})
 	case "tarball":
 		if f.files == nil {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
-		body, err := pluginArchive("kremo-plugins-"+f.sha, f.files)
+		body, err := pluginArchive("iskro-plugins-"+f.sha, f.files)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
@@ -113,14 +113,14 @@ func pluginArchive(top string, files map[string]string) ([]byte, error) {
 func pluginEnv(t *testing.T) (globalRoot, projectRoot string) {
 	t.Helper()
 	home := mustSymlinkFree(t, t.TempDir())
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(home, "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(home, "data"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(home, "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(home, "data"))
 	t.Setenv("GITHUB_TOKEN", "")
 	t.Setenv("GH_TOKEN", "")
 
 	cwd := mustSymlinkFree(t, t.TempDir())
 	t.Chdir(cwd)
-	return plugins.GlobalRoot(filepath.Join(home, "kremo", "kremo.json")), plugins.ProjectRoot(cwd)
+	return plugins.GlobalRoot(filepath.Join(home, "iskro", "iskro.json")), plugins.ProjectRoot(cwd)
 }
 
 func mustSymlinkFree(t *testing.T, dir string) string {
@@ -156,15 +156,15 @@ func TestPluginInstallWritesToTheGlobalDirectory(t *testing.T) {
 	api := newFakePluginAPI(t)
 	api.push(pluginSHAOne, map[string]string{"one.sh": pluginOne, "two.sh": pluginTwo, "README.md": "not a plugin"})
 
-	out, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins")
+	out, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins")
 	require.NoError(t, err)
-	require.Contains(t, out, "Installed example/kremo-plugins at 11111111")
+	require.Contains(t, out, "Installed example/iskro-plugins at 11111111")
 	require.Contains(t, out, "+ one.sh")
 	require.Contains(t, out, "+ two.sh")
 	require.Contains(t, out, "Plugins are trusted code")
-	require.Contains(t, out, "https://github.com/example/kremo-plugins/commit/"+pluginSHAOne)
+	require.Contains(t, out, "https://github.com/example/iskro-plugins/commit/"+pluginSHAOne)
 
-	dir := filepath.Join(globalRoot, "example__kremo-plugins")
+	dir := filepath.Join(globalRoot, "example__iskro-plugins")
 	require.FileExists(t, filepath.Join(dir, "one.sh"))
 	require.NoFileExists(t, filepath.Join(dir, "README.md"))
 	require.NoDirExists(t, projectRoot)
@@ -180,17 +180,17 @@ func TestPluginInstallProjectScope(t *testing.T) {
 	newFakePluginAPI(t)
 
 	pluginInstallProject = true
-	out, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins@v1.2.3")
+	out, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins@v1.2.3")
 	require.NoError(t, err)
-	require.Contains(t, out, "Installed example/kremo-plugins")
+	require.Contains(t, out, "Installed example/iskro-plugins")
 
-	require.FileExists(t, filepath.Join(projectRoot, "example__kremo-plugins", "one.sh"))
+	require.FileExists(t, filepath.Join(projectRoot, "example__iskro-plugins", "one.sh"))
 	require.NoDirExists(t, globalRoot)
 }
 
 func TestPluginInstallRejectsABareName(t *testing.T) {
 	pluginEnv(t)
-	_, err := runPlugin(t, pluginInstallCmd, "kremo-plugins")
+	_, err := runPlugin(t, pluginInstallCmd, "iskro-plugins")
 	require.ErrorContains(t, err, "expected <author>/<repo>[@ref]")
 }
 
@@ -199,27 +199,27 @@ func TestPluginInstallReportsAPrivateRepository(t *testing.T) {
 	api := newFakePluginAPI(t)
 	api.files = nil // the archive for the recorded commit no longer resolves
 
-	out, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins")
+	out, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins")
 	require.ErrorContains(t, err, "not found")
 	require.NotContains(t, out, "Installed")
-	require.NoDirExists(t, filepath.Join(globalRoot, "example__kremo-plugins"))
+	require.NoDirExists(t, filepath.Join(globalRoot, "example__iskro-plugins"))
 }
 
 func TestPluginUpdateAllFollowsAnUpstreamPush(t *testing.T) {
 	globalRoot, _ := pluginEnv(t)
 	api := newFakePluginAPI(t)
 
-	_, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins")
+	_, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 
 	api.push(pluginSHATwo, map[string]string{"two.sh": pluginTwo})
 	out, err := runPlugin(t, pluginUpdateCmd)
 	require.NoError(t, err)
-	require.Contains(t, out, "example/kremo-plugins (global): 11111111 → 22222222")
+	require.Contains(t, out, "example/iskro-plugins (global): 11111111 → 22222222")
 	require.Contains(t, out, "- one.sh")
 	require.Contains(t, out, "+ two.sh")
 
-	dir := filepath.Join(globalRoot, "example__kremo-plugins")
+	dir := filepath.Join(globalRoot, "example__iskro-plugins")
 	require.NoFileExists(t, filepath.Join(dir, "one.sh"))
 	require.FileExists(t, filepath.Join(dir, "two.sh"))
 }
@@ -227,20 +227,20 @@ func TestPluginUpdateAllFollowsAnUpstreamPush(t *testing.T) {
 func TestPluginUpdateLeavesLocalEditsAlone(t *testing.T) {
 	globalRoot, _ := pluginEnv(t)
 	api := newFakePluginAPI(t)
-	_, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins")
+	_, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 
 	api.push(pluginSHATwo, map[string]string{"one.sh": pluginTwo})
-	dir := filepath.Join(globalRoot, "example__kremo-plugins")
+	dir := filepath.Join(globalRoot, "example__iskro-plugins")
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "one.sh"), []byte("# mine"), 0o755))
 
 	_, err = runPlugin(t, pluginUpdateCmd)
 	require.ErrorContains(t, err, "could not be updated")
 
-	out, err := runPlugin(t, pluginUpdateCmd, "example/kremo-plugins")
+	out, err := runPlugin(t, pluginUpdateCmd, "example/iskro-plugins")
 	require.ErrorContains(t, err, "could not be updated")
 	require.Contains(t, out, "has local changes")
-	require.Contains(t, out, "kremo plugin trust example/kremo-plugins")
+	require.Contains(t, out, "iskro plugin trust example/iskro-plugins")
 	require.FileExists(t, filepath.Join(dir, "one.sh"))
 
 	body, err := os.ReadFile(filepath.Join(dir, "one.sh"))
@@ -248,7 +248,7 @@ func TestPluginUpdateLeavesLocalEditsAlone(t *testing.T) {
 	require.Equal(t, "# mine", string(body), "a refused update must not rewrite the file")
 
 	pluginForce = true
-	out, err = runPlugin(t, pluginUpdateCmd, "example/kremo-plugins")
+	out, err = runPlugin(t, pluginUpdateCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 	require.Contains(t, out, "11111111 → 22222222")
 	body, err = os.ReadFile(filepath.Join(dir, "one.sh"))
@@ -266,23 +266,23 @@ func TestPluginUpdateReportsNothingInstalled(t *testing.T) {
 func TestPluginUpdateRejectsAnUninstalledRepo(t *testing.T) {
 	pluginEnv(t)
 	newFakePluginAPI(t)
-	_, err := runPlugin(t, pluginUpdateCmd, "example/kremo-plugins")
+	_, err := runPlugin(t, pluginUpdateCmd, "example/iskro-plugins")
 	require.ErrorContains(t, err, "is not installed")
 }
 
 func TestPluginListAndTrustAndUninstall(t *testing.T) {
 	globalRoot, _ := pluginEnv(t)
 	newFakePluginAPI(t)
-	_, err := runPlugin(t, pluginInstallCmd, "example/kremo-plugins")
+	_, err := runPlugin(t, pluginInstallCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 
-	dir := filepath.Join(globalRoot, "example__kremo-plugins")
+	dir := filepath.Join(globalRoot, "example__iskro-plugins")
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "one.sh"), []byte("# mine"), 0o755))
 
 	out, err := runPlugin(t, pluginListCmd)
 	require.NoError(t, err)
 	require.Contains(t, out, "SOURCE")
-	require.Contains(t, out, "example/kremo-plugins")
+	require.Contains(t, out, "example/iskro-plugins")
 	require.Contains(t, out, "1 (modified)")
 	require.Contains(t, out, "do not match the files recorded for them")
 
@@ -305,17 +305,17 @@ func TestPluginListAndTrustAndUninstall(t *testing.T) {
 	require.True(t, rows[0].Modified)
 	require.Equal(t, pluginSHAOne, rows[0].Manifest.Commit)
 
-	_, err = runPlugin(t, pluginTrustCmd, "example/kremo-plugins")
+	_, err = runPlugin(t, pluginTrustCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 	out, err = runPlugin(t, pluginListCmd)
 	require.NoError(t, err)
 	require.NotContains(t, out, "(modified)")
 
-	_, err = runPlugin(t, pluginUninstallCmd, "example/kremo-plugins")
+	_, err = runPlugin(t, pluginUninstallCmd, "example/iskro-plugins")
 	require.NoError(t, err)
 	require.NoDirExists(t, dir)
 
-	_, err = runPlugin(t, pluginUninstallCmd, "example/kremo-plugins")
+	_, err = runPlugin(t, pluginUninstallCmd, "example/iskro-plugins")
 	require.ErrorContains(t, err, "is not installed")
 }
 
@@ -333,10 +333,10 @@ func TestPluginCommandsAreRegistered(t *testing.T) {
 		names = append(names, c.Name())
 	}
 	require.ElementsMatch(t, []string{"install", "update", "list", "uninstall", "trust"}, names)
-	require.Contains(t, rootCmd.Commands(), pluginCmd, "kremo plugin must reach the user")
+	require.Contains(t, rootCmd.Commands(), pluginCmd, "iskro plugin must reach the user")
 }
 
-func TestDotKremoGitignoreAllowsPlugins(t *testing.T) {
+func TestDotIskroGitignoreAllowsPlugins(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
@@ -351,12 +351,12 @@ func TestDotKremoGitignoreAllowsPlugins(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			dir := filepath.Join(t.TempDir(), ".kremo")
+			dir := filepath.Join(t.TempDir(), ".iskro")
 			if tc.initial != "" {
 				require.NoError(t, os.MkdirAll(dir, 0o700))
 				require.NoError(t, os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(tc.initial), 0o644))
 			}
-			require.NoError(t, createDotKremoDir(dir))
+			require.NoError(t, createDotIskroDir(dir))
 			got, err := os.ReadFile(filepath.Join(dir, ".gitignore"))
 			require.NoError(t, err)
 			require.Equal(t, tc.want, string(got))

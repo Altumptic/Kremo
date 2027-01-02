@@ -18,11 +18,11 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/redact"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/redact"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 type BashParams struct {
@@ -360,7 +360,7 @@ func NewBashTool(permissions permission.Service, workingDir, spillDir string, at
 				blocksToUse = shell.Approve(blockFuncs(blocked), check)
 			}
 			// An editor runs the command in a terminal of its own, where the
-			// user watches it, when its shell enforces nothing Kremo would:
+			// user watches it, when its shell enforces nothing Iskro would:
 			// the user is asked, or blocks nothing, and the command runs
 			// exactly what the check saw.
 			host := hostFor(ctx, HostRun)
@@ -581,7 +581,7 @@ func hostJob(host Host, req CommandRequest) func(ctx context.Context, stdout, st
 }
 
 // hostOutputLimit is the most output, in bytes, an editor's terminal keeps
-// of a command, as Kremo keeps for its own.
+// of a command, as Iskro keeps for its own.
 const hostOutputLimit = 4 * MaxOutputLength
 
 // formatOutput joins stdout, stderr, and how the command ended.

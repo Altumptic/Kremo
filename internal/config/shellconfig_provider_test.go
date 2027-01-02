@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
 func TestShellConfigProviderAddAndModel(t *testing.T) {
-	store := loadKremoSh(t, `provider add myllm \
+	store := loadIskroSh(t, `provider add myllm \
   --type openai-compat \
   --base-url "http://localhost:1234/v1" \
   --api-key "sk-test" \
@@ -72,7 +72,7 @@ model large myllm/foo-1 --provider-options '{"timeout":30}'`)
 func TestShellConfigProviderRemove(t *testing.T) {
 	// Both providers get a model so they survive provider configuration
 	// (model-less providers are dropped); the only difference is the remove.
-	store := loadKremoSh(t, `provider add keepme --type openai-compat --base-url "http://localhost:1/v1" --api-key k
+	store := loadIskroSh(t, `provider add keepme --type openai-compat --base-url "http://localhost:1/v1" --api-key k
 model add keepme/m1 --name M1
 provider add dropme --type openai-compat --base-url "http://localhost:2/v1" --api-key k
 model add dropme/m2 --name M2
@@ -85,7 +85,7 @@ provider remove dropme`)
 }
 
 func TestShellConfigProviderSessionAffinityHeader(t *testing.T) {
-	store := loadKremoSh(t, `provider add litellm \
+	store := loadIskroSh(t, `provider add litellm \
   --type openai-compat \
   --base-url "http://localhost:4000/v1" \
   --api-key "sk-test" \

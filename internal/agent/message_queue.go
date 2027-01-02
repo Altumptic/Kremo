@@ -4,8 +4,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 )
 
 // messageQueue holds the calls waiting for each session's agent. It reports

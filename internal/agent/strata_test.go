@@ -16,13 +16,13 @@ import (
 	"charm.land/fantasy"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/compaction"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
 )
 
 // strataCall is a request as the provider gets it.
@@ -75,7 +75,7 @@ func (p *strataProvider) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_ = json.Unmarshal(raw, &call)
 	call.size = len(raw)
 	// A title is asked for without tools and without the agent's prompt.
-	title := !strings.Contains(call.text("system"), "Kremo")
+	title := !strings.Contains(call.text("system"), "Iskro")
 	p.mu.Lock()
 	if !title {
 		p.calls = append(p.calls, call)
@@ -124,7 +124,7 @@ func newStrataChat(t *testing.T) (*coordinator, *strataProvider, string, fakeEnv
     {"id": "light", "name": "Light", "context_window": 200000, "default_max_tokens": 50000}]}},
   "models": {"large": {"provider": "local", "model": "strong"}, "small": {"provider": "local", "model": "light"}}
 }`, filepath.ToSlash(t.TempDir()), server.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "kremo.json"), []byte(cfgText), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "iskro.json"), []byte(cfgText), 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "AGENTS.md"), []byte("Use tabs.\n"+strings.Repeat("A rule of the project.\n", 2000)), 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(env.workingDir, "discount.go"), []byte("package shop\n\n// applyDiscount takes a coupon.\nfunc applyDiscount(coupon string) int { return 0 }\n"), 0o644))
 
@@ -231,7 +231,7 @@ func TestStrataForOneMessage(t *testing.T) {
 }
 
 // The chat stays on its own model after a level ran on another one, also in
-// a Kremo that was started again.
+// an Iskro that was started again.
 func TestStrataLeavesTheChatsModel(t *testing.T) {
 	t.Parallel()
 	c, provider, chat, _ := newStrataChat(t)

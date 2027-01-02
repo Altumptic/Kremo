@@ -28,12 +28,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/workspace"
 )
 
 // busyCacheTTL bounds how long the memoized busy/permission state may go

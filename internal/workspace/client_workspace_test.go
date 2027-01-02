@@ -20,22 +20,22 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/client"
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/commands"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/client"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/commands"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/charmbracelet/x/powernap/pkg/lsp/protocol"
 	"github.com/stretchr/testify/require"
 )
@@ -200,7 +200,7 @@ func TestClientWorkspace_PermissionGrantMapping(t *testing.T) {
 				Description: "do thing",
 				Action:      "act",
 				Path:        "/tmp/p",
-				Params:      `{"repo":"Altumptic/Kremo"}`,
+				Params:      `{"repo":"Altumptic/Iskro"}`,
 			}
 			tc.call(ws, perm)
 
@@ -1627,7 +1627,7 @@ func TestClientWorkspace_ShutdownIsBounded(t *testing.T) {
 
 // TestClientWorkspace_AgentReadyErr_WorkspaceGone checks the status the
 // UI is given while recovery runs. A 404 from a live server used to print
-// "lost connection to the kremo server: ... status code 404", which is
+// "lost connection to the iskro server: ... status code 404", which is
 // both wrong and unactionable.
 func TestClientWorkspace_AgentReadyErr_WorkspaceGone(t *testing.T) {
 	t.Parallel()
@@ -1798,7 +1798,7 @@ func TestClientWorkspace_RecoveryRestoresMainAgent(t *testing.T) {
 }
 
 // TestClientWorkspace_WarnsAboutServerVersionMismatch guards that the user
-// is warned, once, when the workspace's server runs another Kremo version.
+// is warned, once, when the workspace's server runs another Iskro version.
 func TestClientWorkspace_WarnsAboutServerVersionMismatch(t *testing.T) {
 	t.Cleanup(SetSSEBackoffForTest(time.Millisecond, 5*time.Millisecond))
 
@@ -1841,7 +1841,7 @@ func TestServerVersionWarning(t *testing.T) {
 		{"missing protocol and version", "", 0, ""},
 		{"missing protocol, other version", other, 0, strconv.Quote(other)},
 		{"equal protocol, other version", other, proto.ProtocolVersion, strconv.Quote(other)},
-		{"newer protocol", other, proto.ProtocolVersion + 1, "Upgrade this kremo"},
+		{"newer protocol", other, proto.ProtocolVersion + 1, "Upgrade this iskro"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

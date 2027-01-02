@@ -17,18 +17,18 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/stringext"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
@@ -40,7 +40,7 @@ var sessionCmd = &cobra.Command{
 	Use:     "session",
 	Aliases: []string{"sessions", "s"},
 	Short:   "Manage sessions",
-	Long:    "Manage Kremo sessions. Agents can use --json for machine-readable output.",
+	Long:    "Manage Iskro sessions. Agents can use --json for machine-readable output.",
 }
 
 var (
@@ -98,7 +98,7 @@ var sessionVacuumCmd = &cobra.Command{
 
 Databases created by older versions are rewritten once so that deleting sessions
 frees their space from then on. The rewrite can take a while on a large
-database and needs free disk space for a copy of it. Run it while no other Kremo
+database and needs free disk space for a copy of it. Run it while no other Iskro
 is using the project.`,
 	Args: cobra.NoArgs,
 	RunE: runSessionVacuum,
@@ -174,7 +174,7 @@ func sessionSetup(cmd *cobra.Command) (context.Context, sessionStore, func(), er
 		return nil, nil, nil, err
 	}
 
-	// Like `kremo run`, only use a server that is already up rather than
+	// Like `iskro run`, only use a server that is already up rather than
 	// leave one behind for a one-off command.
 	running, err := useRunningServer(ctx, clientServer)
 	if err != nil {
@@ -429,7 +429,7 @@ func runSessionVacuum(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 	if clientServer {
-		return errors.New("session vacuum works on the local database and can't run in client/server mode; unset --host and KREMO_CLIENT_SERVER")
+		return errors.New("session vacuum works on the local database and can't run in client/server mode; unset --host and ISKRO_CLIENT_SERVER")
 	}
 
 	_, dataDir, conn, err := openLocalDB(cmd, cfg, db.WithDataDirLock(true))
@@ -456,7 +456,7 @@ func runSessionVacuum(cmd *cobra.Command, _ []string) error {
 func dbFilesSize(dataDir string) uint64 {
 	var size uint64
 	for _, suffix := range []string{"", "-wal"} {
-		if info, err := os.Stat(filepath.Join(dataDir, "kremo.db"+suffix)); err == nil {
+		if info, err := os.Stat(filepath.Join(dataDir, "iskro.db"+suffix)); err == nil {
 			size += uint64(info.Size())
 		}
 	}

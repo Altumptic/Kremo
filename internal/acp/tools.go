@@ -8,12 +8,12 @@ import (
 	acp "github.com/coder/acp-go-sdk"
 	"github.com/tidwall/gjson"
 
-	kremoagent "github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/filepathext"
+	iskroagent "github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/filepathext"
 )
 
-// toolKinds tells an ACP client what each built-in Kremo tool does, so it
+// toolKinds tells an ACP client what each built-in Iskro tool does, so it
 // can pick an icon for the call. Tools missing from it, such as MCP and
 // custom tools, are reported as other.
 var toolKinds = map[string]acp.ToolKind{
@@ -22,7 +22,7 @@ var toolKinds = map[string]acp.ToolKind{
 	tools.LSToolName:               acp.ToolKindRead,
 	tools.JobOutputToolName:        acp.ToolKindRead,
 	tools.JobListToolName:          acp.ToolKindRead,
-	tools.KremoInfoToolName:        acp.ToolKindRead,
+	tools.IskroInfoToolName:        acp.ToolKindRead,
 	tools.DiagnosticsToolName:      acp.ToolKindRead,
 	tools.ReferencesToolName:       acp.ToolKindRead,
 	tools.SymbolsToolName:          acp.ToolKindRead,
@@ -31,7 +31,7 @@ var toolKinds = map[string]acp.ToolKind{
 	tools.ListMCPResourcesToolName: acp.ToolKindRead,
 	tools.ReadMCPResourceToolName:  acp.ToolKindRead,
 	tools.RecallToolName:           acp.ToolKindRead,
-	kremoagent.AgentStatusToolName: acp.ToolKindRead,
+	iskroagent.AgentStatusToolName: acp.ToolKindRead,
 
 	tools.EditToolName:          acp.ToolKindEdit,
 	tools.MultiEditToolName:     acp.ToolKindEdit,
@@ -54,17 +54,17 @@ var toolKinds = map[string]acp.ToolKind{
 	tools.WebFetchToolName:     acp.ToolKindFetch,
 	tools.DownloadToolName:     acp.ToolKindFetch,
 
-	kremoagent.AgentToolName:         acp.ToolKindThink,
-	kremoagent.AgentDispatchToolName: acp.ToolKindThink,
-	kremoagent.AgentSendToolName:     acp.ToolKindThink,
+	iskroagent.AgentToolName:         acp.ToolKindThink,
+	iskroagent.AgentDispatchToolName: acp.ToolKindThink,
+	iskroagent.AgentSendToolName:     acp.ToolKindThink,
 	tools.TodosToolName:              acp.ToolKindThink,
 	tools.MemoryToolName:             acp.ToolKindThink,
 
 	tools.QuestionToolName:       acp.ToolKindOther,
-	kremoagent.AgentStopToolName: acp.ToolKindOther,
+	iskroagent.AgentStopToolName: acp.ToolKindOther,
 }
 
-// toolInfo describes a Kremo tool call for an ACP client: its kind, a short
+// toolInfo describes an Iskro tool call for an ACP client: its kind, a short
 // human-readable title, and the files it touches. input is the call's raw
 // JSON input, which may be empty or invalid; cwd resolves relative paths.
 func toolInfo(cwd, name, input string) (kind acp.ToolKind, title string, locations []acp.ToolCallLocation) {
@@ -120,22 +120,22 @@ func toolInfo(cwd, name, input string) (kind acp.ToolKind, title string, locatio
 		title = titleJoin("Search the web", " for ", get("query"))
 	case tools.SourcegraphToolName:
 		title = titleJoin("Search Sourcegraph", " for ", get("query"))
-	case kremoagent.AgentToolName:
+	case iskroagent.AgentToolName:
 		title = cmp.Or(titleLine(get("prompt")), "Run subagent")
-	case kremoagent.AgentDispatchToolName:
+	case iskroagent.AgentDispatchToolName:
 		if label := get("label"); label != "" {
 			title = "Start subagent " + label
 		} else {
 			title = cmp.Or(titleLine(get("prompt")), "Start subagent")
 		}
-	case kremoagent.AgentSendToolName:
+	case iskroagent.AgentSendToolName:
 		title = titleJoin("Message subagent", " ", get("label"))
-	case kremoagent.AgentStatusToolName:
+	case iskroagent.AgentStatusToolName:
 		title = "Check subagents"
 		if label := get("label"); label != "" {
 			title = "Check subagent " + label
 		}
-	case kremoagent.AgentStopToolName:
+	case iskroagent.AgentStopToolName:
 		title = titleJoin("Stop subagent", " ", get("label"))
 	case tools.TodosToolName:
 		title = "Update plan"
@@ -181,8 +181,8 @@ func toolInfo(cwd, name, input string) (kind acp.ToolKind, title string, locatio
 		title = "List background jobs"
 	case tools.MCPConnectToolName:
 		title = titleJoin("Connect MCP server", " ", get("name"))
-	case tools.KremoInfoToolName:
-		title = "Read Kremo info"
+	case tools.IskroInfoToolName:
+		title = "Read Iskro info"
 	case tools.ListMCPResourcesToolName:
 		title = titleJoin("List MCP resources", " of ", get("mcp_name"))
 	case tools.ReadMCPResourceToolName:

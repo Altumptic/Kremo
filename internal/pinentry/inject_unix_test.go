@@ -18,7 +18,7 @@ import (
 )
 
 // TestInjectCtrlL runs the injectctrl helper in a pty (as the session
-// leader with the pty as its controlling terminal, mirroring how Kremo
+// leader with the pty as its controlling terminal, mirroring how Iskro
 // runs in a real terminal) and verifies that the injected Ctrl-L byte
 // arrives in the terminal's input queue, where a pinentry dialog would
 // read it.
@@ -67,7 +67,7 @@ func TestInjectCtrlLNoTTY(t *testing.T) {
 
 	// Probe before injecting: with a controlling terminal, InjectCtrlL
 	// would queue a real Ctrl-L that whatever reads the tty next (often
-	// Kremo itself, where it opens the model picker) receives as a key.
+	// Iskro itself, where it opens the model picker) receives as a key.
 	if tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0); err == nil {
 		_ = tty.Close()
 		t.Skip("test environment has a controlling terminal")

@@ -17,8 +17,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // maxUnixSocketPathLen is the maximum length of a Unix domain socket
@@ -27,7 +27,7 @@ import (
 const maxUnixSocketPathLen = 104
 
 // selfShutdownTimeout bounds a shutdown the server starts on its own. It
-// is the budget `kremo server` gives the shutdown a signal starts.
+// is the budget `iskro server` gives the shutdown a signal starts.
 const selfShutdownTimeout = 15 * time.Second
 
 // readHeaderTimeout stops a client holding a connection open by never finishing its headers.
@@ -124,7 +124,7 @@ func CheckLoopback(ctx context.Context, u *url.URL) error {
 	return nil
 }
 
-// Server represents a Kremo server bound to a specific address.
+// Server represents an Iskro server bound to a specific address.
 type Server struct {
 	// Addr can be a TCP address, a Unix socket path, or a Windows named pipe.
 	Addr    string
@@ -165,7 +165,7 @@ func (s *Server) SetLogger(logger *slog.Logger) {
 
 // DisableIdleShutdown keeps the server running when it goes idle. A server
 // spawned on demand by a client shuts down once idle so it cannot outlive
-// the client; one started explicitly with `kremo server` was asked for on
+// the client; one started explicitly with `iskro server` was asked for on
 // purpose and runs until it is stopped.
 func (s *Server) DisableIdleShutdown() {
 	s.backend.DisableIdleShutdown()
@@ -339,7 +339,7 @@ func (s *Server) ListenAndServe() error {
 	}
 	// Start the idle clock now that clients can reach us: a server that
 	// never gets a workspace must not outlive the client that spawned it.
-	// A server started explicitly with `kremo server` has idle shutdown
+	// A server started explicitly with `iskro server` has idle shutdown
 	// disabled, so this is a no-op there.
 	s.backend.ArmIdleShutdown()
 	return s.Serve(ln)

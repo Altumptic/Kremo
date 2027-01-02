@@ -7,9 +7,9 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/ui/common"
 )
 
 // OrchestratorID is the identifier for the orchestrator dialog.
@@ -44,7 +44,7 @@ func NewOrchestrator(com *common.Common, brain *catwalk.Model) *OptionPicker {
 	}
 	options := []PickerOption{
 		{ID: "on", Title: "On", Description: on},
-		{ID: "off", Title: "Off", Description: "Kemchyk's helpers run on the chat's model."},
+		{ID: "off", Title: "Off", Description: "Vatra's helpers run on the chat's model."},
 		{ID: "worker", Title: "Choose the Worker Model", Description: fmt.Sprintf(i18n.T("Now: %s"), worker)},
 	}
 	return newOptionPicker(com, OrchestratorID, i18n.T("Orchestrator"), options, current, func(id string) Action {

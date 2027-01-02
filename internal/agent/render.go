@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/Altumptic/Kremo/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/compaction"
 )
 
 // renderedCheckpoint renders the session's recorded memory within a budget.

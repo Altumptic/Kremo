@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -59,7 +59,7 @@ func TestRefreshOAuthToken_SkipsJustIssuedCredential(t *testing.T) {
 
 	var exchanges atomic.Int64
 	store := newStoreHoldingToken(t,
-		filepath.Join(t.TempDir(), "kremo.json"),
+		filepath.Join(t.TempDir(), "iskro.json"),
 		tokenIssuedAgo(2*time.Second, time.Hour),
 		func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
 			exchanges.Add(1)
@@ -82,7 +82,7 @@ func TestRefreshOAuthToken_ExchangesOlderCredential(t *testing.T) {
 
 	var exchanges atomic.Int64
 	store := newStoreHoldingToken(t,
-		filepath.Join(t.TempDir(), "kremo.json"),
+		filepath.Join(t.TempDir(), "iskro.json"),
 		tokenIssuedAgo(50*time.Minute, time.Hour),
 		func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
 			exchanges.Add(1)
@@ -109,7 +109,7 @@ func TestRefreshOAuthToken_ExchangesOlderCredential(t *testing.T) {
 func TestRefreshOAuthToken_ExchangeSurvivesCallerCancellation(t *testing.T) {
 	isolateHyperCredentials(t)
 
-	configPath := filepath.Join(t.TempDir(), "kremo.json")
+	configPath := filepath.Join(t.TempDir(), "iskro.json")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -143,7 +143,7 @@ func TestRefreshRejectedOAuthToken_ExchangesAJustIssuedCredential(t *testing.T) 
 	var exchanges atomic.Int64
 	held := tokenIssuedAgo(2*time.Second, time.Hour)
 	store := newStoreHoldingToken(t,
-		filepath.Join(t.TempDir(), "kremo.json"),
+		filepath.Join(t.TempDir(), "iskro.json"),
 		held,
 		func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
 			exchanges.Add(1)
@@ -167,7 +167,7 @@ func TestRefreshRejectedOAuthToken_SkipsACredentialAlreadyReplaced(t *testing.T)
 
 	var exchanges atomic.Int64
 	store := newStoreHoldingToken(t,
-		filepath.Join(t.TempDir(), "kremo.json"),
+		filepath.Join(t.TempDir(), "iskro.json"),
 		&oauth.Token{AccessToken: "at1", RefreshToken: "rt1", ExpiresIn: 3600, ExpiresAt: time.Now().Add(50 * time.Minute).Unix()},
 		func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
 			exchanges.Add(1)
@@ -191,7 +191,7 @@ func TestRefreshRejectedOAuthToken_BurstRenewsOnce(t *testing.T) {
 	var exchanges atomic.Int64
 	held := tokenIssuedAgo(50*time.Minute, time.Hour)
 	store := newStoreHoldingToken(t,
-		filepath.Join(t.TempDir(), "kremo.json"),
+		filepath.Join(t.TempDir(), "iskro.json"),
 		held,
 		func(ctx context.Context, providerID, refreshToken string) (*oauth.Token, error) {
 			exchanges.Add(1)

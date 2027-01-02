@@ -209,12 +209,12 @@ func TestDescribeFillsInParsedCopy(t *testing.T) {
 func TestWriteAskpassWrapper(t *testing.T) {
 	t.Parallel()
 
-	path, err := WriteAskpassWrapper(t.TempDir(), "/path/to/kremo app")
+	path, err := WriteAskpassWrapper(t.TempDir(), "/path/to/iskro app")
 	require.NoError(t, err)
 
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, "#!/bin/sh\nexec '/path/to/kremo app' __ssh-askpass \"$@\"\n", string(data))
+	require.Equal(t, "#!/bin/sh\nexec '/path/to/iskro app' __ssh-askpass \"$@\"\n", string(data))
 
 	// Windows does not honor Unix mode bits on os.WriteFile.
 	if runtime.GOOS != "windows" {
@@ -236,7 +236,7 @@ func TestAskpassEnv(t *testing.T) {
 	env := AskpassEnv()
 	require.Contains(t, env, "SSH_ASKPASS=/tmp/x/ssh-askpass")
 	require.Contains(t, env, "SSH_ASKPASS_REQUIRE=force")
-	require.Contains(t, env, "KREMO_SSH_SOCK=/tmp/x/ssh.sock")
+	require.Contains(t, env, "ISKRO_SSH_SOCK=/tmp/x/ssh.sock")
 
 	DisableIntegration()
 	require.Nil(t, AskpassEnv())
@@ -261,7 +261,7 @@ func TestStartIntegrationAndSocketRoundTrip(t *testing.T) {
 	// The socket path is exported to spawned ssh processes.
 	var socketPath string
 	for _, kv := range AskpassEnv() {
-		if v, ok := strings.CutPrefix(kv, "KREMO_SSH_SOCK="); ok {
+		if v, ok := strings.CutPrefix(kv, "ISKRO_SSH_SOCK="); ok {
 			socketPath = v
 		}
 	}
@@ -310,7 +310,7 @@ func TestStartIntegrationAndSocketRoundTrip(t *testing.T) {
 
 // TestPromptsSurviveTempCleaning guards against ssh prompts that no longer
 // reach the user once something has cleaned the temp folder of a running
-// Kremo.
+// Iskro.
 func TestPromptsSurviveTempCleaning(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("askpass wrapper uses a POSIX sh script")
@@ -318,8 +318,8 @@ func TestPromptsSurviveTempCleaning(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 
-	// Stands in for the Kremo binary: it prints what the wrapper asks of it.
-	executable := filepath.Join(t.TempDir(), "kremo")
+	// Stands in for the Iskro binary: it prints what the wrapper asks of it.
+	executable := filepath.Join(t.TempDir(), "iskro")
 	require.NoError(t, os.WriteFile(executable, []byte("#!/bin/sh\necho \"$@\"\n"), 0o755))
 	cleanup, err := StartIntegration(ctx, executable)
 	require.NoError(t, err)
@@ -342,7 +342,7 @@ func TestPromptsSurviveTempCleaning(t *testing.T) {
 			if v, ok := strings.CutPrefix(kv, "SSH_ASKPASS="); ok {
 				wrapper = v
 			}
-			if v, ok := strings.CutPrefix(kv, "KREMO_SSH_SOCK="); ok {
+			if v, ok := strings.CutPrefix(kv, "ISKRO_SSH_SOCK="); ok {
 				socket = v
 			}
 		}

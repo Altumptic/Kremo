@@ -1,20 +1,20 @@
 ---
 title: Configuration
-summary: Configure Kremo with executable Bash, simple file precedence, and optional legacy JSON.
-description: Learn Kremo configuration with kremorc, global and project paths, security rules, environment expansion, sourced configs, command references, state locations, and deprecated JSON compatibility.
-tags: Configuration, Config, kremorc, Legacy JSON
+summary: Configure Iskro with executable Bash, simple file precedence, and optional legacy JSON.
+description: Learn Iskro configuration with iskrorc, global and project paths, security rules, environment expansion, sourced configs, command references, state locations, and deprecated JSON compatibility.
+tags: Configuration, Config, iskrorc, Legacy JSON
 ---
 
 <callout type="note">
-Kremo ships with a builtin skill for configuring itself. Most of the time
+Iskro ships with a builtin skill for configuring itself. Most of the time
 you can just tell what you want it to configure and it will get the job done.
 </callout>
 
-Kremo runs great with no configuration. That said, if you do need or want to
-customize Kremo, you can, with a `kremorc`.
+Iskro runs great with no configuration. That said, if you do need or want to
+customize Iskro, you can, with an `iskrorc`.
 
-A `kremorc` is just Bash with some Kremo-specific builtins. It’s a lot like
-a `.bashrc`, just for your Kremo. Because Kremo has a native, built-in Bash
+An `iskrorc` is just Bash with some Iskro-specific builtins. It’s a lot like
+a `.bashrc`, just for your Iskro. Because Iskro has a native, built-in Bash
 interpreter, Bash-based config works identically across all platforms, including
 Windows.
 
@@ -47,14 +47,14 @@ with the following priority:
 
 | Priority | Unix-like                 | Windows                               |
 | -------- | ------------------------- | ------------------------------------- |
-| 1        | `./.kremorc`              | `.\.kremorc`                          |
-| 2        | `./kremorc`               | `.\kremorc`                           |
-| 3        | `~/.config/kremo/kremorc` | `%USERPROFILE%\.config\kremo\kremorc` |
+| 1        | `./.iskrorc`              | `.\.iskrorc`                          |
+| 2        | `./iskrorc`               | `.\iskrorc`                           |
+| 3        | `~/.config/iskro/iskrorc` | `%USERPROFILE%\.config\iskro\iskrorc` |
 
-(Kremo respects the [XDG Base Directory Specification][xdg], so your paths
+(Iskro respects the [XDG Base Directory Specification][xdg], so your paths
 may differ depending on your `XDG_CONFIG_HOME` value. Data directories such as
-`~/.local/share/kremo` and `%LOCALAPPDATA%\kremo` contain JSON state only; Kremo
-does not execute a `kremorc` from them.)
+`~/.local/share/iskro` and `%LOCALAPPDATA%\iskro` contain JSON state only; Iskro
+does not execute an `iskrorc` from them.)
 
 [xdg]: https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html
 
@@ -64,47 +64,47 @@ considered deprecated. See: [the config docs](/configuration) for details.
 <callout type="note">
 You can override the user and data config locations by setting:
 
-- `KREMO_GLOBAL_CONFIG`
-- `KREMO_GLOBAL_DATA`
-- `KREMO_DATA_DIR` (overrides the per-project `.kremo` directory)
+- `ISKRO_GLOBAL_CONFIG`
+- `ISKRO_GLOBAL_DATA`
+- `ISKRO_DATA_DIR` (overrides the per-project `.iskro` directory)
 </callout>
 
-As an additional note, Kremo also stores ephemeral data, such as application
+As an additional note, Iskro also stores ephemeral data, such as application
 state, in one additional location. This is state and should not be edited by
 hand, nor should it be considered configuration.
 
 ```bash
 # Unix
-$HOME/.local/share/kremo/kremo.json
+$HOME/.local/share/iskro/iskro.json
 
 # Windows
-%LOCALAPPDATA%\kremo\kremo.json
+%LOCALAPPDATA%\iskro\iskro.json
 ```
 
 #### A note on security
 
-Both `kremorc` and `kremo.json` are trusted code; `kremorc` runs in a full
-shell, and any `$(...)` in `kremo.json` runs at load time. Don't launch Kremo
+Both `iskrorc` and `iskro.json` are trusted code; `iskrorc` runs in a full
+shell, and any `$(...)` in `iskro.json` runs at load time. Don't launch Iskro
 in a directory whose config you haven't reviewed, and don't randomly `source`
 files from the internet into your config.
 
 <callout type="note">
-Kremo can configure itself via a builtin config skill. That is to say,
-can generally just tell Kremo want you want to configure using natural
+Iskro can configure itself via a builtin config skill. That is to say,
+can generally just tell Iskro want you want to configure using natural
 language.
 
-If you're migrating from the old JSON format, you can also ask Kremo to
+If you're migrating from the old JSON format, you can also ask Iskro to
 convert the config for you.
 </callout>
 
-Kremo is configured with Bash via a set of Kremo-specific builtin commands. By
-default, global config lives at `~/.config/kremo/kremorc` on Unix-like systems
-and `%USERPROFILE%\.config\kremo\kremorc` on Windows. It works like a `.bashrc`:
-it runs when Kremo starts and configures the agent.
+Iskro is configured with Bash via a set of Iskro-specific builtin commands. By
+default, global config lives at `~/.config/iskro/iskrorc` on Unix-like systems
+and `%USERPROFILE%\.config\iskro\iskrorc` on Windows. It works like a `.bashrc`:
+it runs when Iskro starts and configures the agent.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 # Add Ollama.
 provider add ollama --type ollama --base-url "http://localhost:11434/v1"
 
@@ -121,7 +121,7 @@ mcp add github \
   --header Authorization "Bearer $GITHUB_TOKEN"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "providers": {
     "ollama": {
@@ -179,9 +179,9 @@ provider add my-secret-provider \
 
 Two reasons:
 
-1. Kremo ships with a first-class Bash interpreter, so we get the logic for
+1. Iskro ships with a first-class Bash interpreter, so we get the logic for
    free.
-2. Ultimately, Kremo needs to be able to configure itself, and command-based
+2. Ultimately, Iskro needs to be able to configure itself, and command-based
    config allows both users and the agent to use the same tools.
 
 ## What about JSON?
@@ -192,81 +192,81 @@ be receiving new features. For more see [Legacy JSON](#legacy-json).
 ## Config versioning
 
 Not breaking the config API is really important to us! That said, you can
-target specific Kremo versions with `$KREMO_VERSION`:
+target specific Iskro versions with `$ISKRO_VERSION`:
 
 ```bash
-if [[ ${KREMO_VERSION#v} == 0.85.* ]]; then
+if [[ ${ISKRO_VERSION#v} == 0.85.* ]]; then
     option debug true
 fi
 ```
 
 Leave the pattern unquoted: a quoted pattern is compared literally and never
 matches. Some builds report the version with a leading `v`, which
-`${KREMO_VERSION#v}` strips. Local development builds report `devel`.
+`${ISKRO_VERSION#v}` strips. Local development builds report `devel`.
 
 ## Security
 
-Just like `kremo.json`, `kremorc` is a trusted file. Guard it carefully and
+Just like `iskro.json`, `iskrorc` is a trusted file. Guard it carefully and
 don't download random configs without reading them first.
 
 ## Where config lives
 
-Kremo looks for config in the following places, with lower numbers taking
+Iskro looks for config in the following places, with lower numbers taking
 precedence:
 
 | Priority | Unix-like                        | Windows                           |
 | -------- | -------------------------------- | --------------------------------- |
-| 1        | `./.kremorc`                     | `.\.kremorc`                      |
-| 2        | `./kremorc`                      | `.\kremorc`                       |
-| 3        | `$XDG_CONFIG_HOME/kremo/kremorc` | `%XDG_CONFIG_HOME%\kremo\kremorc` |
+| 1        | `./.iskrorc`                     | `.\.iskrorc`                      |
+| 2        | `./iskrorc`                      | `.\iskrorc`                       |
+| 3        | `$XDG_CONFIG_HOME/iskro/iskrorc` | `%XDG_CONFIG_HOME%\iskro\iskrorc` |
 
 Project config is looked up in the working directory and each parent directory
 up to the root of the Git repository you're in (outside a repository, only the
 working directory), with the closest one winning. On Unix-like systems, a
-system-wide `/etc/kremo/kremo.json` is read too, below everything else.
+system-wide `/etc/iskro/iskro.json` is read too, below everything else.
 
-Legacy JSON uses `.kremo.json` / `kremo.json` in the same directories as the
+Legacy JSON uses `.iskro.json` / `iskro.json` in the same directories as the
 above. Everything found is merged, with project settings overriding global ones
-and `kremorc` overriding JSON in the same directory. If a folder has both, they
-merge and Kremo logs a warning.
+and `iskrorc` overriding JSON in the same directory. If a folder has both, they
+merge and Iskro logs a warning.
 
-Data directories (`~/.local/share/kremo` on Unix-like systems and
-`%LOCALAPPDATA%\kremo` on Windows) contain machine-owned JSON state. Kremo does
-not discover or execute a `kremorc` from those locations.
+Data directories (`~/.local/share/iskro` on Unix-like systems and
+`%LOCALAPPDATA%\iskro` on Windows) contain machine-owned JSON state. Iskro does
+not discover or execute an `iskrorc` from those locations.
 
 <callout type="note">
-Kremo also stores state data in `$XDG_DATA_HOME/kremo`
-(`%LOCALAPPDATA%\kremo` on Windows). This is application state, and should
+Iskro also stores state data in `$XDG_DATA_HOME/iskro`
+(`%LOCALAPPDATA%\iskro` on Windows). This is application state, and should
 not be edited by hand.
 </callout>
 
 ### Starting clean
 
-Wondering whether your setup is the problem? `kremo --clean` starts Kremo
+Wondering whether your setup is the problem? `iskro --clean` starts Iskro
 without reading any of the above: no system, global, or project config, no
 plugins, skills, context files such as `AGENTS.md`, or custom commands, and no
-saved sessions. Kremo keeps its config and data in a scratch directory for that
+saved sessions. Iskro keeps its config and data in a scratch directory for that
 run, so onboarding and anything else it saves are discarded when it exits, and
 it writes nothing into the project.
 
 ```bash
-kremo --clean
+iskro --clean
 ```
 
 API keys and credentials from the environment still work, and `.gitignore` and
-`.kremoignore` files still hide what they hide. `--clean` can't be combined
+`.iskroignore` files still hide what they hide. `--clean` can't be combined
 with `--data-dir`, `--host`, `--session`, or `--continue`.
 
-## How a kremorc runs
+## How an iskrorc runs
 
-A `kremorc` runs top to bottom, like any shell script. Each builtin
+An `iskrorc` runs top to bottom, like any shell script. Each builtin
 (`provider`, `model`, `mcp`, `lsp`, `hook`, `permissions`, `option`) records a
 piece of config as it runs, so later lines win, and `remove`, `rm`, and
 `option reset` act on whatever was set before them.
 
 - The script runs in the directory that holds it, so relative paths in
   `source` and `$(...)` resolve against the config file, not against where you
-  launched Kremo.
+  launched Iskro.
 - Values are expanded once, by Bash. A single-quoted `'$FOO'` stays the
   literal text `$FOO`.
 - A builtin given an unknown flag or an invalid value stops the script, and
@@ -289,7 +289,7 @@ Available Commands:
   hook          Manage hooks
   tool          Manage custom agent tools
   permissions   Configure tool permissions
-  option        Configure general Kremo behavior
+  option        Configure general Iskro behavior
 ```
 
 Detailed references live on their own pages:
@@ -313,9 +313,9 @@ providers and adding agent tools. See [Plugins](/plugins/index).
 Because it's Bash, a shared base config is just a `source`:
 
 ```bash
-# Unix-like: ~/.config/kremo/kremorc
-# Windows:   %USERPROFILE%\.config\kremo\kremorc
-source ~/team/kremo-base.sh    # sets up providers, a few skills
+# Unix-like: ~/.config/iskro/iskrorc
+# Windows:   %USERPROFILE%\.config\iskro\iskrorc
+source ~/team/iskro-base.sh    # sets up providers, a few skills
 
 # …but on this machine, drop a skill path the base added and add my own.
 option reset skill-path
@@ -327,13 +327,13 @@ script or pulled in via `source`. Later lines win, just like a shell.
 
 ## Legacy JSON
 
-`kremo.json` is the original format and is now deprecated. We plan to support
+`iskro.json` is the original format and is now deprecated. We plan to support
 it for the forseeable future, but new configuration options will only be added
 to Bash-based config.
 
 ```jsonc
 {
-    "$schema": "https://raw.githubusercontent.com/Altumptic/Kremo/main/schema.json",
+    "$schema": "https://raw.githubusercontent.com/Altumptic/Iskro/main/schema.json",
     "providers": {
         "anthropic": { "api_key": "$ANTHROPIC_API_KEY" },
     },
@@ -347,13 +347,13 @@ to Bash-based config.
 }
 ```
 
-For a full reference, See the [JSON schema](https://github.com/Altumptic/Kremo/blob/main/schema.json).
+For a full reference, See the [JSON schema](https://github.com/Altumptic/Iskro/blob/main/schema.json).
 
 In JSON, only selected string fields (API keys, URLs, MCP/LSP commands and args,
-headers) are shell-expanded at load time. In `kremorc` there's no such list —
+headers) are shell-expanded at load time. In `iskrorc` there's no such list —
 it's all just Bash, and values are expanded once, by Bash. A single-quoted
 `'$FOO'` stays the literal text `$FOO`.
 
 Both formats are trusted code: they run with your shell privileges before the UI
-appears. Don't launch Kremo in a directory whose config you haven't read.
+appears. Don't launch Iskro in a directory whose config you haven't read.
 [Plugins](/plugins/index) are trusted code in the same way.

@@ -1,20 +1,20 @@
 ---
 title: Host applications
-summary: Integrate Kremo with an editor's theme, open files, cursor position, and host notes.
+summary: Integrate Iskro with an editor's theme, open files, cursor position, and host notes.
 description: Set host palettes and syntax themes, transparent backgrounds, active files and line context, or deliver notes with the next prompt without starting a run or adding chat messages.
 tags: Host applications, Theme, Host context, Notes
 ---
 
-If you run Kremo inside another program, like an editor with Kremo in one of its
+If you run Iskro inside another program, like an editor with Iskro in one of its
 panes, these endpoints help the two work together.
 
 ### Theme
 
-`POST /v1/workspaces/{id}/theme` gives Kremo a theme from the host, so Kremo can
+`POST /v1/workspaces/{id}/theme` gives Iskro a theme from the host, so Iskro can
 match the editor's colors. Every client of the workspace switches to it.
 
 ```bash
-curl --unix-socket "$sock" "http://kremo/v1/workspaces/$ws/theme" -d '{
+curl --unix-socket "$sock" "http://iskro/v1/workspaces/$ws/theme" -d '{
   "theme": {
     "name": "Tokyo Night",
     "base": "charmtone-panther",
@@ -37,7 +37,7 @@ curl --unix-socket "$sock" "http://kremo/v1/workspaces/$ws/theme" -d '{
 Colors can be `#rgb`, `#rrggbb`, an ANSI color number from 0 to 255, or a
 CharmTone color name. Unknown keys are ignored. An invalid color or an unknown
 `base` gets a `400`, and the message says which one. Send `{"theme": null}` to
-go back to Kremo's own theme.
+go back to Iskro's own theme.
 
 The server keeps the theme in memory only. Everyone gets a `host_theme` event
 when it changes, and clients that connect later get the current theme as soon as

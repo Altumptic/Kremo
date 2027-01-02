@@ -1,17 +1,17 @@
 ---
 title: Hooks
-summary: Automate Kremo lifecycle events with small, composable shell scripts.
+summary: Automate Iskro lifecycle events with small, composable shell scripts.
 description: Learn what hooks can do, create your first PreToolUse hook, understand Claude Code compatibility basics, and move into execution, payload, examples, and reference material.
 tags: Hooks, General Info, Hot Hook Facts, Baby's First Hook
 ---
 
-Kremo has preliminary support for hooks. For details, see
+Iskro has preliminary support for hooks. For details, see
 [the hook guide](/integrations/hooks).
 
 ## General Info
 
 Hooks are user-defined shell scripts that run when various events happen during
-the agent lifecycle, allowing you to both build on top of Kremo, customize
+the agent lifecycle, allowing you to both build on top of Iskro, customize
 its behavior, and exert deterministic control over an agent's wily behavior.
 
 Hooks are just shell commands, and were designed to be both simple and future
@@ -23,9 +23,9 @@ forward.
 - Hooks can be written in any language because they're just executables: Bash, Python, Node, Rust, Haskell, whatever
 - Hooks are largely Claude Code-compatible: same payload field names, same
   output forms, same exit codes
-- Kremo ships with a builtin `kremo-hook` skill to write, edit, and configure
-  hooks; just tell Kremo how to configure Kremo
-- Kremo supports 13 hook events covering the full agent lifecycle: tool use,
+- Iskro ships with a builtin `iskro-hook` skill to write, edit, and configure
+  hooks; just tell Iskro how to configure Iskro
+- Iskro supports 13 hook events covering the full agent lifecycle: tool use,
   session management, turn control, permissions, compaction, and error handling
 - Hooks run in parallel for speed, but their results compose in config order
   for determinism
@@ -52,13 +52,13 @@ disallow the use of Haskell (but we love you, Simon Peyton Jones).
 ### Config
 
 The first thing we need to do is set up our hook. Let's add the following to
-our **project-level** `kremorc`. Relative paths like `./no-haskell.sh` work
+our **project-level** `iskrorc`. Relative paths like `./no-haskell.sh` work
 here because the project root is your working directory. If you're configuring
-a global hook (`~/.config/kremo/kremorc`), use an absolute path instead.
+a global hook (`~/.config/iskro/iskrorc`), use an absolute path instead.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 # PreToolUse is a hook that fires before a tool is used
 # Matcher sets the tool we want to hook into
 # Command holds the path to the actual hook script
@@ -71,7 +71,7 @@ hook add PreToolUse \
   --timeout 30
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "hooks": {
     "PreToolUse": [
@@ -94,8 +94,8 @@ Now, let's make our `no-haskell.sh` hook script.
 #!/usr/bin/env bash
 
 # Disallow ghc, cabal, and stack. Pipe the bash command output
-# ($KREMO_TOOL_INPUT_COMMAND) to grep and match on a regexp.
-if echo "$KREMO_TOOL_INPUT_COMMAND" | grep -qE '(^| )((ghc|cabal|stack)(\.exe)?)( |$)'; then
+# ($ISKRO_TOOL_INPUT_COMMAND) to grep and match on a regexp.
+if echo "$ISKRO_TOOL_INPUT_COMMAND" | grep -qE '(^| )((ghc|cabal|stack)(\.exe)?)( |$)'; then
 
   # Someone is trying to use Haskell. Let's send a message back to the model
   # and user explaining why we're blocking this. Note that we send all feedback

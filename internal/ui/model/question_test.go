@@ -5,11 +5,11 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/ui/notification"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/ui/notification"
 	"github.com/stretchr/testify/require"
 )
 
@@ -37,13 +37,13 @@ func (r *recordingNotifier) Send(n notification.Notification) tea.Cmd {
 }
 
 // newQuestionUI builds a UI that runs question events through Update with
-// KREMO_QUESTIONS_PIPED set to piped, so a value inherited from the
+// ISKRO_QUESTIONS_PIPED set to piped, so a value inherited from the
 // environment cannot leak in. The chat starts scrolled to the top and the
 // window unfocused, so the scroll and the notification a question triggers
 // can be observed.
 func newQuestionUI(t *testing.T, piped string) (*UI, *questionWorkspace, *recordingNotifier) {
 	t.Helper()
-	t.Setenv("KREMO_QUESTIONS_PIPED", piped)
+	t.Setenv("ISKRO_QUESTIONS_PIPED", piped)
 
 	u := newProgramStatusUI(t)
 	ws := &questionWorkspace{countingWorkspace: u.com.Workspace.(*countingWorkspace)}

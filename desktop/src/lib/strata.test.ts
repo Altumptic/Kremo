@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STRATA, strataLimit, strataModel, strataNow, strataNumber } from "./strata";
-import type { KremoConfig, Strata, StrataLevelInfo } from "./types";
+import type { IskroConfig, Strata, StrataLevelInfo } from "./types";
 
 const info = (level: StrataLevelInfo["level"], tokens: number, model = "strong", effort?: string): StrataLevelInfo => ({
   level,
@@ -18,7 +18,7 @@ const config = {
       ],
     },
   },
-} as unknown as KremoConfig;
+} as unknown as IskroConfig;
 
 describe("strata", () => {
   it("numbers the levels from the lightest", () => {

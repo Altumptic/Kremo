@@ -9,9 +9,9 @@ import (
 
 	"charm.land/fantasy"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
@@ -210,7 +210,7 @@ func TestDispatchDefaultsToParentSessionModel(t *testing.T) {
 	// The subagent runs on the pin, so its bash trailer names it.
 	bash := bashToolOf(t, entry.agent)
 	require.NotNil(t, bash)
-	require.Contains(t, bash.Info().Description, "Assisted-by: Kremo:other-model")
+	require.Contains(t, bash.Info().Description, "Assisted-by: Iskro:other-model")
 
 	// An explicit override outranks both the pin and the global default.
 	assistant, err = env.messages.Create(ctx, parent.ID, message.CreateMessageParams{
@@ -230,7 +230,7 @@ func TestDispatchDefaultsToParentSessionModel(t *testing.T) {
 	t.Cleanup(func() { entry.stop("test done") })
 	bash = bashToolOf(t, entry.agent)
 	require.NotNil(t, bash)
-	require.Contains(t, bash.Info().Description, "Assisted-by: Kremo:mock-model")
+	require.Contains(t, bash.Info().Description, "Assisted-by: Iskro:mock-model")
 }
 
 func TestBashTrailerFollowsPinnedSessionModel(t *testing.T) {
@@ -243,8 +243,8 @@ func TestBashTrailerFollowsPinnedSessionModel(t *testing.T) {
 	require.NoError(t, c.SetSessionModel(ctx, sess.ID, config.SelectedModel{Provider: "other", Model: "other-model"}))
 
 	desc := sessionBashDescription(t, c, ctx, sess.ID)
-	require.Contains(t, desc, "Assisted-by: Kremo:other-model")
-	require.NotContains(t, desc, "Assisted-by: Kremo:mock-reasoner")
+	require.Contains(t, desc, "Assisted-by: Iskro:other-model")
+	require.NotContains(t, desc, "Assisted-by: Iskro:mock-reasoner")
 }
 
 func TestBashTrailerFollowsGlobalModelWhenUnpinned(t *testing.T) {
@@ -256,7 +256,7 @@ func TestBashTrailerFollowsGlobalModelWhenUnpinned(t *testing.T) {
 	require.NoError(t, err)
 
 	desc := sessionBashDescription(t, c, ctx, sess.ID)
-	require.Contains(t, desc, "Assisted-by: Kremo:mock-reasoner")
+	require.Contains(t, desc, "Assisted-by: Iskro:mock-reasoner")
 }
 
 // A resumed session follows its last reply's model.
@@ -276,8 +276,8 @@ func TestBashTrailerFollowsResumedLastReplyModel(t *testing.T) {
 	require.NoError(t, err)
 
 	desc := sessionBashDescription(t, c, ctx, sess.ID)
-	require.Contains(t, desc, "Assisted-by: Kremo:other-model")
-	require.NotContains(t, desc, "Assisted-by: Kremo:mock-reasoner")
+	require.Contains(t, desc, "Assisted-by: Iskro:other-model")
+	require.NotContains(t, desc, "Assisted-by: Iskro:mock-reasoner")
 }
 
 // sessionBashDescription builds the coder's tools from the session's
@@ -306,10 +306,10 @@ func TestTaskAgentToolsUseSubAgentModel(t *testing.T) {
 	require.NoError(t, err)
 	bash := bashToolOf(t, agents[accessWrite])
 	require.NotNil(t, bash)
-	require.Contains(t, bash.Info().Description, "Assisted-by: Kremo:mock-reasoner")
+	require.Contains(t, bash.Info().Description, "Assisted-by: Iskro:mock-reasoner")
 }
 
-// A run publishes its call model, which kremo_info reads per call.
+// A run publishes its call model, which iskro_info reads per call.
 func TestRunPublishesCallModelToToolContext(t *testing.T) {
 	t.Parallel()
 	env := testEnv(t)

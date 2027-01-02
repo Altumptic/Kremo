@@ -23,13 +23,13 @@ the reading, editing and testing in its helpers.
 
 <code-group>
 
-```bash title="kremorc"
+```bash title="iskrorc"
 model large anthropic/claude-opus-5-6
 model worker deepseek/deepseek-chat
 option orchestrator true
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "models": {
     "large": { "provider": "anthropic", "model": "claude-opus-5-6" },

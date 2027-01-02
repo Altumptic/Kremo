@@ -18,8 +18,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/i18n"
 )
 
 //go:embed page.html page.css page.js
@@ -111,7 +111,7 @@ func Write(w io.Writer, r Result) error {
 	}
 
 	if r.ContinueURL != "" {
-		data.Title = i18n.T("Authorize: Kremo")
+		data.Title = i18n.T("Authorize: Iskro")
 		data.Kind = "continue"
 		data.Heading = i18n.T("One more click")
 		data.Detail = i18n.T("Continue to the authorization page for")
@@ -120,23 +120,23 @@ func Write(w io.Writer, r Result) error {
 		}
 		data.Status = i18n.T("The authorization page will close itself when you’re done.")
 	} else if r.Failed() {
-		data.Title = i18n.T("Authorization failed: Kremo")
+		data.Title = i18n.T("Authorization failed: Iskro")
 		data.Kind = "failed"
 		data.Heading = i18n.T("Authorization failed")
-		data.Detail = i18n.T("Kremo was not granted access to")
+		data.Detail = i18n.T("Iskro was not granted access to")
 		if r.Subject == "" {
-			data.Detail = i18n.T("Kremo was not granted access.")
+			data.Detail = i18n.T("Iskro was not granted access.")
 		}
 		// A failed page keeps itself open: the reader needs the reason,
 		// and closing the tab out from under them would take it away.
-		data.Status = i18n.T("Close this tab and try again from Kremo.")
+		data.Status = i18n.T("Close this tab and try again from Iskro.")
 	} else {
-		data.Title = i18n.T("Authorized: Kremo")
+		data.Title = i18n.T("Authorized: Iskro")
 		data.Kind = "ok"
 		data.Heading = i18n.T("You’re all set")
-		data.Detail = i18n.T("Kremo is now connected to")
+		data.Detail = i18n.T("Iskro is now connected to")
 		if r.Subject == "" {
-			data.Detail = i18n.T("Kremo is now connected.")
+			data.Detail = i18n.T("Iskro is now connected.")
 		}
 		// Replaced by the countdown as soon as the script runs, so this
 		// text is what a reader without JavaScript is left with.

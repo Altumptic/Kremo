@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -46,7 +46,7 @@ func requireSessions(t *testing.T, conn *sql.DB, want int) {
 
 func requireOnDisk(t *testing.T, dir string, encrypted bool) {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join(dir, "kremo.db*"))
+	files, err := filepath.Glob(filepath.Join(dir, "iskro.db*"))
 	require.NoError(t, err)
 	found := false
 	for _, f := range files {
@@ -58,8 +58,8 @@ func requireOnDisk(t *testing.T, dir string, encrypted bool) {
 		found = found || bytes.Contains(data, []byte("таємна"))
 	}
 	require.Equal(t, !encrypted, found)
-	require.NoFileExists(t, filepath.Join(dir, "kremo.db"+replacedSuffix))
-	require.NoFileExists(t, filepath.Join(dir, "kremo.db"+convertingSuffix))
+	require.NoFileExists(t, filepath.Join(dir, "iskro.db"+replacedSuffix))
+	require.NoFileExists(t, filepath.Join(dir, "iskro.db"+convertingSuffix))
 }
 
 func TestPasscodeEncryptsAnOpenDatabase(t *testing.T) {
@@ -85,7 +85,7 @@ func TestPasscodeEncryptsAnOpenDatabase(t *testing.T) {
 	conn, err = Connect(t.Context(), dir)
 	require.NoError(t, err)
 	requireSessions(t, conn, 2)
-	ro, err := ConnectReadOnly(t.Context(), filepath.Join(dir, "kremo.db"))
+	ro, err := ConnectReadOnly(t.Context(), filepath.Join(dir, "iskro.db"))
 	require.NoError(t, err)
 	requireSessions(t, ro, 2)
 	require.NoError(t, ro.Close())
@@ -117,7 +117,7 @@ func TestConnectConvertsAClosedDatabase(t *testing.T) {
 	require.NoError(t, err)
 	requireSessions(t, conn, 1)
 	require.NoError(t, Release(dir))
-	key, err := currentKey(filepath.Join(dir, "kremo.db"))
+	key, err := currentKey(filepath.Join(dir, "iskro.db"))
 	require.NoError(t, err)
 	require.Equal(t, vault.DatabaseKeys()[0], key)
 }
@@ -167,11 +167,11 @@ func TestWritersKeepGoingWhileEncrypting(t *testing.T) {
 	require.Equal(t, total, got)
 }
 
-// Another Kremo that has the database open keeps it from being replaced, and
+// Another Iskro that has the database open keeps it from being replaced, and
 // nobody loses anything.
-// holdDatabaseEnv makes TestHoldDatabase the other Kremo that has the
+// holdDatabaseEnv makes TestHoldDatabase the other Iskro that has the
 // database it names open.
-const holdDatabaseEnv = "KREMO_TEST_HOLD_DATABASE"
+const holdDatabaseEnv = "ISKRO_TEST_HOLD_DATABASE"
 
 // TestHoldDatabase is not a test of its own, see [holdDatabase]. It prints the
 // number of sessions once at first, then for every line it is sent.
@@ -196,7 +196,7 @@ func TestHoldDatabase(t *testing.T) {
 }
 
 // holdDatabase opens the database at path in another process, as another
-// Kremo would. On Unix the locks of one process do not keep it out itself, so
+// Iskro would. On Unix the locks of one process do not keep it out itself, so
 // a second connection in this one would prove nothing.
 func holdDatabase(t *testing.T, path string) (sessions func() string, letGo func()) {
 	t.Helper()
@@ -233,7 +233,7 @@ func TestDatabaseInUseIsLeftAlone(t *testing.T) {
 	conn, err := Connect(t.Context(), dir)
 	require.NoError(t, err)
 	addSession(t, conn, "1")
-	sessions, letGo := holdDatabase(t, filepath.Join(dir, "kremo.db"))
+	sessions, letGo := holdDatabase(t, filepath.Join(dir, "iskro.db"))
 
 	require.NoError(t, vault.Create(path, "1234"))
 	require.ErrorIs(t, ApplyVault(t.Context(), dir), ErrInUse)
@@ -258,7 +258,7 @@ func TestInterruptedConversionRecovers(t *testing.T) {
 	require.NoError(t, err)
 	addSession(t, conn, "1")
 	require.NoError(t, Release(dir))
-	dbPath := filepath.Join(dir, "kremo.db")
+	dbPath := filepath.Join(dir, "iskro.db")
 
 	// Killed between the two renames.
 	require.NoError(t, os.Rename(dbPath, dbPath+replacedSuffix))

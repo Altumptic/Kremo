@@ -13,10 +13,10 @@ import (
 // every selection.
 func BenchmarkUpdatePreferredModel(b *testing.B) {
 	dir := b.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	b.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	b.Setenv("KREMO_GLOBAL_DATA", dir)
+	b.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	b.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	b.Cleanup(resetProviderState)
 
@@ -75,10 +75,10 @@ func BenchmarkUpdatePreferredModel(b *testing.B) {
 // BenchmarkUpdatePreferredModel.
 func BenchmarkReloadFromDisk(b *testing.B) {
 	dir := b.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
-	b.Setenv("KREMO_GLOBAL_CONFIG", dir)
-	b.Setenv("KREMO_GLOBAL_DATA", dir)
+	b.Setenv("ISKRO_GLOBAL_CONFIG", dir)
+	b.Setenv("ISKRO_GLOBAL_DATA", dir)
 	resetProviderState()
 	b.Cleanup(resetProviderState)
 

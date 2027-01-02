@@ -18,15 +18,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestACPStdoutCarriesOnlyJSONRPC runs `kremo acp` in a process of its own,
+// TestACPStdoutCarriesOnlyJSONRPC runs `iskro acp` in a process of its own,
 // as an editor does, through a session whose agent writes a file after
 // asking for permission. Everything on its stdout must be JSON-RPC.
 func TestACPStdoutCarriesOnlyJSONRPC(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		rootCmd.SetArgs([]string{"acp", "--cwd", os.Getenv("KREMO_TEST_PROJECT")})
+		rootCmd.SetArgs([]string{"acp", "--cwd", os.Getenv("ISKRO_TEST_PROJECT")})
 		require.NoError(t, rootCmd.ExecuteContext(t.Context()))
 		// The test binary reports on stdout once this returns, which a
-		// real kremo process does not: keep it off the protocol stream.
+		// real iskro process does not: keep it off the protocol stream.
 		require.NoError(t, os.Stdout.Close())
 		return
 	}
@@ -68,12 +68,12 @@ func TestACPStdoutCarriesOnlyJSONRPC(t *testing.T) {
     "models": [{"id": "mock", "name": "Mock", "context_window": 200000, "default_max_tokens": 4096}]}},
   "models": {"large": {"provider": "mock", "model": "mock"}, "small": {"provider": "mock", "model": "mock"}}
 }`, model.URL)
-	require.NoError(t, os.WriteFile(filepath.Join(project, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(project, "iskro.json"), []byte(cfg), 0o644))
 
 	exe, err := os.Executable()
 	require.NoError(t, err)
 	c := exec.CommandContext(t.Context(), exe, "-test.run=^"+t.Name()+"$")
-	c.Env = append(os.Environ(), childTestEnv+"=1", "KREMO_TEST_PROJECT="+project)
+	c.Env = append(os.Environ(), childTestEnv+"=1", "ISKRO_TEST_PROJECT="+project)
 	stdin, err := c.StdinPipe()
 	require.NoError(t, err)
 	stdout, err := c.StdoutPipe()
@@ -84,7 +84,7 @@ func TestACPStdoutCarriesOnlyJSONRPC(t *testing.T) {
 	t.Cleanup(func() {
 		_ = c.Wait()
 		if t.Failed() {
-			t.Logf("kremo acp stderr:\n%s", stderr.String())
+			t.Logf("iskro acp stderr:\n%s", stderr.String())
 		}
 	})
 
@@ -162,7 +162,7 @@ func TestACPStdoutCarriesOnlyJSONRPC(t *testing.T) {
 // die of SIGPIPE when it next writes.
 func TestACPOutlivesAnEditorThatStopsReading(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		rootCmd.SetArgs([]string{"acp", "--cwd", os.Getenv("KREMO_TEST_PROJECT")})
+		rootCmd.SetArgs([]string{"acp", "--cwd", os.Getenv("ISKRO_TEST_PROJECT")})
 		require.NoError(t, rootCmd.ExecuteContext(t.Context()))
 		require.NoError(t, os.Stdout.Close())
 		return
@@ -171,11 +171,11 @@ func TestACPOutlivesAnEditorThatStopsReading(t *testing.T) {
 
 	project := t.TempDir()
 	cfg := `{"options": {"disable_provider_auto_update": true, "disable_metrics": true}}`
-	require.NoError(t, os.WriteFile(filepath.Join(project, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(project, "iskro.json"), []byte(cfg), 0o644))
 	exe, err := os.Executable()
 	require.NoError(t, err)
 	c := exec.CommandContext(t.Context(), exe, "-test.run=^"+t.Name()+"$")
-	c.Env = append(os.Environ(), childTestEnv+"=1", "KREMO_TEST_PROJECT="+project)
+	c.Env = append(os.Environ(), childTestEnv+"=1", "ISKRO_TEST_PROJECT="+project)
 	stdin, err := c.StdinPipe()
 	require.NoError(t, err)
 	stdout, err := c.StdoutPipe()
@@ -187,7 +187,7 @@ func TestACPOutlivesAnEditorThatStopsReading(t *testing.T) {
 	go func() { exited <- c.Wait() }()
 	t.Cleanup(func() {
 		if t.Failed() {
-			t.Logf("kremo acp stderr:\n%s", stderr.String())
+			t.Logf("iskro acp stderr:\n%s", stderr.String())
 		}
 	})
 
@@ -198,19 +198,19 @@ func TestACPOutlivesAnEditorThatStopsReading(t *testing.T) {
 	require.True(t, lines.Scan(), "no response to initialize")
 
 	require.NoError(t, stdout.Close())
-	_, err = io.WriteString(stdin, `{"jsonrpc":"2.0","id":2,"method":"_kremo/ping","params":{}}`+"\n")
+	_, err = io.WriteString(stdin, `{"jsonrpc":"2.0","id":2,"method":"_iskro/ping","params":{}}`+"\n")
 	require.NoError(t, err)
 	select {
 	case err := <-exited:
-		require.NoError(t, err, "kremo acp died answering an editor that stopped reading")
+		require.NoError(t, err, "iskro acp died answering an editor that stopped reading")
 		return
 	case <-time.After(time.Second):
 	}
 	require.NoError(t, stdin.Close())
 	select {
 	case err := <-exited:
-		require.NoError(t, err, "kremo acp did not shut down cleanly")
+		require.NoError(t, err, "iskro acp did not shut down cleanly")
 	case <-time.After(30 * time.Second):
-		t.Fatal("kremo acp did not exit once its stdin closed")
+		t.Fatal("iskro acp did not exit once its stdin closed")
 	}
 }

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/csync"
+	"github.com/Altumptic/Iskro/internal/csync"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/stretchr/testify/require"
 )
@@ -145,7 +145,7 @@ func TestInteractiveSessionShrinkKeepsText(t *testing.T) {
 }
 
 // TestInteractiveSessionOffersNoImages guards programs that ask whether the
-// terminal can show images, which Kremo does not draw, and otherwise draw them
+// terminal can show images, which Iskro does not draw, and otherwise draw them
 // with characters. Only the device attributes are answered, without sixel (4),
 // and an image that comes anyway leaves no gap.
 func TestInteractiveSessionOffersNoImages(t *testing.T) {
@@ -344,9 +344,9 @@ func TestCheckBlocked(t *testing.T) {
 func TestInteractiveEnvForcesTerminal(t *testing.T) {
 	t.Parallel()
 
-	env := interactiveEnv([]string{"TERM=dumb", "PATH=/bin", "HERDR_PANE_ID=abc", "KREMO=0"})
+	env := interactiveEnv([]string{"TERM=dumb", "PATH=/bin", "HERDR_PANE_ID=abc", "ISKRO=0"})
 	require.Contains(t, env, "TERM=xterm-256color")
-	require.Contains(t, env, "KREMO=1")
+	require.Contains(t, env, "ISKRO=1")
 	require.NotContains(t, env, "TERM=dumb")
 	require.NotContains(t, env, "HERDR_PANE_ID=abc")
 	require.Contains(t, env, "PATH=/bin")

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/Altumptic/Kremo/internal/db"
+	"github.com/Altumptic/Iskro/internal/db"
 )
 
 // Edit is one change the agent made to a file.

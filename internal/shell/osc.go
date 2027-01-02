@@ -11,13 +11,13 @@ import (
 	"strings"
 
 	"charm.land/cvt"
-	"github.com/Altumptic/Kremo/internal/clipboard"
+	"github.com/Altumptic/Iskro/internal/clipboard"
 	"github.com/charmbracelet/x/ansi"
 )
 
 // OSC commands the session answers itself. cvt handles the ones that are
 // purely internal (title, working directory, default colors); these need
-// access to Kremo's clipboard and theme palette, which cvt does not have.
+// access to Iskro's clipboard and theme palette, which cvt does not have.
 const (
 	oscSetColorPalette = 4
 	oscClipboard       = 52
@@ -36,7 +36,7 @@ func registerOscHandlers(session *InteractiveSession) {
 }
 
 // refuseImages keeps the emulator from telling programs that they can show
-// images, which it stores for a host that draws them. Kremo only draws cells,
+// images, which it stores for a host that draws them. Iskro only draws cells,
 // so the images would be missing. A program that knows draws them with
 // characters instead.
 func refuseImages(emu *cvt.SafeEmulator) {

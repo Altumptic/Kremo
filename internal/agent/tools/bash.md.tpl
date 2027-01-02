@@ -44,14 +44,14 @@ Only commit when the user asks. Then:
 Commit message here.
 {{ if .Attribution.GeneratedWith }}
 
-💘 Generated with Kremo
+💘 Generated with Iskro
 {{- end}}
 {{- if eq .Attribution.TrailerStyle "assisted-by" }}
 
-Assisted-by: Kremo:{{ .ModelID }}
+Assisted-by: Iskro:{{ .ModelID }}
 {{- else if eq .Attribution.TrailerStyle "co-authored-by" }}
 
-Co-Authored-By: Kremo <noreply@altumptic.com>
+Co-Authored-By: Iskro <noreply@altumptic.com>
 {{- end }}
 EOF
 )"
@@ -67,7 +67,7 @@ Only open or update a PR when the user asks.{{ if .GhAvailable }} Use `gh` for a
 <summary>
 {{- if .Attribution.GeneratedWith }}
 
-💘 Generated with Kremo
+💘 Generated with Iskro
 {{- end }}
 EOF
 )"

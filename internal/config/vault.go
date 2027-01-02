@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/vault"
 )
 
 // VaultPath returns where the passcode is kept. A --clean start shares the
@@ -27,7 +27,7 @@ func RequireVault(ctx context.Context) error {
 	return vault.Require(ctx, VaultPath())
 }
 
-// ReadStateFile reads a file Kremo keeps for itself, decrypting it if a
+// ReadStateFile reads a file Iskro keeps for itself, decrypting it if a
 // passcode protects it.
 func ReadStateFile(path string) ([]byte, error) {
 	data, err := fsext.ReadFile(path)
@@ -40,7 +40,7 @@ func ReadStateFile(path string) ([]byte, error) {
 	return data, nil
 }
 
-// WriteStateFile replaces a file Kremo keeps for itself, encrypting it while
+// WriteStateFile replaces a file Iskro keeps for itself, encrypting it while
 // a passcode is set.
 func WriteStateFile(path string, data []byte, perm os.FileMode) error {
 	data, err := vault.Seal(data)
@@ -51,7 +51,7 @@ func WriteStateFile(path string, data []byte, perm os.FileMode) error {
 }
 
 // rewriteConfigFile replaces a config file that may be the user's own, which
-// stays readable, or one Kremo keeps for itself.
+// stays readable, or one Iskro keeps for itself.
 func rewriteConfigFile(path string, data []byte, perm os.FileMode) error {
 	if path == GlobalConfigData() || path == cleanLoginsPath() {
 		return WriteStateFile(path, data, perm)

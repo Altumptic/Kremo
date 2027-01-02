@@ -12,11 +12,11 @@ import (
 
 	acp "github.com/coder/acp-go-sdk"
 
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
-// host is the client a session runs in, doing the work of Kremo's tools
+// host is the client a session runs in, doing the work of Iskro's tools
 // that the client offered to do: reading the files it has open, writing
 // them, and running commands in its terminals.
 type host struct {
@@ -156,7 +156,7 @@ func (h *host) killTerminal(id acp.TerminalId) {
 }
 
 // showTerminal shows the client's terminal in the tool call running in it,
-// in place of the output Kremo would show.
+// in place of the output Iskro would show.
 func (s *session) showTerminal(toolCallID, terminalID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -172,7 +172,7 @@ func (s *session) showTerminal(toolCallID, terminalID string) {
 
 // forgetTerminal drops a terminal about to be released that its tool call has
 // not shown. The client would not know it any more, so the call shows the
-// output Kremo has instead.
+// output Iskro has instead.
 func (s *session) forgetTerminal(toolCallID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -191,7 +191,7 @@ func (s *session) showTerminalLocked(toolCallID string, call *toolCall, terminal
 	))
 }
 
-// hostCall does what Kremo, over its server, asked the client to do for a
+// hostCall does what Iskro, over its server, asked the client to do for a
 // session's tools, and answers it.
 func (a *agent) hostCall(ctx context.Context, w *workspace, call proto.HostCall) {
 	var res proto.HostResult
@@ -216,7 +216,7 @@ func (a *agent) hostCall(ctx context.Context, w *workspace, call proto.HostCall)
 		err = fmt.Errorf("unknown host call %q", call.Op)
 	}
 	if ctx.Err() != nil {
-		// Kremo gave up on the call.
+		// Iskro gave up on the call.
 		return
 	}
 	if err != nil {
@@ -301,7 +301,7 @@ func (h *host) stream(ctx context.Context, sid acp.SessionId, id acp.TerminalId,
 // streamInterval is how often a background command's output is passed on.
 const streamInterval = 250 * time.Millisecond
 
-// hostOutput passes a command's output on to Kremo as it comes.
+// hostOutput passes a command's output on to Iskro as it comes.
 type hostOutput func(chunk string) error
 
 func (f hostOutput) Write(p []byte) (int, error) {

@@ -15,12 +15,12 @@ import (
 
 	"charm.land/catwalk/v3/pkg/catwalk"
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -224,7 +224,7 @@ func TestSummarize_CancelIsQuiet(t *testing.T) {
 	requireNoCheckpoint(t, env, sid)
 }
 
-// A prompt queued behind work that fails must still run, or `kremo run`
+// A prompt queued behind work that fails must still run, or `iskro run`
 // waits for its RunComplete forever.
 func TestQueuedPromptRunsAfterFailure(t *testing.T) {
 	t.Parallel()
@@ -449,7 +449,7 @@ func TestRun_FinishesACompactedTurnBeforeTheQueue(t *testing.T) {
 	}
 }
 
-// A report that arrives while a cancelled turn unwinds must not keep Kremo
+// A report that arrives while a cancelled turn unwinds must not keep Iskro
 // from quitting.
 func TestCancelAllStopsTurnsQueuedMeanwhile(t *testing.T) {
 	t.Parallel()

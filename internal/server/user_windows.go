@@ -8,13 +8,13 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// DefaultHost returns the named pipe \\.\pipe\kremo-<sid>.sock, or "" if the user's SID cannot be read.
+// DefaultHost returns the named pipe \\.\pipe\iskro-<sid>.sock, or "" if the user's SID cannot be read.
 func DefaultHost() string {
 	id := currentUserID()
 	if id == "" {
 		return ""
 	}
-	return fmt.Sprintf("npipe:////./pipe/kremo-%s.sock", id)
+	return fmt.Sprintf("npipe:////./pipe/iskro-%s.sock", id)
 }
 
 // currentUserID returns the SID of the user that owns the current

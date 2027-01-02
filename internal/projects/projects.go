@@ -10,8 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/lock"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/migrate"
 )
 
 const projectsFileName = "projects.json"
@@ -41,7 +42,7 @@ func projectsFilePath() string {
 }
 
 // lockProjects takes mu and the cross-process lock that guards
-// projects.json, so that kremo processes cannot interleave their reads and
+// projects.json, so that iskro processes cannot interleave their reads and
 // writes of the file. It returns the path of projects.json and a function
 // that releases both locks.
 func lockProjects() (string, func(), error) {
@@ -96,6 +97,9 @@ func load(path string) (*ProjectList, error) {
 		return nil, err
 	}
 
+	for i := range list.Projects {
+		list.Projects[i].DataDir = migrate.DataDir(list.Projects[i].DataDir)
+	}
 	return &list, nil
 }
 

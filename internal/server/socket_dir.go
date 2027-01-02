@@ -11,22 +11,22 @@ import (
 	"syscall"
 )
 
-// DefaultHost returns the default server host, the socket kremo-<uid>.sock in a per-user directory that ignores $TMPDIR.
+// DefaultHost returns the default server host, the socket iskro-<uid>.sock in a per-user directory that ignores $TMPDIR.
 func DefaultHost() string {
 	path, _ := defaultSocket()
 	return "unix://" + path
 }
 
-// defaultSocket returns the default socket path and whether Kremo must create its directory.
+// defaultSocket returns the default socket path and whether Iskro must create its directory.
 func defaultSocket() (path string, create bool) {
 	uid := os.Getuid()
-	name := fmt.Sprintf("kremo-%d.sock", uid)
+	name := fmt.Sprintf("iskro-%d.sock", uid)
 	for _, dir := range []string{os.Getenv("XDG_RUNTIME_DIR"), fmt.Sprintf("/run/user/%d", uid)} {
 		if path := filepath.Join(dir, name); usableRuntimeDir(dir, uid) && len(path) <= maxUnixSocketPathLen {
 			return path, false
 		}
 	}
-	return filepath.Join("/tmp", fmt.Sprintf("kremo-%d", uid), name), true
+	return filepath.Join("/tmp", fmt.Sprintf("iskro-%d", uid), name), true
 }
 
 // usableRuntimeDir reports whether dir is an absolute path to a directory owned by uid with mode 0700, as XDG requires.
@@ -38,7 +38,7 @@ func usableRuntimeDir(dir string, uid int) bool {
 	return err == nil && checkPrivateDir(dir, fi, uid) == nil
 }
 
-// prepareSocketDir creates the default socket's directory when address is the default socket and Kremo owns its directory.
+// prepareSocketDir creates the default socket's directory when address is the default socket and Iskro owns its directory.
 func prepareSocketDir(address string) error {
 	if path, create := defaultSocket(); create && address == path {
 		return ensurePrivateDir(filepath.Dir(path))

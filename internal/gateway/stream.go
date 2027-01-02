@@ -11,7 +11,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/jq"
+	"github.com/Altumptic/Iskro/internal/jq"
 )
 
 // eventConverter holds the last JSON event until a successor or EOF resolves its finality.

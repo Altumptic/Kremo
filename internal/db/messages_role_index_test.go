@@ -59,7 +59,7 @@ func TestSessionMessagesUseSessionIndex(t *testing.T) {
 		}
 	}
 	require.NoError(t, tx.Commit())
-	// No ANALYZE: Kremo never runs it, and without statistics SQLite takes
+	// No ANALYZE: Iskro never runs it, and without statistics SQLite takes
 	// the role index as the more selective one.
 
 	for name, query := range map[string]string{

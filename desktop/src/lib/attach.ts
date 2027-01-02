@@ -22,7 +22,7 @@ export const cannotSee = (model?: ModelInfo): boolean => Boolean(model) && (mode
 export async function readAttachment(file: File): Promise<Attachment> {
   const name = file.name || `${tr("picture", "зображення")}.${file.type.split("/")[1] || "png"}`;
   const mime = attachmentType(name, file.type);
-  if (!mime) throw new Error(tr(`${name}: only pictures and text files can be attached. Name any other file with @ and Kemchyk opens it.`, `${name}: прикріпити можна лише зображення й текстові файли. Інший файл згадайте через @, і Кемчик його відкриє.`));
+  if (!mime) throw new Error(tr(`${name}: only pictures and text files can be attached. Name any other file with @ and Vatra opens it.`, `${name}: прикріпити можна лише зображення й текстові файли. Інший файл згадайте через @, і Ватра його відкриє.`));
   if (file.size > MOST_BYTES) throw new Error(tr(`${name} is larger than 5 MB.`, `${name} більший за 5 МБ.`));
   const url = await new Promise<string>((done, fail) => {
     const reader = new FileReader();

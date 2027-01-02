@@ -15,7 +15,7 @@ var retiredToolNames = map[string]string{
 // retiredToolNotes explain retired tools whose replacement does more, so
 // rewriting the name would change what a setting means.
 var retiredToolNotes = map[string]string{
-	"kremo_logs": "Kremo's logs are now kremo_info's logs parameter; disable kremo_info to hide them",
+	"iskro_logs": "Iskro's logs are now iskro_info's logs parameter; disable iskro_info to hide them",
 	"download":   "saving files is now fetch's file_path; disable fetch to stop it, or keep download in allowed_tools to auto-approve saves",
 }
 

@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 )
 
 const (
@@ -96,7 +96,7 @@ func AuthorizeURL(redirectURI string, pkce PKCE, state string) string {
 		"id_token_add_organizations": {"true"},
 		"codex_cli_simplified_flow":  {"true"},
 		"state":                      {state},
-		"originator":                 {"kremo"},
+		"originator":                 {"iskro"},
 	}
 	return Issuer + "/oauth/authorize?" + vals.Encode()
 }

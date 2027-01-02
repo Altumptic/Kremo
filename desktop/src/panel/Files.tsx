@@ -11,7 +11,7 @@ import { sizeOf } from "../lib/media";
 import { mention } from "../lib/mention";
 import { within } from "../lib/places";
 import type { FileContent } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { useUi } from "../state/ui";
 
 /** A file to show: its path from a folder, and a line to begin with. */
@@ -78,7 +78,7 @@ const Source: React.FC<{ file: FileContent; line: number }> = ({ file, line }) =
 };
 
 const Viewer: React.FC<{ shown: Shown; onClose: () => void }> = ({ shown, onClose }) => {
-  const { workspaceId, place } = useKremo();
+  const { workspaceId, place } = useIskro();
   const { notify } = useUi();
   const { dir, path, line } = shown;
   const [info, setInfo] = useState<bridge.FileInfo | null>(null);
@@ -165,7 +165,7 @@ export const Files: React.FC<{
   shown: Shown | null;
   onShow: (file: Shown | null) => void;
 }> = ({ active, dir, query, onQuery, shown, onShow }) => {
-  const { workspaceId, place } = useKremo();
+  const { workspaceId, place } = useIskro();
   /** The folder that is open, from dir: "" or "src/lib/". */
   const [folder, setFolder] = useState("");
   const [found, setFound] = useState<string[] | null>(null);

@@ -9,5 +9,5 @@ import (
 
 func startProfiling() {
 	// Logging is not set up yet this early, so write to stderr directly.
-	fmt.Fprintln(os.Stderr, "KREMO_PROFILE is set but this build has no pprof; rebuild with -tags profile")
+	fmt.Fprintln(os.Stderr, "ISKRO_PROFILE is set but this build has no pprof; rebuild with -tags profile")
 }

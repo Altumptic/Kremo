@@ -93,8 +93,9 @@ function titleOf(name: string): string {
       return tr("Stop a helper", "Зупинка помічника");
     case "mcp_connect":
       return tr("Connect a server", "Підключення сервера");
+    case "iskro_info":
     case "kremo_info":
-      return tr("Kremo settings", "Налаштування Kremo");
+      return tr("Iskro settings", "Налаштування Iskro");
   }
   if (name.startsWith("lsp_")) return tr("Code check", "Аналіз коду");
   // mcp__<server>__<tool>, or with single underscores in older chats.
@@ -103,7 +104,7 @@ function titleOf(name: string): string {
   return name;
 }
 
-/** What Kemchyk does in the browser it is allowed to control. */
+/** What Vatra does in the browser it is allowed to control. */
 function browserStep(tool: string): string {
   switch (tool) {
     case "new_page":

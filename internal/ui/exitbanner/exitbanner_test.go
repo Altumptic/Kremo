@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -43,20 +43,20 @@ func TestRender(t *testing.T) {
 			name:   "compact with a session prints only the resume lines",
 			banner: config.ExitBannerCompact,
 			sess:   testSession(),
-			want:   []string{"Session", "Fix the flaky test", "Continue", "kremo -s "},
+			want:   []string{"Session", "Fix the flaky test", "Continue", "iskro -s "},
 			// No logo, and no padding around the two lines.
-			notWant: []string{"Kremo · Altumptic — Local Autonomous Agent"},
+			notWant: []string{"Iskro · Altumptic — Local Autonomous Agent"},
 		},
 		{
 			name:   "default with a session prints the logo and the resume lines",
 			banner: config.ExitBannerDefault,
 			sess:   testSession(),
-			want:   []string{"Kremo · Altumptic — Local Autonomous Agent", "Session", "Fix the flaky test", "Continue"},
+			want:   []string{"Iskro · Altumptic — Local Autonomous Agent", "Session", "Fix the flaky test", "Continue"},
 		},
 		{
 			name:   "default without a session still prints the logo",
 			banner: config.ExitBannerDefault,
-			want:   []string{"Kremo · Altumptic — Local Autonomous Agent"},
+			want:   []string{"Iskro · Altumptic — Local Autonomous Agent"},
 			// The separator between logo and resume lines must not be left
 			// dangling when there is no session.
 			notWant: []string{"Continue"},
@@ -65,12 +65,12 @@ func TestRender(t *testing.T) {
 			name:   "unrecognized values fall back to the full banner",
 			banner: config.ExitBanner("wat"),
 			sess:   testSession(),
-			want:   []string{"Kremo · Altumptic — Local Autonomous Agent", "Continue"},
+			want:   []string{"Iskro · Altumptic — Local Autonomous Agent", "Continue"},
 		},
 		{
 			name: "zero value falls back to the full banner",
 			sess: testSession(),
-			want: []string{"Kremo · Altumptic — Local Autonomous Agent", "Continue"},
+			want: []string{"Iskro · Altumptic — Local Autonomous Agent", "Continue"},
 		},
 	}
 
@@ -175,10 +175,10 @@ func TestRenderUsesActiveTheme(t *testing.T) {
 			t.Parallel()
 			got := Render(&theme, banner, testSession(), 100)
 			require.Contains(t, got, "\x1b[1mSession  \x1b[mFix the flaky test")
-			require.Contains(t, got, "\x1b[1mContinue \x1b[mkremo -s 3d4a966")
+			require.Contains(t, got, "\x1b[1mContinue \x1b[miskro -s 3d4a966")
 			if banner == config.ExitBannerDefault {
 				require.Contains(t, got, "38;2;86;205;120m")
-				require.Contains(t, got, "\n   Kremo · Altumptic — Local Autonomous Agent")
+				require.Contains(t, got, "\n   Iskro · Altumptic — Local Autonomous Agent")
 			}
 		})
 	}

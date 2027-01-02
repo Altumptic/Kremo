@@ -20,10 +20,10 @@ func TestRegisterAndList(t *testing.T) {
 
 	// Override the projects file path for testing
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
 	// Test registering a project
-	err := Register("/home/user/project1", "/home/user/project1/.kremo")
+	err := Register("/home/user/project1", "/home/user/project1/.iskro")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -42,12 +42,12 @@ func TestRegisterAndList(t *testing.T) {
 		t.Errorf("Expected path /home/user/project1, got %s", projects[0].Path)
 	}
 
-	if projects[0].DataDir != "/home/user/project1/.kremo" {
-		t.Errorf("Expected data_dir /home/user/project1/.kremo, got %s", projects[0].DataDir)
+	if projects[0].DataDir != "/home/user/project1/.iskro" {
+		t.Errorf("Expected data_dir /home/user/project1/.iskro, got %s", projects[0].DataDir)
 	}
 
 	// Register another project
-	err = Register("/home/user/project2", "/home/user/project2/.kremo")
+	err = Register("/home/user/project2", "/home/user/project2/.iskro")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -70,10 +70,10 @@ func TestRegisterAndList(t *testing.T) {
 func TestRegisterUpdatesExisting(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
 	// Register a project
-	err := Register("/home/user/project1", "/home/user/project1/.kremo")
+	err := Register("/home/user/project1", "/home/user/project1/.iskro")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -84,7 +84,7 @@ func TestRegisterUpdatesExisting(t *testing.T) {
 	// Wait a bit and re-register
 	time.Sleep(10 * time.Millisecond)
 
-	err = Register("/home/user/project1", "/home/user/project1/.kremo-new")
+	err = Register("/home/user/project1", "/home/user/project1/.iskro-new")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -95,7 +95,7 @@ func TestRegisterUpdatesExisting(t *testing.T) {
 		t.Fatalf("Expected 1 project after update, got %d", len(projects))
 	}
 
-	if projects[0].DataDir != "/home/user/project1/.kremo-new" {
+	if projects[0].DataDir != "/home/user/project1/.iskro-new" {
 		t.Errorf("Expected updated data_dir, got %s", projects[0].DataDir)
 	}
 
@@ -107,7 +107,7 @@ func TestRegisterUpdatesExisting(t *testing.T) {
 func TestLoadEmptyFile(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
 	// List before any projects exist
 	projects, err := List()
@@ -123,9 +123,9 @@ func TestLoadEmptyFile(t *testing.T) {
 func TestProjectsFilePath(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
-	expected := filepath.Join(tmpDir, "kremo", "projects.json")
+	expected := filepath.Join(tmpDir, "iskro", "projects.json")
 	actual := projectsFilePath()
 
 	if actual != expected {
@@ -136,11 +136,11 @@ func TestProjectsFilePath(t *testing.T) {
 func TestRegisterWithParentDataDir(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
-	// Register a project where .kremo is in a parent directory.
-	// e.g., working in /home/user/monorepo/packages/app but .kremo is at /home/user/monorepo/.kremo
-	err := Register("/home/user/monorepo/packages/app", "/home/user/monorepo/.kremo")
+	// Register a project where .iskro is in a parent directory.
+	// e.g., working in /home/user/monorepo/packages/app but .iskro is at /home/user/monorepo/.iskro
+	err := Register("/home/user/monorepo/packages/app", "/home/user/monorepo/.iskro")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -158,19 +158,19 @@ func TestRegisterWithParentDataDir(t *testing.T) {
 		t.Errorf("Expected path /home/user/monorepo/packages/app, got %s", projects[0].Path)
 	}
 
-	if projects[0].DataDir != "/home/user/monorepo/.kremo" {
-		t.Errorf("Expected data_dir /home/user/monorepo/.kremo, got %s", projects[0].DataDir)
+	if projects[0].DataDir != "/home/user/monorepo/.iskro" {
+		t.Errorf("Expected data_dir /home/user/monorepo/.iskro, got %s", projects[0].DataDir)
 	}
 }
 
 func TestRegisterWithExternalDataDir(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
-	// Register a project where .kremo is in a completely different location.
-	// e.g., project at /home/user/project but data stored at /var/data/kremo/myproject
-	err := Register("/home/user/project", "/var/data/kremo/myproject")
+	// Register a project where .iskro is in a completely different location.
+	// e.g., project at /home/user/project but data stored at /var/data/iskro/myproject
+	err := Register("/home/user/project", "/var/data/iskro/myproject")
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
@@ -188,18 +188,18 @@ func TestRegisterWithExternalDataDir(t *testing.T) {
 		t.Errorf("Expected path /home/user/project, got %s", projects[0].Path)
 	}
 
-	if projects[0].DataDir != "/var/data/kremo/myproject" {
-		t.Errorf("Expected data_dir /var/data/kremo/myproject, got %s", projects[0].DataDir)
+	if projects[0].DataDir != "/var/data/iskro/myproject" {
+		t.Errorf("Expected data_dir /var/data/iskro/myproject, got %s", projects[0].DataDir)
 	}
 }
 
 func TestRegisterOrdersByRecency(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", tmpDir)
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(tmpDir, "kremo"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(tmpDir, "iskro"))
 
 	for _, path := range []string{"/p1", "/p2", "/p3", "/p1"} {
-		if err := Register(path, path+"/.kremo"); err != nil {
+		if err := Register(path, path+"/.iskro"); err != nil {
 			t.Fatalf("Register failed: %v", err)
 		}
 	}
@@ -219,30 +219,30 @@ func TestRegisterOrdersByRecency(t *testing.T) {
 	}
 }
 
-// TestRegister_ConcurrentProcesses guards that kremo processes registering
+// TestRegister_ConcurrentProcesses guards that iskro processes registering
 // projects at once neither corrupt projects.json nor lose entries.
 func TestRegister_ConcurrentProcesses(t *testing.T) {
 	const (
-		dirEnv   = "KREMO_TEST_PROJECTS_DIR"
-		idEnv    = "KREMO_TEST_PROJECTS_CHILD"
+		dirEnv   = "ISKRO_TEST_PROJECTS_DIR"
+		idEnv    = "ISKRO_TEST_PROJECTS_CHILD"
 		children = 8
 		paths    = 5
 	)
 
 	if dir := os.Getenv(dirEnv); dir != "" {
-		// Child process. internal/home clears KREMO_GLOBAL_DATA in tests.
-		t.Setenv("KREMO_GLOBAL_DATA", dir)
+		// Child process. internal/home clears ISKRO_GLOBAL_DATA in tests.
+		t.Setenv("ISKRO_GLOBAL_DATA", dir)
 		// Block until the parent releases every child at once.
 		_, err := io.Copy(io.Discard, os.Stdin)
 		require.NoError(t, err)
 		for i := range 2 * paths { // Two rounds widen the race window.
 			path := fmt.Sprintf("/project/%s/%d", os.Getenv(idEnv), i%paths)
-			require.NoError(t, Register(path, path+"/.kremo"))
+			require.NoError(t, Register(path, path+"/.iskro"))
 		}
 		return
 	}
 
-	dir := filepath.Join(t.TempDir(), "kremo")
+	dir := filepath.Join(t.TempDir(), "iskro")
 	r, w, err := os.Pipe()
 	require.NoError(t, err)
 	var cmds []*exec.Cmd

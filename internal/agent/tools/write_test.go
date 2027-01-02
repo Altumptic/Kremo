@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/permission/testutil"
+	"github.com/Altumptic/Iskro/internal/permission/testutil"
 	"github.com/stretchr/testify/require"
 )
 

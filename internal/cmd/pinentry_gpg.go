@@ -7,15 +7,15 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/stringext"
 	"github.com/spf13/cobra"
 )
 
 // pinentryGpgCmd is the hidden subcommand that git invokes as its gpg
 // program (via the wrapper script pointed to by the environment-scoped
 // gpg.program config). It runs the real gpg through loopback pinentry
-// and collects the passphrase/PIN over the host Kremo process's prompt
+// and collects the passphrase/PIN over the host Iskro process's prompt
 // socket, so the prompt is rendered by the TUI instead of an external
 // terminal pinentry. No GPG or git configuration is modified.
 var pinentryGpgCmd = &cobra.Command{

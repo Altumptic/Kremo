@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/apigen"
+	"github.com/Altumptic/Iskro/internal/apigen"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

@@ -4,7 +4,7 @@ package oauth
 // rewrite before it reaches the server, expressed as jq programs. It exists so
 // a provider whose wire format differs from what its SDK speaks can be added
 // from configuration: the translation is a pair of programs owned by the
-// plugin, and Kremo runs them without knowing anything about the provider.
+// plugin, and Iskro runs them without knowing anything about the provider.
 //
 // The request program receives
 //

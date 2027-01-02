@@ -76,7 +76,7 @@ type flagSpec struct {
 	child   string // child map name for opSetChild / opMergeChild
 
 	// template marks fields the config loader shell-expands at use time,
-	// as in kremo.json. Their values are escaped to expand to themselves.
+	// as in iskro.json. Their values are escaped to expand to themselves.
 	template bool
 
 	// validate, if non-nil, checks the parsed value before it is stored.

@@ -15,7 +15,7 @@ import (
 // report that the pipe does not exist.
 func TestStatServerEndpoint_NamedPipe(t *testing.T) {
 	// Not parallel: it swaps probePipe.
-	hostURL := &url.URL{Scheme: "npipe", Host: "//./pipe/kremo-test.sock"}
+	hostURL := &url.URL{Scheme: "npipe", Host: "//./pipe/iskro-test.sock"}
 	orig := probePipe
 	t.Cleanup(func() { probePipe = orig })
 

@@ -120,7 +120,7 @@ func TestLateReaderGetsWholeAnswers(t *testing.T) {
 	require.Less(t, len(got), asked*len(answer)/2, "answers pile up without end")
 }
 
-// TestAnswersArriveInOrder guards programs that ask for colors, which Kremo
+// TestAnswersArriveInOrder guards programs that ask for colors, which Iskro
 // answers, and then for something every terminal answers, to know when they
 // have heard all.
 func TestAnswersArriveInOrder(t *testing.T) {

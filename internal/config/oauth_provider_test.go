@@ -11,15 +11,15 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
 )
 
 // TestRefreshOAuthToken_DeclaredProvider proves the plugin path end to
 // end: a provider that declares its own OAuth endpoints refreshes through
-// them, with no Kremo code knowing the server exists.
+// them, with no Iskro code knowing the server exists.
 func TestRefreshOAuthToken_DeclaredProvider(t *testing.T) {
 	t.Parallel()
 
@@ -27,7 +27,7 @@ func TestRefreshOAuthToken_DeclaredProvider(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		require.NoError(t, r.ParseForm())
 		grants = append(grants, r.PostForm.Get("grant_type"))
-		require.Equal(t, "kremo-example", r.PostForm.Get("client_id"))
+		require.Equal(t, "iskro-example", r.PostForm.Get("client_id"))
 		require.Equal(t, "old-refresh", r.PostForm.Get("refresh_token"))
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprint(w, `{"access_token":"fresh-access","refresh_token":"fresh-refresh","expires_in":3600}`)
@@ -42,7 +42,7 @@ func TestRefreshOAuthToken_DeclaredProvider(t *testing.T) {
 	}
 
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 	require.NoError(t, os.WriteFile(configPath, fmt.Appendf(nil, `{
 		"providers": {
 			"example": {
@@ -65,7 +65,7 @@ func TestRefreshOAuthToken_DeclaredProvider(t *testing.T) {
 		APIKey:     expired.AccessToken,
 		OAuthToken: expired,
 		Auth: &oauth.AuthSpec{
-			ClientID: "kremo-example",
+			ClientID: "iskro-example",
 			TokenURL: server.URL + "/token",
 		},
 	})
@@ -180,7 +180,7 @@ func TestSetProviderAPIKey_ReplacesLogin(t *testing.T) {
 }
 
 // TestRefreshOAuthToken_UnknownProviderStillRefuses keeps the old failure
-// for a provider that neither Kremo nor the config knows how to refresh.
+// for a provider that neither Iskro nor the config knows how to refresh.
 func TestRefreshOAuthToken_UnknownProviderStillRefuses(t *testing.T) {
 	t.Parallel()
 
@@ -195,7 +195,7 @@ func TestRefreshOAuthToken_UnknownProviderStillRefuses(t *testing.T) {
 	providers.Set("plain", ProviderConfig{ID: "plain", OAuthToken: expired})
 
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 	require.NoError(t, os.WriteFile(configPath, []byte(`{"providers":{"plain":{}}}`), 0o600))
 
 	store := &ConfigStore{

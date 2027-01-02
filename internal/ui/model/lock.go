@@ -8,12 +8,12 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/passcode"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/logo"
-	"github.com/Altumptic/Kremo/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/passcode"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/logo"
+	"github.com/Altumptic/Iskro/internal/ui/util"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
@@ -31,7 +31,7 @@ const (
 
 const lockFieldWidth = 34
 
-// lockScreen covers everything while Kremo is locked, and while the first
+// lockScreen covers everything while Iskro is locked, and while the first
 // passcode is chosen. It only hides: the agent goes on behind it, and what it
 // asks waits there.
 type lockScreen struct {
@@ -122,7 +122,7 @@ func (m *UI) updateLock(msg tea.Msg) (tea.Cmd, bool) {
 		}
 		m.lock = nil
 		if len(msg.skipped) > 0 {
-			return util.ReportInfo(i18n.T("Passcode set. Chats open in another Kremo are encrypted when they are opened next: ") + strings.Join(msg.skipped, ", ")), true
+			return util.ReportInfo(i18n.T("Passcode set. Chats open in another Iskro are encrypted when they are opened next: ") + strings.Join(msg.skipped, ", ")), true
 		}
 		return util.ReportInfo(i18n.T("Passcode set. Press ctrl+l to lock the screen.")), true
 	}
@@ -234,19 +234,19 @@ func (m *UI) lockCaption() string {
 	if lang == config.LanguageUkrainian {
 		switch state {
 		case tea.ProgramStateBlocked:
-			return "Кемчик чекає на вашу відповідь"
+			return "Ватра чекає на вашу відповідь"
 		case tea.ProgramStateWorking:
-			return "Кемчик працює"
+			return "Ватра працює"
 		}
-		return "Kremo заблоковано"
+		return "Iskro заблоковано"
 	}
 	switch state {
 	case tea.ProgramStateBlocked:
-		return i18n.T("Kemchyk is waiting for your answer")
+		return i18n.T("Vatra is waiting for your answer")
 	case tea.ProgramStateWorking:
-		return i18n.T("Kemchyk is working")
+		return i18n.T("Vatra is working")
 	}
-	return i18n.T("Kremo is locked")
+	return i18n.T("Iskro is locked")
 }
 
 // drawLock draws the lock screen over the whole of area.
@@ -285,7 +285,7 @@ func (m *UI) drawLock(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 
 	field := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(t.Welcome.GhostThread).
+		BorderForeground(t.Welcome.Accent).
 		Padding(0, 1)
 	l.input.SetWidth(max(1, min(lockFieldWidth, width-field.GetHorizontalFrameSize()-1)))
 	box := field.Render(lipgloss.NewStyle().Width(l.input.Width() + 1).Render(l.input.View()))
@@ -298,13 +298,8 @@ func (m *UI) drawLock(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 		parts = append(parts, line(t.Welcome.Text, n))
 	}
 	parts = append(parts, "", box, line(below, status), line(t.Welcome.Hint, hint))
-	if height := lipgloss.Height(lipgloss.JoinVertical(lipgloss.Center, parts...)); area.Dy() >= height+logo.KemchykHeight+1 {
-		parts = append([]string{logo.Kemchyk(logo.KemchykOpts{
-			Light:  t.Welcome.GhostLight,
-			Body:   t.Welcome.GhostBody,
-			Shade:  t.Welcome.GhostShade,
-			Thread: t.Welcome.GhostThread,
-		}), ""}, parts...)
+	if height := lipgloss.Height(lipgloss.JoinVertical(lipgloss.Center, parts...)); area.Dy() >= height+logo.FoxHeight+1 {
+		parts = append([]string{logo.Fox(), ""}, parts...)
 	}
 
 	// Where the field ends up, for the cursor.

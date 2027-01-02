@@ -55,21 +55,21 @@ pub fn set_language(app: AppHandle, ukrainian: bool) {
     };
     let (open, widget, quit) = if ukrainian {
         (
-            "Відкрити Kremo",
+            "Відкрити Iskro",
             "Швидкий віджет (Alt+Space)",
-            "Завершити Kremo",
+            "Завершити Iskro",
         )
     } else {
-        ("Open Kremo", "Quick widget (Alt+Space)", "Quit Kremo")
+        ("Open Iskro", "Quick widget (Alt+Space)", "Quit Iskro")
     };
     let _ = menu.open.set_text(open);
     let _ = menu.widget.set_text(widget);
     let _ = menu.quit.set_text(quit);
     if let Some(window) = app.get_webview_window("widget") {
         let _ = window.set_title(if ukrainian {
-            "Швидкий віджет Kremo"
+            "Швидкий віджет Iskro"
         } else {
-            "Kremo quick widget"
+            "Iskro quick widget"
         });
     }
 }
@@ -423,7 +423,7 @@ impl Awake {
         } else {
             let mut c = Command::new("systemd-inhibit");
             c.arg(if screen { "--what=idle:sleep" } else { "--what=sleep" })
-                .args(["--who=Kremo", "--why=Kemchyk is working", "tail", "-f", "/dev/null", "--pid"])
+                .args(["--who=Iskro", "--why=Vatra is working", "tail", "-f", "/dev/null", "--pid"])
                 .arg(pid);
             c
         };

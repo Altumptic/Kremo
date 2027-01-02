@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/filepathext"
+	"github.com/Altumptic/Iskro/internal/filepathext"
 	"mvdan.cc/sh/v3/expand"
 	"mvdan.cc/sh/v3/interp"
 	"mvdan.cc/sh/v3/syntax"
@@ -183,18 +183,18 @@ func dispatchShebang(ctx context.Context, base interp.ExecHandlerFunc, scriptPat
 	hc := interp.HandlerCtx(ctx)
 	sb, err := parseShebang(probe)
 	if err != nil {
-		fmt.Fprintf(hc.Stderr, "kremo: %s: %s\n", scriptPath, err)
+		fmt.Fprintf(hc.Stderr, "iskro: %s: %s\n", scriptPath, err)
 		return interp.ExitStatus(126)
 	}
 
 	interpreter, err := resolveInterpreter(hc.Dir, hc.Env, sb.interpreter)
 	if errors.Is(err, fs.ErrPermission) {
 		// Bash reports an interpreter it cannot execute the same way.
-		fmt.Fprintf(hc.Stderr, "kremo: %s: bad interpreter: Permission denied\n", scriptPath)
+		fmt.Fprintf(hc.Stderr, "iskro: %s: bad interpreter: Permission denied\n", scriptPath)
 		return interp.ExitStatus(126)
 	}
 	if err != nil {
-		fmt.Fprintf(hc.Stderr, "kremo: %s: %s\n", scriptPath, err)
+		fmt.Fprintf(hc.Stderr, "iskro: %s: %s\n", scriptPath, err)
 		return interp.ExitStatus(127)
 	}
 
@@ -382,7 +382,7 @@ func parseEnvShebang(rest string) (*shebang, error) {
 
 // runShellSource parses path's contents as POSIX shell and runs it
 // in-process via a nested interp.Runner. It reuses the parent runner's cwd,
-// env, and stdio, and rebuilds the Kremo handler stack so builtins and the
+// env, and stdio, and rebuilds the Iskro handler stack so builtins and the
 // dispatch handler itself remain available to anything the script invokes.
 // The coreutils mode is inherited so the script resolves core utilities the
 // same way its parent does. Positional parameters ($1, $2, …) come from

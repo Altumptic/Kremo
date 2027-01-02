@@ -18,39 +18,39 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/activity"
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/clipboard"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/event"
-	"github.com/Altumptic/Kremo/internal/filetracker"
-	"github.com/Altumptic/Kremo/internal/format"
-	"github.com/Altumptic/Kremo/internal/herdr"
-	"github.com/Altumptic/Kremo/internal/history"
-	"github.com/Altumptic/Kremo/internal/hooks"
-	"github.com/Altumptic/Kremo/internal/ledger"
-	"github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/lsp"
-	"github.com/Altumptic/Kremo/internal/mcpname"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pinentry"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/runreport"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/sshaskpass"
-	"github.com/Altumptic/Kremo/internal/terminal"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/update"
-	"github.com/Altumptic/Kremo/internal/version"
+	"github.com/Altumptic/Iskro/internal/activity"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/clipboard"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/event"
+	"github.com/Altumptic/Iskro/internal/filetracker"
+	"github.com/Altumptic/Iskro/internal/format"
+	"github.com/Altumptic/Iskro/internal/herdr"
+	"github.com/Altumptic/Iskro/internal/history"
+	"github.com/Altumptic/Iskro/internal/hooks"
+	"github.com/Altumptic/Iskro/internal/ledger"
+	"github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/lsp"
+	"github.com/Altumptic/Iskro/internal/mcpname"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/runreport"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/sshaskpass"
+	"github.com/Altumptic/Iskro/internal/terminal"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/update"
+	"github.com/Altumptic/Iskro/internal/version"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 	"github.com/google/uuid"
@@ -115,7 +115,7 @@ type App struct {
 	// runCompletions is the authoritative per-run completion signal,
 	// emitted once per top-level agent turn after all message
 	// updates have been flushed. Bridged into app.events so SSE
-	// subscribers (notably `kremo run` in client/server mode) can
+	// subscribers (notably `iskro run` in client/server mode) can
 	// drive their exit on a deterministic, payload-bearing event
 	// instead of guessing from message finish parts.
 	runCompletions *pubsub.Broker[notify.RunComplete]
@@ -223,7 +223,7 @@ func New(ctx context.Context, conn *sql.DB, store *config.ConfigStore, skillsMgr
 	app.Pinentry.Start(app.eventsCtx)
 
 	// Enable the integrated pinentry: GPG passphrase/PIN prompts are
-	// rendered as native dialogs (loopback pinentry) for Kremo-spawned
+	// rendered as native dialogs (loopback pinentry) for Iskro-spawned
 	// processes without touching GPG or git configuration. The
 	// terminal-handover watcher above remains the fallback.
 	if cfg.Options.GetPinentryIntegrated() {
@@ -241,7 +241,7 @@ func New(ctx context.Context, conn *sql.DB, store *config.ConfigStore, skillsMgr
 
 	// Enable the integrated ssh askpass: OpenSSH credential and
 	// confirmation prompts (passwords, key passphrases, security key
-	// touches) for Kremo-spawned commands are rendered as native
+	// touches) for Iskro-spawned commands are rendered as native
 	// dialogs. The redirect is environment-scoped; no ssh configuration
 	// or files are modified.
 	if executable, err := os.Executable(); err != nil {
@@ -868,7 +868,7 @@ func (app *App) subscribe[T any](
 // app.events broker using PublishMustDeliver instead of Publish. Use
 // this for terminal events that subscribers cannot tolerate losing —
 // notably RunComplete, which is the authoritative end-of-run signal
-// for `kremo run`. A lossy fan-in here can drop the only terminal
+// for `iskro run`. A lossy fan-in here can drop the only terminal
 // event and hang non-interactive clients waiting on it.
 func (app *App) subscribeMustDeliver[T any](
 	ctx context.Context,
@@ -971,7 +971,7 @@ func (app *App) initCoderAgentWith(ctx context.Context, interactive, askQuestion
 	// headless coordinator starts on the coder, since nobody is there to
 	// hand a plan over. A headless run that joins a coordinator an
 	// interactive client built finds it in whatever mode that client chose,
-	// so `kremo run` switches it to the coder itself.
+	// so `iskro run` switches it to the coder itself.
 	if interactive && app.config.Config().Options.StartsInPlanMode() {
 		if err := coord.SetMainAgent(config.AgentPlan); err != nil {
 			slog.Warn("Failed to start in plan mode", "error", err)

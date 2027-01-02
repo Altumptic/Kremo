@@ -43,7 +43,7 @@ func TestHostThemeStyles_EmptyThemeIsCharmtone(t *testing.T) {
 func TestHostThemeStyles_DefaultPaletteKeepsBuiltinLook(t *testing.T) {
 	t.Parallel()
 
-	// A host that sends Kremo's own default colors gets exactly the
+	// A host that sends Iskro's own default colors gets exactly the
 	// default look, overrides included.
 	s, err := HostThemeStyles("", defaultPaletteMap(t), nil)
 	require.NoError(t, err)

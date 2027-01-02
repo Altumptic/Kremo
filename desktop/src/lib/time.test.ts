@@ -22,7 +22,7 @@ describe("ago", () => {
 
 describe("baseName", () => {
   it("handles both separators and roots", () => {
-    expect(baseName("D:\\Work\\kremo\\")).toBe("kremo");
+    expect(baseName("D:\\Work\\iskro\\")).toBe("iskro");
     expect(baseName("/home/me/app")).toBe("app");
     expect(baseName("/")).toBe("/");
   });

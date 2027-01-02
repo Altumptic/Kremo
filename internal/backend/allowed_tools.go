@@ -3,8 +3,8 @@ package backend
 import (
 	"slices"
 
-	"github.com/Altumptic/Kremo/internal/app"
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/app"
+	"github.com/Altumptic/Iskro/internal/config"
 )
 
 // AllowTools lets the given tools run without asking, or asks for them

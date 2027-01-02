@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -34,13 +34,13 @@ func TestLandingViewShrinksInOrder(t *testing.T) {
 
 	full := strings.Join(render(20), "\n")
 	require.Contains(t, full, "LSPs")
-	require.Contains(t, full, "kremo-test")
+	require.Contains(t, full, "iskro-test")
 
 	fullHeight := landingFullHeight(lipgloss.Height(u.modelInfo(80)))
 	for h := 1; h < 20; h++ {
 		lines := render(h)
 		out := strings.Join(lines, "\n")
-		require.Containsf(t, out, "kremo-test", "h=%d: working directory dropped:\n%s", h, out)
+		require.Containsf(t, out, "iskro-test", "h=%d: working directory dropped:\n%s", h, out)
 		if h < fullHeight && strings.Contains(out, "LSPs") {
 			require.NotEqualf(t, "", strings.TrimSpace(lines[0]), "h=%d: padding kept over the status columns:\n%s", h, out)
 		}
@@ -70,12 +70,12 @@ func TestLandingViewIntroducesAgent(t *testing.T) {
 
 	for _, size := range [][2]int{{welcomeMinWidth, welcomeMinHeight}, {120, 40}} {
 		out := render(size[0], size[1])
-		require.Contains(t, out, "I'm Kemchyk")
-		require.Contains(t, out, "kremo-test")
+		require.Contains(t, out, "I'm Vatra")
+		require.Contains(t, out, "iskro-test")
 		require.Contains(t, out, "LSPs")
 	}
-	require.NotContains(t, render(welcomeMinWidth-1, 40), "Kemchyk")
-	require.NotContains(t, render(120, welcomeMinHeight-1), "Kemchyk")
+	require.NotContains(t, render(welcomeMinWidth-1, 40), "Vatra")
+	require.NotContains(t, render(120, welcomeMinHeight-1), "Vatra")
 }
 
 // The whole interface follows the language, down to the keys in the help line.
@@ -91,11 +91,11 @@ func TestUseLanguage(t *testing.T) {
 	u.layout.main = image.Rect(0, 0, 120, 40)
 
 	u.useLanguage(config.LanguageUkrainian)
-	require.Contains(t, ansi.Strip(u.landingView()), "Привіт, я Кемчик")
+	require.Contains(t, ansi.Strip(u.landingView()), "Привіт, я Ватра")
 	require.Equal(t, "вийти", u.keyMap.Quit.Help().Desc)
 
 	u.useLanguage(config.LanguageEnglish)
-	require.Contains(t, ansi.Strip(u.landingView()), "I'm Kemchyk")
+	require.Contains(t, ansi.Strip(u.landingView()), "I'm Vatra")
 	require.Equal(t, "quit", u.keyMap.Quit.Help().Desc)
 }
 

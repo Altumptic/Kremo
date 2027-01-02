@@ -13,15 +13,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/vault"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/vault"
 	"github.com/stretchr/testify/require"
 )
 
 func lockedHome(t *testing.T) {
 	t.Helper()
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(t.TempDir(), "data"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(t.TempDir(), "data"))
 	vault.Reset()
 	t.Cleanup(vault.Reset)
 }

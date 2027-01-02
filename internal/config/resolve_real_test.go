@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/env"
+	"github.com/Altumptic/Iskro/internal/env"
 	"github.com/stretchr/testify/require"
 )
 
@@ -528,7 +528,7 @@ func TestLoad_CommandSubstitutionRunsInWorkingDir(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(elsewhere, "key.txt"), []byte("process-cwd-key\n"), 0o600))
 	t.Chdir(elsewhere)
 
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "kremo.json"), []byte(`{
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "iskro.json"), []byte(`{
 		"options": {"disable_default_providers": true},
 		"providers": {
 			"local": {

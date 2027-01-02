@@ -20,7 +20,7 @@ import (
 // An invalid name from the user fails the load. An invalid name from
 // catwalk is logged and dropped: every catwalk provider passes through
 // here, keyed or not, so one bad entry in the remote list must not stop
-// Kremo from starting for everyone.
+// Iskro from starting for everyone.
 func resolveSessionAffinityHeader(providerID, configured, catalog string) (string, error) {
 	if name := strings.TrimSpace(configured); name != "" {
 		if !httpguts.ValidHeaderFieldName(name) {

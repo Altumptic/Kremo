@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/ui/chat"
+	"github.com/Altumptic/Iskro/internal/ui/chat"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

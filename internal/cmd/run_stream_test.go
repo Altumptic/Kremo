@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/stretchr/testify/require"
 )
 
 // TestRunStream_ToolUseDoesNotTerminate is the regression test for
 // the original bug: a tool-call assistant message has a Finish part
-// with reason=tool_use and used to terminate `kremo run` early via
+// with reason=tool_use and used to terminate `iskro run` early via
 // the discarded `msg.IsFinished()` exit condition. With the new
 // RunComplete-driven loop, tool_use finishes must keep the stream
 // alive so the post-tool final text still reaches stdout.
@@ -129,7 +129,7 @@ func TestRunStream_ReconcilesPartialStream(t *testing.T) {
 }
 
 // TestRunStream_IgnoresOtherSessions ensures multi-session
-// subscribers (e.g. a TUI watching workspace events while `kremo
+// subscribers (e.g. a TUI watching workspace events while `iskro
 // run` is in flight against the same workspace) do not cause
 // premature exit on RunComplete for a different session.
 func TestRunStream_IgnoresOtherSessions(t *testing.T) {
@@ -146,7 +146,7 @@ func TestRunStream_IgnoresOtherSessions(t *testing.T) {
 }
 
 // TestRunStream_ErrorRunComplete surfaces a failing run as a
-// non-nil error from `kremo run` so shells and CI catch it via
+// non-nil error from `iskro run` so shells and CI catch it via
 // exit status.
 func TestRunStream_ErrorRunComplete(t *testing.T) {
 	t.Parallel()
@@ -162,7 +162,7 @@ func TestRunStream_ErrorRunComplete(t *testing.T) {
 }
 
 // TestRunStream_CancelledRunCompleteIsClean ensures a cancelled
-// run (e.g. Ctrl+C while `kremo run` waits) exits cleanly rather
+// run (e.g. Ctrl+C while `iskro run` waits) exits cleanly rather
 // than reporting the cancellation as a failure.
 func TestRunStream_CancelledRunCompleteIsClean(t *testing.T) {
 	t.Parallel()
@@ -271,7 +271,7 @@ func TestRunStream_StopSpinnerInvokedOnFirstOutput(t *testing.T) {
 }
 
 // TestRunStream_RunIDFiltersForeignTurns covers the busy-session
-// queue scenario: `kremo run --continue` attaches to a session
+// queue scenario: `iskro run --continue` attaches to a session
 // whose currently running turn finishes first, publishing its
 // RunComplete on the same session ID. Without per-run correlation
 // the stream would exit on that foreign event and drop our own
@@ -479,7 +479,7 @@ func replyEvent(id, text string) pubsub.Event[proto.Message] {
 	}}
 }
 
-// TestRunStream_RunIDRetryPrintsFinalText pins what `kremo run` prints
+// TestRunStream_RunIDRetryPrintsFinalText pins what `iskro run` prints
 // through a server when a provider request is retried after part of the
 // reply has streamed. runNonInteractive always supplies a RunID, so
 // message events are not printed and stdout comes from RunComplete

@@ -10,41 +10,41 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/Altumptic/Kremo/internal/acp"
-	"github.com/Altumptic/Kremo/internal/client"
-	kremolog "github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/acp"
+	"github.com/Altumptic/Iskro/internal/client"
+	iskrolog "github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/spf13/cobra"
 )
 
 var acpCmd = &cobra.Command{
 	Use:   "acp",
-	Short: "Run Kremo as an Agent Client Protocol agent for your editor",
-	Long: `Run Kremo (Altumptic) as an Agent Client Protocol (ACP) agent.
+	Short: "Run Iskro as an Agent Client Protocol agent for your editor",
+	Long: `Run Iskro (Altumptic) as an Agent Client Protocol (ACP) agent.
 
 Editors that speak ACP, such as Zed, start this command and talk to it over
-stdin and stdout. Each thread in the editor is a Kremo session of the project
-the editor has open, with Kremo's own tools, permissions and history.
+stdin and stdout. Each thread in the editor is an Iskro session of the project
+the editor has open, with Iskro's own tools, permissions and history.
 
-Stdout carries the protocol alone. Logs go to Kremo's log file, and with
+Stdout carries the protocol alone. Logs go to Iskro's log file, and with
 --debug to stderr as well.`,
 	Example: `
 # Start the agent the way an editor does
-kremo acp
+iskro acp
 
 # Ask before every change, whatever options.default_mode says
-kremo acp --normal
+iskro acp --normal
 
 # Also log to stderr, which most editors show in their agent logs
-kremo acp --debug
+iskro acp --debug
 `,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
 		// An editor that quits can stop reading before it closes stdin.
-		// Writing to it must then fail, not kill Kremo with SIGPIPE before
+		// Writing to it must then fail, not kill Iskro with SIGPIPE before
 		// it stops what it started. Unlike ignoring the signal, receiving
-		// it leaves the commands Kremo runs with the default.
+		// it leaves the commands Iskro runs with the default.
 		sigpipe := make(chan os.Signal, 1)
 		signal.Notify(sigpipe, syscall.SIGPIPE)
 		defer signal.Stop(sigpipe)
@@ -69,11 +69,11 @@ func runACP(cmd *cobra.Command, in io.Reader, out io.Writer) error {
 		return err
 	}
 
-	logFile := filepath.Join(store.Config().Options.DataDirectory, "logs", "kremo.log")
+	logFile := filepath.Join(store.Config().Options.DataDirectory, "logs", "iskro.log")
 	if debug {
-		kremolog.Setup(logFile, debug, os.Stderr)
+		iskrolog.Setup(logFile, debug, os.Stderr)
 	} else {
-		kremolog.Setup(logFile, debug)
+		iskrolog.Setup(logFile, debug)
 	}
 
 	mode := requestedPermissionMode(cmd)
@@ -101,9 +101,9 @@ func runACP(cmd *cobra.Command, in io.Reader, out io.Writer) error {
 			return err
 		}
 		if debug {
-			kremolog.Setup(logFile, debug, os.Stderr)
+			iskrolog.Setup(logFile, debug, os.Stderr)
 		} else {
-			kremolog.Setup(logFile, debug)
+			iskrolog.Setup(logFile, debug)
 		}
 		c, err := client.NewClient(store.WorkingDir(), hostURL.Scheme, hostURL.Host)
 		if err != nil {
@@ -116,4 +116,4 @@ func runACP(cmd *cobra.Command, in io.Reader, out io.Writer) error {
 	return acp.Serve(cmd.Context(), in, out, opts)
 }
 
-// Login subcommand intentionally removed in Kremo (100% local / BYOK mode).
+// Login subcommand intentionally removed in Iskro (100% local / BYOK mode).

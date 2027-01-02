@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 )
 
 const (
-	// DirName is the subdirectory of Kremo's data directory that holds
+	// DirName is the subdirectory of Iskro's data directory that holds
 	// displaced transcript regions.
 	DirName = "compaction"
 

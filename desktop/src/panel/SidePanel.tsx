@@ -17,7 +17,7 @@ import { isFullPath } from "../lib/media";
 import { inside } from "../lib/places";
 import { loadState, PANEL_MAX, PANEL_MIN, panelOf, updateState, withPanel, type PanelTab } from "../lib/storage";
 import { baseName } from "../lib/time";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { Browser, closeForgotten } from "./Browser";
 import { Files, type Shown } from "./Files";
 import { Counts } from "../components/Diff";
@@ -46,7 +46,7 @@ interface Props {
 }
 
 export const SidePanel: React.FC<Props> = ({ project, open, tab, width, onTab, onWidth, onClose, onWidget, onChat }) => {
-  const { chat, phase, place } = useKremo();
+  const { chat, phase, place } = useIskro();
   const ready = phase.status === "ready";
   const live = open && ready;
   // The drives, when the whole computer is open.
@@ -159,7 +159,7 @@ export const SidePanel: React.FC<Props> = ({ project, open, tab, width, onTab, o
         </nav>
         <h2>{tr("Working now", "Зараз у роботі")}</h2>
         {working.length === 0 ? (
-          <p className="side-note">{tr("Nothing. Kemchyk is free.", "Нічого. Кемчик вільний.")}</p>
+          <p className="side-note">{tr("Nothing. Vatra is free.", "Нічого. Ватра вільна.")}</p>
         ) : (
           working.map((s) => (
             <button key={s.id} className="side-btn" title={s.title} onClick={() => onChat(s.id)}>

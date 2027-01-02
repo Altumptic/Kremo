@@ -4,19 +4,19 @@ import (
 	"fmt"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/ui/util"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/util"
+	"github.com/Altumptic/Iskro/internal/workspace"
 )
 
 // hostThemeState tracks the theme a host application (an editor running
-// Kremo in one of its panes, for example) pushes through the server. A host
+// Iskro in one of its panes, for example) pushes through the server. A host
 // theme is applied in memory only: it never touches the config.
 //
 // The host and the user take turns: the host's latest change applies, and
-// any theme the user applies inside Kremo afterwards wins until the host
+// any theme the user applies inside Iskro afterwards wins until the host
 // changes its theme again.
 type hostThemeState struct {
 	// last is the most recent host theme received, nil when there is none
@@ -44,7 +44,7 @@ type transparencyToggledMsg struct {
 }
 
 // hostThemeStylesMsg carries styles built off the update loop for a host
-// theme, or, when theme is nil, Kremo's own theme to revert to.
+// theme, or, when theme is nil, Iskro's own theme to revert to.
 type hostThemeStylesMsg struct {
 	seq    uint64
 	theme  *proto.HostTheme
@@ -81,7 +81,7 @@ func (m *UI) buildHostThemeStyles(seq uint64, theme *proto.HostTheme) tea.Cmd {
 	}
 }
 
-// buildOwnThemeStyles builds the theme Kremo shows without a host theme:
+// buildOwnThemeStyles builds the theme Iskro shows without a host theme:
 // the configured one, else the one for the current provider.
 func (m *UI) buildOwnThemeStyles(seq uint64) tea.Cmd {
 	name := common.ThemeNameFromConfig(m.com.Config())
@@ -125,7 +125,7 @@ func (m *UI) handleHostThemeStyles(msg hostThemeStylesMsg) tea.Cmd {
 	return nil
 }
 
-// userAppliedTheme records that the user applied a theme inside Kremo. It
+// userAppliedTheme records that the user applied a theme inside Iskro. It
 // wins over the host theme, including the host's transparency override,
 // until the host changes its theme again; host styles still being built
 // are dropped.

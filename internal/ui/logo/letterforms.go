@@ -267,6 +267,40 @@ func LetterSAlt(stretch bool) string {
 	)
 }
 
+// LetterS renders the letter S in a stylized way.
+func LetterS(stretch bool) string {
+	// Here's what we're making:
+	//
+	// ▄▀▀▀▀
+	// ▀▀▀▀▄
+	// ▀▀▀▀
+
+	left := heredoc.Doc(`
+		▄
+		▀
+		▀
+	`)
+	center := heredoc.Doc(`
+		▀
+		▀
+		▀
+	`)
+	right := heredoc.Doc(`
+		▀
+		▄
+	`)
+	return joinLetterform(
+		left,
+		stretchLetterformPart(center, letterformProps{
+			stretch:    stretch,
+			width:      3,
+			minStretch: 7,
+			maxStretch: 12,
+		}),
+		right,
+	)
+}
+
 // LetterU renders the letter U in a stylized way. It takes an integer that
 // determines how many cells to stretch the letter. If the stretch is less than
 // 1, it defaults to no stretching.
@@ -422,18 +456,18 @@ func LetterK(stretch bool) string {
 	)
 }
 
-// LetterM renders the letter M in a stylized way.
-func LetterM(stretch bool) string {
+// LetterI renders the letter I in a stylized way. It does not stretch.
+func LetterI(bool) string {
 	// Here's what we're making:
 	//
-	// █▄ ▄█
-	// █ █ █
-	// ▀   ▀
+	// █
+	// █
+	// ▀
 
 	return heredoc.Doc(`
-		█▄ ▄█
-		█ █ █
-		▀   ▀
+		█
+		█
+		▀
 	`)
 }
 

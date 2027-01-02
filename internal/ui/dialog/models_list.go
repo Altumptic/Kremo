@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Altumptic/Kremo/internal/ui/list"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/ui/list"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/sahilm/fuzzy"
 )
 

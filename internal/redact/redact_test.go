@@ -28,7 +28,7 @@ func noIDs(s string) string {
 // body returns s redacted, without the leading note or placeholder IDs.
 func body(s string) string {
 	out := Secrets(ctx, s)
-	if _, rest, ok := strings.Cut(out, "]\n\n"); ok && strings.HasPrefix(out, "[Kremo hid") {
+	if _, rest, ok := strings.Cut(out, "]\n\n"); ok && strings.HasPrefix(out, "[Iskro hid") {
 		out = rest
 	}
 	return noIDs(out)
@@ -61,7 +61,7 @@ func TestSecretsHidesKnownFormats(t *testing.T) {
 			got := noIDs(Secrets(ctx, "value: "+secret+" end"))
 			require.NotContains(t, got, secret)
 			require.Contains(t, got, "value: [REDACTED:"+kind+"] end")
-			require.True(t, strings.HasPrefix(got, "[Kremo hid 1 secret(s)"), got)
+			require.True(t, strings.HasPrefix(got, "[Iskro hid 1 secret(s)"), got)
 		})
 	}
 }
@@ -181,7 +181,7 @@ func TestSecretsIsIdempotent(t *testing.T) {
 	t.Parallel()
 
 	once := Secrets(ctx, "GITHUB_TOKEN="+fake("ghp_", 36)+"\nhttps://x-access-token:"+fake("ghs_", 36)+"@github.com")
-	require.True(t, strings.HasPrefix(once, "[Kremo hid 2 secret(s)"), once)
+	require.True(t, strings.HasPrefix(once, "[Iskro hid 2 secret(s)"), once)
 	require.Equal(t, once, Secrets(ctx, once))
 }
 

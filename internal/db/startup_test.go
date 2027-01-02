@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	filelock "github.com/Altumptic/Kremo/internal/lock"
+	filelock "github.com/Altumptic/Iskro/internal/lock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -15,7 +15,7 @@ import (
 func TestOpenDBWaitsForALockedDatabase(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "kremo.db")
+	path := filepath.Join(t.TempDir(), "iskro.db")
 	holder, err := sql.Open("sqlite", path)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = holder.Close() })

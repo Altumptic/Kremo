@@ -9,8 +9,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 )
 

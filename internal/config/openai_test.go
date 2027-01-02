@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"charm.land/catwalk/v3/pkg/catwalk"
-	"github.com/Altumptic/Kremo/internal/csync"
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/csync"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -58,7 +58,7 @@ func TestTokenFields(t *testing.T) {
 func TestTokenAccountIDRoundTrip(t *testing.T) {
 	t.Parallel()
 
-	// The account ID is persisted with the token in kremo.json; verify
+	// The account ID is persisted with the token in iskro.json; verify
 	// it survives the JSON round trip loadTokenFromDisk performs.
 	token := &oauth.Token{
 		AccessToken:  "at",
@@ -121,9 +121,9 @@ func TestSetProviderAPIKeyOpenAIIsEitherOr(t *testing.T) {
 
 	// Point config discovery at the test sandbox: the write below
 	// triggers an auto-reload, which must not pick up the developer's
-	// real kremo.json.
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
+	// real iskro.json.
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 
 	token := &oauth.Token{
@@ -136,7 +136,7 @@ func TestSetProviderAPIKeyOpenAIIsEitherOr(t *testing.T) {
 	newStore := func(t *testing.T, providerID string, initialConfig string) *ConfigStore {
 		t.Helper()
 		dir := t.TempDir()
-		configPath := filepath.Join(dir, "kremo.json")
+		configPath := filepath.Join(dir, "iskro.json")
 		require.NoError(t, os.WriteFile(configPath, []byte(initialConfig), 0o600))
 
 		// The in-memory config mirrors what a real load would produce.
@@ -231,7 +231,7 @@ func TestSetProviderAPIKeyOpenAIIsEitherOr(t *testing.T) {
 func TestRefetchOpenAIModelsRefreshesExpiredToken(t *testing.T) {
 	// Not parallel: swaps the fetchOpenAIModels package variable.
 	dir := t.TempDir()
-	configPath := filepath.Join(dir, "kremo.json")
+	configPath := filepath.Join(dir, "iskro.json")
 
 	expired := &oauth.Token{
 		AccessToken:  "expired-at",
@@ -346,8 +346,8 @@ func isolateLoadEnv(t *testing.T) (workDir, dataDir string) {
 	t.Setenv("HOME", isolated)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(isolated, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(isolated, ".local", "share"))
-	t.Setenv("KREMO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "kremo"))
-	t.Setenv("KREMO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "kremo"))
+	t.Setenv("ISKRO_GLOBAL_CONFIG", filepath.Join(isolated, ".config", "iskro"))
+	t.Setenv("ISKRO_GLOBAL_DATA", filepath.Join(isolated, ".local", "share", "iskro"))
 	return t.TempDir(), t.TempDir()
 }
 
@@ -389,7 +389,7 @@ func TestRefreshCatalogsRefreshesChatGPTModelsWhenCatwalkUpdates(t *testing.T) {
 	t.Cleanup(resetProviderState)
 
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremo.json"),
+		filepath.Join(workDir, "iskro.json"),
 		[]byte(chatGPTLoginConfig(chatGPTLoginToken())),
 		0o600,
 	))
@@ -434,7 +434,7 @@ func TestLoadKeepsChatGPTModelsWhenCatwalkNotModified(t *testing.T) {
 	t.Cleanup(resetProviderState)
 
 	require.NoError(t, os.WriteFile(
-		filepath.Join(workDir, "kremo.json"),
+		filepath.Join(workDir, "iskro.json"),
 		[]byte(chatGPTLoginConfig(chatGPTLoginToken())),
 		0o600,
 	))

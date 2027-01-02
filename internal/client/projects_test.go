@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,13 +18,13 @@ func TestListProjects(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		_, _ = w.Write([]byte(`[{"path":"/src/app","data_dir":"/src/app/.kremo","last_accessed":"2026-12-22T17:22:35Z"}]`))
+		_, _ = w.Write([]byte(`[{"path":"/src/app","data_dir":"/src/app/.iskro","last_accessed":"2026-12-22T17:22:35Z"}]`))
 	}))
 	t.Cleanup(srv.Close)
 	projects, err := captureClient(t, srv).ListProjects(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, []proto.Project{{
-		Path: "/src/app", DataDir: "/src/app/.kremo", LastAccessed: time.Date(2026, 12, 22, 17, 22, 35, 0, time.UTC),
+		Path: "/src/app", DataDir: "/src/app/.iskro", LastAccessed: time.Date(2026, 12, 22, 17, 22, 35, 0, time.UTC),
 	}}, projects)
 
 	older := clienttest.NewServer(http.NotFoundHandler())

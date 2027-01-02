@@ -2,7 +2,7 @@ package completions
 
 import (
 	"charm.land/bubbles/v2/key"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/i18n"
 )
 
 // KeyMap defines the key bindings for the completions component.

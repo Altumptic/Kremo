@@ -4,12 +4,12 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/question"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/question"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -38,12 +38,12 @@ func TestProgramStatus(t *testing.T) {
 	}{
 		{
 			name: "idle",
-			want: tea.ProgramStatus{State: tea.ProgramStateIdle, App: "kremo"},
+			want: tea.ProgramStatus{State: tea.ProgramStateIdle, App: "iskro"},
 		},
 		{
 			name:  "working",
 			setup: func(u *UI) { u.agentBusyCache.set(true) },
-			want:  tea.ProgramStatus{State: tea.ProgramStateWorking, App: "kremo"},
+			want:  tea.ProgramStatus{State: tea.ProgramStateWorking, App: "iskro"},
 		},
 		{
 			name: "question",
@@ -52,7 +52,7 @@ func TestProgramStatus(t *testing.T) {
 				u.activeInline = dialog.NewQuestionForm(u.com.Styles, question.Request{})
 			},
 			want: tea.ProgramStatus{
-				State: tea.ProgramStateBlocked, App: "kremo",
+				State: tea.ProgramStateBlocked, App: "iskro",
 				Kind: tea.ProgramStatusKindQuestion, Message: "Questions need your input",
 			},
 		},
@@ -63,7 +63,7 @@ func TestProgramStatus(t *testing.T) {
 				u.dialog.OpenDialogWithGrace(dialog.NewPermissions(u.com, permission.PermissionRequest{ID: "p", ToolName: "bash"}))
 			},
 			want: tea.ProgramStatus{
-				State: tea.ProgramStateBlocked, App: "kremo",
+				State: tea.ProgramStateBlocked, App: "iskro",
 				Kind: tea.ProgramStatusKindPermission, Message: "Permission required",
 			},
 		},
@@ -74,7 +74,7 @@ func TestProgramStatus(t *testing.T) {
 				u.dialog.OpenDialog(dlg)
 			},
 			want: tea.ProgramStatus{
-				State: tea.ProgramStateBlocked, App: "kremo",
+				State: tea.ProgramStateBlocked, App: "iskro",
 				Kind: tea.ProgramStatusKindAuth, Message: "AWS sign-in required",
 			},
 		},
@@ -84,12 +84,12 @@ func TestProgramStatus(t *testing.T) {
 				u.turnOutcome = tea.ProgramStateDone
 				u.agentBusyCache.set(true)
 			},
-			want: tea.ProgramStatus{State: tea.ProgramStateWorking, App: "kremo"},
+			want: tea.ProgramStatus{State: tea.ProgramStateWorking, App: "iskro"},
 		},
 		{
 			name:  "outcome once idle",
 			setup: func(u *UI) { u.turnOutcome = tea.ProgramStateError },
-			want:  tea.ProgramStatus{State: tea.ProgramStateError, App: "kremo"},
+			want:  tea.ProgramStatus{State: tea.ProgramStateError, App: "iskro"},
 		},
 	}
 	for _, c := range cases {

@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { tr } from "../lib/i18n";
 import { modeOf, modes, planMode } from "../lib/modes";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 
-/** How much Kemchyk does without asking, next to the message field. */
+/** How much Vatra does without asking, next to the message field. */
 export const ModePicker: React.FC = () => {
-  const { config, agent, setWorkMode } = useKremo();
+  const { config, agent, setWorkMode } = useIskro();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const now = agent?.main_agent === "plan" ? planMode() : modeOf(config?.options?.default_mode);

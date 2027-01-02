@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )
@@ -318,7 +318,7 @@ func TestBashToolMessageItem_CompactCommandIsOneLine(t *testing.T) {
 	t.Parallel()
 
 	ctx := &BashToolRenderContext{workingDir: t.TempDir()}
-	cmd := "cd ~/.local/share/kremo && python3 -c \"\nimport json\n    d=json.load(open('hyper.json'))\n\""
+	cmd := "cd ~/.local/share/iskro && python3 -c \"\nimport json\n    d=json.load(open('hyper.json'))\n\""
 	out := renderTool(t, ctx, "bash", map[string]any{"command": cmd}, nil, false, true)
 	require.NotContains(t, out, "\n")
 	require.Contains(t, out, `python3 -c " import json d=json.load(`)

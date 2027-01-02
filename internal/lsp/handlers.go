@@ -52,10 +52,10 @@ func HandleRegisterCapability(_ context.Context, _ string, params json.RawMessag
 	return nil, nil
 }
 
-const applyEditDeclinedReason = "kremo does not apply server-initiated workspace edits"
+const applyEditDeclinedReason = "iskro does not apply server-initiated workspace edits"
 
 // HandleApplyEdit returns a not-applied result for every workspace/applyEdit
-// request, since Kremo never asks a server to edit on its behalf. powernap
+// request, since Iskro never asks a server to edit on its behalf. powernap
 // still advertises applyEdit in its client capabilities, so it must reply.
 func HandleApplyEdit(_ context.Context, _ string, params json.RawMessage) (any, error) {
 	var req struct{ Label string }

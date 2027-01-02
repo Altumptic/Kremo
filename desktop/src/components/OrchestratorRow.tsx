@@ -4,8 +4,8 @@ import { cheaper } from "../lib/activity";
 import { tr } from "../lib/i18n";
 import { modelName } from "../lib/models";
 import { strataModel, strataName, strataNow } from "../lib/strata";
-import type { KremoConfig, Orchestrator, SelectedModel } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import type { IskroConfig, Orchestrator, SelectedModel } from "../lib/types";
+import { useIskro } from "../state/IskroStore";
 import { Segmented, Toggle } from "./common";
 
 export type Role = "brain" | "worker" | "level";
@@ -13,12 +13,12 @@ export type Role = "brain" | "worker" | "level";
 /** Whether the subagents run on a model of their own now. */
 export const splitting = (o: Orchestrator | null): boolean => Boolean(o?.enabled && !o.problem);
 
-const infoOf = (config: KremoConfig | null, m: SelectedModel | undefined) =>
+const infoOf = (config: IskroConfig | null, m: SelectedModel | undefined) =>
   m && config?.providers?.[m.provider]?.models?.find((known) => known.id === m.model);
 
 /** Says what the level does to the model and lets it have one of its own. */
 export const LevelRow: React.FC<{ role: Role; onRole: (role: Role) => void }> = ({ role, onRole }) => {
-  const { config, orchestrator, strata, setLevelModel } = useKremo();
+  const { config, orchestrator, strata, setLevelModel } = useIskro();
   const level = strataNow(strata);
   if (!level) return null;
   const { name } = strataModel(config, level);
@@ -71,7 +71,7 @@ export const OrchestratorRow: React.FC<{ role: Role; onRole: (role: Role) => voi
   onRole,
   brain,
 }) => {
-  const { config, orchestrator, strata, setOption } = useKremo();
+  const { config, orchestrator, strata, setOption } = useIskro();
   if (!orchestrator) return null;
   const level = strataNow(strata);
   const { enabled, problem, worker } = orchestrator;

@@ -204,7 +204,7 @@ pub async fn reset_core_path(state: State<'_, AppState>) -> Result<CoreChoice, S
 pub async fn pick_core(app: AppHandle, state: State<'_, AppState>, title: String) -> Result<Option<CoreChoice>, String> {
     let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
     if cfg!(windows) {
-        dialog = dialog.add_filter("Kremo", &["exe"]);
+        dialog = dialog.add_filter("Iskro", &["exe"]);
     }
     if let Some(window) = app.get_window("main") {
         dialog = dialog.set_parent(&window);
@@ -218,7 +218,7 @@ pub async fn pick_core(app: AppHandle, state: State<'_, AppState>, title: String
         .await
         .unwrap_or(false);
     if !fits {
-        return Err("This program is not a Kremo core.".to_string());
+        return Err("This program is not an Iskro core.".to_string());
     }
     let mut choice = CoreChoice::load(&state.core_file);
     choice.path = path.to_string_lossy().into_owned();
@@ -227,7 +227,7 @@ pub async fn pick_core(app: AppHandle, state: State<'_, AppState>, title: String
 }
 
 #[tauri::command]
-pub async fn kremo_request(
+pub async fn iskro_request(
     state: State<'_, AppState>,
     method: String,
     path: String,
@@ -256,7 +256,7 @@ pub async fn kremo_request(
     let resp = req
         .send()
         .await
-        .map_err(|e| format!("Request to the Kremo core failed: {e}"))?;
+        .map_err(|e| format!("Request to the Iskro core failed: {e}"))?;
 
     let status = resp.status().as_u16();
     let ok = resp.status().is_success();
@@ -405,7 +405,7 @@ async fn run_stream(
             if resp.status().is_success() {
                 backoff_ms = 500;
                 if shown.load(Ordering::Relaxed) {
-                    let _ = app.emit("kremo-stream", StreamStatus { connected: true });
+                    let _ = app.emit("iskro-stream", StreamStatus { connected: true });
                 }
                 let mut parser = SseParser::default();
                 let mut stream = resp.bytes_stream();
@@ -413,10 +413,10 @@ async fn run_stream(
                     for event in parser.push(&bytes) {
                         if let Ok(data) = serde_json::from_str::<Value>(&event.data) {
                             if shown.load(Ordering::Relaxed) {
-                                let _ = app.emit("kremo-event", data);
+                                let _ = app.emit("iskro-event", data);
                             } else if let Some(news) = news_from_away(&data) {
                                 let workspace_id = workspace_id.clone();
-                                let _ = app.emit("kremo-away", News { workspace_id, news });
+                                let _ = app.emit("iskro-away", News { workspace_id, news });
                             }
                         }
                         if let (Some(id), Ok(mut last)) = (event.id, last_event_id.lock()) {
@@ -425,7 +425,7 @@ async fn run_stream(
                     }
                 }
                 if shown.load(Ordering::Relaxed) {
-                    let _ = app.emit("kremo-stream", StreamStatus { connected: false });
+                    let _ = app.emit("iskro-stream", StreamStatus { connected: false });
                 }
             }
         }

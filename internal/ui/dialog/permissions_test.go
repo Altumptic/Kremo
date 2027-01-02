@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/Altumptic/Kremo/internal/agent/tools"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/ui/common"
-	"github.com/Altumptic/Kremo/internal/ui/styles"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/agent/tools"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/ui/common"
+	"github.com/Altumptic/Iskro/internal/ui/styles"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
@@ -312,7 +312,7 @@ func TestPermissions_TypicalContentFitsWithoutScrolling(t *testing.T) {
 		ID:       "p",
 		ToolName: "mcp_github_create_issue",
 		Path:     "/tmp",
-		Params:   `{"owner":"charmbracelet","repo":"kremo","title":"Bug","body":"text"}`,
+		Params:   `{"owner":"charmbracelet","repo":"iskro","title":"Bug","body":"text"}`,
 	})
 	text := strings.Join(drawFits(t, p, 100, 30), "\n")
 	require.Contains(t, text, `"title": "Bug"`)

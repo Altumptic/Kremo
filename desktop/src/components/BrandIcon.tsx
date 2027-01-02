@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { asPicture, offerNames, providerLogo, serverNames, serviceLogo, type Logos } from "../lib/brands";
 import { loadState } from "../lib/storage";
 import type { McpConfig, McpOffer } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 import { StitchSign } from "./Vyshyvanka";
 
 let logos: Logos | null = null;
@@ -33,7 +33,7 @@ const fetched = new Map<string, Promise<string>>();
 
 /** The picture of an entry of the registry, which the core looks up. */
 function useFetched(id: string): string | undefined {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const [picture, setPicture] = useState<{ id: string; data: string }>();
   useEffect(() => {
     if (!id || !workspaceId) return;

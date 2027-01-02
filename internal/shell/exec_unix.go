@@ -13,11 +13,11 @@ import (
 )
 
 // isolateProcess sets SysProcAttr so the child runs in its own session,
-// fully detached from Kremo's controlling terminal. This prevents shells
+// fully detached from Iskro's controlling terminal. This prevents shells
 // like zsh from grabbing the TTY for job control, which would cause
 // "suspended (tty input)" and corrupt Bubble Tea's terminal rendering.
-// It also prevents child processes from sending signals to Kremo's process
-// group. It deliberately does not die with Kremo, so a detached `nohup cmd &` outlives it.
+// It also prevents child processes from sending signals to Iskro's process
+// group. It deliberately does not die with Iskro, so a detached `nohup cmd &` outlives it.
 func isolateProcess(cmd *exec.Cmd) {
 	if cmd.SysProcAttr == nil {
 		cmd.SysProcAttr = &syscall.SysProcAttr{}
@@ -27,7 +27,7 @@ func isolateProcess(cmd *exec.Cmd) {
 
 // processGroupExecHandler returns an ExecHandlerFunc that replaces
 // interp.DefaultExecHandler with one that fully isolates child processes
-// from Kremo's session and controlling terminal.
+// from Iskro's session and controlling terminal.
 //
 // Without this, shells like zsh that enable job control when sourcing
 // framework files will attempt to take over the TTY, causing SIGTTIN/SIGTTOU

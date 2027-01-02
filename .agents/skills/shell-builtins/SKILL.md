@@ -1,11 +1,11 @@
 ---
 name: shell-builtins
-description: Use when creating a new shell builtin command for Kremo (internal/shell/), editing an existing one, or when the user needs to understand how commands are intercepted in Kremo's embedded shell.
+description: Use when creating a new shell builtin command for Iskro (internal/shell/), editing an existing one, or when the user needs to understand how commands are intercepted in Iskro's embedded shell.
 ---
 
 # Shell Builtins
 
-Kremo's shell (`internal/shell/`) uses `mvdan.cc/sh/v3` for POSIX shell
+Iskro's shell (`internal/shell/`) uses `mvdan.cc/sh/v3` for POSIX shell
 emulation. Commands can be intercepted before they reach the OS by adding
 **builtins** — functions handled in-process.
 

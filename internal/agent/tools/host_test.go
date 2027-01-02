@@ -11,11 +11,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/shell"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/shell"
 )
 
 // fakeHost reads the files it has, refusing others as an editor does those
@@ -165,7 +165,7 @@ func TestBashOnHostMovesToTheBackground(t *testing.T) {
 	require.Equal(t, "listening\n", stdout)
 
 	env := (<-h.commands).Env
-	require.Subset(t, env, []string{"FROM_CONFIG=yes", "FROM_RUN=yes", "GIT_EDITOR=false", "EDITOR=false", "PAGER=cat", "KREMO=1"})
+	require.Subset(t, env, []string{"FROM_CONFIG=yes", "FROM_RUN=yes", "GIT_EDITOR=false", "EDITOR=false", "PAGER=cat", "ISKRO=1"})
 	require.NotContains(t, env, "EDITOR=vim")
 
 	require.NoError(t, shell.GetBackgroundShellManager().Kill(t.Context(), meta.ShellID))

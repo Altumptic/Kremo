@@ -14,7 +14,7 @@
   stroke: var(--accent);
 }
 .stitch-white {
-  stroke: var(--ghost-2);
+  stroke: var(--thread-2);
 }
 .stitch-loader {
   display: inline-flex;

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/oauth"
+	"github.com/Altumptic/Iskro/internal/oauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -63,7 +63,7 @@ func portFree(t *testing.T, port int) bool {
 func TestOAuthGenericAutoFallsBackToDevice(t *testing.T) {
 	t.Parallel()
 	server := issuerWith(t, false)
-	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "kremo", Issuer: server.URL}, "Example")
+	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "iskro", Issuer: server.URL}, "Example")
 
 	msg := m.initiateAuth(t.Context())
 	got, ok := msg.(ActionInitiateOAuth)
@@ -78,7 +78,7 @@ func TestOAuthGenericCancelReleasesCallbackPort(t *testing.T) {
 	t.Parallel()
 	server := issuerWith(t, true)
 	port := freePort(t)
-	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "kremo", Issuer: server.URL, CallbackPort: port}, "Example")
+	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "iskro", Issuer: server.URL, CallbackPort: port}, "Example")
 
 	ctx, cancel := context.WithCancel(t.Context())
 	_, ok := m.initiateAuth(ctx).(ActionInitiateOAuth)
@@ -109,7 +109,7 @@ func TestOAuthGenericCancelDuringDiscoveryBindsNothing(t *testing.T) {
 	})
 
 	port := freePort(t)
-	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "kremo", Issuer: server.URL, CallbackPort: port}, "Example")
+	m := newOAuthGeneric(&oauth.AuthSpec{ClientID: "iskro", Issuer: server.URL, CallbackPort: port}, "Example")
 
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan struct{})

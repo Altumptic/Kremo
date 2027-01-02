@@ -405,10 +405,10 @@ const gitProbeTimeout = 5 * time.Second
 
 // HardenedGit runs git with args in dir straight from os/exec, with the
 // environment and hardening an unapproved shell command gets, and returns
-// its standard output. It is for read-only git Kremo runs on its own, after
+// its standard output. It is for read-only git Iskro runs on its own, after
 // [UntrustedGitConfig] has cleared the repository.
 func HardenedGit(ctx context.Context, dir string, args ...string) (string, error) {
-	env := append(withoutHerdrEnv(os.Environ()), KremoEnvMarkers()...)
+	env := append(withoutHerdrEnv(os.Environ()), IskroEnvMarkers()...)
 	// Background reads must not take index.lock from under the user's git.
 	env = append(env, "GIT_OPTIONAL_LOCKS=0")
 	return probeGit(ctx, dir, withGitHardening(withNonInteractiveEnv(env)), args...)

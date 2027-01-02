@@ -3,8 +3,8 @@ package server
 import (
 	"net/http"
 
-	"github.com/Altumptic/Kremo/internal/memory"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/memory"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // handleGetWorkspaceMemory returns what the agent remembers.

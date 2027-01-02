@@ -13,7 +13,7 @@ func TestManagerRediscover(t *testing.T) {
 	t.Parallel()
 
 	project := t.TempDir()
-	root := filepath.Join(project, ".kremo", "skills")
+	root := filepath.Join(project, ".iskro", "skills")
 	cfg := DiscoveryConfig{SkillsPaths: []string{root}, WorkingDir: project}
 	mgr := NewManagerFromConfig(cfg, project)
 	has := func() bool {

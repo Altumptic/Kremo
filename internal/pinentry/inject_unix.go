@@ -28,7 +28,7 @@ func injectCtrlLRedraw() {
 // InjectCtrlL writes a Ctrl-L byte into the controlling terminal's input
 // queue via TIOCSTI, causing a curses-based pinentry dialog to redraw.
 // This is needed because the terminal handover can erase the dialog frame
-// that pinentry drew while Kremo still owned the screen, and pinentry
+// that pinentry drew while Iskro still owned the screen, and pinentry
 // does not redraw on SIGWINCH.
 //
 // It returns an error when TIOCSTI is unavailable or disabled (some Linux

@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/proto"
 )
 
 // handleGetWorkspaceGitBranch returns the current Git branch of the

@@ -25,7 +25,7 @@ type SyntaxField struct {
 // foreground color; Error (a foreground on a background) and Background are
 // left to the palette.
 //
-// Every chroma user in Kremo (markdown code blocks, file views, diffs)
+// Every chroma user in Iskro (markdown code blocks, file views, diffs)
 // derives its colors from Markdown.CodeBlock.Chroma, so a token colored here
 // is colored everywhere.
 func SyntaxFields() []SyntaxField {
@@ -146,7 +146,7 @@ func parseHostTheme(palette, syntax map[string]string) (Palette, []hostSyntaxCol
 // colors and its root built-in. An empty name is the built-in
 // charmtone-panther, resolved without touching the disk (a user file that
 // overrides charmtone-panther is not consulted). Any other name resolves the
-// way Kremo resolves theme names everywhere: a user theme file wins over a
+// way Iskro resolves theme names everywhere: a user theme file wins over a
 // built-in of the same name.
 func hostThemeBase(name string) (quickStyleOpts, string, error) {
 	if name == "" {
@@ -167,7 +167,7 @@ func hostThemeBase(name string) (quickStyleOpts, string, error) {
 
 // ValidateHostTheme checks a theme supplied by a host application (see
 // [HostThemeStyles]). It returns the keys it ignored because it does not
-// know them, so a host written for a newer Kremo keeps working, and an error
+// know them, so a host written for a newer Iskro keeps working, and an error
 // naming every invalid color, or saying the base theme cannot be resolved.
 func ValidateHostTheme(base string, palette, syntax map[string]string) ([]string, error) {
 	_, _, ignored, err := parseHostTheme(palette, syntax)
@@ -183,7 +183,7 @@ func ValidateHostTheme(base string, palette, syntax map[string]string) ([]string
 }
 
 // HostThemeStyles builds Styles from a theme supplied by a host application
-// that runs Kremo in one of its panes. palette maps theme-file keys (see
+// that runs Iskro in one of its panes. palette maps theme-file keys (see
 // [PaletteFields]) to colors and syntax maps code highlighting keys (see
 // [SyntaxFields]) to foreground colors; unknown keys are ignored and colors
 // left out come from base (empty means charmtone-panther, see

@@ -1,8 +1,8 @@
 package backend
 
 import (
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/question"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/question"
 )
 
 // AnswerQuestion submits answers for the question batch the request

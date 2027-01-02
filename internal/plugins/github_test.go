@@ -15,7 +15,7 @@ func TestResolveRefDefaultsToTheHeadOfTheRepo(t *testing.T) {
 	commit, err := f.client().ResolveRef(context.Background(), mustSource(t, testRepo), "")
 	require.NoError(t, err)
 	require.Equal(t, commitOne, commit.SHA)
-	require.Equal(t, []string{"/repos/example/kremo-plugins/commits/HEAD"}, f.seen)
+	require.Equal(t, []string{"/repos/example/iskro-plugins/commits/HEAD"}, f.seen)
 }
 
 func TestResolveRefAcceptsBranchesWithSlashes(t *testing.T) {
@@ -25,7 +25,7 @@ func TestResolveRefAcceptsBranchesWithSlashes(t *testing.T) {
 	commit, err := f.client().ResolveRef(context.Background(), mustSource(t, testRepo), "release/2")
 	require.NoError(t, err)
 	require.Equal(t, commitV2, commit.SHA)
-	require.Equal(t, "/repos/example/kremo-plugins/commits/release/2", f.seen[0])
+	require.Equal(t, "/repos/example/iskro-plugins/commits/release/2", f.seen[0])
 }
 
 func TestGitHubSendsTheHeadersGitHubWants(t *testing.T) {
@@ -38,7 +38,7 @@ func TestGitHubSendsTheHeadersGitHubWants(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "Bearer secret-token", f.auth)
 	require.Equal(t, "application/vnd.github+json", f.accept)
-	require.Regexp(t, `^kremo/`, f.userAgent)
+	require.Regexp(t, `^iskro/`, f.userAgent)
 }
 
 func TestGitHubReadsTheTokenFromTheEnvironment(t *testing.T) {
@@ -77,7 +77,7 @@ func TestGitHubErrorsAreActionable(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFakeGitHub(t)
-			f.status["/repos/example/kremo-plugins/commits/HEAD"] = tc.status
+			f.status["/repos/example/iskro-plugins/commits/HEAD"] = tc.status
 			_, err := f.client().ResolveRef(context.Background(), mustSource(t, testRepo), "")
 			require.ErrorContains(t, err, tc.want)
 		})

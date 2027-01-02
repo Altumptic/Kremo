@@ -3,7 +3,7 @@ package tools
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/lsp/lsptest"
+	"github.com/Altumptic/Iskro/internal/lsp/lsptest"
 )
 
 func TestMain(m *testing.M) { lsptest.Main(m) }

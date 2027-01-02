@@ -1,11 +1,11 @@
 ---
 title: MCPs
-summary: Connect local and remote tools to Kremo over stdio, HTTP, and SSE.
+summary: Connect local and remote tools to Iskro over stdio, HTTP, and SSE.
 description: Configure MCP transport, headers, tool filters, OAuth and pre-registered clients, dynamic registration, sessionless servers, and experimental channels for real-time events.
 tags: MCPs, stdio, http, sse, OAuth, Sessionless servers
 ---
 
-Kremo also supports Model Context Protocol (MCP) servers through three transport
+Iskro also supports Model Context Protocol (MCP) servers through three transport
 types: `stdio` for command-line servers, `http` for HTTP endpoints, and `sse`
 for Server-Sent Events.
 
@@ -26,13 +26,13 @@ embroidered pattern of its own.
 In the terminal:
 
 ```bash
-kremo mcp search notion          # recommended servers and the registry
-kremo mcp add context7           # connect a recommended one
-kremo mcp add io.github.example/weather --set API_KEY=...
-kremo mcp add docs --url https://example.com/mcp
-kremo mcp add files -- npx -y @modelcontextprotocol/server-filesystem .
-kremo mcp list
-kremo mcp remove docs
+iskro mcp search notion          # recommended servers and the registry
+iskro mcp add context7           # connect a recommended one
+iskro mcp add io.github.example/weather --set API_KEY=...
+iskro mcp add docs --url https://example.com/mcp
+iskro mcp add files -- npx -y @modelcontextprotocol/server-filesystem .
+iskro mcp list
+iskro mcp remove docs
 ```
 
 Anyone may publish in the registry. A local server runs with your rights, so
@@ -42,8 +42,8 @@ check who its author is before you connect it.
 
 <code-group>
 
-```bash title="kremorc"
-# kremorc
+```bash title="iskrorc"
+# iskrorc
 
 # Add a local MCP server that runs a Node.js script.
 mcp add filesystem --command node --args /path/to/mcp-server.js \
@@ -59,7 +59,7 @@ mcp add streaming-service --type sse --url "https://example.com/mcp/sse" \
   --timeout 10 --header API-Key "$API_KEY"
 ```
 
-```json title="kremo.json"
+```json title="iskro.json"
 {
   "mcp": {
     "filesystem": {
@@ -105,7 +105,7 @@ starting it.
 
 #### MCP OAuth
 
-HTTP and SSE MCP servers that require OAuth can use Kremo's built-in
+HTTP and SSE MCP servers that require OAuth can use Iskro's built-in
 authorization-code flow instead of a static `Authorization` header. Set
 `"oauth": true` to enable it:
 
@@ -142,21 +142,21 @@ credentials directly. All values support shell expansion:
 }
 ```
 
-When `oauth_client_id` is set, Kremo skips dynamic client registration
-and authenticates as the specified client. When omitted, Kremo attempts
+When `oauth_client_id` is set, Iskro skips dynamic client registration
+and authenticates as the specified client. When omitted, Iskro attempts
 dynamic registration automatically (works with Linear, Notion, and other
 servers that support RFC 7591).
 
 #### Sessionless servers
 
 Some HTTP MCP servers are sessionless — they never issue a
-`Mcp-Session-Id` and reject the `subscriptions/listen` stream Kremo opens
+`Mcp-Session-Id` and reject the `subscriptions/listen` stream Iskro opens
 for list-changed notifications, which would otherwise break the
-connection. Kremo auto-detects known sessionless servers (GitHub MCP,
+connection. Iskro auto-detects known sessionless servers (GitHub MCP,
 `api.githubcopilot.com/mcp`), so those need no extra configuration.
 
 For other sessionless servers, mark them explicitly with
-`"sessionless": true` (or `--sessionless true` in `kremorc`); set it to
+`"sessionless": true` (or `--sessionless true` in `iskrorc`); set it to
 `false` to force the default behavior for an auto-detected URL. The
 tradeoff is that a sessionless server won't push live
 tool/prompt/resource list-changed notifications.

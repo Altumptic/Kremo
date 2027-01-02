@@ -5,11 +5,11 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Altumptic/Kremo/internal/pinentry"
+	"github.com/Altumptic/Iskro/internal/pinentry"
 	"mvdan.cc/sh/v3/interp"
 )
 
-// gpgHandler intercepts top-level gpg commands run from Kremo's shell
+// gpgHandler intercepts top-level gpg commands run from Iskro's shell
 // and drives them through the integrated pinentry runner, so a
 // passphrase/PIN prompt is rendered by the TUI instead of an external
 // terminal pinentry. Commands that are not credential-relevant pass

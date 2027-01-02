@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/message"
+	"github.com/Altumptic/Iskro/internal/message"
 	"github.com/stretchr/testify/require"
 )
 
 // step builds one agentic step: an assistant message issuing a tool call and
-// the message after it carrying the result. Kremo stores a call and its result
+// the message after it carrying the result. Iskro stores a call and its result
 // in separate messages, which is exactly what makes an interior cut dangerous.
 func step(id string, callTokens, resultTokens int) []message.Message {
 	return []message.Message{

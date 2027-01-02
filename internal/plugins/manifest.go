@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/stringext"
 )
 
 // ErrNoManifest means a directory is not a managed install, which is the
@@ -59,7 +59,7 @@ func LoadManifest(dir string) (Manifest, error) {
 		return Manifest{}, fmt.Errorf("failed to parse plugin manifest %s: %w", ManifestPath(dir), err)
 	}
 	if m.Version > ManifestVersion {
-		return Manifest{}, fmt.Errorf("plugin manifest %s has version %d, this Kremo reads at most %d", ManifestPath(dir), m.Version, ManifestVersion)
+		return Manifest{}, fmt.Errorf("plugin manifest %s has version %d, this Iskro reads at most %d", ManifestPath(dir), m.Version, ManifestVersion)
 	}
 	if m.Source == "" || m.Commit == "" {
 		return Manifest{}, fmt.Errorf("plugin manifest %s is missing its source or commit", ManifestPath(dir))

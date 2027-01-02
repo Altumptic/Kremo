@@ -18,7 +18,7 @@ var (
 	BuildID = ""
 )
 
-// A user may install kremo using `go install github.com/Altumptic/Kremo@latest`.
+// A user may install iskro using `go install github.com/Altumptic/Iskro@latest`.
 // without -ldflags, in which case the version above is unset. As a workaround
 // we use the embedded build version that *is* set when using `go install` (and
 // is only set for `go install` and not for `go build`).

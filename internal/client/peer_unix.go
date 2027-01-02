@@ -9,7 +9,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/Altumptic/Kremo/internal/peercred"
+	"github.com/Altumptic/Iskro/internal/peercred"
 )
 
 // geteuid returns the uid the server must run as: our effective uid, which

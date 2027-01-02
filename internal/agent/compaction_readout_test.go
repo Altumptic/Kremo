@@ -5,13 +5,13 @@ import (
 	"testing"
 
 	"charm.land/fantasy"
-	"github.com/Altumptic/Kremo/internal/compaction"
+	"github.com/Altumptic/Iskro/internal/compaction"
 	"github.com/stretchr/testify/require"
 )
 
 // TestCompactionReadoutCountsTheCheckpointOnce guards the number the user sees
 // immediately after a compaction. Every readout — the header percentage, the
-// sidebar context line, and `kremo session` — adds PromptTokens and
+// sidebar context line, and `iskro session` — adds PromptTokens and
 // CompletionTokens and calls the sum the context in use. A compaction puts the
 // next request's size into PromptTokens, and that request already contains the
 // checkpoint, so reporting the checkpoint a second time as a completion makes

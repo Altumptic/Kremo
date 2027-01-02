@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
-	"github.com/Altumptic/Kremo/internal/brand"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/home"
-	"github.com/Altumptic/Kremo/internal/i18n"
-	"github.com/Altumptic/Kremo/internal/plugins"
-	"github.com/Altumptic/Kremo/internal/stringext"
+	"github.com/Altumptic/Iskro/internal/brand"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/home"
+	"github.com/Altumptic/Iskro/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/plugins"
+	"github.com/Altumptic/Iskro/internal/stringext"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -32,26 +32,26 @@ var pluginCmd = &cobra.Command{
 	Long: `Install plugins from GitHub.
 
 A plugin is a Bash script that declares providers and agent tools with the
-same builtins a kremorc uses, so either can ship without a Kremo release.
+same builtins an iskrorc uses, so either can ship without an Iskro release.
 Installing a repository writes every *.sh at its root into a plugins directory
 and records the exact commit each file came from, which is what an update
 compares against.`,
 	Example: `
 # Install every plugin in a repository, user-wide
-kremo plugin install example/kremo-plugins
+iskro plugin install example/iskro-plugins
 
-# Install from a tag, into this project's .kremo/plugins
-kremo plugin install example/kremo-plugins@v1.2.3 --project
+# Install from a tag, into this project's .iskro/plugins
+iskro plugin install example/iskro-plugins@v1.2.3 --project
 
 # Update one repository, or everything installed
-kremo plugin update example/kremo-plugins
-kremo plugin update
+iskro plugin update example/iskro-plugins
+iskro plugin update
 
 # See what is installed and which commit it pins
-kremo plugin list
+iskro plugin list
 
 # Delete an install
-kremo plugin uninstall example/kremo-plugins`,
+iskro plugin uninstall example/iskro-plugins`,
 }
 
 var (
@@ -72,7 +72,7 @@ the repository is its own business. A ref may be a branch, tag, or commit, and
 defaults to the repository's default branch. The resolved commit is recorded
 beside the files, so an update can tell whether anything moved.
 
-Installing a repository again refreshes it, and an install under .kremo/plugins
+Installing a repository again refreshes it, and an install under .iskro/plugins
 can be committed so a team shares one pinned version. A private repository needs
 GITHUB_TOKEN or GH_TOKEN exported.`,
 	Args: cobra.ExactArgs(1),
@@ -87,7 +87,7 @@ update every installed repository when none is named.
 
 Naming a ref with @ref points the install at a different branch or tag from now
 on. An install with local edits is left alone: accept them with
-kremo plugin trust, or overwrite them with --force.`,
+iskro plugin trust, or overwrite them with --force.`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: runPluginUpdate,
 }
@@ -119,19 +119,19 @@ var pluginTrustCmd = &cobra.Command{
 	Long: `Record an installed repository's files as they now stand on disk.
 
 This is for a plugin you edited after installing it: without it,
-kremo plugin list keeps reporting the install as modified and
-kremo plugin update refuses to overwrite your changes. A plugin is Bash either
+iskro plugin list keeps reporting the install as modified and
+iskro plugin update refuses to overwrite your changes. A plugin is Bash either
 way, and what it does is what it does.`,
 	Args: cobra.ExactArgs(1),
 	RunE: runPluginTrust,
 }
 
 func init() {
-	pluginInstallCmd.Flags().BoolVar(&pluginInstallProject, "project", false, "install into .kremo/plugins instead of the user-wide directory")
+	pluginInstallCmd.Flags().BoolVar(&pluginInstallProject, "project", false, "install into .iskro/plugins instead of the user-wide directory")
 	pluginInstallCmd.Flags().BoolVar(&pluginForce, "force", false, "overwrite local changes instead of leaving an install alone")
 	for _, c := range []*cobra.Command{pluginUpdateCmd, pluginListCmd, pluginUninstallCmd, pluginTrustCmd} {
 		c.Flags().BoolVar(&pluginGlobalScope, "global", false, "act on the user-wide plugins directory only")
-		c.Flags().BoolVar(&pluginProjectScope, "project", false, "act on .kremo/plugins only")
+		c.Flags().BoolVar(&pluginProjectScope, "project", false, "act on .iskro/plugins only")
 	}
 	pluginUpdateCmd.Flags().BoolVar(&pluginForce, "force", false, "overwrite local changes instead of leaving an install alone")
 	pluginListCmd.Flags().BoolVar(&pluginListJSON, "json", false, "output in JSON format")
@@ -207,7 +207,7 @@ func runPluginUpdate(cmd *cobra.Command, args []string) error {
 			return err
 		}
 		if len(targets) == 0 {
-			return fmt.Errorf("%s is not installed; run kremo plugin install %s first", src, src)
+			return fmt.Errorf("%s is not installed; run iskro plugin install %s first", src, src)
 		}
 	} else if targets, err = plugins.Discover(roots); err != nil {
 		return err
@@ -289,7 +289,7 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 	out := stringext.PrintableStyledWriter(cmd.OutOrStdout())
 	if len(installs) == 0 {
 		fmt.Fprintln(out, i18n.T("No plugin repositories are installed."))
-		fmt.Fprintln(out, i18n.T("Try: kremo plugin install <author>/<repo>"))
+		fmt.Fprintln(out, i18n.T("Try: iskro plugin install <author>/<repo>"))
 		return nil
 	}
 
@@ -332,11 +332,11 @@ func runPluginList(cmd *cobra.Command, args []string) error {
 		fmt.Fprintln(out, problem)
 	}
 	if drifted > 0 {
-		fmt.Fprintf(out, i18n.T("\n%d of %d installs do not match the files recorded for them: review them, or accept them with kremo plugin trust.\n"),
+		fmt.Fprintf(out, i18n.T("\n%d of %d installs do not match the files recorded for them: review them, or accept them with iskro plugin trust.\n"),
 			drifted, len(installs))
 	}
 	if styled {
-		fmt.Fprintln(out, dimStyle().Render(i18n.T("Every plugin above runs as Bash at config load. kremo plugin update follows the ref it lists.")))
+		fmt.Fprintln(out, dimStyle().Render(i18n.T("Every plugin above runs as Bash at config load. iskro plugin update follows the ref it lists.")))
 	}
 	return nil
 }
@@ -407,7 +407,7 @@ func pluginInstallRoot(cmd *cobra.Command) (string, error) {
 
 // pluginScope resolves which plugins directories a command acts on. With
 // neither flag it is both, which is what makes an unqualified
-// "kremo plugin update" cover the machine.
+// "iskro plugin update" cover the machine.
 func pluginScope(cmd *cobra.Command) ([]plugins.ScopedRoot, error) {
 	cwd, err := ResolveCwd(cmd)
 	if err != nil {
@@ -502,7 +502,7 @@ func humanTime(t time.Time) string {
 	}
 }
 
-// pluginJSON is one row of kremo plugin list --json.
+// pluginJSON is one row of iskro plugin list --json.
 type pluginJSON struct {
 	Scope    string           `json:"scope"`
 	Dir      string           `json:"dir"`

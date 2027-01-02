@@ -11,8 +11,8 @@ import (
 	"unicode/utf8"
 
 	"charm.land/fang/v2"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/i18n"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/i18n"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -162,7 +162,7 @@ func printError(w io.Writer, styles fang.Styles, err error) {
 	_, _ = io.WriteString(w, styles.ErrorHeader.SetString("ПОМИЛКА").String()+"\n"+styles.ErrorText.UnsetTransform().Render(upperFirst(text))+"\n\n")
 	if isUsageError(err) {
 		hint := styles.ErrorText.UnsetWidth()
-		_, _ = io.WriteString(w, hint.Render("Довідка:")+styles.Program.Flag.Render(" kremo --help")+"\n\n")
+		_, _ = io.WriteString(w, hint.Render("Довідка:")+styles.Program.Flag.Render(" iskro --help")+"\n\n")
 	}
 }
 
@@ -192,32 +192,32 @@ type ukCommand struct{ short, long string }
 
 // ukCommands holds the Ukrainian descriptions of the commands by their paths.
 var ukCommands = map[string]ukCommand{
-	"kremo": {
-		"Kremo від Altumptic: локальний автономний ШІ-помічник для коду",
-		"Kremo від Altumptic: ШІ-помічник для коду, який працює у вас на комп’ютері з вашими ключами. Без акаунтів і без телеметрії.",
+	"iskro": {
+		"Iskro від Altumptic: локальний автономний ШІ-помічник для коду",
+		"Iskro від Altumptic: ШІ-помічник для коду, який працює у вас на комп’ютері з вашими ключами. Без акаунтів і без телеметрії.",
 	},
-	"kremo help": {
+	"iskro help": {
 		"Довідка про будь-яку команду",
-		"Показати довідку про будь-яку команду.\nНаберіть kremo help і назву команди.",
+		"Показати довідку про будь-яку команду.\nНаберіть iskro help і назву команди.",
 	},
-	"kremo acp": {
-		"Запустити Kremo як агента Agent Client Protocol для вашого редактора",
-		`Запустити Kremo як агента Agent Client Protocol (ACP).
+	"iskro acp": {
+		"Запустити Iskro як агента Agent Client Protocol для вашого редактора",
+		`Запустити Iskro як агента Agent Client Protocol (ACP).
 
 Редактори з підтримкою ACP, як-от Zed, самі запускають цю команду й
 спілкуються з нею через stdin і stdout. Кожна розмова в редакторі є чатом
-Kremo в проєкті, який відкрито в редакторі, з інструментами, дозволами та
-історією Kremo.
+Iskro в проєкті, який відкрито в редакторі, з інструментами, дозволами та
+історією Iskro.
 
-У stdout іде лише протокол. Журнал пишеться у файл Kremo, а з --debug ще й
+У stdout іде лише протокол. Журнал пишеться у файл Iskro, а з --debug ще й
 у stderr.`,
 	},
-	"kremo completion": {
+	"iskro completion": {
 		"Створити скрипт автодоповнення для вашої оболонки",
-		`Створити скрипт автодоповнення kremo для вибраної оболонки.
+		`Створити скрипт автодоповнення iskro для вибраної оболонки.
 Як ним користуватися, написано в довідці кожної підкоманди.`,
 	},
-	"kremo completion bash": {
+	"iskro completion bash": {
 		"Створити скрипт автодоповнення для bash",
 		`Створити скрипт автодоповнення для bash.
 
@@ -226,46 +226,46 @@ Kremo в проєкті, який відкрито в редакторі, з і�
 
 Увімкнути автодоповнення в поточному терміналі:
 
-	source <(kremo completion bash)
+	source <(iskro completion bash)
 
 Щоб воно працювало в кожному новому терміналі, виконайте один раз:
 
 #### Linux:
 
-	kremo completion bash > /etc/bash_completion.d/kremo
+	iskro completion bash > /etc/bash_completion.d/iskro
 
 #### macOS:
 
-	kremo completion bash > $(brew --prefix)/etc/bash_completion.d/kremo
+	iskro completion bash > $(brew --prefix)/etc/bash_completion.d/iskro
 
 Після цього відкрийте новий термінал.`,
 	},
-	"kremo completion fish": {
+	"iskro completion fish": {
 		"Створити скрипт автодоповнення для fish",
 		`Створити скрипт автодоповнення для fish.
 
 Увімкнути автодоповнення в поточному терміналі:
 
-	kremo completion fish | source
+	iskro completion fish | source
 
 Щоб воно працювало в кожному новому терміналі, виконайте один раз:
 
-	kremo completion fish > ~/.config/fish/completions/kremo.fish
+	iskro completion fish > ~/.config/fish/completions/iskro.fish
 
 Після цього відкрийте новий термінал.`,
 	},
-	"kremo completion powershell": {
+	"iskro completion powershell": {
 		"Створити скрипт автодоповнення для PowerShell",
 		`Створити скрипт автодоповнення для PowerShell.
 
 Увімкнути автодоповнення в поточному терміналі:
 
-	kremo completion powershell | Out-String | Invoke-Expression
+	iskro completion powershell | Out-String | Invoke-Expression
 
 Щоб воно працювало в кожному новому терміналі, додайте вивід цієї команди до
 свого профілю PowerShell.`,
 	},
-	"kremo completion zsh": {
+	"iskro completion zsh": {
 		"Створити скрипт автодоповнення для zsh",
 		`Створити скрипт автодоповнення для zsh.
 
@@ -275,26 +275,26 @@ Kremo в проєкті, який відкрито в редакторі, з і�
 
 Увімкнути автодоповнення в поточному терміналі:
 
-	source <(kremo completion zsh)
+	source <(iskro completion zsh)
 
 Щоб воно працювало в кожному новому терміналі, виконайте один раз:
 
 #### Linux:
 
-	kremo completion zsh > "${fpath[1]}/_kremo"
+	iskro completion zsh > "${fpath[1]}/_iskro"
 
 #### macOS:
 
-	kremo completion zsh > $(brew --prefix)/share/zsh/site-functions/_kremo
+	iskro completion zsh > $(brew --prefix)/share/zsh/site-functions/_iskro
 
 Після цього відкрийте новий термінал.`,
 	},
-	"kremo dirs": {
+	"iskro dirs": {
 		"Показати теки з налаштуваннями та даними",
-		`Показати, де Kremo зберігає налаштування й дані, разом із теками налаштувань
+		`Показати, де Iskro зберігає налаштування й дані, разом із теками налаштувань
 проєкту від поточної теки до його кореня.`,
 	},
-	"kremo logout": {
+	"iskro logout": {
 		"Вийти з акаунта платформи",
 		`Вийти з акаунта платформи й видалити збережені дані для входу.
 Назвіть платформу після команди. Без назви з’явиться список платформ, де ви
@@ -302,135 +302,135 @@ Kremo в проєкті, який відкрито в редакторі, з і�
 Доступні платформи: hyper, copilot, openai (chatgpt), grok (xai) і кожен
 провайдер, для якого в налаштуваннях описано вхід через OAuth.`,
 	},
-	"kremo logs": {
-		"Показати журнал Kremo",
-		"Показати журнал Kremo, щоб знайти причину помилки або стежити за роботою.",
+	"iskro logs": {
+		"Показати журнал Iskro",
+		"Показати журнал Iskro, щоб знайти причину помилки або стежити за роботою.",
 	},
-	"kremo models": {
+	"iskro models": {
 		"Показати всі доступні моделі відомих провайдерів",
 		"Показати всі доступні моделі відомих провайдерів: назву провайдера та ID моделей. Провайдерів, яких ще не налаштовано, позначено.",
 	},
-	"kremo passcode": {
-		"Заблокувати Kremo кодом і зашифрувати ваші дані",
-		`З кодом доступу Kremo шифрує ваші чати, збережені налаштування та ключі на
+	"iskro passcode": {
+		"Заблокувати Iskro кодом і зашифрувати ваші дані",
+		`З кодом доступу Iskro шифрує ваші чати, збережені налаштування та ключі на
 цьому комп’ютері й питає код під час запуску. Ctrl+L будь-коли блокує екран,
-а Кемчик і далі працює за ним.
+а Ватра і далі працює за ним.
 
 Забутий код не можна відновити, як і дані, які він захищає.
 
-Файли, які ви пишете самі (kremorc, kremo.json у теці налаштувань чи в
+Файли, які ви пишете самі (iskrorc, iskro.json у теці налаштувань чи в
 проєкті, навички), і журнали не шифруються.`,
 	},
-	"kremo passcode set": {"Встановити або змінити код", ""},
-	"kremo passcode off": {"Вимкнути код і розшифрувати дані", ""},
-	"kremo mcp": {
+	"iskro passcode set": {"Встановити або змінити код", ""},
+	"iskro passcode off": {"Вимкнути код і розшифрувати дані", ""},
+	"iskro mcp": {
 		"Підключати MCP-сервери",
-		`Підключати MCP-сервери, які дають Кемчику додаткові інструменти.
+		`Підключати MCP-сервери, які дають Ватрі додаткові інструменти.
 
 Сервер можна взяти зі списку рекомендованих, з офіційного реєстру MCP або задати
 своєю командою чи адресою. Сервер, що працює на цьому комп’ютері, має ті самі
 права, що й ви, тож підключайте лише ті, яким довіряєте.`,
 	},
-	"kremo mcp list": {"Показати підключені MCP-сервери", ""},
-	"kremo mcp search": {
+	"iskro mcp list": {"Показати підключені MCP-сервери", ""},
+	"iskro mcp search": {
 		"Знайти MCP-сервер",
 		`Шукати за назвою серед рекомендованих серверів і в офіційному реєстрі MCP.
 Без назви показує рекомендовані сервери.`,
 	},
-	"kremo mcp add": {
+	"iskro mcp add": {
 		"Підключити MCP-сервер",
 		`Підключити MCP-сервер для всіх проєктів.
 
 Сама назва означає рекомендований сервер або повну назву сервера з реєстру. Адреса
 чи команда підключає під цією назвою ваш власний сервер.`,
 	},
-	"kremo mcp remove": {"Відключити MCP-сервер", ""},
-	"kremo plugin": {
+	"iskro mcp remove": {"Відключити MCP-сервер", ""},
+	"iskro plugin": {
 		"Керувати плагінами (провайдери та інструменти)",
 		`Встановити плагіни з GitHub.
 
-Плагін є скриптом Bash, який додає провайдерів та інструменти Кемчика тими
-самими командами, що й kremorc, тож нова версія Kremo для цього не потрібна.
+Плагін є скриптом Bash, який додає провайдерів та інструменти Ватри тими
+самими командами, що й iskrorc, тож нова версія Iskro для цього не потрібна.
 Під час встановлення кожен файл *.sh із кореня репозиторію копіюється в теку
-плагінів, а Kremo запам’ятовує точний коміт. З ним потім і порівнюється
+плагінів, а Iskro запам’ятовує точний коміт. З ним потім і порівнюється
 оновлення.`,
 	},
-	"kremo plugin install": {
+	"iskro plugin install": {
 		"Встановити плагіни з репозиторію GitHub",
 		`Встановити всі плагіни з репозиторію GitHub.
 
 Плагінами вважаються неприховані файли *.sh у корені репозиторію, решти файлів
-Kremo не торкається. Після @ можна вказати гілку, тег або коміт. Якщо нічого
+Iskro не торкається. Після @ можна вказати гілку, тег або коміт. Якщо нічого
 не вказати, береться основна гілка. Точний коміт записується поруч із файлами,
 щоб під час оновлення було видно, чи щось змінилося.
 
-Повторне встановлення оновлює плагіни. Встановлене в .kremo/plugins можна
+Повторне встановлення оновлює плагіни. Встановлене в .iskro/plugins можна
 додати до репозиторію проєкту, щоб уся команда мала одну версію. Для
 приватного репозиторію задайте змінну GITHUB_TOKEN або GH_TOKEN.`,
 	},
-	"kremo plugin update": {
+	"iskro plugin update": {
 		"Оновити один або всі встановлені плагіни",
 		`Оновити встановлений репозиторій до останнього коміту гілки чи тегу, за яким він
 стежить, або всі встановлені, якщо репозиторій не вказано.
 
 Щоб перейти на іншу гілку чи тег, додайте @ref. Плагінів, які ви змінили,
-оновлення не чіпає: прийміть зміни через kremo plugin trust або перезапишіть
+оновлення не чіпає: прийміть зміни через iskro plugin trust або перезапишіть
 їх із --force.`,
 	},
-	"kremo plugin list": {
+	"iskro plugin list": {
 		"Показати встановлені репозиторії плагінів",
 		`Показати всі репозиторії плагінів, встановлені з GitHub: гілку й коміт, теку та
 чи збігаються файли з встановленими.
 Для виводу, який читають програми, додайте --json.`,
 	},
-	"kremo plugin uninstall": {
+	"iskro plugin uninstall": {
 		"Видалити встановлений репозиторій плагінів",
 		`Видалити встановлений репозиторій разом із записом про його коміт. Репозиторій,
 встановлений і для всіх проєктів, і для цього, видаляється в обох місцях, якщо
 не вказати одне з них.`,
 	},
-	"kremo plugin trust": {
+	"iskro plugin trust": {
 		"Прийняти файли плагіна такими, як вони є",
 		`Запам’ятати файли встановленого репозиторію такими, як вони є на диску.
 
-Це для плагінів, які ви змінили після встановлення. Інакше kremo plugin list і
-далі позначатиме їх зміненими, а kremo plugin update не перезапише ваші зміни.
+Це для плагінів, які ви змінили після встановлення. Інакше iskro plugin list і
+далі позначатиме їх зміненими, а iskro plugin update не перезапише ваші зміни.
 Плагін у будь-якому разі є скриптом Bash і може все, що може ваш термінал.`,
 	},
-	"kremo projects": {
+	"iskro projects": {
 		"Показати теки проєктів",
-		"Показати теки, у яких є дані проєктів Kremo.",
+		"Показати теки, у яких є дані проєктів Iskro.",
 	},
-	"kremo run": {
+	"iskro run": {
 		"Виконати один запит без інтерфейсу",
 		`Виконати один запит без інтерфейсу й завершити роботу.
 Запит можна написати після команди або передати через stdin.`,
 	},
-	"kremo server": {
-		"Запустити локальний сервер Kremo",
-		`Запустити локальний сервер Kremo.
+	"iskro server": {
+		"Запустити локальний сервер Iskro",
+		`Запустити локальний сервер Iskro.
 
 Використання:
 
   # Через HTTP
-  kremo server --host http://127.0.0.1:8080
+  iskro server --host http://127.0.0.1:8080
 
   # Через TCP
-  kremo server --host tcp://127.0.0.1:8080
+  iskro server --host tcp://127.0.0.1:8080
 
   # Через сокет Unix (типово)
-  kremo server --host unix:///tmp/kremo.sock
+  iskro server --host unix:///tmp/iskro.sock
 
   # Через TCP лише для клієнтів, які мають токен
-  KREMO_SERVER_AUTH_TOKEN=<token> kremo server --host tcp://127.0.0.1:8080
+  ISKRO_SERVER_AUTH_TOKEN=<token> iskro server --host tcp://127.0.0.1:8080
 
   # Підключитися до мосту самому, а не чекати на підключення. Токен береться
-  # зі змінної $KREMO_SERVER_DIAL_TOKEN
-  kremo server --dial wss://bridge.example.com/tunnel/team/key
+  # зі змінної $ISKRO_SERVER_DIAL_TOKEN
+  iskro server --dial wss://bridge.example.com/tunnel/team/key
 
 До сокета Unix або іменованого каналу можете підключитися лише ви. Через TCP
 кожен, хто підключиться, зможе виконувати команди від вашого імені. Щоб
-пускати лише клієнтів із токеном, задайте KREMO_SERVER_AUTH_TOKEN з однаковим
+пускати лише клієнтів із токеном, задайте ISKRO_SERVER_AUTH_TOKEN з однаковим
 значенням для сервера та клієнтів.
 
 Дані передаються без шифрування, токен теж, тому адреса TCP має бути
@@ -445,69 +445,69 @@ Kremo не торкається. Після @ можна вказати гілк
 клієнтів. Щоб закрити проєкт, видаліть його явно. Сервер, запущений так, не
 завершується сам, коли простоює, на відміну від того, який запускає клієнт.`,
 	},
-	"kremo session": {
+	"iskro session": {
 		"Керувати чатами",
-		"Керувати чатами Kremo. Для виводу, який читають програми, додайте --json.",
+		"Керувати чатами Iskro. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session list": {
+	"iskro session list": {
 		"Показати всі чати",
 		"Показати всі чати. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session show": {
+	"iskro session show": {
 		"Показати чат",
 		"Показати чат. Підійде UUID, повний хеш або його початок. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session last": {
+	"iskro session last": {
 		"Показати останній чат",
 		"Показати чат, у якому писали останнім. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session delete": {
+	"iskro session delete": {
 		"Видалити чат",
 		"Видалити чат. Підійде UUID, повний хеш або його початок. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session rename": {
+	"iskro session rename": {
 		"Перейменувати чат",
 		"Перейменувати чат. Підійде UUID, повний хеш або його початок. Для виводу, який читають програми, додайте --json.",
 	},
-	"kremo session vacuum": {
+	"iskro session vacuum": {
 		"Стиснути базу даних проєкту",
 		`Стиснути базу даних проєкту й повернути диску місце видалених чатів.
 
 Бази, створені старішими версіями, один раз переписуються, щоб далі місце
 видалених чатів звільнялося саме. Для великої бази це може тривати довго й
 потребує вільного місця на диску для її копії. Запускайте, коли проєкт не
-відкрито в іншому Kremo.`,
+відкрито в іншому Iskro.`,
 	},
-	"kremo activity": {
+	"iskro activity": {
 		"Показати календар токенів і витрат за днями",
 		"Показати календар: скільки використано кожного дня, які моделі й проєкти найактивніші. Витрати видалених чатів теж враховано.",
 	},
-	"kremo memory": {
-		"Показати, що Кемчик пам’ятає між чатами",
-		"Показати нотатки, які Кемчик зберігає від чату до чату: про вас, вони діють усюди, і про цей проєкт.",
+	"iskro memory": {
+		"Показати, що Ватра пам’ятає між чатами",
+		"Показати нотатки, які Ватра зберігає від чату до чату: про вас, вони діють усюди, і про цей проєкт.",
 	},
-	"kremo memory add": {
+	"iskro memory add": {
 		"Додати нотатку",
 		"",
 	},
-	"kremo memory forget": {
+	"iskro memory forget": {
 		"Забути нотатку, вказану її текстом",
 		"",
 	},
-	"kremo stats": {
+	"iskro stats": {
 		"Показати статистику використання",
 		"Створити й показати статистику використання: токени, вартість і активність.",
 	},
-	"kremo update-providers": {
+	"iskro update-providers": {
 		"Оновити список провайдерів",
 		"Оновити дані про провайдерів із файлу або за посиланням.",
 	},
-	"kremo usage": {
+	"iskro usage": {
 		"Показати, скільки залишилося за планом провайдера",
 		`Показати, скільки ще можна використати, для провайдерів, які це повідомляють.
 
-Звідки брати ці дані, описує блок usage у плагіні або kremorc, тому залишок за
-підпискою видно без жодних змін у Kremo:
+Звідки брати ці дані, описує блок usage у плагіні або iskrorc, тому залишок за
+підпискою видно без жодних змін у Iskro:
 
   provider add example --usage-url "https://api.example.com/quota" \
     --usage-groups groups --usage-meters buckets
@@ -526,10 +526,10 @@ var ukFlags = map[string]string{
 	"Output format: text, json (one object at the end) or stream-json (one event per line)":                "Формат виводу: text, json (один об’єкт наприкінці) або stream-json (подія на рядок)",
 	"Continue the most recent session":                                                                     "Продовжити останній чат",
 	"Current working directory":                                                                            "Тека, у якій працювати",
-	"Custom kremo data directory":                                                                          "Інша тека для даних Kremo",
+	"Custom iskro data directory":                                                                          "Інша тека для даних Iskro",
 	"Debug":                                                                                                "Докладний журнал для пошуку помилок",
 	"Help":                                                                                                 "Довідка",
-	"Connect to a specific kremo server host (for advanced users)":                                         "Підключитися до вказаного сервера Kremo (для досвідчених)",
+	"Connect to a specific iskro server host (for advanced users)":                                         "Підключитися до вказаного сервера Iskro (для досвідчених)",
 	"Ask before running commands that need permission, overriding another default_mode":                                 "Питати перед діями, які потребують дозволу, хоч би який режим задано в default_mode",
 	"Replace a built-in prompt for this run (repeatable), e.g. --prompt coder=./coder.md.tpl":                           "Замінити вбудований промпт на цей запуск (можна кілька разів), наприклад --prompt coder=./coder.md.tpl",
 	"Continue a previous session by ID":                                                                                 "Продовжити чат за його ID",
@@ -540,33 +540,33 @@ var ukFlags = map[string]string{
 	"Follow log output":                                                                                                 "Стежити за новими записами",
 	"Show only the last N lines default: 1000 for performance":                                                          "Показати лише останні N рядків",
 	"overwrite local changes instead of leaving an install alone":                                                       "Перезаписати ваші зміни у файлах плагіна",
-	"install into .kremo/plugins instead of the user-wide directory":                                                    "Встановити в .kremo/plugins цього проєкту, а не для всіх проєктів",
+	"install into .iskro/plugins instead of the user-wide directory":                                                    "Встановити в .iskro/plugins цього проєкту, а не для всіх проєктів",
 	"act on the user-wide plugins directory only":                                                                       "Лише плагіни для всіх проєктів",
-	"act on .kremo/plugins only":                                                                                        "Лише плагіни цього проєкту з .kremo/plugins",
+	"act on .iskro/plugins only":                                                                                        "Лише плагіни цього проєкту з .iskro/plugins",
 	"output in JSON format":                                                                                             "Вивести у форматі JSON",
 	"Output as JSON":                                                                                                    "Вивести у форматі JSON",
 	"Model to use. Accepts 'model' or 'provider/model' to disambiguate models with the same name across providers":      "Модель. Пишіть «модель» або «провайдер/модель», якщо в кількох провайдерів є модель з однією назвою",
 	"Hide spinner": "Сховати індикатор роботи",
 	"Strata level for this prompt: base, ridge, peak, summit, or off. Without it the level from the settings runs":                                         "Рівень Strata для цього запиту: base, ridge, peak, summit або off. Без нього працює рівень із налаштувань",
-	"Reasoning effort for the model (e.g. low, medium, high). Levels depend on the model; unsupported values are rejected with the accepted values listed": "Скільки моделі думати (наприклад, low, medium, high). Рівні залежать від моделі, для хибного значення Kremo покаже доступні",
+	"Reasoning effort for the model (e.g. low, medium, high). Levels depend on the model; unsupported values are rejected with the accepted values listed": "Скільки моделі думати (наприклад, low, medium, high). Рівні залежать від моделі, для хибного значення Iskro покаже доступні",
 	"Small model to use. If not provided, uses the default small model for the provider":                                                                   "Мала модель. Якщо не вказати, береться типова мала модель провайдера",
 	"Show logs": "Показувати журнал",
 	"Allow a TCP host other machines can reach, or a ws:// bridge on another machine (traffic is not encrypted)": "Дозволити адресу TCP, доступну з інших комп’ютерів, або міст ws:// на іншому комп’ютері (дані не шифруються)",
 	"Dial out to a bridge tunnel URL (ws or wss) instead of listening":                                           "Самому підключитися до мосту за адресою ws або wss, а не чекати на підключення",
 	"Server host  (HTTP, TCP or Unix socket)":                                                                    "Адреса сервера (HTTP, TCP або сокет Unix)",
-	"Count every project opened with Kremo":                                                                      "Врахувати всі проєкти, які відкривали в Kremo",
+	"Count every project opened with Iskro":                                                                      "Врахувати всі проєкти, які відкривали в Iskro",
 	"How many days back to look":                                                                                 "За скільки останніх днів показати",
 	"Show this calendar year":                                                                                    "Показати цей календарний рік",
 	"What to measure days by: tokens, cost or requests":                                                          "Чим міряти дні: tokens (токени), cost (витрати) чи requests (запити)",
 	"Print the data as JSON":                                                                                     "Вивести дані у форматі JSON",
 	"Aggregate stats from all known projects (from projects.json)":                                               "Статистика всіх відомих проєктів (з projects.json)",
-	"Crawl a directory recursively for all kremo projects and aggregate stats":                                   "Знайти всі проєкти Kremo в теці та її підтеках і скласти спільну статистику",
+	"Crawl a directory recursively for all iskro projects and aggregate stats":                                   "Знайти всі проєкти Iskro в теці та її підтеках і скласти спільну статистику",
 }
 
 // ukComments holds the Ukrainian comments of the examples.
 var ukComments = map[string]string{
 	"# This project over the last year":         "# Цей проєкт за останній рік",
-	"# What he remembers here":                  "# Що він тут пам’ятає",
+	"# What it remembers here":                  "# Що вона тут пам’ятає",
 	"# Add a note about this project":           "# Додати нотатку про цей проєкт",
 	"# Add a note about you, for every project": "# Додати нотатку про вас, для кожного проєкту",
 	"# Forget a note, named by its text":        "# Забути нотатку, вказану її текстом",
@@ -603,7 +603,7 @@ var ukComments = map[string]string{
 	"# Turn it off and decrypt everything":                                    "# Вимкнути код і все розшифрувати",
 	"# Without a terminal":                                                    "# Без термінала",
 	"# Install every plugin in a repository, user-wide":                       "# Встановити всі плагіни з репозиторію для всіх проєктів",
-	"# Install from a tag, into this project's .kremo/plugins":                "# Встановити версію за тегом у .kremo/plugins цього проєкту",
+	"# Install from a tag, into this project's .iskro/plugins":                "# Встановити версію за тегом у .iskro/plugins цього проєкту",
 	"# Update one repository, or everything installed":                        "# Оновити один репозиторій або все встановлене",
 	"# See what is installed and which commit it pins":                        "# Показати встановлені плагіни та їхні коміти",
 	"# Delete an install":                                                     "# Видалити плагіни",
@@ -619,7 +619,7 @@ var ukComments = map[string]string{
 	"# Use a specific reasoning effort":                                       "# Вказати, скільки моделі думати",
 	"# Choose a Strata level: base, ridge, peak, summit, or off":              "# Вибрати рівень Strata: base, ridge, peak, summit або off",
 	"# Levels depend on the model, unsupported values are rejected":           "# Рівні залежать від моделі, для хибного значення",
-	"# with the accepted values listed":                                       "# Kremo покаже доступні",
+	"# with the accepted values listed":                                       "# Iskro покаже доступні",
 	"# Update Catwalk providers remotely (default)":                           "# Оновити список провайдерів Catwalk з інтернету (типово)",
 	"# Update Catwalk providers from a custom URL":                            "# Оновити список провайдерів Catwalk за своїм посиланням",
 	"# Update Catwalk providers from a local file":                            "# Оновити список провайдерів Catwalk із файлу",

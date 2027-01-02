@@ -11,11 +11,11 @@ import { isMedia } from "../lib/media";
 import { mention } from "../lib/mention";
 import { within } from "../lib/places";
 import type { GitChange, GitChanges } from "../lib/types";
-import { useKremo } from "../state/KremoStore";
+import { useIskro } from "../state/IskroStore";
 
 const MARK: Record<string, string> = { added: "A", modified: "M", deleted: "D", renamed: "R", written: "+" };
 
-/** Against the last commit, or what Kemchyk did in the open chat. */
+/** Against the last commit, or what Vatra did in the open chat. */
 type Against = "git" | "chat";
 
 const ChangedFile: React.FC<{
@@ -25,7 +25,7 @@ const ChangedFile: React.FC<{
   change: GitChange;
   onOpen: (path: string) => void;
 }> = ({ dir, chat, change, onOpen }) => {
-  const { workspaceId } = useKremo();
+  const { workspaceId } = useIskro();
   const [open, setOpen] = useState(false);
   const [diff, setDiff] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -97,7 +97,7 @@ const ChangedFile: React.FC<{
 
 /** The project's changes, read anew while someone looks at them. */
 export function useChanges(active: boolean, dir: string) {
-  const { workspaceId, chat, sessionId } = useKremo();
+  const { workspaceId, chat, sessionId } = useIskro();
   const [wanted, setAgainst] = useState<Against>("git");
   const [git, setGit] = useState(true);
   const against: Against = git ? wanted : "chat";
@@ -214,7 +214,7 @@ export const Review: React.FC<ReturnType<typeof useChanges> & { onOpen: (path: s
       ) : files.length === 0 ? (
         <EmptyState title={tr("No changes", "Змін немає")}>
           {chat
-            ? tr("Here you will see which files Kemchyk changed in this chat, and how. It needs no Git.", "Тут буде видно, які файли й як саме Кемчик змінив у цьому чаті. Git для цього не потрібен.")
+            ? tr("Here you will see which files Vatra changed in this chat, and how. It needs no Git.", "Тут буде видно, які файли й як саме Ватра змінила в цьому чаті. Git для цього не потрібен.")
             : tr("Everything matches the last commit.", "Усе так само, як в останньому коміті.")}
         </EmptyState>
       ) : (

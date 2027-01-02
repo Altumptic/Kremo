@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -24,15 +24,15 @@ import (
 func newProviderWorkspace(t *testing.T, baseURL string) (*Backend, *Workspace) {
 	t.Helper()
 	xdgIsolated(t)
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 	cwd := t.TempDir()
 	cfg := fmt.Sprintf(`{"providers": {"mock": {"type": "openai-compat",
   "base_url": %q, "api_key": "k", "models": [{"id": "m"}]}},
   "models": {"large": {"provider": "mock", "model": "m"}, "small": {"provider": "mock", "model": "m"}}}`, baseURL)
-	require.NoError(t, os.WriteFile(filepath.Join(cwd, "kremo.json"), []byte(cfg), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(cwd, "iskro.json"), []byte(cfg), 0o644))
 	b := New(t.Context(), nil, "", func() {})
 	t.Cleanup(func() { drainBackend(t, b) })
-	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".kremo"), uuid.NewString()))
+	ws, _, err := b.CreateWorkspace(protoWS(cwd, filepath.Join(cwd, ".iskro"), uuid.NewString()))
 	require.NoError(t, err)
 	return b, ws
 }
@@ -101,7 +101,7 @@ func TestInitAgent_JoiningClientsShareCoordinator(t *testing.T) {
 
 // TestInitAgent_InteractiveClientJoinsHeadlessAgent guards against an
 // interactive client being left without the interactive-only tools because an
-// editor, `kremo run`, or a channel push started the agent. A headless run
+// editor, `iskro run`, or a channel push started the agent. A headless run
 // still going keeps the tools it has: nobody is there to use the others with.
 func TestInitAgent_InteractiveClientJoinsHeadlessAgent(t *testing.T) {
 	for _, tt := range []struct {

@@ -1,7 +1,7 @@
 //! Brings sign-ins from the user's own browser into the panel's: it copies the
 //! cookies of the sites they pick. Only Firefox and its relatives keep cookies
 //! where the user's other programs may read them. Chrome, Edge and Brave lock
-//! theirs to themselves, and Kremo does not pick that lock: their cookies come
+//! theirs to themselves, and Iskro does not pick that lock: their cookies come
 //! from a file that the user exports.
 //!
 //! Cookies go straight into the browser. Neither the window nor the agent ever
@@ -120,7 +120,7 @@ fn profiles(homes: &[(&'static str, PathBuf)]) -> Vec<Source> {
 
 /// Reads the cookies of a profile from a copy, as its browser may be running.
 fn read_profile(dir: &Path) -> Result<Vec<Entry>, String> {
-    let copy = std::env::temp_dir().join(format!("kremo-{}", uuid::Uuid::new_v4()));
+    let copy = std::env::temp_dir().join(format!("iskro-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&copy).map_err(|e| e.to_string())?;
     let read = || -> Result<Vec<Entry>, String> {
         for name in ["cookies.sqlite", "cookies.sqlite-wal"] {
@@ -380,7 +380,7 @@ mod tests {
 
     #[test]
     fn reads_a_firefox_profile() {
-        let home = std::env::temp_dir().join(format!("kremo-test-{}", uuid::Uuid::new_v4()));
+        let home = std::env::temp_dir().join(format!("iskro-test-{}", uuid::Uuid::new_v4()));
         let dir = home.join("abcd1234.default-release");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::create_dir_all(home.join("empty.default")).unwrap();

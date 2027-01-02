@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/fsext"
 	"github.com/stretchr/testify/require"
 )
 
@@ -78,8 +78,8 @@ func TestRoutineWriteTarget(t *testing.T) {
 		"main.go":               true,
 		"src/new/file.ts":       true,
 		".git/hooks/pre-commit": false,
-		".kremo/plugins/x.sh":   false,
-		"kremo.json":            false,
+		".iskro/plugins/x.sh":   false,
+		"iskro.json":            false,
 		".husky/pre-commit":     false,
 		"../elsewhere.txt":      false,
 	} {

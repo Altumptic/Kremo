@@ -1,5 +1,5 @@
 {
-  description = "Kremo development environment";
+  description = "Iskro development environment";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

@@ -12,18 +12,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent"
-	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
-	"github.com/Altumptic/Kremo/internal/backend"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/memory"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
-	"github.com/Altumptic/Kremo/internal/proto"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/shell"
-	"github.com/Altumptic/Kremo/internal/skills"
-	"github.com/Altumptic/Kremo/internal/undo"
+	"github.com/Altumptic/Iskro/internal/agent"
+	"github.com/Altumptic/Iskro/internal/agent/tools/mcp"
+	"github.com/Altumptic/Iskro/internal/backend"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/memory"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/proto"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/shell"
+	"github.com/Altumptic/Iskro/internal/skills"
+	"github.com/Altumptic/Iskro/internal/undo"
 	"github.com/google/uuid"
 )
 
@@ -78,7 +78,7 @@ func (c *controllerV1) handleGetWorkspaces(w http.ResponseWriter, _ *http.Reques
 	jsonEncode(w, c.backend.ListWorkspaces())
 }
 
-// handleGetProjects lists the projects Kremo was used in.
+// handleGetProjects lists the projects Iskro was used in.
 func (c *controllerV1) handleGetProjects(w http.ResponseWriter, r *http.Request) {
 	projects, err := c.backend.ListProjects()
 	if err != nil {
@@ -361,7 +361,7 @@ func (c *controllerV1) handleGetWorkspaceEvents(w http.ResponseWriter, r *http.R
 			// what it missed replayed, or a resync. A client with a
 			// reconnect loop (the TUI) re-reports its session, which
 			// re-delivers pending permission and question prompts, and
-			// reloads what it shows. `kremo run` has no reconnect loop
+			// reloads what it shows. `iskro run` has no reconnect loop
 			// and treats the closed stream as a failed run.
 			slog.Warn("Closing event stream of a client that fell behind",
 				"workspace", id, "client_id", clientID)

@@ -3,11 +3,11 @@ package model
 import (
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/permission"
-	"github.com/Altumptic/Kremo/internal/pubsub"
-	"github.com/Altumptic/Kremo/internal/ui/dialog"
-	"github.com/Altumptic/Kremo/internal/workspace"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/permission"
+	"github.com/Altumptic/Iskro/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/ui/dialog"
+	"github.com/Altumptic/Iskro/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
 
@@ -124,7 +124,7 @@ func permissionEvent(id string) pubsub.Event[permission.PermissionRequest] {
 }
 
 func TestPermissionRequestReplayKeepsDialog(t *testing.T) {
-	t.Setenv("KREMO_PERMISSIONS_PIPED", "")
+	t.Setenv("ISKRO_PERMISSIONS_PIPED", "")
 	u := newProgramStatusUI(t)
 	u.com.Workspace = permissionWorkspace{u.com.Workspace.(*countingWorkspace)}
 	notifier := &recordingNotifier{}

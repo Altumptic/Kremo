@@ -3,5 +3,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 fn main() {
-    kremo_desktop_lib::run();
+    iskro_desktop_lib::run();
 }

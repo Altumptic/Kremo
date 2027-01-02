@@ -8,10 +8,10 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/csync"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/csync"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"golang.org/x/sync/semaphore"
 )
 

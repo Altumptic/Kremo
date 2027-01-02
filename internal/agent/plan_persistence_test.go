@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/agent/notify"
-	"github.com/Altumptic/Kremo/internal/plan"
-	"github.com/Altumptic/Kremo/internal/pubsub"
+	"github.com/Altumptic/Iskro/internal/agent/notify"
+	"github.com/Altumptic/Iskro/internal/plan"
+	"github.com/Altumptic/Iskro/internal/pubsub"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -26,7 +26,7 @@ func TestSaveReadyPlanKeepsEachVersion(t *testing.T) {
 
 	firstPath, err := saveReadyPlan(workingDir, complete, time.Date(2026, 9, 19, 12, 0, 0, 0, time.UTC))
 	require.NoError(t, err)
-	require.Regexp(t, `^\.kremo/plans/\d{4}-\d{2}-\d{2}-\d{6}-first-plan\.md$`, filepath.ToSlash(firstPath))
+	require.Regexp(t, `^\.iskro/plans/\d{4}-\d{2}-\d{2}-\d{6}-first-plan\.md$`, filepath.ToSlash(firstPath))
 	firstContent, err := os.ReadFile(filepath.Join(workingDir, firstPath))
 	require.NoError(t, err)
 	require.Equal(t, "# First plan\n\nA step.\n", string(firstContent))
@@ -136,7 +136,7 @@ func TestPlanRunCompletePublisherSkipsIncompleteRuns(t *testing.T) {
 			}
 			publisher.PublishMustDeliver(ctx, pubsub.UpdatedEvent, complete)
 			require.Equal(t, complete, (<-runEvents).Payload)
-			_, err := os.Stat(filepath.Join(workingDir, ".kremo", "plans"))
+			_, err := os.Stat(filepath.Join(workingDir, ".iskro", "plans"))
 			require.ErrorIs(t, err, os.ErrNotExist)
 		})
 	}
@@ -149,7 +149,7 @@ func TestPlanRunCompletePublisherSavesReadyPlan(t *testing.T) {
 			t.Parallel()
 			workingDir := t.TempDir()
 			if fail {
-				require.NoError(t, os.WriteFile(filepath.Join(workingDir, ".kremo"), []byte("occupied"), 0o600))
+				require.NoError(t, os.WriteFile(filepath.Join(workingDir, ".iskro"), []byte("occupied"), 0o600))
 			}
 			runs := pubsub.NewBroker[notify.RunComplete]()
 			ctx, cancel := context.WithCancel(context.Background())
@@ -162,7 +162,7 @@ func TestPlanRunCompletePublisherSavesReadyPlan(t *testing.T) {
 			}
 			publisher.PublishMustDeliver(ctx, pubsub.UpdatedEvent, complete)
 			require.Equal(t, complete, (<-runEvents).Payload)
-			saved, err := filepath.Glob(filepath.Join(workingDir, ".kremo", "plans", "*.md"))
+			saved, err := filepath.Glob(filepath.Join(workingDir, ".iskro", "plans", "*.md"))
 			require.NoError(t, err)
 			if fail {
 				require.Empty(t, saved)

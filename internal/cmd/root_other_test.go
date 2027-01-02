@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/stretchr/testify/require"
 )
 
 // fakeServerPIDFileEnv makes the test binary, re-executed as the server,
 // write its pid to the named file and exit.
-const fakeServerPIDFileEnv = "KREMO_TEST_FAKE_SERVER_PID_FILE"
+const fakeServerPIDFileEnv = "ISKRO_TEST_FAKE_SERVER_PID_FILE"
 
 func TestMain(m *testing.M) {
 	if pidFile := os.Getenv(fakeServerPIDFileEnv); pidFile != "" {
@@ -37,8 +37,8 @@ func TestStartDetachedServerReapsExitedServer(t *testing.T) {
 	dir := t.TempDir()
 	pidFile := filepath.Join(dir, "server.pid")
 	t.Setenv(fakeServerPIDFileEnv, pidFile)
-	t.Setenv("KREMO_CACHE_DIR", filepath.Join(dir, "cache"))
-	hostURL, err := server.ParseHostURL("unix://" + filepath.Join(dir, "kremo.sock"))
+	t.Setenv("ISKRO_CACHE_DIR", filepath.Join(dir, "cache"))
+	hostURL, err := server.ParseHostURL("unix://" + filepath.Join(dir, "iskro.sock"))
 	require.NoError(t, err)
 	_, err = startDetachedServer(commandWithContext(t.Context()), hostURL)
 	require.NoError(t, err)

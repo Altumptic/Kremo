@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/message"
-	"github.com/Altumptic/Kremo/internal/session"
-	"github.com/Altumptic/Kremo/internal/ui/attachments"
+	"github.com/Altumptic/Iskro/internal/message"
+	"github.com/Altumptic/Iskro/internal/session"
+	"github.com/Altumptic/Iskro/internal/ui/attachments"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/require"
 )

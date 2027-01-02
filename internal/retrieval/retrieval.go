@@ -22,8 +22,8 @@ import (
 
 	"github.com/charlievieth/fastwalk"
 
-	"github.com/Altumptic/Kremo/internal/fsext"
-	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Iskro/internal/fsext"
+	"github.com/Altumptic/Iskro/internal/home"
 )
 
 const (

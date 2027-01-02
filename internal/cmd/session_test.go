@@ -10,26 +10,26 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/client/clienttest"
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/db"
-	"github.com/Altumptic/Kremo/internal/lock"
-	"github.com/Altumptic/Kremo/internal/proto"
+	"github.com/Altumptic/Iskro/internal/client/clienttest"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/db"
+	"github.com/Altumptic/Iskro/internal/lock"
+	"github.com/Altumptic/Iskro/internal/proto"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 )
 
 func TestSessionSetupFromSubdirectoryUsesProjectDataDir(t *testing.T) {
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
 
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	require.NoError(t, err)
 	gitInit := exec.CommandContext(t.Context(), "git", "init", "-q")
 	gitInit.Dir = root
 	require.NoError(t, gitInit.Run())
-	require.NoError(t, os.Mkdir(filepath.Join(root, ".kremo"), 0o700))
+	require.NoError(t, os.Mkdir(filepath.Join(root, ".iskro"), 0o700))
 	sub := filepath.Join(root, "sub")
 	require.NoError(t, os.Mkdir(sub, 0o755))
 	t.Chdir(sub)
@@ -39,25 +39,25 @@ func TestSessionSetupFromSubdirectoryUsesProjectDataDir(t *testing.T) {
 	require.NoError(t, err)
 	defer cleanup()
 
-	require.Equal(t, filepath.Join(root, ".kremo"), svc.Config().Options.DataDirectory)
-	require.NoDirExists(t, filepath.Join(sub, ".kremo"))
+	require.Equal(t, filepath.Join(root, ".iskro"), svc.Config().Options.DataDirectory)
+	require.NoDirExists(t, filepath.Join(sub, ".iskro"))
 }
 
 // vacuumProject sets up a project for session vacuum and returns its root.
 func vacuumProject(t *testing.T) string {
 	t.Helper()
-	t.Setenv("KREMO_GLOBAL_CONFIG", t.TempDir())
-	t.Setenv("KREMO_GLOBAL_DATA", t.TempDir())
-	t.Setenv("KREMO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
-	t.Setenv("KREMO_DISABLE_METRICS", "1")
-	t.Setenv("KREMO_CLIENT_SERVER", "")
+	t.Setenv("ISKRO_GLOBAL_CONFIG", t.TempDir())
+	t.Setenv("ISKRO_GLOBAL_DATA", t.TempDir())
+	t.Setenv("ISKRO_DISABLE_PROVIDER_AUTO_UPDATE", "1")
+	t.Setenv("ISKRO_DISABLE_METRICS", "1")
+	t.Setenv("ISKRO_CLIENT_SERVER", "")
 
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	require.NoError(t, err)
 	gitInit := exec.CommandContext(t.Context(), "git", "init", "-q")
 	gitInit.Dir = root
 	require.NoError(t, gitInit.Run())
-	require.NoError(t, os.Mkdir(filepath.Join(root, ".kremo"), 0o700))
+	require.NoError(t, os.Mkdir(filepath.Join(root, ".iskro"), 0o700))
 	t.Chdir(root)
 
 	sessionVacuumCmd.SetContext(t.Context())
@@ -73,7 +73,7 @@ func TestSessionVacuumReportsSizes(t *testing.T) {
 	require.NoError(t, runSessionVacuum(sessionVacuumCmd, nil))
 
 	require.Regexp(t, `^Compacting database \(.+\)\.\.\.\nCompacted database: .+ -> .+\n$`, stderr.String())
-	require.FileExists(t, filepath.Join(root, ".kremo", "kremo.db"))
+	require.FileExists(t, filepath.Join(root, ".iskro", "iskro.db"))
 }
 
 // TestSessionVacuumRefusesServerOwnedDataDir covers vacuuming under a
@@ -81,36 +81,36 @@ func TestSessionVacuumReportsSizes(t *testing.T) {
 // the data directory lock, which the vacuum must respect.
 func TestSessionVacuumRefusesServerOwnedDataDir(t *testing.T) {
 	root := vacuumProject(t)
-	release, err := lock.TryFile(filepath.Join(root, ".kremo", "kremo.lock"))
+	release, err := lock.TryFile(filepath.Join(root, ".iskro", "iskro.lock"))
 	require.NoError(t, err)
 	t.Cleanup(release)
 
 	err = runSessionVacuum(sessionVacuumCmd, nil)
 
 	require.ErrorIs(t, err, db.ErrDataDirLocked)
-	require.NoFileExists(t, filepath.Join(root, ".kremo", "kremo.db"))
+	require.NoFileExists(t, filepath.Join(root, ".iskro", "iskro.db"))
 }
 
 // TestSessionVacuumRefusesClientServerMode covers vacuuming a database that
 // is not the one the server uses when the server runs elsewhere.
 func TestSessionVacuumRefusesClientServerMode(t *testing.T) {
 	root := vacuumProject(t)
-	t.Setenv("KREMO_CLIENT_SERVER", "1")
+	t.Setenv("ISKRO_CLIENT_SERVER", "1")
 
 	err := runSessionVacuum(sessionVacuumCmd, nil)
 
 	require.ErrorContains(t, err, "client/server mode")
-	require.NoFileExists(t, filepath.Join(root, ".kremo", "kremo.db"))
+	require.NoFileExists(t, filepath.Join(root, ".iskro", "iskro.db"))
 }
 
 // TestUseClientServer_HostFlag covers --host being ignored unless
-// KREMO_CLIENT_SERVER was set too: naming a server must connect to it.
+// ISKRO_CLIENT_SERVER was set too: naming a server must connect to it.
 func TestUseClientServer_HostFlag(t *testing.T) {
-	t.Setenv("KREMO_CLIENT_SERVER", "")
+	t.Setenv("ISKRO_CLIENT_SERVER", "")
 
 	useServer := func(args ...string) bool {
 		var use bool
-		root := &cobra.Command{Use: "kremo"}
+		root := &cobra.Command{Use: "iskro"}
 		root.PersistentFlags().String("host", "", "")
 		root.AddCommand(&cobra.Command{
 			Use: "sub",
@@ -121,10 +121,10 @@ func TestUseClientServer_HostFlag(t *testing.T) {
 		return use
 	}
 
-	require.False(t, useServer(), "without --host or KREMO_CLIENT_SERVER Kremo must run locally")
+	require.False(t, useServer(), "without --host or ISKRO_CLIENT_SERVER Iskro must run locally")
 	require.True(t, useServer("--host", "tcp://127.0.0.1:1"), "--host must connect to the server it names")
-	t.Setenv("KREMO_CLIENT_SERVER", "1")
-	require.True(t, useServer(), "KREMO_CLIENT_SERVER must connect to the default server")
+	t.Setenv("ISKRO_CLIENT_SERVER", "1")
+	require.True(t, useServer(), "ISKRO_CLIENT_SERVER must connect to the default server")
 }
 
 // TestSessionList_ClientServerModeAsksServer covers the session commands
@@ -132,49 +132,49 @@ func TestUseClientServer_HostFlag(t *testing.T) {
 // wrong sessions when the server runs elsewhere.
 func TestSessionList_ClientServerModeAsksServer(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		listSessionsOnServer(t, os.Getenv("KREMO_TEST_PROJECT"), os.Getenv("KREMO_TEST_DATA_DIR"))
+		listSessionsOnServer(t, os.Getenv("ISKRO_TEST_PROJECT"), os.Getenv("ISKRO_TEST_DATA_DIR"))
 		return
 	}
 	t.Parallel()
 
 	runChildTest(t,
-		"KREMO_CLIENT_SERVER=1",
-		"KREMO_CACHE_DIR="+t.TempDir(),
-		"KREMO_GLOBAL_CONFIG="+t.TempDir(),
-		"KREMO_GLOBAL_DATA="+t.TempDir(),
-		"KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1",
-		"KREMO_DISABLE_METRICS=1",
-		"KREMO_TEST_DATA_DIR="+t.TempDir(),
-		"KREMO_TEST_PROJECT="+t.TempDir(),
+		"ISKRO_CLIENT_SERVER=1",
+		"ISKRO_CACHE_DIR="+t.TempDir(),
+		"ISKRO_GLOBAL_CONFIG="+t.TempDir(),
+		"ISKRO_GLOBAL_DATA="+t.TempDir(),
+		"ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1",
+		"ISKRO_DISABLE_METRICS=1",
+		"ISKRO_TEST_DATA_DIR="+t.TempDir(),
+		"ISKRO_TEST_PROJECT="+t.TempDir(),
 	)
 }
 
 // TestSessionList_ConfigOptionAsksServer covers the session commands
 // ignoring options.experimental.client_server, which puts the TUI and
-// `kremo run` in client/server mode.
+// `iskro run` in client/server mode.
 func TestSessionList_ConfigOptionAsksServer(t *testing.T) {
 	if os.Getenv(childTestEnv) == "1" {
-		project := os.Getenv("KREMO_TEST_PROJECT")
-		require.NoError(t, os.WriteFile(filepath.Join(project, "kremo.json"),
+		project := os.Getenv("ISKRO_TEST_PROJECT")
+		require.NoError(t, os.WriteFile(filepath.Join(project, "iskro.json"),
 			[]byte(`{"options": {"experimental": {"client_server": true}}}`), 0o644))
-		listSessionsOnServer(t, project, os.Getenv("KREMO_TEST_DATA_DIR"))
+		listSessionsOnServer(t, project, os.Getenv("ISKRO_TEST_DATA_DIR"))
 		return
 	}
 	t.Parallel()
 
 	runChildTest(t,
-		"KREMO_CLIENT_SERVER=",
-		"KREMO_CACHE_DIR="+t.TempDir(),
-		"KREMO_GLOBAL_CONFIG="+t.TempDir(),
-		"KREMO_GLOBAL_DATA="+t.TempDir(),
-		"KREMO_DISABLE_PROVIDER_AUTO_UPDATE=1",
-		"KREMO_DISABLE_METRICS=1",
-		"KREMO_TEST_DATA_DIR="+t.TempDir(),
-		"KREMO_TEST_PROJECT="+t.TempDir(),
+		"ISKRO_CLIENT_SERVER=",
+		"ISKRO_CACHE_DIR="+t.TempDir(),
+		"ISKRO_GLOBAL_CONFIG="+t.TempDir(),
+		"ISKRO_GLOBAL_DATA="+t.TempDir(),
+		"ISKRO_DISABLE_PROVIDER_AUTO_UPDATE=1",
+		"ISKRO_DISABLE_METRICS=1",
+		"ISKRO_TEST_DATA_DIR="+t.TempDir(),
+		"ISKRO_TEST_PROJECT="+t.TempDir(),
 	)
 }
 
-// listSessionsOnServer runs `kremo session list --json` from project
+// listSessionsOnServer runs `iskro session list --json` from project
 // against a fake server that hosts one session. The project comes from the
 // parent test: the command changes into it, and Windows cannot remove a
 // directory a process is still in.

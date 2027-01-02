@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
+	"github.com/Altumptic/Iskro/internal/config"
+	mcpoauth "github.com/Altumptic/Iskro/internal/oauth/mcp"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
@@ -35,7 +35,7 @@ func noPingSession(t *testing.T) *ClientSession {
 	t.Cleanup(func() { _ = serverSession.Close() })
 
 	ctx, cancel := context.WithCancel(context.Background())
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil)
 	clientSession, err := client.Connect(ctx, clientTransport, nil)
 	require.NoError(t, err)
 
@@ -85,7 +85,7 @@ func TestPingSession_DoesNotAskToSignIn(t *testing.T) {
 	t.Cleanup(func() { _ = serverSession.Close() })
 
 	asks := true
-	client := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil)
 	client.AddSendingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			asks = mcpoauth.IsInteractive(ctx)
@@ -145,7 +145,7 @@ func TestGetOrRenewClient_PingsADeadSessionOnce(t *testing.T) {
 	t.Cleanup(func() { _ = serverSession.Close() })
 	ctx, cancel := context.WithCancel(context.Background())
 	// Newer versions have no ping, so the server would refuse it by itself.
-	hung, err := mcp.NewClient(&mcp.Implementation{Name: "kremo-test"}, nil).Connect(ctx, clientTransport, &mcp.ClientSessionOptions{ProtocolVersion: "2025-11-25"})
+	hung, err := mcp.NewClient(&mcp.Implementation{Name: "iskro-test"}, nil).Connect(ctx, clientTransport, &mcp.ClientSessionOptions{ProtocolVersion: "2025-11-25"})
 	require.NoError(t, err)
 
 	mgr := NewManager(config.NewTestStore(&config.Config{MCP: config.MCPs{name: {Type: config.MCPStdio, Timeout: 1}}}))

@@ -4,12 +4,12 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Iskro/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
 
-// TestCreateTransport_StdioPdeathsig pins that a stdio MCP server is killed if Kremo dies, so a crashed server does not orphan it.
+// TestCreateTransport_StdioPdeathsig pins that a stdio MCP server is killed if Iskro dies, so a crashed server does not orphan it.
 func TestCreateTransport_StdioPdeathsig(t *testing.T) {
 	t.Parallel()
 

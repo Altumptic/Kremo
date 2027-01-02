@@ -11,7 +11,7 @@ use percent_encoding::percent_decode_str;
 use serde::Serialize;
 use tauri::http::{header, Request, Response, StatusCode};
 
-pub const SCHEME: &str = "kremo-media";
+pub const SCHEME: &str = "iskro-media";
 
 /// What one answer holds of a video. Players ask for the rest when they get
 /// there.
@@ -245,7 +245,7 @@ mod tests {
 
     fn ask(label: &str, path: &Path, wanted: Option<&str>) -> Response<Vec<u8>> {
         let name = percent_encoding::utf8_percent_encode(&path.to_string_lossy(), percent_encoding::NON_ALPHANUMERIC).to_string();
-        let mut request = Request::builder().uri(format!("http://kremo-media.localhost/{name}?v=1"));
+        let mut request = Request::builder().uri(format!("http://iskro-media.localhost/{name}?v=1"));
         if let Some(r) = wanted {
             request = request.header("range", r);
         }
@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     fn serves_media_to_the_app_alone() {
-        let dir = std::env::temp_dir().join(format!("kremo media {}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("iskro media {}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (video, picture, text) = (dir.join("відео 1.mp4"), dir.join("a.PNG"), dir.join("secret.txt"));
         let data: Vec<u8> = (0..CHUNK + 1000).map(|n| n as u8).collect();

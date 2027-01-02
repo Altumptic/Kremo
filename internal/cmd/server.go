@@ -12,10 +12,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Altumptic/Kremo/internal/config"
-	"github.com/Altumptic/Kremo/internal/env"
-	kremolog "github.com/Altumptic/Kremo/internal/log"
-	"github.com/Altumptic/Kremo/internal/server"
+	"github.com/Altumptic/Iskro/internal/config"
+	"github.com/Altumptic/Iskro/internal/env"
+	iskrolog "github.com/Altumptic/Iskro/internal/log"
+	"github.com/Altumptic/Iskro/internal/server"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -36,30 +36,30 @@ func init() {
 
 var serverCmd = &cobra.Command{
 	Use:   "server",
-	Short: "Start the Kremo local daemon server",
-	Long: `Start the Kremo (Altumptic) local daemon server.
+	Short: "Start the Iskro local daemon server",
+	Long: `Start the Iskro (Altumptic) local daemon server.
 
 Usage:
 
   # Serve over HTTP
-  kremo server --host http://127.0.0.1:8080
+  iskro server --host http://127.0.0.1:8080
 
   # Serve over TCP
-  kremo server --host tcp://127.0.0.1:8080
+  iskro server --host tcp://127.0.0.1:8080
 
   # Serve over a Unix socket (default)
-  kremo server --host unix:///tmp/kremo.sock
+  iskro server --host unix:///tmp/iskro.sock
 
   # Serve over TCP to clients that have the token
-  KREMO_SERVER_AUTH_TOKEN=<token> kremo server --host tcp://127.0.0.1:8080
+  ISKRO_SERVER_AUTH_TOKEN=<token> iskro server --host tcp://127.0.0.1:8080
 
   # Dial out to a bridge instead of listening; the bearer token is read
-  # from $KREMO_SERVER_DIAL_TOKEN
-  kremo server --dial wss://bridge.example.com/tunnel/team/key
+  # from $ISKRO_SERVER_DIAL_TOKEN
+  iskro server --dial wss://bridge.example.com/tunnel/team/key
 
 Only you can connect to a Unix socket or named pipe. Over TCP, whoever can
 connect can run commands as you. To let in only clients that have a token,
-set KREMO_SERVER_AUTH_TOKEN to the same value for the server and its clients.
+set ISKRO_SERVER_AUTH_TOKEN to the same value for the server and its clients.
 
 Traffic isn't encrypted, token included, so a TCP host must be a loopback
 address unless --allow-remote is given.
@@ -89,7 +89,7 @@ started this way does not reap itself or its workspaces when idle.
 
 		var hostURL *url.URL
 		dialToken := os.Getenv(server.DialTokenEnv)
-		// Commands the agent runs, and kremorc below, inherit our environment.
+		// Commands the agent runs, and iskrorc below, inherit our environment.
 		_ = os.Unsetenv(server.DialTokenEnv)
 		dialing := cmd.Flags().Changed("dial")
 		if dialing {
@@ -131,9 +131,9 @@ started this way does not reap itself or its workspaces when idle.
 		logFile := serverLogFile(hostURL)
 
 		if term.IsTerminal(os.Stderr.Fd()) {
-			kremolog.Setup(logFile, debug, os.Stderr)
+			iskrolog.Setup(logFile, debug, os.Stderr)
 		} else {
-			kremolog.Setup(logFile, debug)
+			iskrolog.Setup(logFile, debug)
 		}
 
 		var srv *server.Server
@@ -156,7 +156,7 @@ started this way does not reap itself or its workspaces when idle.
 				}
 			case inConfig:
 				// Clients don't read it there, and ignoring it would leave the server open.
-				return fmt.Errorf("set %s in the environment, not in the Kremo config", config.ServerTokenEnv)
+				return fmt.Errorf("set %s in the environment, not in the Iskro config", config.ServerTokenEnv)
 			default:
 				slog.Warn("Anyone who can connect can run commands as you; set " + config.ServerTokenEnv + " to require a token")
 			}
@@ -167,7 +167,7 @@ started this way does not reap itself or its workspaces when idle.
 			srv.DisableIdleShutdown()
 			srv.DisableWorkspaceAutoClose()
 		}
-		slog.Info("Starting Kremo server...", "addr", addr)
+		slog.Info("Starting Iskro server...", "addr", addr)
 
 		errch := make(chan error, 1)
 		go func() {
