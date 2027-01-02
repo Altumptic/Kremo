@@ -2,6 +2,7 @@ package model
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -102,6 +103,26 @@ func TestLockFitsSmallScreens(t *testing.T) {
 		for _, stage := range []lockStage{lockClosed, lockChoose, lockRepeat} {
 			u.openLock(stage)
 			require.NotPanics(t, func() { u.View() })
+		}
+	}
+}
+
+func TestLockFieldIsCentered(t *testing.T) {
+	t.Parallel()
+	u := newTestUI()
+	u.com.Workspace = &testWorkspace{}
+	for _, width := range []int{60, 79, 100, 118, 200} {
+		u.width, u.height = width, 40
+		u.openLock(lockClosed)
+		for line := range strings.SplitSeq(ansi.Strip(u.View().Content), "\n") {
+			before, rest, found := strings.Cut(line, "╭")
+			if !found {
+				continue
+			}
+			field, _, _ := strings.Cut(rest, "╮")
+			left := ansi.StringWidth(before)
+			right := width - left - ansi.StringWidth(field) - 2
+			require.InDelta(t, left, right, 2, "width %d", width)
 		}
 	}
 }

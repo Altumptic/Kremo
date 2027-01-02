@@ -290,9 +290,10 @@ func (m *UI) drawLock(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	l.input.SetWidth(max(1, min(lockFieldWidth, width-field.GetHorizontalFrameSize()-1)))
 	box := field.Render(lipgloss.NewStyle().Width(l.input.Width() + 1).Render(l.input.View()))
 
-	// Its own margin says where the field starts, however the rest is centered.
+	// Its own indent says where the field starts, however the rest is centered.
+	// It is a padding, which counts into the width, as a margin would not.
 	margin := max(0, (min(width, 78)-lipgloss.Width(box))/2)
-	box = lipgloss.NewStyle().MarginLeft(margin).Width(min(width, 78)).Render(box)
+	box = lipgloss.NewStyle().PaddingLeft(margin).Width(min(width, 78)).Render(box)
 	parts := []string{line(t.Welcome.Greeting, title)}
 	for _, n := range notes {
 		parts = append(parts, line(t.Welcome.Text, n))
