@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, Check, ChevronRight, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Activity, Check, ChevronRight, Eye, EyeOff, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { ConnectProvider, OWN, type Draft } from "../components/ConnectProvider";
 import { api } from "../lib/api";
 import { ProviderIcon } from "../components/BrandIcon";
 import { catalogMatches, family } from "../lib/catalog";
 import { errorMessage } from "../lib/errors";
+import { hiddenModels, withHidden } from "../lib/models";
 import { tr } from "../lib/i18n";
 import type { CatalogProvider, LocalServer, PingResult, ProviderConfig } from "../lib/types";
 import { say } from "../lib/ukrainian";
@@ -63,15 +64,26 @@ const Connected: React.FC<{
   onEdit: () => void;
   onRemove: () => void;
 }> = ({ id, provider: p, open, onOpen, onEdit, onRemove }) => {
-  const { workspaceId, activeModel, setModel } = useKremo();
+  const { workspaceId, config, activeModel, setModel, setOption } = useKremo();
+  const [changing, setChanging] = useState(false);
   const [query, setQuery] = useState("");
   const [ping, setPing] = useState<PingResult | null>(null);
   const [checking, setChecking] = useState(false);
   const models = p.models ?? [];
   const wanted = query.trim().toLowerCase();
   const found = wanted ? models.filter((m) => `${m.id} ${m.name ?? ""}`.toLowerCase().includes(wanted)) : models;
+  const hidden = hiddenModels(config);
+  const isHidden = (model: string) => hidden.has(`${id}/${model}`);
+  const hiddenHere = models.filter((m) => isHidden(m.id)).length;
   const current = activeModel.startsWith(`${id}/`) ? activeModel.slice(id.length + 1) : "";
   const currentName = models.find((m) => m.id === current)?.name || current;
+
+  /** Takes models out of the lists to choose from, or brings them back. */
+  const hide = async (ids: string[], on: boolean) => {
+    setChanging(true);
+    await setOption("hidden_models", withHidden([...hidden], id, ids, on));
+    setChanging(false);
+  };
 
   const check = async () => {
     setChecking(true);
@@ -98,6 +110,7 @@ const Connected: React.FC<{
               {[
                 p.disable ? tr("disabled", "вимкнено") : currentName || `${tr("models", "моделей")}: ${models.length}`,
                 p.api_key ? tr("key stored", "ключ збережено") : tr("no key", "без ключа"),
+                hiddenHere > 0 && `${tr("hidden", "сховано")}: ${hiddenHere}`,
                 p.base_url && host(p.base_url),
               ]
                 .filter(Boolean)
@@ -132,12 +145,37 @@ const Connected: React.FC<{
           {models.length > 12 && (
             <input className="input" type="search" aria-label={tr("Find a model", "Знайти модель")} placeholder={tr("Find a model", "Знайти модель")} value={query} onChange={(e) => setQuery(e.target.value)} />
           )}
+          {models.length > 1 && (
+            <div className="flex-between flex-wrap">
+              <span className="muted small">
+                {tr("Hidden models do not show up where you choose one.", "Сховані моделі не з’являються у списку вибору.")}
+              </span>
+              <span className="flex-row">
+                <button className="btn btn-sm" disabled={changing || found.every((m) => isHidden(m.id) || m.id === current)} onClick={() => void hide(found.filter((m) => m.id !== current).map((m) => m.id), true)}>
+                  <EyeOff size={13} /> {wanted ? tr("Hide the found ones", "Сховати знайдені") : tr("Hide all", "Сховати всі")}
+                </button>
+                <button className="btn btn-sm" disabled={changing || !found.some((m) => isHidden(m.id))} onClick={() => void hide(found.map((m) => m.id), false)}>
+                  <Eye size={13} /> {wanted ? tr("Show the found ones", "Показати знайдені") : tr("Show all", "Показати всі")}
+                </button>
+              </span>
+            </div>
+          )}
           <div className="flex-row flex-wrap">
-            {found.slice(0, MODELS_SHOWN).map((m) => (
-              <button key={m.id} className={`btn btn-sm ${current === m.id ? "is-on" : ""}`} aria-pressed={current === m.id} title={m.id} disabled={p.disable} onClick={() => void setModel({ provider: id, model: m.id })}>
-                {current === m.id && <Check size={11} />} {m.name || m.id}
-              </button>
-            ))}
+            {found.slice(0, MODELS_SHOWN).map((m) => {
+              const off = isHidden(m.id);
+              const name = m.name || m.id;
+              const act = off ? tr("Show in the lists", "Показувати в списках") : tr("Hide from the lists", "Сховати зі списків");
+              return (
+                <span key={m.id} className={`model-chip ${off ? "is-off" : ""}`}>
+                  <button className={`btn btn-sm ${current === m.id ? "is-on" : ""}`} aria-pressed={current === m.id} title={m.id} disabled={p.disable} onClick={() => void setModel({ provider: id, model: m.id })}>
+                    {current === m.id && <Check size={11} />} {name}
+                  </button>
+                  <button className="icon-btn icon-btn-sm" title={act} aria-label={`${act}: ${name}`} disabled={changing} onClick={() => void hide([m.id], !off)}>
+                    {off ? <EyeOff size={13} /> : <Eye size={13} />}
+                  </button>
+                </span>
+              );
+            })}
             {found.length > MODELS_SHOWN && (
               <span className="muted small">{tr(`${found.length - MODELS_SHOWN} more, use the search`, `Ще ${found.length - MODELS_SHOWN}, скористайтеся пошуком`)}</span>
             )}

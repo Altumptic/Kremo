@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"charm.land/fantasy"
+	"github.com/Altumptic/Kremo/internal/permission"
 )
 
 //go:embed web_search.md.tpl
@@ -19,8 +20,10 @@ var webSearchDescriptionTpl = template.Must(
 		Parse(string(webSearchDescriptionTmpl)),
 )
 
-// NewWebSearchTool creates a web search tool for subagents (no permissions needed).
-func NewWebSearchTool(client *http.Client) fantasy.AgentTool {
+// NewWebSearchTool creates a web search tool. With permissions it asks before
+// a query leaves the computer. A subagent's whole task was agreed to, so it
+// passes none.
+func NewWebSearchTool(client *http.Client, permissions permission.Service, workingDir string) fantasy.AgentTool {
 	if client == nil {
 		client = DefaultHTTPClient(30 * time.Second)
 	}
@@ -31,6 +34,25 @@ func NewWebSearchTool(client *http.Client) fantasy.AgentTool {
 		func(ctx context.Context, params WebSearchParams, call fantasy.ToolCall) (fantasy.ToolResponse, error) {
 			if params.Query == "" {
 				return fantasy.NewTextErrorResponse("query is required"), nil
+			}
+
+			if permissions != nil {
+				granted, err := permissions.Request(ctx, permission.CreatePermissionRequest{
+					SessionID:   GetSessionFromContext(ctx),
+					Path:        workingDir,
+					ToolCallID:  call.ID,
+					ToolName:    WebSearchToolName,
+					Action:      "search",
+					Routine:     true,
+					Description: "Search the web: " + params.Query,
+					Params:      params,
+				})
+				if err != nil {
+					return fantasy.ToolResponse{}, err
+				}
+				if !granted {
+					return NewPermissionDeniedResponse(), nil
+				}
 			}
 
 			maxResults := params.MaxResults

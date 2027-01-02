@@ -18,6 +18,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/filepathext"
 	"github.com/Altumptic/Kremo/internal/gitutil"
 	"github.com/Altumptic/Kremo/internal/home"
+	"github.com/Altumptic/Kremo/internal/memory"
 	"github.com/Altumptic/Kremo/internal/shell"
 	"github.com/Altumptic/Kremo/internal/skills"
 )
@@ -58,8 +59,10 @@ type PromptDat struct {
 	GitStatus          string
 	ContextFiles       []ContextFile
 	GlobalContextFiles []ContextFile
-	AvailSkillXML      string
-	CanWrite           bool
+	// Notes are what the agent remembers from earlier chats.
+	Notes         memory.Notes
+	AvailSkillXML string
+	CanWrite      bool
 	// Language says which language to write to the user in, as the end of a
 	// sentence: "in English".
 	Language string
@@ -346,6 +349,13 @@ func (p *Prompt) promptData(ctx context.Context, provider, model string, store *
 
 		ContextFiles:       loadContextFiles(cfg.Options.ContextPaths, store),
 		GlobalContextFiles: loadContextFiles(cfg.Options.GlobalContextPaths, store),
+	}
+	if !cfg.Options.DisableMemory {
+		notes, err := memory.Load(cfg.Options.DataDirectory)
+		if err != nil {
+			slog.Warn("Failed to read the memory", "error", err)
+		}
+		data.Notes = notes
 	}
 	if p.contextLimit > 0 {
 		room := p.contextLimit

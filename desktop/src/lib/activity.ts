@@ -25,13 +25,29 @@ export function scaleOf(values: number[]): (value: number) => number {
   return (v) => (v <= 0 ? 0 : Math.min(LEVELS, Math.ceil((v / busy) * LEVELS)));
 }
 
+export const daysIn = (year: number): number => (time(`${year + 1}-01-01`) - time(`${year}-01-01`)) / DAY;
+
+/**
+ * The calendar year to show before the one shown, where zero stands for the
+ * year that ends today. Zero when nothing is older.
+ */
+export function earlier(report: ActivityReport, year: number, today = new Date()): number {
+  const first = report.ever?.first;
+  if (!first || first >= report.from) return 0;
+  return (year || today.getFullYear()) - 1;
+}
+
+/** The year after the one shown, see earlier. */
+export const later = (year: number, today = new Date()): number =>
+  !year || year + 1 >= today.getFullYear() ? 0 : year + 1;
+
 export interface CalendarDay {
   date: string;
   level: number;
   totals?: Totals;
 }
 
-/** A year of weeks from Monday to Sunday. The last one ends today. */
+/** A year of weeks from Monday to Sunday. The last one ends with the report. */
 export function weeksOf(report: ActivityReport, metric: Metric): CalendarDay[][] {
   const last = time(report.to);
   const monday = last - ((new Date(last).getUTCDay() + 6) % 7) * DAY;
@@ -65,6 +81,9 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
 
 export const dayName = (date: string): string =>
   format(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** "3 March 2025". */
+export const dateName = (date: string): string => format(date, { day: "numeric", month: "long", year: "numeric" });
 
 /** A count in few characters: 950, 1.2K, 34M. */
 export function short(n: number): string {

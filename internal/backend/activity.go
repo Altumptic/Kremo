@@ -2,19 +2,20 @@ package backend
 
 import (
 	"context"
+	"time"
 
 	"github.com/Altumptic/Kremo/internal/activity"
 	"github.com/Altumptic/Kremo/internal/config"
 )
 
 // UsageByDay adds up what was used in a workspace's project, or in every
-// project, over the last days.
-func (b *Backend) UsageByDay(ctx context.Context, workspaceID string, all bool, days int) (activity.Report, error) {
+// project, over some days that end with until.
+func (b *Backend) UsageByDay(ctx context.Context, workspaceID string, all bool, days int, until time.Time) (activity.Report, error) {
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return activity.Report{}, err
 	}
-	return ws.ActivityReport(ctx, all, days)
+	return ws.ActivityReport(ctx, all, days, until)
 }
 
 // ChatUsage adds up what a chat and its subagents used.

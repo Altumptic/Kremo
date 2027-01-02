@@ -40,6 +40,49 @@ func (q *Queries) DeleteFileEdit(ctx context.Context, id int64) error {
 	return err
 }
 
+const firstFileEdits = `-- name: FirstFileEdits :many
+SELECT e.id, e.path, e.before
+FROM file_edits e
+WHERE e.id IN (
+    SELECT MIN(f.id)
+    FROM file_edits f
+    JOIN messages m ON m.id = f.message_id
+    WHERE m.session_id = ?1
+    GROUP BY f.path
+)
+ORDER BY e.id ASC
+`
+
+type FirstFileEditsRow struct {
+	ID     int64  `json:"id"`
+	Path   string `json:"path"`
+	Before []byte `json:"before"`
+}
+
+// What every file edited in a session was before the first of its edits.
+func (q *Queries) FirstFileEdits(ctx context.Context, sessionID string) ([]FirstFileEditsRow, error) {
+	rows, err := q.query(ctx, q.firstFileEditsStmt, firstFileEdits, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []FirstFileEditsRow{}
+	for rows.Next() {
+		var i FirstFileEditsRow
+		if err := rows.Scan(&i.ID, &i.Path, &i.Before); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const latestPromptID = `-- name: LatestPromptID :one
 WITH RECURSIVE up (id, parent_session_id) AS (
     SELECT s.id, s.parent_session_id FROM sessions s WHERE s.id = ?1

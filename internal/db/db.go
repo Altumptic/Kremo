@@ -81,6 +81,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteSkillsEnabledStmt, err = db.PrepareContext(ctx, deleteSkillsEnabled); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteSkillsEnabled: %w", err)
 	}
+	if q.firstFileEditsStmt, err = db.PrepareContext(ctx, firstFileEdits); err != nil {
+		return nil, fmt.Errorf("error preparing query FirstFileEdits: %w", err)
+	}
 	if q.getAverageResponseTimeStmt, err = db.PrepareContext(ctx, getAverageResponseTime); err != nil {
 		return nil, fmt.Errorf("error preparing query GetAverageResponseTime: %w", err)
 	}
@@ -326,6 +329,11 @@ func (q *Queries) Close() error {
 	if q.deleteSkillsEnabledStmt != nil {
 		if cerr := q.deleteSkillsEnabledStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteSkillsEnabledStmt: %w", cerr)
+		}
+	}
+	if q.firstFileEditsStmt != nil {
+		if cerr := q.firstFileEditsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing firstFileEditsStmt: %w", cerr)
 		}
 	}
 	if q.getAverageResponseTimeStmt != nil {
@@ -631,6 +639,7 @@ type Queries struct {
 	deleteSessionMessagesStmt            *sql.Stmt
 	deleteSkillsDisabledStmt             *sql.Stmt
 	deleteSkillsEnabledStmt              *sql.Stmt
+	firstFileEditsStmt                   *sql.Stmt
 	getAverageResponseTimeStmt           *sql.Stmt
 	getFileStmt                          *sql.Stmt
 	getFileByPathAndSessionStmt          *sql.Stmt
@@ -705,6 +714,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		deleteSessionMessagesStmt:            q.deleteSessionMessagesStmt,
 		deleteSkillsDisabledStmt:             q.deleteSkillsDisabledStmt,
 		deleteSkillsEnabledStmt:              q.deleteSkillsEnabledStmt,
+		firstFileEditsStmt:                   q.firstFileEditsStmt,
 		getAverageResponseTimeStmt:           q.getAverageResponseTimeStmt,
 		getFileStmt:                          q.getFileStmt,
 		getFileByPathAndSessionStmt:          q.getFileByPathAndSessionStmt,

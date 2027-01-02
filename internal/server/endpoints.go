@@ -7,6 +7,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/apigen"
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/mcpregistry"
+	"github.com/Altumptic/Kremo/internal/memory"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/subagents"
 	"github.com/Altumptic/Kremo/internal/undo"
@@ -110,10 +111,27 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Tags("activity").
 			PathParam("id", "Workspace ID").
 			QueryParam("all", "true adds every other project opened with Kremo").
-			QueryParam("days", "How many days back to look, today included; 371 when left out").
+			QueryParam("days", "How many days to cover; 371 when left out").
+			QueryParam("until", "The last of them, like 2027-01-31; today when left out").
 			Responds(activity.Report{}).
 			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceActivity),
+		apigen.Get("/v1/workspaces/{id}/memory").
+			Summary("Get what the agent remembers").
+			Description("Returns the notes the agent keeps between chats: about the user, which apply everywhere, and about this project.").
+			Tags("memory").
+			PathParam("id", "Workspace ID").
+			Responds(memory.Notes{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceMemory),
+		apigen.Post("/v1/workspaces/{id}/memory/forget").
+			Summary("Forget a note").
+			Description("Removes one note, named by its text. 404 when there is no such note.").
+			Tags("memory").
+			PathParam("id", "Workspace ID").
+			Accepts(proto.MemoryNote{}).
+			Fails(400, 404, 500).
+			Handle(c.handlePostWorkspaceMemoryForget),
 		apigen.Get("/v1/workspaces/{id}/sessions/{sid}/usage").
 			Summary("Get what a session used").
 			Description("Adds up the requests of a session and its subagents by model, and estimates what the subagents' cheaper models saved.").
@@ -731,6 +749,15 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Fails(400, 404, 500).
 			Handle(c.handlePostWorkspaceAgentSessionCancel),
 
+		apigen.Post("/v1/workspaces/{id}/agent/sessions/{sid}/interrupt").
+			Summary("Start the queued prompts now").
+			Description("Ends the running turn, and the prompts queued behind it run at once. Does nothing while none is queued.").
+			Tags("agent").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			Fails(404, 500).
+			Handle(c.handlePostWorkspaceAgentSessionInterrupt),
+
 		apigen.Get("/v1/workspaces/{id}/agent/sessions/{sid}/prompts/queued").
 			Summary("Get queued prompt status").
 			Description("Returns the number of queued prompts for the session.").
@@ -963,15 +990,39 @@ func (c *controllerV1) endpoints() []apigen.Endpoint {
 			Fails(400, 404, 500).
 			Handle(c.handleGetWorkspaceGitDiff),
 
+		apigen.Get("/v1/workspaces/{id}/sessions/{sid}/changes").
+			Summary("List files a session changed").
+			Description("Returns the files the agent edited in a session that differ from what they were "+
+				"before it, with the lines each one gained and lost. It needs no Git. Paths outside the "+
+				"project are absolute. Files a shell command names and wrote have the status written and no lines.").
+			Tags("session").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			Responds(proto.GitChanges{}).
+			Fails(404, 500).
+			Handle(c.handleGetWorkspaceSessionChanges),
+
+		apigen.Get("/v1/workspaces/{id}/sessions/{sid}/changes/diff").
+			Summary("Get the diff of a file a session changed").
+			Tags("session").
+			PathParam("id", "Workspace ID").
+			PathParam("sid", "Session ID").
+			QueryParam("path", "One of the paths the list of changes has").
+			Responds(proto.GitDiff{}).
+			Fails(400, 404, 500).
+			Handle(c.handleGetWorkspaceSessionDiff),
+
 		apigen.Get("/v1/workspaces/{id}/files").
 			Summary("List or search files").
 			Description("Returns the project's files and folders, as the TUI suggests them "+
 				"after an @. Paths are relative to the project and use forward slashes, and "+
 				"a folder's path ends in one. Ignored files are left out. With a query, the "+
-				"paths that match it come back, best first; without one, all of them in order.").
+				"paths that match it come back, best first; without one, all of them in order. "+
+				"A search stops after a few seconds with what it has found.").
 			Tags("project").
 			PathParam("id", "Workspace ID").
 			QueryParam("query", "Text to search the paths for; the match is fuzzy and ignores case").
+			QueryParam("folder", "Lists only what is right inside this folder, ignored files too; empty means the top one").
 			QueryParam("limit", "Most paths to return; defaults to 100, at most 10000").
 			QueryParam("dir", "Another folder of a project that spans several, as an absolute path").
 			Responds([]string{}).

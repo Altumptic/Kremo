@@ -608,6 +608,9 @@ type Options struct {
 	DisableDefaultProviders   bool         `json:"disable_default_providers,omitempty" jsonschema:"description=Ignore all default/embedded providers. When enabled\\, providers must be fully specified in the config file with base_url\\, models\\, and api_key - no merging with defaults occurs,default=false"`
 	Attribution               *Attribution `json:"attribution,omitempty" jsonschema:"description=Attribution settings for generated content"`
 	DisableMetrics            bool         `json:"disable_metrics,omitempty" jsonschema:"description=Disable sending metrics,default=false"`
+	DisableActivity           bool         `json:"disable_activity,omitempty" jsonschema:"description=Do not keep what every request used and hide the activity calendar. What was kept before stays on disk.,default=false"`
+	DisableMemory             bool         `json:"disable_memory,omitempty" jsonschema:"description=Do not remember anything from one chat to the next. What was remembered before stays on disk.,default=false"`
+	HiddenModels              []string     `json:"hidden_models,omitempty" jsonschema:"description=Models left out of the lists to choose from\\, each as provider/model. A hidden model still works where it is already chosen.,example=openai/gpt-4o-mini"`
 	InitializeAs              string       `json:"initialize_as,omitempty" jsonschema:"description=Name of the context file to create/update during project initialization,default=AGENTS.md,example=AGENTS.md,example=KREMO.md,example=CLAUDE.md,example=docs/LLMs.md"`
 	AutoLSP                   *bool        `json:"auto_lsp,omitempty" jsonschema:"description=Automatically setup LSPs based on root markers,default=true"`
 	RedactSecrets             *bool        `json:"redact_secrets,omitempty" jsonschema:"description=Hide API keys\\, tokens\\, passwords\\, and private keys found in tool output\\, shell commands\\, and attachments before they reach the model,default=true"`
@@ -839,6 +842,11 @@ func (o *Options) GetPinentryIntegrated() bool {
 		return true
 	}
 	return *o.PinentryIntegrated
+}
+
+// HidesModel reports whether the user left a model out of the lists.
+func (o *Options) HidesModel(provider, model string) bool {
+	return o != nil && slices.Contains(o.HiddenModels, provider+"/"+model)
 }
 
 // GetSavePlans reports whether finished plans are saved to disk. Enabled
@@ -1577,10 +1585,12 @@ func allToolNames() []string {
 		"glob",
 		"grep",
 		"ls",
+		"memory",
 		"question",
 		"sourcegraph",
 		"todos",
 		"view",
+		"web_search",
 		"write",
 		"list_mcp_resources",
 		"read_mcp_resource",
@@ -1637,9 +1647,11 @@ func resolvePlanTools(tools []string) []string {
 		"lsp_call_hierarchy",
 		"lsp_definition",
 		"lsp_symbols",
+		"memory",
 		"question",
 		"sourcegraph",
 		"view",
+		"web_search",
 	}
 	return filterSlice(tools, planTools, true)
 }

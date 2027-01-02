@@ -247,10 +247,29 @@ export interface KremoConfig {
     disabled_skills?: string[] | null;
     language?: AgentLanguage;
     default_mode?: string;
+    disable_activity?: boolean;
+    disable_memory?: boolean;
+    /** Left out of the lists, each as "provider/model". */
+    hidden_models?: string[] | null;
   } | null;
 }
 
-export type OptionKey = "language" | "default_mode" | "orchestrator" | "strata";
+export type OptionKey =
+  | "language"
+  | "default_mode"
+  | "orchestrator"
+  | "strata"
+  | "disable_activity"
+  | "disable_memory"
+  | "hidden_models";
+export type OptionValue = string | boolean | string[];
+
+/** What Kemchyk remembers between chats. */
+export interface MemoryNotes {
+  /** About the person, for every project. */
+  user: string[];
+  project: string[];
+}
 
 export type StrataLevel = "base" | "ridge" | "peak" | "summit";
 
@@ -317,6 +336,8 @@ export interface ActivityReport {
   streak: number;
   longest_streak: number;
   saved: number;
+  /** All the time there are records of, whatever the period. */
+  ever: { first?: string; days: number; longest_streak: number; total: Totals };
   /** Projects that could not be read. */
   unread?: string[] | null;
 }
@@ -446,7 +467,8 @@ export interface LockState {
 export interface GitChange {
   path: string;
   old_path?: string;
-  status: "added" | "modified" | "deleted" | "renamed" | string;
+  /** "written" is a file that a command wrote, without lines to compare. */
+  status: "added" | "modified" | "deleted" | "renamed" | "written" | string;
   added: number;
   removed: number;
   binary?: boolean;

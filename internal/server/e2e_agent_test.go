@@ -185,6 +185,7 @@ func (c *scriptedCoordinator) RunAccepted(ctx context.Context, accept *agent.Acc
 func (c *scriptedCoordinator) BeginAccepted(string) *agent.AcceptedRun { return nil }
 
 func (c *scriptedCoordinator) CancelClient(string, string) {}
+func (c *scriptedCoordinator) Interrupt(string)            {}
 
 func (c *scriptedCoordinator) Cancel(sessionID string) {
 	c.mu.Lock()

@@ -71,11 +71,16 @@ func TestOrchestratorAndActivity(t *testing.T) {
 		require.EqualValues(t, 120, report.Total.Tokens)
 		require.InDelta(t, 1.5, report.Saved, 1e-9)
 	}
+	var past activity.Report
+	require.Equal(t, http.StatusOK, do("GET", base+"/activity?days=366&until=2024-12-31", "", &past))
+	require.Equal(t, "2024-01-01", past.From)
+	require.Empty(t, past.Days)
+	require.Equal(t, 1, past.Ever.Days)
 	var chat activity.Chat
 	require.Equal(t, http.StatusOK, do("GET", base+"/sessions/"+chatInfo.ID+"/usage", "", &chat))
 	require.InDelta(t, 1.5, chat.Saved, 1e-9)
 	require.Equal(t, http.StatusNotFound, do("GET", base+"/sessions/gone/usage", "", nil))
-	for _, query := range []string{"?days=0", "?days=x", "?days=99999", "?all=maybe"} {
+	for _, query := range []string{"?days=0", "?days=x", "?days=99999", "?all=maybe", "?until=soon"} {
 		require.Equal(t, http.StatusBadRequest, do("GET", base+"/activity"+query, "", nil), query)
 	}
 	require.Equal(t, http.StatusNotFound, do("GET", "/v1/workspaces/gone/activity", "", nil))

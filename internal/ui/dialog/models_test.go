@@ -345,3 +345,34 @@ func TestModelsNarrowKeepsContext(t *testing.T) {
 	require.Contains(t, text, "Large Task")
 	require.Contains(t, text, largeModelInputPlaceholder)
 }
+
+// TestModelsHidden checks that hidden models leave the list, save for the one
+// in use, and come back when they are asked for.
+func TestModelsHidden(t *testing.T) {
+	t.Parallel()
+
+	m := newModelsTestDialog(t, false)
+	cfg := m.com.Config()
+	cfg.Options = &config.Options{HiddenModels: []string{"openai/model-00", "openai/model-01"}}
+	group := func() []ModelGroup {
+		sty := m.com.Styles
+		openai := catwalk.Provider{ID: "openai", Name: "OpenAI"}
+		g := NewModelGroup(sty, "OpenAI", true)
+		for i := range 3 {
+			g.AppendItems(NewModelItem(sty, openai, catwalk.Model{ID: fmt.Sprintf("model-%02d", i), Name: "M"}, ModelTypeLarge, false))
+		}
+		return []ModelGroup{g}
+	}
+	current := config.SelectedModel{Provider: "openai", Model: "model-00"}
+
+	left := m.withoutHidden(group(), current)
+	require.Len(t, left, 1)
+	require.Len(t, left[0].Items, 2)
+	require.Equal(t, "model-00", left[0].Items[0].model.ID)
+	require.Equal(t, "model-02", left[0].Items[1].model.ID)
+
+	m.showHidden = true
+	all := m.withoutHidden(group(), current)
+	require.Len(t, all[0].Items, 3)
+	require.Contains(t, all[0].Items[1].model.Name, "(")
+}

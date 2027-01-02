@@ -247,8 +247,9 @@ option reset <list-key>    # clear a list option back to empty
   stops hiding API keys, tokens, and passwords from the model.
 - **Boolean keys phrased positively** (stored as the negated field): `metrics`,
   `auto-summarize`, `provider-auto-update`,
-  `default-providers`, `subagents`. Example: `option metrics false` disables
+  `default-providers`, `subagents`, `activity`, `memory`. Example: `option metrics false` disables
   metrics; `option subagents false` stops agents from starting subagents.
+- **List keys**: `hide-model <provider>/<model>` leaves a model out of the lists to choose from; repeat it for more.
 - **String keys**: `data-directory`, `initialize-as`, `notifications`, `language` (`auto`, `en`, or `uk`: the language the agent answers in), `default-mode` (`normal`, `yolo`, `sysadmin`, or `plan`: the mode Kremo starts in), `strata` (`off`, `base`, `ridge`, `peak`, or `summit`: how much model, context and tooling every message gets; `model base|ridge|peak|summit <provider>/<id>` gives a level a model of its own).
 - **Auto-summarize threshold**: `option auto-summarize-threshold N` (1-99)
   summarizes the conversation once N% of the model's context window is used.

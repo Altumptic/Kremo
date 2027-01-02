@@ -820,10 +820,13 @@ func (c *Client) AgentDiscardSummarizeSession(ctx context.Context, id, sessionID
 }
 
 // Activity adds up what was used by day, over the last days or a year.
-func (c *Client) Activity(ctx context.Context, id string, all bool, days int) (activity.Report, error) {
+func (c *Client) Activity(ctx context.Context, id string, all bool, days int, until time.Time) (activity.Report, error) {
 	query := url.Values{"all": []string{strconv.FormatBool(all)}}
 	if days > 0 {
 		query.Set("days", strconv.Itoa(days))
+	}
+	if !until.IsZero() {
+		query.Set("until", until.Format(time.DateOnly))
 	}
 	var report activity.Report
 	err := c.usageJSON(ctx, fmt.Sprintf("/workspaces/%s/activity", id), query, &report)

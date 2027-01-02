@@ -46,3 +46,25 @@ func (c *controllerV1) handleGetWorkspaceGitDiff(w http.ResponseWriter, r *http.
 	}
 	jsonEncode(w, diff)
 }
+
+// handleGetWorkspaceSessionChanges lists the files the agent changed in a
+// session.
+func (c *controllerV1) handleGetWorkspaceSessionChanges(w http.ResponseWriter, r *http.Request) {
+	changes, err := c.backend.SessionChanges(r.Context(), r.PathValue("id"), r.PathValue("sid"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, changes)
+}
+
+// handleGetWorkspaceSessionDiff returns the diff of one file the agent changed
+// in a session.
+func (c *controllerV1) handleGetWorkspaceSessionDiff(w http.ResponseWriter, r *http.Request) {
+	diff, err := c.backend.SessionDiff(r.Context(), r.PathValue("id"), r.PathValue("sid"), r.URL.Query().Get("path"))
+	if err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	jsonEncode(w, diff)
+}

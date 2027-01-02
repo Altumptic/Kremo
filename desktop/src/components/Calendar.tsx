@@ -23,7 +23,7 @@ export const Calendar: React.FC<{
   // In a narrow window the newest weeks are the ones to see.
   useLayoutEffect(() => {
     if (box.current) box.current.scrollLeft = box.current.scrollWidth;
-  }, []);
+  }, [report.to]);
 
   const at = (e: React.PointerEvent<SVGSVGElement>) => {
     const area = e.currentTarget.getBoundingClientRect();
@@ -34,14 +34,14 @@ export const Calendar: React.FC<{
   };
   const pick = (e: React.PointerEvent<SVGSVGElement>) => {
     const date = at(e);
-    if (date && date !== selected) onSelect(date);
+    if (date && date >= report.from && date !== selected) onSelect(date);
   };
   const move = (e: React.KeyboardEvent) => {
     const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
     if (!step) return;
     e.preventDefault();
     const next = shift(selected, step);
-    if (next >= weeks[0][0].date && next <= report.to) onSelect(next);
+    if (next >= weeks[0][0].date && next >= report.from && next <= report.to) onSelect(next);
   };
 
   const names = [tr("Mon", "Пн"), tr("Wed", "Ср"), tr("Fri", "Пт")];
@@ -73,7 +73,7 @@ export const Calendar: React.FC<{
           </text>
         ))}
         {weeks.map((week, x) =>
-          week.map((day, y) => <Stitch key={day.date} x={LEFT + x * CELL} y={TOP + y * CELL} level={day.level} />),
+          week.map((day, y) => day.date >= report.from && <Stitch key={day.date} x={LEFT + x * CELL} y={TOP + y * CELL} level={day.level} />),
         )}
         {index >= 0 && (
           <rect

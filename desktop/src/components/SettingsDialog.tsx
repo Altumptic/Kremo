@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppWindow,
   Bell,
+  BookMarked,
   Check,
   FolderOpen,
   Globe,
@@ -16,19 +17,22 @@ import {
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
+  Trash2,
   Volume2,
   X,
 } from "lucide-react";
 import { api } from "../lib/api";
 import * as bridge from "../lib/bridge";
 import { BROWSER_MCP, browserServer, isBrowserServer } from "../lib/browserControl";
+import { busySessionIds } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { agentName, tr } from "../lib/i18n";
 import { fullAccess, modeOf, modes } from "../lib/modes";
 import { resetPrefs, setPrefs, THEME_INFO, useSettings } from "../lib/settings";
 import { chime } from "../lib/signal";
 import { CHOICES, type SWITCHES } from "../lib/storage";
-import type { AgentLanguage, PermissionMode, Permissions as Allowed } from "../lib/types";
+import { baseName } from "../lib/time";
+import type { AgentLanguage, MemoryNotes, PermissionMode, Permissions as Allowed } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 import { useUi } from "../state/ui";
 import { Segmented, Toggle } from "./common";
@@ -44,6 +48,7 @@ const sections = () =>
     { id: "browser", label: tr("Browser", "Браузер"), icon: <Globe size={15} /> },
     { id: "look", label: tr("Appearance", "Вигляд"), icon: <Palette size={15} /> },
     { id: "chat", label: tr("Chat", "Чат"), icon: <MessageSquare size={15} /> },
+    { id: "memory", label: tr("Memory", "Пам’ять"), icon: <BookMarked size={15} /> },
     { id: "signals", label: tr("Notifications", "Сповіщення"), icon: <Bell size={15} /> },
     { id: "passcode", label: tr("Passcode", "Код доступу"), icon: <LockKeyhole size={15} /> },
     { id: "keys", label: tr("Shortcuts", "Клавіші"), icon: <Keyboard size={15} /> },
@@ -178,6 +183,16 @@ const General: React.FC = () => {
           ["new", tr("New chat", "З новим чатом")],
         ]}
       />
+      <Row
+        title={tr("Activity", "Активність")}
+        hint={tr("A calendar of tokens and costs by day, kept on this computer alone. Also applies in the terminal.", "Календар токенів і витрат за днями, який зберігається лише на цьому комп’ютері. Діє й у терміналі.")}
+      >
+        <Toggle
+          label={tr("Activity", "Активність")}
+          checked={!config?.options?.disable_activity}
+          onChange={(on) => void setOption("disable_activity", !on)}
+        />
+      </Row>
       <Row
         title={tr("Reset settings", "Скинути налаштування")}
         hint={tr("Your chats and providers stay.", "Чати й провайдери залишаться.")}
@@ -548,8 +563,18 @@ const Chat: React.FC = () => {
         ]}
       />
       <Choice
+        name="webImages"
+          title={tr("Pictures from the web", "Картинки з інтернету")}
+          hint={tr("Loading one tells its site that you read the answer. Pictures on this computer always show.", "Завантажена картинка повідомляє своєму сайту, що ви читаєте відповідь. Картинки з цього комп’ютера видно завжди.")}
+          options={[
+            ["ask", tr("On a click", "Після натискання")],
+            ["always", tr("At once", "Одразу")],
+          ]}
+        />
+      <Choice
         name="thoughts"
         title={tr("Thought process", "Хід думок")}
+        hint={tr("Hide: what he says on the way to a step folds into one line too.", "Сховати: те, що він пише дорогою до кроку, теж згортається в один рядок.")}
         options={[
           ["hidden", tr("Hide", "Сховати")],
           ["closed", tr("Folded", "Згорнуто")],
@@ -574,24 +599,86 @@ const Chat: React.FC = () => {
   );
 };
 
-const Signals: React.FC = () => (
-  <>
-    <p className="settings-note">
-      {tr(
-        "When Kemchyk finishes or needs an answer, and Kremo is not the window in front.",
-        "Коли Кемчик закінчив або чекає на відповідь, а перед вами інше вікно.",
+/** What Kemchyk keeps in mind from one chat to the next. */
+const Memory: React.FC = () => {
+  const { config, setOption, workspaceId, place } = useKremo();
+  const { notify } = useUi();
+  const [notes, setNotes] = useState<MemoryNotes | null>(null);
+  const on = !config?.options?.disable_memory;
+
+  useEffect(() => {
+    if (workspaceId) api.memory(workspaceId).then(setNotes, (e) => notify("error", errorMessage(e)));
+  }, [workspaceId, notify]);
+
+  const forget = async (scope: keyof MemoryNotes, note: string) => {
+    try {
+      await api.forgetNote(workspaceId, scope, note);
+      setNotes((n) => n && { ...n, [scope]: n[scope].filter((x) => x !== note) });
+    } catch (e) {
+      notify("error", errorMessage(e));
+    }
+  };
+
+  const list = (scope: keyof MemoryNotes, title: string) => (
+    <>
+      <h3>{title}</h3>
+      {!notes?.[scope].length ? (
+        <p className="settings-note">{tr("Nothing yet.", "Поки нічого.")}</p>
+      ) : (
+        <ul className="notes">
+          {notes[scope].map((note) => (
+            <li key={note}>
+              <span>{note}</span>
+              <button className="icon-btn icon-btn-sm is-danger" title={tr("Forget", "Забути")} aria-label={`${tr("Forget", "Забути")}: ${note}`} onClick={() => void forget(scope, note)}>
+                <Trash2 size={13} />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-    </p>
-    <div className="rows">
-      <Switch name="flash" title={tr("Flash the taskbar button", "Блимати кнопкою на панелі завдань")} />
-      <Switch name="sound" title={tr("Play a sound", "Відтворювати звук")} />
-      <Row title={tr("Listen to the sound", "Прослухати звук")}>
-        <button className="btn btn-sm" onClick={chime}>
-          <Volume2 size={13} /> {tr("Play", "Прослухати")}
+    </>
+  );
+
+  return (
+    <>
+      <div className="rows">
+        <Row
+          title={tr("Remember between chats", "Пам’ятати між чатами")}
+          hint={tr("Tell him to remember something, and every later chat starts with it. Kept on this computer. Also applies in the terminal.", "Попросіть щось запам’ятати, і кожен наступний чат почнеться з цього. Зберігається на цьому комп’ютері. Діє й у терміналі.")}
+        >
+          <Toggle label={tr("Remember between chats", "Пам’ятати між чатами")} checked={on} onChange={(next) => void setOption("disable_memory", !next)} />
+        </Row>
+      </div>
+      {list("user", tr("About you, in every project", "Про вас, у кожному проєкті"))}
+      {list("project", `${tr("About this project", "Про цей проєкт")}: ${place.whole ? tr("whole computer", "увесь комп’ютер") : baseName(place.path)}`)}
+    </>
+  );
+};
+
+const Signals: React.FC = () => (
+  <div className="rows">
+    <Choice
+      name="soundWhen"
+      title={tr("Sound", "Звук")}
+      hint={tr("When Kemchyk finishes or needs an answer.", "Коли Кемчик закінчив або чекає на вашу відповідь.")}
+      options={[
+        ["always", tr("Always", "Завжди")],
+        ["away", tr("In other windows", "В інших вікнах")],
+        ["off", tr("Off", "Вимкнено")],
+      ]}
+    />
+    <Row title={tr("Listen", "Прослухати")} hint={tr("They differ, so you can tell them apart without looking.", "Вони різні, щоб ви впізнавали їх не дивлячись.")}>
+      <span className="flex-row">
+        <button className="btn btn-sm" onClick={() => void chime("done").catch(() => undefined)}>
+          <Volume2 size={13} /> {tr("Done", "Готово")}
         </button>
-      </Row>
-    </div>
-  </>
+        <button className="btn btn-sm" onClick={() => void chime("needs").catch(() => undefined)}>
+          <Volume2 size={13} /> {tr("Needs you", "Потрібні ви")}
+        </button>
+      </span>
+    </Row>
+    <Switch name="flash" title={tr("Flash the taskbar button", "Блимати кнопкою на панелі завдань")} hint={tr("While another window is in front.", "Коли перед вами інше вікно.")} />
+  </div>
 );
 
 const Shortcuts: React.FC = () => {
@@ -651,8 +738,124 @@ const PasscodeSection: React.FC<Links> = ({ onClose }) => (
   />
 );
 
-const About: React.FC<Links> = ({ onIntro }) => {
-  const { daemon, place } = useKremo();
+/** The folder Kemchyk works in, with a way to another one. */
+const FolderRow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { place, openPlace } = useKremo();
+  const { notify } = useUi();
+  const change = async () => {
+    try {
+      const [first, ...rest] = await bridge.pickFolders(tr("Choose the folder to work in, or several for one project", "Виберіть теку для роботи або кілька для одного проєкту"), place.path);
+      if (!first) return;
+      onClose();
+      openPlace(first, false, rest.length ? rest : undefined);
+    } catch (e) {
+      notify("error", errorMessage(e));
+    }
+  };
+  return (
+    <Row title={tr("Project folder", "Тека проєкту")}>
+      <span className="flex-row row-value">
+        <code title={place.path}>{place.whole ? tr("whole computer", "увесь комп’ютер") : place.path || tr("not opened", "не відкрита")}</code>
+        <button className="btn btn-sm" onClick={() => void change()}>
+          <FolderOpen size={13} /> {tr("Change", "Змінити")}
+        </button>
+      </span>
+    </Row>
+  );
+};
+
+/** The local core: its address, its port and its program. */
+const CoreRows: React.FC = () => {
+  const { daemon, chat, phase, restartCore } = useKremo();
+  const { confirm, notify } = useUi();
+  const [choice, setChoice] = useState<bridge.CoreChoice | null>(null);
+  const [port, setPort] = useState("");
+
+  const take = useCallback((next: bridge.CoreChoice) => {
+    setChoice(next);
+    setPort(next.port ? String(next.port) : "");
+  }, []);
+  const fail = useCallback((e: unknown) => notify("error", errorMessage(e)), [notify]);
+  useEffect(() => {
+    bridge.coreChoice().then(take, fail);
+  }, [take, fail]);
+
+  const restart = async () => {
+    if (busySessionIds(chat).length > 0) {
+      const ok = await confirm({
+        title: tr("Restart the core?", "Перезапустити ядро?"),
+        body: tr("Kemchyk is at work, and a restart stops him. The chat stays.", "Кемчик зараз працює, і перезапуск його зупинить. Чат залишиться."),
+        confirmLabel: tr("Restart", "Перезапустити"),
+      });
+      if (!ok) return;
+    }
+    restartCore(true);
+  };
+
+  const apply = async (change: () => Promise<bridge.CoreChoice | null>) => {
+    try {
+      const next = await change();
+      if (!next) return;
+      await restart();
+      take(next);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  const wanted = Number(port || 0);
+  const valid = Number.isInteger(wanted) && (wanted === 0 || (wanted >= 1024 && wanted <= 65535));
+  const taken = phase.status === "ready" && choice && choice.port > 0 && daemon?.running && daemon.port !== choice.port;
+  return (
+    <>
+      <Row title={tr("Local core", "Локальне ядро")} hint={tr("The part that talks to the models and keeps the chats. Only this computer can reach it.", "Частина, що спілкується з моделями й зберігає чати. Доступна лише з цього комп’ютера.")}>
+        <span className="flex-row row-value">
+          <code>{daemon?.running ? `127.0.0.1:${daemon.port}` : tr("stopped", "зупинено")}</code>
+          <button className="btn btn-sm" onClick={() => void restart()}>
+            <RotateCcw size={13} /> {tr("Restart", "Перезапустити")}
+          </button>
+        </span>
+      </Row>
+      <Row
+        title={tr("Port of the core", "Порт ядра")}
+        hint={
+          taken
+            ? tr(`Another program has port ${choice.port}, so a free one is in use.`, `Порт ${choice.port} зайняла інша програма, тому використано вільний.`)
+            : tr("Empty: any free one at every start.", "Порожньо: щоразу будь-який вільний.")
+        }
+      >
+        <form
+          className="flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (valid) void apply(() => bridge.setCorePort(wanted));
+          }}
+        >
+          <input className="input port" inputMode="numeric" aria-label={tr("Port of the core", "Порт ядра")} aria-invalid={!valid} placeholder={tr("auto", "авто")} value={port} onChange={(e) => setPort(e.target.value.replace(/\D/g, "").slice(0, 5))} />
+          <button className="btn btn-sm" disabled={!choice || !valid || wanted === choice.port}>
+            {tr("Apply", "Застосувати")}
+          </button>
+        </form>
+      </Row>
+      <Row title={tr("Program of the core", "Програма ядра")} hint={tr("Your own build of Kremo can take its place.", "Замість нього може працювати ваша власна збірка Kremo.")}>
+        <span className="flex-row row-value">
+          <code title={choice?.path}>{choice?.path || tr("came with the app", "з комплекту")}</code>
+          {choice?.path && (
+            <button className="btn btn-sm" onClick={() => void apply(bridge.resetCorePath)}>
+              {tr("Use the built-in one", "Повернути комплектну")}
+            </button>
+          )}
+          <button className="btn btn-sm" onClick={() => void apply(() => bridge.pickCore(tr("Choose the program of a Kremo core", "Виберіть програму ядра Kremo")))}>
+            {tr("Change", "Змінити")}
+          </button>
+        </span>
+      </Row>
+    </>
+  );
+};
+
+const About: React.FC<Links> = ({ onClose, onIntro }) => {
+  const { daemon } = useKremo();
   return (
     <>
       <section className="about">
@@ -696,12 +899,8 @@ const About: React.FC<Links> = ({ onIntro }) => {
         <Row title={tr("Version", "Версія")}>
           <code>{daemon?.version || tr("unknown", "невідома")}</code>
         </Row>
-        <Row title={tr("Project folder", "Тека проєкту")}>
-          <code>{place.path || tr("not opened", "не відкрита")}</code>
-        </Row>
-        <Row title={tr("Local core", "Локальне ядро")}>
-          <code>{daemon?.running ? `127.0.0.1:${daemon.port}` : tr("stopped", "зупинено")}</code>
-        </Row>
+        <FolderRow onClose={onClose} />
+        <CoreRows />
         <Row title={tr("License", "Ліцензія")} hint={tr("Built on Crush by Charm.", "Створено на основі Crush від Charm.")}>
           <code>FSL-1.1-MIT</code>
         </Row>
@@ -723,6 +922,7 @@ const BODY: Record<Section, React.FC<Links>> = {
   browser: BrowserSection,
   look: Appearance,
   chat: Chat,
+  memory: Memory,
   signals: Signals,
   passcode: PasscodeSection,
   keys: Shortcuts,

@@ -54,6 +54,20 @@ func (s *service) EditsSince(ctx context.Context, sessionID, messageID string) (
 	return edits, nil
 }
 
+// Originals returns the files the agent edited in a session as they were before
+// it, in the order they were first edited. Only Path and Before are set.
+func (s *service) Originals(ctx context.Context, sessionID string) ([]Edit, error) {
+	rows, err := s.q.FirstFileEdits(ctx, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	edits := make([]Edit, len(rows))
+	for i, row := range rows {
+		edits[i] = Edit{Path: row.Path, Before: row.Before}
+	}
+	return edits, nil
+}
+
 // ForgetEdit drops an edit that was undone.
 func (s *service) ForgetEdit(ctx context.Context, id int64) error {
 	return s.q.DeleteFileEdit(ctx, id)

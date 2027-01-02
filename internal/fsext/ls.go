@@ -2,6 +2,7 @@ package fsext
 
 import (
 	"cmp"
+	"context"
 	"errors"
 	"log/slog"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/Altumptic/Kremo/internal/csync"
 	"github.com/Altumptic/Kremo/internal/home"
@@ -269,6 +271,11 @@ func (dl *directoryLister) shouldIgnore(path string, ignorePatterns []string, is
 
 // ListDirectory lists files and directories in the specified path.
 func ListDirectory(initialPath string, ignorePatterns []string, depth, limit int) ([]string, bool, error) {
+	return listDirectory(context.Background(), initialPath, ignorePatterns, depth, limit)
+}
+
+// listDirectory stops at what it has found once ctx is over.
+func listDirectory(ctx context.Context, initialPath string, ignorePatterns []string, depth, limit int) ([]string, bool, error) {
 	found := csync.NewSlice[string]()
 	dl := NewDirectoryLister(initialPath)
 
@@ -281,6 +288,9 @@ func ListDirectory(initialPath string, ignorePatterns []string, depth, limit int
 	}
 
 	err := fastwalk.Walk(&conf, initialPath, func(path string, d os.DirEntry, err error) error {
+		if ctx.Err() != nil {
+			return filepath.SkipAll
+		}
 		if err != nil {
 			return nil // Skip files we don't have permission to access
 		}
@@ -319,12 +329,21 @@ func ListDirectory(initialPath string, ignorePatterns []string, depth, limit int
 	return matches, truncated || errors.Is(err, filepath.SkipAll), nil
 }
 
+// listTime bounds how long ListFiles looks.
+const listTime = 4 * time.Second
+
 // ListFiles returns the files and folders under dir that aren't ignored,
 // sorted. The paths are relative to dir and use slashes, and a folder's ends
-// in one. Depth and limit bound the walk as in [ListDirectory].
-func ListFiles(dir string, depth, limit int) ([]string, error) {
+// in one. Depth and limit bound the walk as in [ListDirectory], and so does
+// time: a whole disk would take minutes, so what a few seconds found has to do.
+func ListFiles(ctx context.Context, dir string, depth, limit int) ([]string, error) {
 	dir = filepath.Clean(dir)
-	found, _, err := ListDirectory(dir, nil, depth, limit)
+	walk, cancel := context.WithTimeout(ctx, listTime)
+	defer cancel()
+	found, _, err := listDirectory(walk, dir, nil, depth, limit)
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
 		return nil, err
 	}

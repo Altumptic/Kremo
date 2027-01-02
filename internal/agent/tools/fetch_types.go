@@ -31,8 +31,8 @@ type WebFetchParams struct {
 
 // WebSearchParams defines the parameters for the web_search tool.
 type WebSearchParams struct {
-	Query      string `json:"query" description:"The search query to find information on the web"`
-	MaxResults int    `json:"max_results,omitempty" description:"Maximum number of results to return (default: 10, max: 20)"`
+	Query      string `json:"query" description:"The search query"`
+	MaxResults int    `json:"max_results,omitempty" description:"Default 10, at most 20"`
 }
 
 // FetchParams defines the parameters for the simple fetch tool.

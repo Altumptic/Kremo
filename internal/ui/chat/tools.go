@@ -332,6 +332,8 @@ func NewToolMessageItem(
 		item = NewWebFetchToolMessageItem(sty, toolCall, result, canceled)
 	case tools.WebSearchToolName:
 		item = NewWebSearchToolMessageItem(sty, toolCall, result, canceled)
+	case tools.MemoryToolName:
+		item = NewMemoryToolMessageItem(sty, toolCall, result, canceled)
 	case tools.TodosToolName:
 		item = NewTodosToolMessageItem(sty, toolCall, result, canceled)
 	case tools.QuestionToolName:
@@ -2148,6 +2150,8 @@ func prettifyToolName(name string) string {
 		return i18n.T("List")
 	case tools.SourcegraphToolName:
 		return i18n.T("Sourcegraph")
+	case tools.MemoryToolName:
+		return i18n.T("Memory")
 	case tools.TodosToolName:
 		return i18n.T("To-Do")
 	case tools.ViewToolName:

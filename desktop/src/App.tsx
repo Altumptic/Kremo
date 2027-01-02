@@ -23,7 +23,8 @@ import { tr } from "./lib/i18n";
 import { say } from "./lib/ukrainian";
 import { idleFor } from "./lib/idle";
 import { settings, setPrefs, stepTextSize, THEME_INFO, useSettings } from "./lib/settings";
-import { loadState, updateState, type PanelTab, type Tab } from "./lib/storage";
+import { placeKey } from "./lib/places";
+import { loadState, panelOf, updateState, withPanel, type PanelTab, type Tab } from "./lib/storage";
 import { ago } from "./lib/time";
 import type { Session } from "./lib/types";
 import { useKremo } from "./state/KremoStore";
@@ -68,10 +69,15 @@ const stamp = (s: Session) => s.updated_at || s.created_at || 0;
 /** In a small window the panel lies over the chat, so it opens only when asked. */
 const panelCovers = () => window.matchMedia("(max-width: 860px)").matches;
 
+function panelFor(project: string) {
+  const { open, tab } = panelOf(loadState(), project);
+  return { project, open: open && !panelCovers(), tab };
+}
+
 export default function App() {
   const {
     phase, daemon, chat, sessionId, streamConnected, retry, selectSession, deleteSession, renameSession, passcode,
-    lockScreen, place: where, setWorkMode, compact,
+    lockScreen, place: where, setWorkMode, compact, config,
   } = useKremo();
   const { notify, confirm } = useUi();
   const { autoLock } = useSettings();
@@ -84,10 +90,14 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [section, setSection] = useState<Section>("general");
+  const [width, setWidth] = useState(() => loadState().panelWidth);
   const [panel, setPanel] = useState(() => {
-    const { panelOpen, panelTab, panelWidth } = loadState();
-    return { open: panelOpen && !panelCovers(), tab: panelTab, width: panelWidth };
+    const { place } = loadState();
+    return panelFor(place ? placeKey(place) : "");
   });
+  // Every project has a panel of its own, and finds it as it was left.
+  const project = where.path ? placeKey(where) : "";
+  if (project && project !== panel.project) setPanel(panelFor(project));
   const [intro, setIntro] = useState(() => !loadState().greeted);
   const [allChats, setAllChats] = useState(false);
   /** The chat whose name is being written. */
@@ -115,8 +125,10 @@ export default function App() {
   const togglePanel = useCallback(() => setPanel((p) => ({ ...p, open: !p.open })), []);
   const showPanel = useCallback((next: PanelTab) => setPanel((p) => ({ ...p, open: true, tab: next })), []);
   useEffect(() => {
-    updateState(() => (panelCovers() ? { panelTab: panel.tab } : { panelOpen: panel.open, panelTab: panel.tab }));
-  }, [panel.open, panel.tab]);
+    const { project, open, tab } = panel;
+    if (!project) return;
+    updateState((s) => (panelCovers() ? withPanel(s, project, { tab }) : { ...withPanel(s, project, { open, tab }), panelOpen: open }));
+  }, [panel]);
 
   const lock = useCallback(() => {
     if (passcode) {
@@ -170,7 +182,7 @@ export default function App() {
   );
   const current = sessions.find((s) => s.id === sessionId);
 
-  const NAV = nav();
+  const NAV = nav().filter((n) => n.id !== "activity" || !config?.options?.disable_activity);
   const actions: PaletteAction[] = [
     { id: "new", label: tr("New chat", "Новий чат"), hint: "Ctrl+N", run: newChat },
     {
@@ -251,12 +263,12 @@ export default function App() {
         : tr("Core stopped", "Ядро зупинено");
   const shown = allChats ? sessions : sessions.slice(0, CHATS_SHOWN);
   const place =
-    tab === "chat" ? current?.title || tr("New chat", "Новий чат") : NAV.find((n) => n.id === tab)?.label;
+    tab === "chat" ? current?.title || tr("New chat", "Новий чат") : nav().find((n) => n.id === tab)?.label;
 
   return (
     <div
       className={`shell ${sidebar ? "" : "is-wide"} ${panel.open ? "has-panel" : ""}`}
-      style={{ "--panel-width": `${panel.width}px` } as React.CSSProperties}
+      style={{ "--panel-width": `${width}px` } as React.CSSProperties}
     >
       <header className="titlebar" data-tauri-drag-region>
         <div className="titlebar-tools">
@@ -456,11 +468,13 @@ export default function App() {
       </main>
 
       <SidePanel
+        key={panel.project}
         {...panel}
+        width={width}
         onTab={showPanel}
-        onWidth={(width, done) => {
-          setPanel((p) => ({ ...p, width }));
-          if (done) updateState(() => ({ panelWidth: width }));
+        onWidth={(next, done) => {
+          setWidth(next);
+          if (done) updateState(() => ({ panelWidth: next }));
         }}
         onClose={togglePanel}
         onWidget={widget}

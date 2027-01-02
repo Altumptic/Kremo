@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Hand, Keyboard, SquareTerminal, X } from "lucide-react";
-import { EmptyState } from "../components/common";
+import { Hand, Keyboard, Plus, SquareTerminal, X } from "lucide-react";
+import { EmptyState, Loading } from "../components/common";
 import { api, ApiError } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { agentName, tr } from "../lib/i18n";
+import { baseName } from "../lib/time";
 import { terminalKey, type TerminalKey } from "../lib/terminalKeys";
 import type { TerminalInfo, TerminalScreen, TerminalSpan } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
@@ -254,48 +255,81 @@ const Screen: React.FC<{ id: string; active: boolean; onGone: () => void; onInfo
   );
 };
 
-export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
-  const { workspaceId, sessionId, createSession } = useKremo();
-  const { notify } = useUi();
-  const [current, setCurrent] = useState<TerminalInfo | null>(null);
-  const [opening, setOpening] = useState(false);
+/** A short name for a terminal in the list of them. */
+const nameOf = (t: TerminalInfo) =>
+  t.user_opened ? baseName(t.title || t.command || "") || tr("Terminal", "Термінал") : `${agentName()}: ${t.title || t.command}`;
 
-  // Terminals the agent opens show up by themselves.
-  const running = Boolean(current && !current.exited);
+export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
+  const { workspaceId } = useKremo();
+  const { notify } = useUi();
+  const [list, setList] = useState<TerminalInfo[]>([]);
+  const [chosen, setChosen] = useState("");
+  const [opening, setOpening] = useState(false);
+  const [problem, setProblem] = useState("");
+  const starting = useRef(false);
+  const current = list.find((t) => t.id === chosen) ?? null;
+
+  const keep = useCallback(
+    (t: TerminalInfo) => setList((l) => (l.some((x) => x.id === t.id) ? l.map((x) => (x.id === t.id ? t : x)) : [...l, t])),
+    [],
+  );
+
+  const open = useCallback(async () => {
+    if (starting.current || !workspaceId) return;
+    starting.current = true;
+    setOpening(true);
+    setProblem("");
+    try {
+      const t = await api.openTerminal(workspaceId, 80, 24);
+      // The ones that ended make room.
+      setList((l) => [...l.filter((x) => !x.exited), t]);
+      setChosen(t.id);
+    } catch (e) {
+      setProblem(errorMessage(e));
+    } finally {
+      starting.current = false;
+      setOpening(false);
+    }
+  }, [workspaceId]);
+
+  // Another folder has terminals of its own.
   useEffect(() => {
-    if (!active || running || !workspaceId) return;
+    setList([]);
+    setChosen("");
+  }, [workspaceId]);
+
+  // A shell is there as soon as someone looks. Those that Kemchyk opens show
+  // up by themselves.
+  const state = useRef({ list, chosen });
+  state.current = { list, chosen };
+  useEffect(() => {
+    if (!active || !workspaceId) return;
     let over = false;
-    const look = async () => {
-      const list = await api.listTerminals(workspaceId).catch(() => null);
-      const live = list?.filter((t) => !t.exited).at(-1);
-      if (live && !over) setCurrent(live);
+    const look = async (first: boolean) => {
+      const found = await api.listTerminals(workspaceId).catch(() => null);
+      if (over || !found) return;
+      const live = found.filter((t) => !t.exited);
+      const { list: old, chosen: id } = state.current;
+      const fresh = live.filter((t) => !old.some((o) => o.id === t.id));
+      // The one that ended stays until the person leaves it.
+      const ended = old.filter((t) => t.id === id && !live.some((l) => l.id === t.id));
+      setList([...ended, ...live]);
+      const his = fresh.find((t) => !t.user_opened);
+      if (his) setChosen(his.id);
+      else if (!live.some((t) => t.id === id)) {
+        if (first && live.length) setChosen(live[live.length - 1].id);
+        else if (first) void open();
+      }
     };
-    void look();
-    const timer = setInterval(() => void look(), 3000);
+    void look(true);
+    const timer = setInterval(() => document.hidden || void look(false), 3000);
     return () => {
       over = true;
       clearInterval(timer);
     };
-  }, [active, running, workspaceId]);
+  }, [active, workspaceId, open]);
 
-  const open = async () => {
-    setOpening(true);
-    try {
-      const sid = sessionId || (await createSession(tr("Terminal", "Термінал")));
-      if (sid) setCurrent(await api.openTerminal(workspaceId, sid, 80, 24));
-    } catch (e) {
-      notify(
-        "error",
-        e instanceof ApiError && e.status === 409
-          ? tr("Another terminal is open. Kremo runs one at a time.", "Уже відкрито інший термінал. У Kremo одночасно працює лише один.")
-          : `${tr("Could not open a terminal", "Не вдалося відкрити термінал")}: ${errorMessage(e)}`,
-      );
-    } finally {
-      setOpening(false);
-    }
-  };
-
-  const control = async (action: "agent" | "user" | "kill") => {
+  const control = async (action: "agent" | "user") => {
     if (!current) return;
     try {
       await api.controlTerminal(workspaceId, current.id, action);
@@ -304,13 +338,22 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
     }
   };
 
+  const close = (t: TerminalInfo) => {
+    const left = list.filter((x) => x.id !== t.id);
+    setList(left);
+    if (t.id === chosen) setChosen(left[left.length - 1]?.id ?? "");
+    if (!t.exited) void api.controlTerminal(workspaceId, t.id, "kill").catch((e) => notify("error", errorMessage(e)));
+  };
+
   if (!current) {
-    return (
-      <EmptyState title={tr("Your shell, next to the chat", "Ваш термінал поруч із чатом")}>
-        {tr("Kemchyk does not see what you type here. His own terminals show up here too.", "Кемчик не бачить, що ви тут пишете. Його термінали теж з’являться тут.")}
+    return opening ? (
+      <Loading />
+    ) : (
+      <EmptyState title={problem ? tr("Could not open a terminal", "Не вдалося відкрити термінал") : tr("Your shell, next to the chat", "Ваш термінал поруч із чатом")}>
+        {problem || tr("Kemchyk does not see what you type here. His own terminals show up here too.", "Кемчик не бачить, що ви тут пишете. Його термінали теж з’являться тут.")}
         <br />
-        <button className="btn btn-primary panel-cta" disabled={opening || !workspaceId} onClick={() => void open()}>
-          <SquareTerminal size={14} /> {opening ? tr("Opening...", "Відкриваю...") : tr("Open a terminal", "Відкрити термінал")}
+        <button className="btn btn-primary panel-cta" disabled={!workspaceId} onClick={() => void open()}>
+          <SquareTerminal size={14} /> {tr("New terminal", "Новий термінал")}
         </button>
       </EmptyState>
     );
@@ -319,39 +362,46 @@ export const Terminal: React.FC<{ active: boolean }> = ({ active }) => {
   const his = !current.user_opened;
   return (
     <>
-      <div className="panel-bar">
-        <span className="bar-path" title={current.working_dir}>
-          <bdi>{current.title || current.command || current.working_dir}</bdi>
-        </span>
-        {current.exited ? (
-          <>
-            <span className="muted small">
-              {tr("ended", "завершено")} ({current.exit_code})
-            </span>
-            <button className="btn btn-sm" disabled={opening} onClick={() => void open()}>
-              {tr("New", "Новий")}
-            </button>
-          </>
-        ) : (
-          <>
-            {!current.user_controlled ? (
-              <button className="btn btn-sm" onClick={() => void control("user")}>
-                <Keyboard size={13} /> {tr("Take the keyboard", "Керувати вручну")}
+      <div className="panel-bar strip">
+        <div className="strip-tabs" role="tablist" aria-label={tr("Terminals", "Термінали")}>
+          {list.map((t) => (
+            <span key={t.id} className={`strip-tab ${t.id === chosen ? "active" : ""}`}>
+              <button role="tab" aria-selected={t.id === chosen} title={t.title || t.command || t.working_dir} onClick={() => setChosen(t.id)}>
+                <span className="one-line">{nameOf(t)}</span>
+                {t.exited && <small>({t.exit_code})</small>}
               </button>
-            ) : (
-              his && (
-                <button className="btn btn-sm" onClick={() => void control("agent")}>
-                  <Hand size={13} /> {tr(`Back to ${agentName()}`, "Повернути Кемчику")}
-                </button>
-              )
-            )}
-            <button className="icon-btn icon-btn-sm is-danger" title={tr("End it", "Завершити")} aria-label={tr("End the terminal", "Завершити термінал")} onClick={() => void control("kill")}>
-              <X size={14} />
-            </button>
-          </>
-        )}
+              <button
+                className="strip-close"
+                title={t.exited ? tr("Close", "Закрити") : tr("End it", "Завершити")}
+                aria-label={`${t.exited ? tr("Close", "Закрити") : tr("End the terminal", "Завершити термінал")}: ${nameOf(t)}`}
+                onClick={() => close(t)}
+              >
+                <X size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+        <button className="icon-btn icon-btn-sm" disabled={opening} title={tr("New terminal", "Новий термінал")} aria-label={tr("New terminal", "Новий термінал")} onClick={() => void open()}>
+          <Plus size={14} />
+        </button>
       </div>
-      <Screen key={current.id} id={current.id} active={active} onInfo={setCurrent} onGone={() => setCurrent(null)} />
+      {!current.exited && (his || !current.user_controlled) && (
+        <div className="panel-bar">
+          <span className="bar-path" title={current.command}>
+            <bdi>{current.command}</bdi>
+          </span>
+          {!current.user_controlled ? (
+            <button className="btn btn-sm" onClick={() => void control("user")}>
+              <Keyboard size={13} /> {tr("Take the keyboard", "Керувати вручну")}
+            </button>
+          ) : (
+            <button className="btn btn-sm" onClick={() => void control("agent")}>
+              <Hand size={13} /> {tr(`Back to ${agentName()}`, "Повернути Кемчику")}
+            </button>
+          )}
+        </div>
+      )}
+      <Screen key={current.id} id={current.id} active={active} onInfo={keep} onGone={() => setList((l) => l.filter((t) => t.id !== current.id))} />
     </>
   );
 };

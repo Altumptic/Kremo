@@ -4,10 +4,12 @@ import {
   defaultState,
   keepDraftsPrivate,
   loadState,
+  panelOf,
   parseState,
   STORAGE_KEY,
   THEMES,
   updateState,
+  withPanel,
   type KeyValueStore,
 } from "./storage";
 
@@ -53,8 +55,26 @@ describe("side panel", () => {
     const panel = (o: object) => parseState(JSON.stringify({ version: 2, ...o }));
     expect(panel({ panelWidth: 9 }).panelWidth).toBe(320);
     expect(panel({ panelWidth: "wide" }).panelWidth).toBe(400);
-    expect(panel({ panelTab: "review" }).panelTab).toBe("review");
-    expect(panel({ panelTab: "plugins" }).panelTab).toBe("home");
+    const tab = (t: string) => panel({ panels: { a: { tab: t } } }).panels.a.tab;
+    expect(tab("review")).toBe("review");
+    expect(tab("plugins")).toBe("home");
+  });
+  it("belongs to its project", () => {
+    const store = memory();
+    updateState((s) => withPanel(s, "a", { open: false, tab: "files", file: { dir: "", path: "x.ts" } }), store);
+    updateState((s) => withPanel(s, "b", { pages: [{ url: "https://x.test/?access_token=abcdefghijklmnopqrstuvwx1234", title: "x" }] }), store);
+    expect(panelOf(loadState(store), "a")).toEqual({ open: false, tab: "files", pages: [], page: 0, file: { dir: "", path: "x.ts" } });
+    expect(panelOf(loadState(store), "b").tab).toBe("home");
+    expect(panelOf(loadState(store), "c")).toEqual({ open: true, tab: "home", pages: [], page: 0, file: null });
+  });
+  it("remembers the projects used last", () => {
+    const store = memory();
+    for (let i = 0; i < 50; i++) updateState((s) => withPanel(s, `p${i}`, { tab: "files" }), store);
+    updateState((s) => withPanel(s, "p20", { tab: "review" }), store);
+    const names = Object.keys(loadState(store).panels);
+    expect(names).toHaveLength(40);
+    expect(names.at(-1)).toBe("p20");
+    expect(names).toContain("p49");
   });
 });
 
@@ -85,13 +105,13 @@ describe("preferences", () => {
 
   it("keeps valid choices and switches and replaces the rest", () => {
     const state = parseState(
-      JSON.stringify({ version: 1, lang: "uk", textSize: "huge", thoughts: "hidden", sound: true, flash: "no" }),
+      JSON.stringify({ version: 1, lang: "uk", textSize: "huge", thoughts: "hidden", soundWhen: "away", flash: "no" }),
     );
     expect(state).toMatchObject({
       lang: "uk",
       textSize: "normal",
       thoughts: "hidden",
-      sound: true,
+      soundWhen: "away",
       flash: true,
     });
   });

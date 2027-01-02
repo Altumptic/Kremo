@@ -16,6 +16,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
 	"github.com/Altumptic/Kremo/internal/backend"
 	"github.com/Altumptic/Kremo/internal/config"
+	"github.com/Altumptic/Kremo/internal/memory"
 	mcpoauth "github.com/Altumptic/Kremo/internal/oauth/mcp"
 	"github.com/Altumptic/Kremo/internal/proto"
 	"github.com/Altumptic/Kremo/internal/pubsub"
@@ -931,6 +932,15 @@ func (c *controllerV1) handlePostWorkspaceAgentSessionCancel(w http.ResponseWrit
 	w.WriteHeader(http.StatusOK)
 }
 
+// handlePostWorkspaceAgentSessionInterrupt starts the queued prompts now.
+func (c *controllerV1) handlePostWorkspaceAgentSessionInterrupt(w http.ResponseWriter, r *http.Request) {
+	if err := c.backend.InterruptSession(r.PathValue("id"), r.PathValue("sid")); err != nil {
+		c.handleError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
 // handleGetWorkspaceAgentSessionPromptQueued returns whether a queued prompt exists.
 func (c *controllerV1) handleGetWorkspaceAgentSessionPromptQueued(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -1220,13 +1230,13 @@ func (c *controllerV1) handlePostWorkspacePermissionsMode(w http.ResponseWriter,
 func (c *controllerV1) handleError(w http.ResponseWriter, r *http.Request, err error) {
 	status := http.StatusInternalServerError
 	switch {
-	case errors.Is(err, backend.ErrWorkspaceNotFound):
+	case errors.Is(err, backend.ErrWorkspaceNotFound), errors.Is(err, memory.ErrUnknown):
 		status = http.StatusNotFound
 	case errors.Is(err, backend.ErrLSPClientNotFound), errors.Is(err, session.ErrNotFound),
 		errors.Is(err, backend.ErrTerminalNotFound), errors.Is(err, backend.ErrNoChange),
 		errors.Is(err, fs.ErrNotExist):
 		status = http.StatusNotFound
-	case errors.Is(err, backend.ErrNotAProjectFile):
+	case errors.Is(err, backend.ErrNotAProjectFile), errors.Is(err, memory.ErrScope):
 		status = http.StatusBadRequest
 	case errors.Is(err, backend.ErrAgentHoldsKeyboard),
 		errors.Is(err, shell.ErrInteractiveActive),

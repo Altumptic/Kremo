@@ -1,5 +1,5 @@
 // The panel on the right: what changed, files, a terminal and a browser.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   FileDiff,
   FileSearch,
@@ -12,12 +12,14 @@ import {
 import { asAddress } from "../lib/address";
 import { busySessionIds } from "../lib/chatState";
 import { tr } from "../lib/i18n";
-import { onOpenPage } from "../lib/links";
-import { PANEL_MAX, PANEL_MIN, type PanelTab } from "../lib/storage";
+import { onOpenFile, onOpenPage } from "../lib/links";
+import { isFullPath } from "../lib/media";
+import { inside } from "../lib/places";
+import { loadState, PANEL_MAX, PANEL_MIN, panelOf, updateState, withPanel, type PanelTab } from "../lib/storage";
 import { baseName } from "../lib/time";
 import { useKremo } from "../state/KremoStore";
-import { Browser } from "./Browser";
-import { Files } from "./Files";
+import { Browser, closeForgotten } from "./Browser";
+import { Files, type Shown } from "./Files";
 import { Counts } from "../components/Diff";
 import { Review, useChanges } from "./Review";
 import { Terminal } from "./Terminal";
@@ -30,6 +32,8 @@ const TABS = (): { id: PanelTab; label: string; icon: React.ReactNode }[] => [
 ];
 
 interface Props {
+  /** Whose panel it is, see placeKey. */
+  project: string;
   open: boolean;
   tab: PanelTab;
   width: number;
@@ -41,17 +45,21 @@ interface Props {
   onChat: (id: string) => void;
 }
 
-export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, onClose, onWidget, onChat }) => {
+export const SidePanel: React.FC<Props> = ({ project, open, tab, width, onTab, onWidth, onClose, onWidget, onChat }) => {
   const { chat, phase, place } = useKremo();
   const ready = phase.status === "ready";
   const live = open && ready;
-  const folders = place.whole ? [] : place.roots;
+  // The drives, when the whole computer is open.
+  const folders = place.roots;
   /** Another folder of the project to look into, or "" for its main one. */
   const [chosen, setDir] = useState("");
   const dir = folders.includes(chosen) ? chosen : "";
-  const review = useChanges(live && (tab === "review" || tab === "home"), dir);
+  const review = useChanges(live && (tab === "review" || tab === "home"), place.whole ? "" : dir);
   const [query, setQuery] = useState("");
-  const [path, setPath] = useState("");
+  const [shown, setShown] = useState<Shown | null>(() => {
+    const { file } = panelOf(loadState(), project);
+    return file && { ...file, line: 0 };
+  });
   const [target, setTarget] = useState<{ url: string; n: number } | null>(null);
   const [field, setField] = useState("");
   /** Tabs mount on first visit and stay: a page and a shell go on. */
@@ -62,9 +70,31 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
     setVisited((v) => (v.includes(tab) ? v : [...v, tab]));
   }, [tab]);
 
+  useEffect(() => void closeForgotten(), []);
+
   useEffect(() => {
-    setPath("");
-  }, [place.path, dir]);
+    if (project) updateState((s) => withPanel(s, project, { file: shown && { dir: shown.dir, path: shown.path } }));
+  }, [project, shown]);
+
+  /** Shows a file by its full path, or by one from a folder of the project. */
+  const openFile = useCallback(
+    (file: string, line = 0, from = "") => {
+      if (!isFullPath(file)) {
+        setShown({ dir: from, path: file, line });
+      } else {
+        const home = [place.path, ...place.roots].find((root) => inside(root, file) !== null);
+        const cut = Math.max(file.lastIndexOf("/"), file.lastIndexOf("\\")) + 1;
+        setShown(
+          home
+            ? { dir: home === place.path ? "" : home, path: inside(home, file) ?? "", line }
+            : { dir: file.slice(0, cut), path: file.slice(cut), line },
+        );
+      }
+      onTab("files");
+    },
+    [place.path, place.roots, onTab],
+  );
+  useEffect(() => onOpenFile(({ path, line }) => openFile(path, line)), [openFile]);
 
   useEffect(
     () =>
@@ -75,11 +105,6 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
     [onTab],
   );
 
-  const openFile = (file: string) => {
-    setPath(file);
-    onTab("files");
-  };
-
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const url = asAddress(field);
@@ -88,13 +113,15 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
       onTab("browser");
     } else {
       setQuery(field);
-      setPath("");
+      setShown(null);
       onTab("files");
     }
     setField("");
   };
 
   const tabs = TABS();
+  /** A file is open that no folder of the list leads to. */
+  const shownElsewhere = tab === "files" && shown !== null && shown.dir !== "" && !folders.includes(shown.dir);
   const files = review.changes?.files ?? [];
   const waiting = new Set([...chat.permissions, ...chat.questions].map((p) => p.session_id));
   const working = [...new Set([...busySessionIds(chat), ...waiting])].flatMap(
@@ -144,12 +171,12 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
         )}
       </div>
     ),
-    review: () => <Review {...review} onOpen={openFile} />,
+    review: () => <Review {...review} onOpen={(file) => openFile(file, 0, review.against === "chat" ? "" : dir)} />,
     files: () => (
-      <Files active={live && tab === "files"} dir={dir} query={query} onQuery={setQuery} path={path} onOpen={setPath} />
+      <Files active={live && tab === "files"} dir={dir} query={query} onQuery={setQuery} shown={shown} onShow={setShown} />
     ),
     terminal: () => <Terminal active={live && tab === "terminal"} />,
-    browser: () => <Browser active={live && tab === "browser"} target={target} />,
+    browser: () => <Browser project={project} active={live && tab === "browser"} target={target} />,
   };
 
   const clamp = (w: number) => Math.min(PANEL_MAX, Math.max(PANEL_MIN, w));
@@ -203,9 +230,12 @@ export const SidePanel: React.FC<Props> = ({ open, tab, width, onTab, onWidth, o
             <PanelRight size={15} />
           </button>
         </div>
-        {folders.length > 0 && (tab === "review" || tab === "files") && (
-          <select className="select panel-folder" aria-label={tr("Folder", "Тека")} title={dir || place.path} value={dir} onChange={(e) => setDir(e.target.value)}>
-            <option value="">{baseName(place.path)}</option>
+        {folders.length > 0 && !shownElsewhere && (tab === "files" || (tab === "review" && !place.whole)) && (
+          <select className="select panel-folder" aria-label={tr("Folder", "Тека")} title={dir || place.path} value={dir} onChange={(e) => {
+              setDir(e.target.value);
+              setShown(null);
+            }}>
+            <option value="">{place.whole ? tr("Home folder", "Домашня тека") : baseName(place.path)}</option>
             {folders.map((f) => (
               <option key={f} value={f} title={f}>
                 {baseName(f)}

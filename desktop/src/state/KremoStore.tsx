@@ -35,6 +35,7 @@ import type {
   KremoConfig,
   LockState,
   OptionKey,
+  OptionValue,
   Orchestrator,
   Strata,
   StrataLevel,
@@ -89,6 +90,8 @@ interface Store {
   mcpTick: number;
   skillsTick: number;
   retry: () => void;
+  /** Starts the core again, when forced also one that works. */
+  restartCore: (force: boolean) => void;
   /** Whether a passcode is set. */
   passcode: boolean;
   /** Locks the screen, which needs a passcode. */
@@ -113,6 +116,8 @@ interface Store {
   compact: (undo?: boolean) => Promise<void>;
   /** Takes back what was done since a message. Null when that failed. */
   undo: (request: UndoRequest) => Promise<UndoResult | null>;
+  /** Stops what Kemchyk does and has him read the waiting messages now. */
+  interrupt: () => Promise<void>;
   cancel: () => Promise<string[]>;
   unqueue: () => Promise<string[]>;
   resolvePermission: (
@@ -128,7 +133,7 @@ interface Store {
   setWorkMode: (mode: WorkMode) => Promise<boolean>;
   applyProviderChange: () => Promise<void>;
   /** Changes a preference the agent itself follows. */
-  setOption: (key: OptionKey, value: string | boolean) => Promise<void>;
+  setOption: (key: OptionKey, value: OptionValue) => Promise<void>;
   /** Gives the subagents a model of their own, which turns the orchestrator on. */
   setWorker: (model: SelectedModel) => Promise<void>;
   /** Gives a Strata level a model of its own. Null takes it away. */
@@ -294,13 +299,13 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     if (role !== "main") return;
     const news = bridge.subscribe<{ workspace_id: string; news: string }>("kremo-away", (n) => {
       const name = baseName(opened.current.get(n.workspace_id) ?? "");
+      signal(n.news === "waiting" ? "needs" : "done");
       if (n.news === "waiting") {
         notify("info", tr(`Kemchyk is waiting for you in ${name}.`, `Кемчик чекає на вас у ${name}.`));
       } else {
         setAway((list) => list.filter((id) => id !== n.workspace_id));
         notify("success", tr(`Kemchyk is done in ${name}.`, `Кемчик закінчив у ${name}.`));
       }
-      signal();
     });
     return news.dispose;
   }, [role, notify]);
@@ -417,12 +422,15 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             break;
           default:
             dispatch({ type: "event", event });
-            if (role === "main" && (event.kind === "permission" || event.kind === "question")) signal();
+            if (role === "main" && (event.kind === "permission" || event.kind === "question")) signal("needs");
             if (event.kind === "run_complete") {
               if (event.error && !event.cancelled && event.sessionId !== sessionRef.current) {
                 notify("error", errorMessage(event.error));
               }
-              if (role === "main" && !event.cancelled) signal();
+              // A helper's end is news for Kemchyk, not for the person.
+              const own = chatRef.current.sessions.some((s) => s.id === event.sessionId);
+              const goesOn = (chatRef.current.queued[event.sessionId] ?? []).length > 0;
+              if (role === "main" && own && !event.cancelled && !goesOn) signal("done");
               // A queued prompt may already be running.
               setTimeout(() => {
                 void api.getAgentSession(id, event.sessionId).then(
@@ -675,8 +683,10 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
           sessionRef.current ||
           (await createSession(title ?? (text.trim().split("\n")[0].slice(0, 48) || attachments[0].file_name)));
         if (!sid) return refused;
-        const runId = crypto.randomUUID();
-        dispatch({ type: "run_started", sessionId: sid, runId });
+        // At work he reads it between two steps, as part of the same run.
+        const joins = isBusy(chatRef.current, sid);
+        const runId = joins ? "" : crypto.randomUUID();
+        if (runId) dispatch({ type: "run_started", sessionId: sid, runId });
         try {
           const { path, whole, roots } = placeRef.current;
           if (whole || roots.length > 0 || told.current.has(sid)) {
@@ -684,9 +694,18 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
             told.current.add(sid);
           }
           await api.sendPrompt(workspaceId, sid, text.trim(), runId, attachments);
+          if (joins) {
+            // The run may have ended meanwhile, and this one started alone.
+            setTimeout(() => {
+              void api.getAgentSession(workspaceId, sid).then(
+                (s) => s.is_busy && dispatch({ type: "busy_checked", sessionId: sid, busy: true }),
+                () => undefined,
+              );
+            }, 400);
+          }
           return { failedIn: null };
         } catch (e) {
-          dispatch({ type: "run_failed", sessionId: sid, runId });
+          if (runId) dispatch({ type: "run_failed", sessionId: sid, runId });
           report(tr("The prompt was not sent", "Повідомлення не надіслано"), e);
           // The core turned down the first prompt, for want of a model say,
           // so the chat made for it would only stay behind empty.
@@ -773,6 +792,16 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     },
     [workspaceId, refreshSessions, report],
   );
+
+  const interrupt = useCallback(async () => {
+    const sid = sessionRef.current;
+    if (!workspaceId || !sid) return;
+    try {
+      await api.interrupt(workspaceId, sid);
+    } catch (e) {
+      report(tr("Could not stop the run", "Не вдалося зупинити роботу"), e);
+    }
+  }, [workspaceId, report]);
 
   /** Stops the run and returns the messages that were waiting for it. */
   const cancel = useCallback(async () => {
@@ -868,7 +897,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
   );
 
   const setOption = useCallback(
-    async (key: OptionKey, value: string | boolean) => {
+    async (key: OptionKey, value: OptionValue) => {
       if (!workspaceId) return;
       try {
         await api.setOption(workspaceId, key, value);
@@ -954,18 +983,21 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     if (config) updateState(() => ({ activeModel }));
   }, [config, activeModel]);
 
-  const retry = useCallback(() => {
+  const restartCore = useCallback((force: boolean) => {
     setPhase({ status: "booting", step: tr("Restarting the core", "Перезапускаю ядро") });
     setWorkspaceId("");
     void bridge
-      .restartCore()
+      .restartCore(force)
       .then(() => setAttempt((n) => n + 1))
       .catch((e) => setPhase({ status: "failed", error: errorMessage(e) }));
   }, []);
 
+  const retry = useCallback(() => restartCore(false), [restartCore]);
+
   const value = useMemo<Store>(
     () => ({
       phase,
+      restartCore,
       daemon,
       workspaceId,
       place,
@@ -993,6 +1025,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
       renameSession,
       compact,
       undo,
+      interrupt,
       cancel,
       unqueue,
       resolvePermission,
@@ -1011,7 +1044,7 @@ export const KremoProvider: React.FC<{ role: Role; children: React.ReactNode }> 
     [
       phase, daemon, workspaceId, place, openPlace, setRoots, config, agent, activeModel, streamConnected, chat, sessionId,
       mcpTick, skillsTick, retry, passcode, lockScreen, unlock, changePasscode, refreshConfig, selectSession, createSession, deleteSession,
-      send, shell, renameSession, compact, undo, cancel, unqueue, resolvePermission, answerQuestion, dismissQuestion, setModel,
+      send, shell, renameSession, compact, undo, interrupt, cancel, unqueue, restartCore, resolvePermission, answerQuestion, dismissQuestion, setModel,
       setEffort, setWorkMode,
       applyProviderChange, setOption, setWorker, setLevelModel, orchestrator, strata,
     ],

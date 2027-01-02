@@ -56,6 +56,7 @@ func (c *blockingCoordinator) RunAccepted(ctx context.Context, accept *agent.Acc
 
 func (c *blockingCoordinator) BeginAccepted(sessionID string) *agent.AcceptedRun { return nil }
 func (c *blockingCoordinator) CancelClient(string, string)                       {}
+func (c *blockingCoordinator) Interrupt(string)                                  {}
 
 func (c *blockingCoordinator) Cancel(string)                                   {}
 func (c *blockingCoordinator) CancelAll()                                      {}

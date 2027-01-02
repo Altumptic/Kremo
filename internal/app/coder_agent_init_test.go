@@ -34,6 +34,7 @@ func (c *initFakeCoordinator) RunAccepted(context.Context, *agent.AcceptedRun, s
 }
 func (c *initFakeCoordinator) BeginAccepted(string) *agent.AcceptedRun { return nil }
 func (c *initFakeCoordinator) CancelClient(string, string)             {}
+func (c *initFakeCoordinator) Interrupt(string)                        {}
 
 func (c *initFakeCoordinator) Cancel(string)                                   {}
 func (c *initFakeCoordinator) CancelAll()                                      { c.cancelCalls++ }

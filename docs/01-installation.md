@@ -20,7 +20,7 @@ about an unknown author. Compare the file with `SHA256SUMS` of the release
 before you start it:
 
 ```powershell
-Get-FileHash .\Kremo_0.1.0_x64-setup.exe
+Get-FileHash .\Kremo_0.1.1_x64-setup.exe
 ```
 
 The installer puts `kremo.exe` beside the desktop app, in

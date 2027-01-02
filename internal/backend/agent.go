@@ -396,6 +396,18 @@ func (b *Backend) CancelClientRuns(workspaceID, sessionID, clientID string) erro
 	return nil
 }
 
+// InterruptSession ends the running turn in favor of the queued prompts.
+func (b *Backend) InterruptSession(workspaceID, sessionID string) error {
+	ws, err := b.GetWorkspace(workspaceID)
+	if err != nil {
+		return err
+	}
+	if coord := ws.Coordinator(); coord != nil {
+		coord.Interrupt(sessionID)
+	}
+	return nil
+}
+
 // SummarizeSession triggers a session summarization.
 func (b *Backend) SummarizeSession(ctx context.Context, workspaceID, sessionID, instructions string) error {
 	ws, err := b.GetWorkspace(workspaceID)

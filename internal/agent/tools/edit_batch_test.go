@@ -103,6 +103,10 @@ func (m *mockHistoryService) DeleteSessionFiles(ctx context.Context, sessionID s
 
 func (m *mockHistoryService) RecordEdit(context.Context, string, history.Edit) error { return nil }
 
+func (m *mockHistoryService) Originals(context.Context, string) ([]history.Edit, error) {
+	return nil, nil
+}
+
 func (m *mockHistoryService) EditsSince(context.Context, string, string) ([]history.Edit, error) {
 	return nil, nil
 }

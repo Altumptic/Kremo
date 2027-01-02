@@ -58,6 +58,7 @@ var toolKinds = map[string]acp.ToolKind{
 	kremoagent.AgentDispatchToolName: acp.ToolKindThink,
 	kremoagent.AgentSendToolName:     acp.ToolKindThink,
 	tools.TodosToolName:              acp.ToolKindThink,
+	tools.MemoryToolName:             acp.ToolKindThink,
 
 	tools.QuestionToolName:       acp.ToolKindOther,
 	kremoagent.AgentStopToolName: acp.ToolKindOther,
@@ -138,6 +139,12 @@ func toolInfo(cwd, name, input string) (kind acp.ToolKind, title string, locatio
 		title = titleJoin("Stop subagent", " ", get("label"))
 	case tools.TodosToolName:
 		title = "Update plan"
+	case tools.MemoryToolName:
+		if get("action") == "forget" {
+			title = titleJoin("Forget", ": ", get("note"))
+		} else {
+			title = titleJoin("Remember", ": ", get("note"))
+		}
 	case tools.QuestionToolName:
 		title = "Ask a question"
 	case tools.DiagnosticsToolName:

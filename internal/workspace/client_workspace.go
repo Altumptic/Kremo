@@ -611,8 +611,8 @@ func (w *ClientWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, 
 	return w.client.AgentDiscardSummarizeSession(ctx, w.workspaceID(), sessionID, checkpointID)
 }
 
-func (w *ClientWorkspace) Activity(ctx context.Context, all bool, days int) (activity.Report, error) {
-	return w.client.Activity(ctx, w.workspaceID(), all, days)
+func (w *ClientWorkspace) Activity(ctx context.Context, all bool, days int, until time.Time) (activity.Report, error) {
+	return w.client.Activity(ctx, w.workspaceID(), all, days, until)
 }
 
 func (w *ClientWorkspace) ChatUsage(ctx context.Context, sessionID string) (activity.Chat, error) {
@@ -1051,7 +1051,7 @@ func (w *ClientWorkspace) HasLocalFiles() bool { return !w.client.Remote() }
 // this one, since the server caps how many files it sends.
 func (w *ClientWorkspace) ListFiles(ctx context.Context) ([]string, error) {
 	if w.HasLocalFiles() {
-		return listLocalFiles(w)
+		return listLocalFiles(ctx, w)
 	}
 	return w.client.ListFiles(ctx, w.workspaceID(), "", proto.MaxListedFiles)
 }

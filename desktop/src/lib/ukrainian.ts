@@ -5,6 +5,10 @@ import { uiLang } from "./i18n";
 type Rule = [RegExp, string | ((...parts: string[]) => string)];
 
 const rules: Rule[] = [
+  [
+    /^(?:.*: )?data directory already in use by another kremo process.*$/s,
+    "Цю теку вже відкрито в іншому вікні Kremo або в терміналі. Закрийте його або виберіть іншу теку.",
+  ],
   // Why a run stopped.
   [/^Provider Error$/i, "Помилка провайдера"],
   [/^Provider Request Failed$/i, "Провайдер не виконав запит"],
@@ -150,6 +154,8 @@ const rules: Rule[] = [
   [/^Could not start the browser$/, "Не вдалося запустити браузер"],
   [/^The Kremo core binary was not found next to the app\.$/, "Поруч із програмою немає файлу ядра Kremo. Перевстановіть програму."],
   [/^Failed to start the Kremo core .*$/s, "Не вдалося запустити ядро Kremo"],
+  [/^This program is not a Kremo core\.$/, "Ця програма не є ядром Kremo."],
+  [/^The port must be from 1024 to 65535\.$/, "Порт має бути від 1024 до 65535."],
   [/^The Kremo core was stopped\.$/, "Ядро Kremo зупинено."],
   [/^The Kremo core exited \((.*)\)\. See the Kremo log for details\.$/, "Ядро Kremo завершило роботу ($1). Подробиці в журналі Kremo."],
   [/^Failed to (?:bind a|read the) loopback port$/, "Не вдалося відкрити локальний порт"],

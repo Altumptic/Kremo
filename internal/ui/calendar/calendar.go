@@ -73,11 +73,29 @@ func Last(r activity.Report) time.Time {
 // Weeks returns how many weeks fit into width.
 func Weeks(width int) int { return max(0, min(maxWeeks, (width+1-gutter)/cell)) }
 
-// First returns the first day shown in width, a Monday.
-func First(r activity.Report, width int) time.Time {
-	last := Last(r)
-	monday := last.AddDate(0, 0, -(int(last.Weekday())+6)%7)
-	return monday.AddDate(0, 0, -7*max(0, Weeks(width)-1))
+// monday returns the first day of a day's week.
+func monday(day time.Time) time.Time {
+	return day.AddDate(0, 0, -(int(day.Weekday())+6)%7)
+}
+
+// First returns the first day to choose in a report: that of its period, which
+// may be longer than the calendar.
+func First(r activity.Report) time.Time {
+	first := monday(Last(r)).AddDate(0, 0, -7*(maxWeeks-1))
+	if from, err := time.Parse(time.DateOnly, r.From); err == nil && from.After(first) {
+		return from
+	}
+	return first
+}
+
+// start returns the first day shown in width, a Monday. The last week of the
+// report ends the calendar, unless the selected day is too long before it.
+func start(r activity.Report, selected time.Time, width int) time.Time {
+	first := monday(Last(r)).AddDate(0, 0, -7*max(0, Weeks(width)-1))
+	if !selected.IsZero() && selected.Before(first) {
+		return monday(selected)
+	}
+	return first
 }
 
 // Calendar draws one column a week and one row a weekday, with the months
@@ -89,7 +107,7 @@ func (s Style) Calendar(r activity.Report, metric activity.Metric, selected time
 	}
 	byDate := days(r)
 	values := make([]float64, 0, len(byDate))
-	first, last := First(r, width), Last(r)
+	first, last := start(r, selected, width), Last(r)
 	for day := first; !day.After(last); day = day.AddDate(0, 0, 1) {
 		values = append(values, metric.Value(byDate[day.Format(time.DateOnly)]))
 	}
@@ -98,6 +116,8 @@ func (s Style) Calendar(r activity.Report, metric activity.Metric, selected time
 	if !selected.IsZero() {
 		chosen = selected.Format(time.DateOnly)
 	}
+
+	from, _ := time.Parse(time.DateOnly, r.From)
 
 	lines := make([]string, 0, 8)
 	lines = append(lines, s.Quiet.Render(strings.Repeat(" ", gutter)+monthLine(first, weeks)))
@@ -115,6 +135,10 @@ func (s Style) Calendar(r activity.Report, metric activity.Metric, selected time
 			}
 			if week > 0 {
 				b.WriteString(" ")
+			}
+			if week == 0 && day.Before(from) {
+				b.WriteString(" ")
+				continue
 			}
 			date := day.Format(time.DateOnly)
 			b.WriteString(s.day(scale(metric.Value(byDate[date])), date == chosen))
@@ -212,6 +236,11 @@ func (s Style) Summary(r activity.Report, width int) string {
 	if r.Saved >= 0.01 {
 		facts = append(facts, [2]string{i18n.T("Saved"), "≈" + activity.Money(r.Saved)})
 	}
+	return s.facts(facts, width)
+}
+
+// facts writes names and values in as many lines as width needs.
+func (s Style) facts(facts [][2]string, width int) string {
 	var lines []string
 	line := ""
 	for _, fact := range facts {
@@ -226,6 +255,30 @@ func (s Style) Summary(r activity.Report, width int) string {
 		line += part
 	}
 	return strings.Join(append(lines, line), "\n")
+}
+
+// Period names the time a report covers: the year, or zero for the one that
+// ends today.
+func Period(year int) string {
+	if year == 0 {
+		return i18n.T("Last year")
+	}
+	return fmt.Sprint(year)
+}
+
+// Ever tells what was used since the first day, whatever the period.
+func (s Style) Ever(r activity.Report, width int) string {
+	first, err := time.Parse(time.DateOnly, r.Ever.First)
+	if err != nil {
+		return ""
+	}
+	since := fmt.Sprintf(i18n.T("Since %s"), fmt.Sprintf("%d %s %d", first.Day(), strings.TrimSpace(i18n.T(monthsOf[first.Month()-1])), first.Year()))
+	return s.facts([][2]string{
+		{since + ":", activity.Short(r.Ever.Total.Tokens)},
+		{i18n.T("Spent"), activity.Money(r.Ever.Total.Cost)},
+		{i18n.T("Active days"), fmt.Sprint(r.Ever.Days)},
+		{i18n.T("Record"), fmt.Sprint(r.Ever.LongestStreak)},
+	}, width)
 }
 
 // Row is one line of a ranking.

@@ -3,6 +3,8 @@ package model
 import (
 	"context"
 	"fmt"
+	"slices"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/v3/pkg/catwalk"
@@ -18,6 +20,7 @@ import (
 // activityLoadedMsg brings the report the activity dialog waits for.
 type activityLoadedMsg struct {
 	all    bool
+	year   int
 	report activity.Report
 	err    error
 }
@@ -127,13 +130,56 @@ func (m *UI) openActivityDialog() tea.Cmd {
 		return nil
 	}
 	m.dialog.OpenDialog(dialog.NewActivity(m.com))
-	return m.loadActivity(false)
+	return m.loadActivity(false, 0)
 }
 
-func (m *UI) loadActivity(all bool) tea.Cmd {
+// hideModel leaves a model out of the lists, or brings it back.
+func (m *UI) hideModel(msg dialog.ActionHideModel) tea.Cmd {
+	cfg := m.com.Config()
+	if cfg == nil || cfg.Options == nil {
+		return nil
+	}
+	id := msg.Provider + "/" + msg.Model
+	hidden := slices.DeleteFunc(slices.Clone(cfg.Options.HiddenModels), func(h string) bool { return h == id })
+	if msg.Hide {
+		hidden = append(hidden, id)
+	}
+	if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.hidden_models", hidden); err != nil {
+		return util.ReportError(err)
+	}
+	if cfg := m.com.Config(); cfg != nil && cfg.Options != nil {
+		cfg.Options.HiddenModels = hidden
+	}
+	if models, ok := m.dialog.Dialog(dialog.ModelsID).(*dialog.Models); ok {
+		if err := models.ReloadProviders(); err != nil {
+			return util.ReportError(err)
+		}
+	}
+	return nil
+}
+
+// switchActivity starts or stops keeping the activity.
+func (m *UI) switchActivity(on bool) tea.Cmd {
+	if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.disable_activity", !on); err != nil {
+		return util.ReportError(err)
+	}
+	if cfg := m.com.Config(); cfg != nil && cfg.Options != nil {
+		cfg.Options.DisableActivity = !on
+	}
+	if on {
+		return util.ReportInfo(i18n.T("Activity is on"))
+	}
+	return util.ReportInfo(i18n.T("Activity is off"))
+}
+
+func (m *UI) loadActivity(all bool, year int) tea.Cmd {
 	ws := m.com.Workspace
 	return func() tea.Msg {
-		report, err := ws.Activity(context.Background(), all, 0)
-		return activityLoadedMsg{all: all, report: report, err: err}
+		days, until := 0, time.Time{}
+		if year != 0 {
+			days, until = activity.Year(year, time.Now())
+		}
+		report, err := ws.Activity(context.Background(), all, days, until)
+		return activityLoadedMsg{all: all, year: year, report: report, err: err}
 	}
 }

@@ -105,6 +105,7 @@ func init() {
 		schemaCmd,
 		statsCmd,
 		activityCmd,
+		memoryCmd,
 		sessionCmd,
 	)
 	// Kremo signs in to nothing, but credentials carried over from an

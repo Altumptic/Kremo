@@ -160,8 +160,20 @@ type Report struct {
 	Streak        int     `json:"streak"`
 	LongestStreak int     `json:"longest_streak"`
 	Saved         float64 `json:"saved"`
+	// Ever covers all the time there are records of, whatever the period.
+	Ever Ever `json:"ever"`
 	// Unread are projects whose data could not be read.
 	Unread []string `json:"unread,omitempty"`
+}
+
+// Ever is the activity from the first day on.
+type Ever struct {
+	// First is the first day with any activity. Empty means there is none.
+	First string `json:"first,omitempty"`
+	// Days counts the days with any activity.
+	Days          int    `json:"days"`
+	LongestStreak int    `json:"longest_streak"`
+	Total         Totals `json:"total"`
 }
 
 const dateLayout = time.DateOnly
@@ -169,29 +181,75 @@ const dateLayout = time.DateOnly
 // DefaultDays is a year and the rest of its first week.
 const DefaultDays = 371
 
-// MaxDays bounds how far back a report looks.
+// MaxDays bounds how long a period a report covers.
 const MaxDays = 3660
 
 // builder adds rows of one or more projects up to a report.
-type builder struct {
-	from, today time.Time
-	days        map[string]Totals
-	models      map[[2]string]Totals
-	projects    []Project
-	total       Totals
-	saved       float64
-	unread      []string
+// Year returns the period that covers a calendar year, up to today when it is
+// not over yet.
+func Year(year int, now time.Time) (days int, until time.Time) {
+	if year >= now.Year() {
+		return now.YearDay(), time.Time{}
+	}
+	until = time.Date(year, time.December, 31, 0, 0, 0, 0, now.Location())
+	return until.YearDay(), until
 }
 
-func newBuilder(now time.Time, days int) *builder {
+// Earlier returns the calendar year to show before the one shown, where zero
+// stands for the year that ends today. It is zero when nothing is older.
+func (r Report) Earlier(year int, now time.Time) int {
+	if r.Ever.First == "" || r.Ever.First >= r.From {
+		return 0
+	}
+	if year == 0 {
+		return now.Year() - 1
+	}
+	return year - 1
+}
+
+// Later returns the calendar year to show after the one shown, see
+// [Report.Earlier].
+func Later(year int, now time.Time) int {
+	if year == 0 || year+1 >= now.Year() {
+		return 0
+	}
+	return year + 1
+}
+
+type builder struct {
+	// from and to are the first and the last day of the period.
+	from, to time.Time
+	today    time.Time
+	days     map[string]Totals
+	models   map[[2]string]Totals
+	projects []Project
+	total    Totals
+	saved    float64
+	unread   []string
+	// active holds every day with activity, also outside of the period.
+	active map[string]bool
+	ever   Totals
+}
+
+// newBuilder starts a report of some days that end with until, or with today
+// when it is zero or still to come.
+func newBuilder(now time.Time, days int, until time.Time) *builder {
 	if days <= 0 {
 		days = DefaultDays
 	}
 	days = min(days, MaxDays)
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	to := today
+	if !until.IsZero() {
+		if day := time.Date(until.Year(), until.Month(), until.Day(), 0, 0, 0, 0, now.Location()); day.Before(today) {
+			to = day
+		}
+	}
 	return &builder{
-		from:   today.AddDate(0, 0, 1-days),
+		from:   to.AddDate(0, 0, 1-days),
+		to:     to,
 		today:  today,
+		active: map[string]bool{},
 		days:   map[string]Totals{},
 		models: map[[2]string]Totals{},
 	}
@@ -199,6 +257,7 @@ func newBuilder(now time.Time, days int) *builder {
 
 func (b *builder) add(path string, rows []db.UsageSinceRow) {
 	project := Project{Path: path}
+	from, to := b.from.Format(dateLayout), b.to.Format(dateLayout)
 	for _, row := range rows {
 		t := Totals{
 			Requests:  row.Requests,
@@ -209,6 +268,11 @@ func (b *builder) add(path string, rows []db.UsageSinceRow) {
 			Cost:      row.Cost,
 		}
 		date := time.Unix(row.Slot, 0).In(b.today.Location()).Format(dateLayout)
+		b.active[date] = true
+		b.ever.add(t)
+		if date < from || date > to {
+			continue
+		}
 		day := b.days[date]
 		day.add(t)
 		b.days[date] = day
@@ -235,13 +299,14 @@ func busier(a, b Totals) int {
 func (b *builder) report() Report {
 	r := Report{
 		From:     b.from.Format(dateLayout),
-		To:       b.today.Format(dateLayout),
+		To:       b.to.Format(dateLayout),
 		Days:     make([]Day, 0, len(b.days)),
 		Models:   make([]Part, 0, len(b.models)),
 		Projects: append([]Project{}, b.projects...),
 		Total:    b.total,
 		Saved:    max(0, b.saved),
 		Unread:   b.unread,
+		Ever:     Ever{Days: len(b.active), Total: b.ever},
 	}
 	for date, t := range b.days {
 		r.Days = append(r.Days, Day{Date: date, Totals: t})
@@ -257,15 +322,28 @@ func (b *builder) report() Report {
 		return cmp.Or(busier(a.Totals, b.Totals), strings.Compare(a.Path, b.Path))
 	})
 
-	run := 0
-	for day := b.from; !day.After(b.today); day = day.AddDate(0, 0, 1) {
-		if _, ok := b.days[day.Format(dateLayout)]; ok {
-			run++
-			r.LongestStreak = max(r.LongestStreak, run)
-		} else if !day.Equal(b.today) {
-			run = 0
+	r.Streak, r.LongestStreak = b.streaks(b.from, b.to)
+	for date := range b.active {
+		if r.Ever.First == "" || date < r.Ever.First {
+			r.Ever.First = date
 		}
 	}
-	r.Streak = run
+	if first, err := time.ParseInLocation(dateLayout, r.Ever.First, b.today.Location()); err == nil {
+		_, r.Ever.LongestStreak = b.streaks(first, b.today)
+	}
 	return r
+}
+
+// streaks returns how many days in a row were active at the end of a period,
+// and the most there were within it.
+func (b *builder) streaks(from, to time.Time) (last, longest int) {
+	for day := from; !day.After(to); day = day.AddDate(0, 0, 1) {
+		if b.active[day.Format(dateLayout)] {
+			last++
+			longest = max(longest, last)
+		} else if !day.Equal(b.today) {
+			last = 0
+		}
+	}
+	return last, longest
 }

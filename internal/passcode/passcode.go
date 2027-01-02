@@ -13,6 +13,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/config"
 	"github.com/Altumptic/Kremo/internal/db"
+	"github.com/Altumptic/Kremo/internal/memory"
 	"github.com/Altumptic/Kremo/internal/projects"
 	"github.com/Altumptic/Kremo/internal/vault"
 )
@@ -66,7 +67,7 @@ func Apply(ctx context.Context) (skipped []string, err error) {
 		errs = append(errs, fmt.Errorf("read the projects: %w", err))
 		list = &projects.ProjectList{}
 	}
-	errs = append(errs, config.ApplyVault(ctx, config.GlobalConfigData(), projects.Path()))
+	errs = append(errs, config.ApplyVault(ctx, config.GlobalConfigData(), projects.Path(), memory.UserPath()))
 
 	// Those open here first: they are in use, and there are few of them.
 	dirs := db.OpenDirs()
@@ -85,7 +86,7 @@ func Apply(ctx context.Context) (skipped []string, err error) {
 			err = nil
 		}
 		if err == nil {
-			err = config.ApplyVault(ctx, filepath.Join(dir, "kremo.json"))
+			err = config.ApplyVault(ctx, filepath.Join(dir, "kremo.json"), filepath.Join(dir, memory.FileName))
 		}
 		if err != nil {
 			slog.Error("Failed to apply the passcode", "dir", dir, "error", err)

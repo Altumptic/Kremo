@@ -62,6 +62,24 @@ func TestReportDaysAndStreaks(t *testing.T) {
 	require.Equal(t, "hands", r.Models[0].Model, "the busiest model comes first")
 	require.Len(t, r.Models, 2)
 	require.Equal(t, "here", r.Projects[0].Path)
+	require.Equal(t, "2025-03-10", r.Ever.First)
+	require.Equal(t, 6, r.Ever.Days)
+	require.Equal(t, 3, r.Ever.LongestStreak)
+	require.EqualValues(t, 7, r.Ever.Total.Requests)
+
+	// An earlier year, which ends on a day of its own.
+	r, err = NewService(conn).Report(t.Context(), Options{Path: "here", Now: now, Until: time.Date(2025, 3, 20, 0, 0, 0, 0, time.UTC)})
+	require.NoError(t, err)
+	require.Equal(t, "2025-03-20", r.To)
+	require.Len(t, r.Days, 1)
+	require.Equal(t, "old", r.Models[0].Model)
+	require.EqualValues(t, 1, r.Total.Requests)
+	require.Zero(t, r.Streak)
+	require.EqualValues(t, 7, r.Ever.Total.Requests, "all time does not depend on the period")
+
+	r, err = NewService(conn).Report(t.Context(), Options{Path: "here", Now: now, Until: now.AddDate(1, 0, 0)})
+	require.NoError(t, err)
+	require.Equal(t, "2027-03-10", r.To, "days to come are left out")
 
 	r, err = NewService(conn).Report(t.Context(), Options{Path: "here", Now: now.AddDate(0, 0, 2), Days: 3})
 	require.NoError(t, err)
@@ -105,7 +123,7 @@ func TestReportAllProjects(t *testing.T) {
 	require.Equal(t, []string{"broken"}, r.Unread)
 	require.Equal(t, 1, r.Streak)
 
-	all, err := ReportAll(t.Context(), 0)
+	all, err := ReportAll(t.Context(), 0, time.Time{})
 	require.NoError(t, err)
 	require.Equal(t, r.Total, all.Total)
 }
@@ -134,7 +152,7 @@ func TestEarlierRequestsStartTheLog(t *testing.T) {
 	seedMessages(t, conn, now)
 	_, err := conn.ExecContext(t.Context(), `DROP TABLE usage_log; DELETE FROM goose_db_version WHERE version_id >= 20270102000000`)
 	require.NoError(t, err)
-	before, err := usageSince(t.Context(), conn, 0)
+	before, err := readUsage(t.Context(), conn)
 	require.NoError(t, err)
 	require.Len(t, before, 3)
 	require.NoError(t, db.Release(dir))
@@ -153,4 +171,26 @@ func TestEarlierRequestsStartTheLog(t *testing.T) {
 	r, err := NewService(conn).Report(t.Context(), Options{})
 	require.NoError(t, err)
 	require.EqualValues(t, 360, r.Total.Tokens)
+}
+
+func TestYears(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2027, 3, 10, 15, 0, 0, 0, time.UTC)
+	days, until := Year(2024, now)
+	require.Equal(t, 366, days)
+	require.Equal(t, time.Date(2024, 12, 31, 0, 0, 0, 0, time.UTC), until)
+	days, until = Year(2027, now)
+	require.Equal(t, 69, days)
+	require.Zero(t, until)
+
+	r := Report{From: "2026-03-05", Ever: Ever{First: "2025-06-01"}}
+	require.Equal(t, 2026, r.Earlier(0, now))
+	r.From = "2026-01-01"
+	require.Equal(t, 2025, r.Earlier(2026, now))
+	r.From = "2025-01-01"
+	require.Zero(t, r.Earlier(2025, now))
+	require.Zero(t, Report{From: "2026-03-05"}.Earlier(0, now))
+	require.Equal(t, 2026, Later(2025, now))
+	require.Zero(t, Later(2026, now))
+	require.Zero(t, Later(0, now))
 }

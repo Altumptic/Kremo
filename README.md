@@ -36,7 +36,11 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
 - **Terminal and desktop.** A TUI, and a Tauri desktop app with a quick widget
   (<kbd>Alt+Space</kbd>) and a command palette (<kbd>Ctrl+K</kbd>).
 - **Everything beside the chat.** A side panel in the desktop app
-  (<kbd>Ctrl+J</kbd>) with the changes, files, a terminal and a browser.
+  (<kbd>Ctrl+J</kbd>) with the changes, which need no Git, files, terminals and a
+  browser with tabs, into which you can bring your sign-ins
+  ([more](docs/reference/05-side-panel.md)).
+- **Pictures and videos in the chat.** In full quality, from your disk. A click
+  opens them large, or on the right.
 - **Your browser.** Links open in the one you pick, Tor Browser too. Kemchyk can
   drive Chrome, Edge, Firefox or Zen when you switch that on (needs Node.js).
 - **You set the limits.** Three modes: *Request review* asks before every
@@ -65,6 +69,10 @@ by <a href="https://github.com/Altumptic">Altumptic</a>.</p>
   work, and shows what that saved.
 - **Activity.** A [calendar](docs/reference/04-activity.md) of tokens, cost and
   requests by day, model and project, in both and as `kremo activity`.
+- **Memory.** Tell Kemchyk to remember something and later chats start with it.
+  [Read and delete his notes](docs/reference/06-memory.md) any time.
+- **Steer while he works.** What you write meanwhile he reads after his current
+  step, or at once with **Send now**.
 - **For scripts.** `kremo run --output-format json` prints the result as JSON.
 - **Sessions per project,** stored locally in SQLite under `.kremo/`.
 - **Skills by Altumptic,** built in: code review, debugging, interface design,

@@ -290,6 +290,8 @@ var optionSpecs = map[string]optionSpec{
 	"cache-warming": {jsonKey: "cache_warming", kind: optBool},
 
 	// Boolean fields exposed positively but stored as their negation.
+	"activity":             {jsonKey: "disable_activity", kind: optBool, inverted: true},
+	"memory":               {jsonKey: "disable_memory", kind: optBool, inverted: true},
 	"metrics":              {jsonKey: "disable_metrics", kind: optBool, inverted: true},
 	"auto-summarize":       {jsonKey: "disable_auto_summarize", kind: optBool, inverted: true},
 	"provider-auto-update": {jsonKey: "disable_provider_auto_update", kind: optBool, inverted: true},
@@ -309,6 +311,7 @@ var optionSpecs = map[string]optionSpec{
 	"cache-warming-interval": {jsonKey: "cache_warming_interval", kind: optInt},
 
 	// List fields. Keys are singular because each call appends one value.
+	"hide-model":          {jsonKey: "hidden_models", kind: optList},
 	"context-path":        {jsonKey: "context_paths", kind: optList},
 	"global-context-path": {jsonKey: "global_context_paths", kind: optList},
 	"skill-path":          {jsonKey: "skills_paths", kind: optList},

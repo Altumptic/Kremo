@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, FileText, ListChecks, Paperclip, Square, Terminal, Undo2, X } from "lucide-react";
+import { ArrowUp, FileText, ListChecks, Paperclip, Square, Terminal, Undo2, X, Zap } from "lucide-react";
 import { api } from "../lib/api";
 import { attachmentsOf, cannotSee, isImage, mentionAt, readAttachment } from "../lib/attach";
 import { isBusy } from "../lib/chatState";
@@ -45,7 +45,7 @@ const computerIdeas = () => [
 ];
 
 export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
-  const { workspaceId, chat, sessionId, activeModel, agent, config, place, send, shell, undo, cancel, unqueue, setWorkMode } = useKremo();
+  const { workspaceId, chat, sessionId, activeModel, agent, config, place, send, shell, undo, cancel, unqueue, interrupt, setWorkMode } = useKremo();
   const { notify } = useUi();
   const { sendKey, mascot, ideas: showIdeas } = useSettings();
   const draftKey = sessionId || "new";
@@ -320,6 +320,10 @@ export const ChatView: React.FC<ViewProps> = ({ active, go }) => {
                 </li>
               ))}
             </ul>
+            <small className="muted">{tr("Kemchyk reads this after the step he is on.", "Кемчик прочитає це після поточного кроку.")}</small>
+            <button className="btn btn-sm" title={tr("Stops the current step", "Зупиняє поточний крок")} onClick={() => void interrupt()}>
+              <Zap size={13} /> {tr("Send now", "Надіслати зараз")}
+            </button>
             <button className="btn btn-sm" onClick={() => void unqueue().then(giveBack)}>
               <Undo2 size={13} /> {tr("Take back", "Повернути")}
             </button>

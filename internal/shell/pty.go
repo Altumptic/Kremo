@@ -79,6 +79,10 @@ type InteractiveSessionOptions struct {
 	// one process runs those of many projects: agents of other chats then
 	// cannot see it. Empty lets the agent of every chat see it.
 	UserChat string
+	// Beside runs the session next to the one that can run at a time. It is
+	// for terminals with a place of their own on the screen, which the agent
+	// has no part in.
+	Beside bool
 	// AgentDriven gives the keyboard to the agent of Owner from the start.
 	// Otherwise the user holds it.
 	AgentDriven bool
@@ -114,6 +118,7 @@ type InteractiveSession struct {
 	controlChanged chan struct{}
 
 	userChat string
+	beside   bool
 	private  bool
 
 	// id is assigned by the manager; empty for sessions that never
@@ -465,6 +470,7 @@ func NewInteractiveSession(opts InteractiveSessionOptions) (*InteractiveSession,
 		owner:          opts.Owner,
 		agentDriven:    opts.AgentDriven,
 		userChat:       opts.UserChat,
+		beside:         opts.Beside,
 		private:        opts.Private,
 		controlChanged: make(chan struct{}),
 		dirty:          make(chan struct{}, 1),

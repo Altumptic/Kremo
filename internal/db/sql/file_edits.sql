@@ -27,6 +27,19 @@ WHERE m.session_id = sqlc.arg(session_id)
   AND m.created_at >= (SELECT s.created_at FROM messages s WHERE s.id = sqlc.arg(message_id))
 ORDER BY e.id ASC;
 
+-- name: FirstFileEdits :many
+-- What every file edited in a session was before the first of its edits.
+SELECT e.id, e.path, e.before
+FROM file_edits e
+WHERE e.id IN (
+    SELECT MIN(f.id)
+    FROM file_edits f
+    JOIN messages m ON m.id = f.message_id
+    WHERE m.session_id = sqlc.arg(session_id)
+    GROUP BY f.path
+)
+ORDER BY e.id ASC;
+
 -- name: DeleteFileEdit :exec
 DELETE FROM file_edits WHERE id = ?;
 

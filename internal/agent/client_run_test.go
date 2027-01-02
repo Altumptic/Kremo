@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 
 	"github.com/Altumptic/Kremo/internal/agent/notify"
 	"github.com/Altumptic/Kremo/internal/agent/tools/mcp"
+	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/pubsub"
 )
 
@@ -103,4 +105,45 @@ func TestCancelClient(t *testing.T) {
 		require.False(t, completed("other").Cancelled)
 		require.False(t, completed("after").Cancelled)
 	})
+}
+
+// TestInterrupt checks that the prompts that wait start at once, and that a
+// turn nobody waits behind goes on.
+func TestInterrupt(t *testing.T) {
+	t.Parallel()
+	env := testEnv(t)
+	model := &gatedStreamModel{text: "done", gate: make(chan struct{}), entered: make(chan struct{})}
+	sa := testSessionAgent(env, model, fastModel{}, "system").(*sessionAgent)
+	sess, err := env.sessions.Create(t.Context(), "session")
+	require.NoError(t, err)
+
+	ended := make(chan error, 1)
+	go func() {
+		_, err := sa.Run(t.Context(), SessionAgentCall{SessionID: sess.ID, Prompt: "one"})
+		ended <- err
+	}()
+	<-model.entered
+	sa.Interrupt(sess.ID)
+	lease, ok := sa.activeRequests.Get(sess.ID)
+	require.True(t, ok)
+	require.NoError(t, lease.ctx.Err())
+
+	_, err = sa.Run(t.Context(), SessionAgentCall{SessionID: sess.ID, Prompt: "two"})
+	require.NoError(t, err)
+	running := lease.ctx
+	sa.Interrupt(sess.ID)
+	require.ErrorIs(t, running.Err(), context.Canceled)
+	close(model.gate)
+	require.ErrorIs(t, <-ended, context.Canceled)
+	require.Zero(t, sa.QueuedPrompts(sess.ID))
+
+	msgs, err := env.messages.List(t.Context(), sess.ID)
+	require.NoError(t, err)
+	var said []string
+	for _, m := range msgs {
+		if m.Role == message.User {
+			said = append(said, m.Content().Text)
+		}
+	}
+	require.Equal(t, []string{"one", "two"}, said)
 }

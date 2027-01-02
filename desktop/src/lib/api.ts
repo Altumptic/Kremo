@@ -1,4 +1,5 @@
 // Typed endpoints of the Go core. Every call throws ApiError on failure.
+import { daysIn } from "./activity";
 import { rawRequest } from "./bridge";
 import type {
   ActivityReport,
@@ -26,7 +27,9 @@ import type {
   PingResult,
   Project,
   QuestionResponse,
+  MemoryNotes,
   OptionKey,
+  OptionValue,
   SelectedModel,
   Session,
   Strata,
@@ -103,15 +106,22 @@ export const api = {
     call<GitChanges>("GET", `${ws(w)}/git/changes${dir ? `?dir=${seg(dir)}` : ""}`),
   gitDiff: (w: string, dir: string, path: string) =>
     call<GitDiff>("GET", `${ws(w)}/git/diff?path=${seg(path)}${inDir(dir)}`),
+  /** What Kemchyk changed in a chat, with or without Git. */
+  sessionChanges: (w: string, sid: string) => call<GitChanges>("GET", `${ws(w)}/sessions/${seg(sid)}/changes`),
+  sessionDiff: (w: string, sid: string, path: string) =>
+    call<GitDiff>("GET", `${ws(w)}/sessions/${seg(sid)}/changes/diff?path=${seg(path)}`),
   findFiles: (w: string, dir: string, query: string) =>
     call<string[] | null>("GET", `${ws(w)}/files?limit=200&query=${seg(query)}${inDir(dir)}`),
+  /** What is right inside a folder, folders first. Their paths end in "/". */
+  listFolder: (w: string, dir: string, folder: string) =>
+    call<string[] | null>("GET", `${ws(w)}/files?limit=2000&folder=${seg(folder)}${inDir(dir)}`),
   readFile: (w: string, dir: string, path: string) =>
     call<FileContent>("GET", `${ws(w)}/files/content?path=${seg(path)}${inDir(dir)}`),
 
   listTerminals: (w: string) => call<TerminalInfo[] | null>("GET", `${ws(w)}/terminals`),
-  /** The user's shell. A private one stays out of the chat. */
-  openTerminal: (w: string, sid: string, cols: number, rows: number) =>
-    call<TerminalInfo>("POST", `${ws(w)}/terminals`, { session_id: sid, private: true, cols, rows }),
+  /** A shell of the user, which Kemchyk does not see and no chat keeps. */
+  openTerminal: (w: string, cols: number, rows: number) =>
+    call<TerminalInfo>("POST", `${ws(w)}/terminals`, { session_id: "", private: true, cols, rows }),
   /** Waits up to 20 seconds for a screen newer than after. */
   terminalScreen: (w: string, tid: string, after: number) =>
     call<TerminalScreen>(
@@ -132,7 +142,7 @@ export const api = {
   getConfig: (w: string) => call<KremoConfig>("GET", `${ws(w)}/config`),
 
   /** The core accepts only its own list of preference keys here. */
-  setOption: (w: string, key: OptionKey, value: string | boolean) =>
+  setOption: (w: string, key: OptionKey, value: OptionValue) =>
     call<void>("POST", `${ws(w)}/config/set`, {
       scope: SCOPE_GLOBAL,
       key: `options.${key}`,
@@ -165,7 +175,12 @@ export const api = {
   strata: (w: string) => call<Strata>("GET", `${ws(w)}/strata`),
   orchestrator: (w: string) => call<Orchestrator>("GET", `${ws(w)}/orchestrator`),
 
-  activity: (w: string, all: boolean) => call<ActivityReport>("GET", `${ws(w)}/activity?all=${all}`),
+  /** A calendar year, or the one that ends today when it is zero. */
+  activity: (w: string, all: boolean, year: number) =>
+    call<ActivityReport>(
+      "GET",
+      `${ws(w)}/activity?all=${all}${year ? `&days=${daysIn(year)}&until=${year}-12-31` : ""}`,
+    ),
   chatUsage: (w: string, sid: string) => call<ChatUsage>("GET", `${ws(w)}/sessions/${seg(sid)}/usage`),
 
   /** Refused while an agent works anywhere in the folder. */
@@ -192,8 +207,15 @@ export const api = {
   /** Folders a chat may read besides its own, and what to tell the agent. */
   setSessionContext: (w: string, sid: string, roots: string[], systemPrompt: string) =>
     call<void>("PUT", `${ws(w)}/sessions/${seg(sid)}/context`, { roots, system_prompt: systemPrompt }),
+  /** Without a run ID a busy agent reads the prompt after its current step. */
   sendPrompt: (w: string, sid: string, prompt: string, runId: string, attachments: Attachment[]) =>
-    call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, run_id: runId, attachments }),
+    call<void>("POST", `${ws(w)}/agent`, { session_id: sid, prompt, ...(runId ? { run_id: runId } : {}), attachments }),
+  /** Ends the running turn, and the waiting prompts run at once. */
+  interrupt: (w: string, sid: string) =>
+    call<void>("POST", `${ws(w)}/agent/sessions/${seg(sid)}/interrupt`),
+  memory: (w: string) => call<MemoryNotes>("GET", `${ws(w)}/memory`),
+  forgetNote: (w: string, scope: keyof MemoryNotes, note: string) =>
+    call<void>("POST", `${ws(w)}/memory/forget`, { scope, note }),
   queuedPrompts: (w: string, sid: string) =>
     call<string[] | null>("GET", `${ws(w)}/agent/sessions/${seg(sid)}/prompts/list`),
   clearQueue: (w: string, sid: string) =>

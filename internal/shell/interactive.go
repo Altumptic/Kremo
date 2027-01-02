@@ -21,7 +21,8 @@ const (
 
 // ErrInteractiveActive is returned by [InteractiveSessionManager.Start] when
 // another interactive session is still running. Only one exists at a time
-// so that a single terminal dialog always corresponds to it.
+// so that a single terminal dialog always corresponds to it, besides those
+// started with Beside.
 var ErrInteractiveActive = fmt.Errorf("an interactive session is already running")
 
 // InteractiveSessionManager tracks interactive sessions so tools can start,
@@ -57,7 +58,7 @@ func (m *InteractiveSessionManager) Start(opts InteractiveSessionOptions) (*Inte
 
 	m.cleanupLocked()
 
-	if active, ok := m.activeLocked(); ok {
+	if active, ok := m.activeLocked(); ok && !opts.Beside {
 		return nil, fmt.Errorf("%w: %s", ErrInteractiveActive, active.ID())
 	}
 
@@ -98,7 +99,8 @@ func (m *InteractiveSessionManager) Get(id string) (*InteractiveSession, bool) {
 	return m.sessions.Get(id)
 }
 
-// Active returns the session that is still running, if any.
+// Active returns the session that is still running, if any. Those that run
+// beside it do not count.
 func (m *InteractiveSessionManager) Active() (*InteractiveSession, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -107,7 +109,7 @@ func (m *InteractiveSessionManager) Active() (*InteractiveSession, bool) {
 
 func (m *InteractiveSessionManager) activeLocked() (*InteractiveSession, bool) {
 	for session := range m.sessions.Seq() {
-		if !session.Exited() {
+		if !session.Exited() && !session.beside {
 			return session, true
 		}
 	}

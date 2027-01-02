@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/Altumptic/Kremo/internal/activity"
 )
@@ -26,7 +27,15 @@ func (c *controllerV1) handleGetWorkspaceActivity(w http.ResponseWriter, r *http
 			return
 		}
 	}
-	report, err := c.backend.UsageByDay(r.Context(), r.PathValue("id"), all, days)
+	var until time.Time
+	if value := query.Get("until"); value != "" {
+		var err error
+		if until, err = time.Parse(time.DateOnly, value); err != nil {
+			jsonError(w, http.StatusBadRequest, "until must be a date like 2027-01-31")
+			return
+		}
+	}
+	report, err := c.backend.UsageByDay(r.Context(), r.PathValue("id"), all, days, until)
 	if err != nil {
 		c.handleError(w, r, err)
 		return

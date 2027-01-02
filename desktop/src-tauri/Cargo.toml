@@ -1,6 +1,6 @@
 [package]
 name = "kremo-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Kremo by Altumptic — a local-first AI coding assistant"
 authors = ["Altumptic"]
 edition = "2021"
@@ -28,6 +28,9 @@ serde_json = "1"
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
 tokio = { version = "1", features = ["full"] }
 futures-util = "0.3"
+percent-encoding = "2"
+# Reads the cookies of Firefox. SQLite comes along.
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
 uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(windows)'.dependencies]

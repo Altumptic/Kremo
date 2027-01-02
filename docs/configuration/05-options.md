@@ -41,6 +41,10 @@ Boolean Keys:
   default-providers              include built-in providers
   subagents                      let agents start subagents (agent,
                                  agent_dispatch, agentic_fetch)
+  activity                       keep the use of tokens for the activity
+                                 calendar (default true)
+  memory                         keep notes from one session to the next
+                                 (default true)
   attribution-generated-with     add the Generated with Kremo line
 
 String Keys:
@@ -91,6 +95,8 @@ List Keys:
   global-skill-path string        replace the default global skill
                                    directories (repeatable)
   disable-skill string            hide a skill from the agent
+  hide-model string               leave a model, as provider/model, out of the
+                                  lists to choose from
   enable-tool string              give the agent an opt-in tool (the LSP
                                    refactoring and lookup tools)
 ```
@@ -166,6 +172,9 @@ Option keys are kebab-case in `kremorc` and snake_case under `options` in
 | `option provider-auto-update false`  | `options.disable_provider_auto_update: true` |
 | `option default-providers false`     | `options.disable_default_providers: true`   |
 | `option subagents false`             | `options.disable_subagents: true`           |
+| `option activity false`              | `options.disable_activity: true`            |
+| `option memory false`                | `options.disable_memory: true`              |
+| `option hide-model`                  | `options.hidden_models`                     |
 | `option orchestrator true`           | `options.orchestrator: true`                |
 | `option strata`                      | `options.strata`                            |
 | `option attribution-generated-with`  | `options.attribution.generated_with`        |

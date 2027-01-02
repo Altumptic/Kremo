@@ -33,6 +33,9 @@ var activityCmd = &cobra.Command{
 # This project over the last year
 kremo activity
 
+# An earlier year
+kremo activity --year 2026
+
 # Every project, by cost
 kremo activity --all --by cost
 
@@ -46,6 +49,8 @@ kremo activity --all --json
 func init() {
 	activityCmd.Flags().Bool("all", false, "Count every project opened with Kremo")
 	activityCmd.Flags().Int("days", activity.DefaultDays, "How many days back to look")
+	activityCmd.Flags().Int("year", 0, "Show this calendar year")
+	activityCmd.MarkFlagsMutuallyExclusive("year", "days")
 	activityCmd.Flags().String("by", string(activity.MetricTokens), "What to measure days by: tokens, cost or requests")
 	activityCmd.Flags().Bool("json", false, "Print the data as JSON")
 }
@@ -53,11 +58,20 @@ func init() {
 func runActivity(cmd *cobra.Command, _ []string) error {
 	all, _ := cmd.Flags().GetBool("all")
 	days, _ := cmd.Flags().GetInt("days")
+	year, _ := cmd.Flags().GetInt("year")
 	by, _ := cmd.Flags().GetString("by")
 	asJSON, _ := cmd.Flags().GetBool("json")
 	dataDir, _ := cmd.Flags().GetString("data-dir")
 	if days < 1 || days > activity.MaxDays {
 		return fmt.Errorf("--days must be from 1 to %d", activity.MaxDays)
+	}
+	var until time.Time
+	if cmd.Flags().Changed("year") {
+		now := time.Now()
+		if year < 2000 || year > now.Year() {
+			return fmt.Errorf("--year must be from 2000 to %d", now.Year())
+		}
+		days, until = activity.Year(year, now)
 	}
 	metric := activity.Metric(by)
 	if !slices.Contains(activity.Metrics, metric) {
@@ -82,12 +96,12 @@ func runActivity(cmd *cobra.Command, _ []string) error {
 			return fmt.Errorf("failed to connect to database: %w", err)
 		}
 		defer func() { _ = db.Release(dir) }()
-		report, err = activity.NewService(conn).Report(cmd.Context(), activity.Options{Days: days, All: all, Path: store.WorkingDir(), DataDir: dir})
+		report, err = activity.NewService(conn).Report(cmd.Context(), activity.Options{Days: days, Until: until, All: all, Path: store.WorkingDir(), DataDir: dir})
 		if err != nil {
 			return err
 		}
 	} else if all {
-		if report, err = activity.ReportAll(cmd.Context(), days); err != nil {
+		if report, err = activity.ReportAll(cmd.Context(), days, until); err != nil {
 			return err
 		}
 	}
@@ -97,7 +111,10 @@ func runActivity(cmd *cobra.Command, _ []string) error {
 		out.SetIndent("", "  ")
 		return out.Encode(report)
 	}
-	if len(report.Days) == 0 {
+	if cfg.Options.DisableActivity {
+		fmt.Fprintln(cmd.ErrOrStderr(), i18n.T("Activity is off: Kremo does not keep what requests use. What was kept before is still on this computer."))
+	}
+	if report.Ever.Days == 0 {
 		fmt.Fprintln(cmd.OutOrStdout(), i18n.T("No activity yet."))
 		return nil
 	}
@@ -128,6 +145,7 @@ func renderActivity(cfg *config.Config, r activity.Report, metric activity.Metri
 		s.Legend() + "   " + s.Strong.Render(calendar.MetricName(metric)),
 		"",
 		s.Summary(r, width),
+		s.Ever(r, width),
 	}
 	if all {
 		rows := make([]calendar.Row, len(r.Projects))

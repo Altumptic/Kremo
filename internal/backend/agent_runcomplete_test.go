@@ -41,6 +41,7 @@ func (c *errorCoordinator) RunAccepted(ctx context.Context, accept *agent.Accept
 
 func (c *errorCoordinator) BeginAccepted(sessionID string) *agent.AcceptedRun { return nil }
 func (c *errorCoordinator) CancelClient(string, string)                       {}
+func (c *errorCoordinator) Interrupt(string)                                  {}
 
 func (c *errorCoordinator) Cancel(string)                                   {}
 func (c *errorCoordinator) CancelAll()                                      {}

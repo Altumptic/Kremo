@@ -1,5 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::net::TcpListener;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -10,6 +11,64 @@ use std::os::windows::process::CommandExt;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Which core the user wants. The defaults are the one that came with the app
+/// and any free port.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CoreChoice {
+    /// 0 takes a free one at every start.
+    pub port: u16,
+    /// Empty for the core of this app.
+    pub path: String,
+}
+
+impl CoreChoice {
+    pub fn load(file: &Path) -> Self {
+        std::fs::read(file)
+            .ok()
+            .and_then(|data| serde_json::from_slice(&data).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self, file: &Path) -> Result<(), String> {
+        let write = || -> std::io::Result<()> {
+            if let Some(dir) = file.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(file, serde_json::to_vec(self)?)
+        };
+        write().map_err(|e| format!("Could not save the choice: {e}"))
+    }
+}
+
+/// Asks a program for its version, to tell a Kremo core from anything else.
+pub fn is_core(path: &Path) -> bool {
+    let mut cmd = Command::new(path);
+    cmd.arg("--version")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    let Ok(mut child) = cmd.spawn() else {
+        return false;
+    };
+    for _ in 0..100 {
+        match child.try_wait() {
+            Ok(Some(_)) => {
+                return child.wait_with_output().is_ok_and(|out| {
+                    String::from_utf8_lossy(&out.stdout).to_lowercase().contains("kremo")
+                });
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(_) => break,
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    false
+}
 
 /// A running Kremo core listening on a loopback port.
 pub struct SidecarHandle {
@@ -86,6 +145,14 @@ fn is_system_dir(path: &std::path::Path) -> bool {
         .unwrap_or(false)
 }
 
+/// The port the user wants, or a free one while another program has it.
+fn pick_port(wanted: u16) -> Result<u16, String> {
+    if wanted != 0 && TcpListener::bind(("127.0.0.1", wanted)).is_ok() {
+        return Ok(wanted);
+    }
+    pick_free_port()
+}
+
 fn pick_free_port() -> Result<u16, String> {
     let listener = TcpListener::bind("127.0.0.1:0")
         .map_err(|e| format!("Failed to bind a loopback port: {e}"))?;
@@ -130,10 +197,14 @@ fn end_with_app(child: &Child) {
 }
 
 impl SidecarHandle {
-    pub fn spawn() -> Result<Self, String> {
-        let bin = find_binary()
+    pub fn spawn(choice: &CoreChoice) -> Result<Self, String> {
+        // One that was moved away must not keep the app from starting.
+        let own = PathBuf::from(&choice.path);
+        let bin = (!choice.path.is_empty() && own.is_file())
+            .then_some(own)
+            .or_else(find_binary)
             .ok_or_else(|| "The Kremo core binary was not found next to the app.".to_string())?;
-        let port = pick_free_port()?;
+        let port = pick_port(choice.port)?;
         let base_url = format!("http://127.0.0.1:{port}");
         let token = Uuid::new_v4().to_string();
         let cwd = project_dir();
@@ -221,5 +292,33 @@ impl SidecarHandle {
 impl Drop for SidecarHandle {
     fn drop(&mut self) {
         self.shutdown();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_taken_port_gives_way_to_a_free_one() {
+        let taken = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = taken.local_addr().unwrap().port();
+        assert_ne!(pick_port(port).unwrap(), port);
+        drop(taken);
+        assert_eq!(pick_port(port).unwrap(), port);
+        assert_ne!(pick_port(0).unwrap(), 0);
+    }
+
+    #[test]
+    fn the_choice_survives_a_restart_and_a_broken_file() {
+        let dir = std::env::temp_dir().join(format!("kremo-core-{}", Uuid::new_v4()));
+        let file = dir.join("core.json");
+        assert_eq!(CoreChoice::load(&file), CoreChoice::default());
+        let choice = CoreChoice { port: 8123, path: "C:/kremo.exe".into() };
+        choice.save(&file).unwrap();
+        assert_eq!(CoreChoice::load(&file), choice);
+        std::fs::write(&file, "{\"port\": \"x\"}").unwrap();
+        assert_eq!(CoreChoice::load(&file), CoreChoice::default());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

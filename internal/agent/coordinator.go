@@ -40,6 +40,7 @@ import (
 	"github.com/Altumptic/Kremo/internal/ledger"
 	"github.com/Altumptic/Kremo/internal/log"
 	"github.com/Altumptic/Kremo/internal/lsp"
+	"github.com/Altumptic/Kremo/internal/memory"
 	"github.com/Altumptic/Kremo/internal/message"
 	"github.com/Altumptic/Kremo/internal/oauth"
 	"github.com/Altumptic/Kremo/internal/oauth/copilot"
@@ -156,6 +157,8 @@ type Coordinator interface {
 	// CancelClient cancels only what one client, named with WithClientID,
 	// started in the session.
 	CancelClient(sessionID, clientID string)
+	// Interrupt ends the running turn in favor of the queued prompts.
+	Interrupt(sessionID string)
 	CancelAll()
 	// StopSession cancels everything working on a session that is about to
 	// be deleted, detached subagents included, and waits for it to stop. It
@@ -1126,8 +1129,8 @@ func (c *coordinator) mainPrompt(agentCfg config.Agent) (*prompt.Prompt, error) 
 }
 
 // promptKey fingerprints the settings a user may change mid-session that
-// the system prompt depends on: the agent's language, the orchestrator, and
-// the skills it lists, which the config's disabled list and the repository
+// the system prompt depends on: the agent's language, the orchestrator, the
+// notes it remembers, and the skills it lists, which the config's disabled list and the repository
 // overrides decide.
 func (c *coordinator) promptKey(ctx context.Context) string {
 	var configDisabled []string
@@ -1138,7 +1141,11 @@ func (c *coordinator) promptKey(ctx context.Context) string {
 	repoDisabled, _ := c.sessions.SkillsDisabled(ctx)
 	repoEnabled, _ := c.sessions.SkillsEnabled(ctx)
 	worker, orchestrated := c.workerSelection()
-	return fmt.Sprint(opts.GetLanguage(), configDisabled, repoDisabled, repoEnabled, orchestrated, worker.Provider, worker.Model)
+	var notes memory.Notes
+	if opts != nil && !opts.DisableMemory {
+		notes, _ = memory.Load(opts.DataDirectory)
+	}
+	return fmt.Sprint(opts.GetLanguage(), configDisabled, repoDisabled, repoEnabled, orchestrated, worker.Provider, worker.Model, notes)
 }
 
 // refreshPrompt rebuilds the agent's system prompt when the language,
@@ -1285,6 +1292,9 @@ func (c *coordinator) effectiveToolNames(agentCfg config.Agent, isSubAgent bool)
 			return !c.lspEnabled()
 		case tools.QuestionToolName:
 			return isSubAgent || !c.isInteractive() && !c.askQuestions
+		case tools.MemoryToolName:
+			// Only the agent that talks to the user knows what to remember.
+			return isSubAgent || c.cfg.Config().Options.DisableMemory
 		case tools.TerminalToolName:
 			return isSubAgent || !c.isInteractive()
 		case AgentToolName:
@@ -1368,6 +1378,7 @@ func (c *coordinator) buildTools(ctx context.Context, agent config.Agent, isSubA
 		tools.NewFetchTool(c.permissions, c.cfg.WorkingDir(), nil),
 		tools.NewLsTool(c.permissions, c.cfg.WorkingDir(), c.cfg.Config().Tools.Ls),
 		tools.NewSourcegraphTool(nil),
+		tools.NewWebSearchTool(nil, c.permissions, c.cfg.WorkingDir()),
 		tools.NewTodosTool(c.sessions),
 		tools.NewWriteTool(c.lspManager, c.permissions, c.history, c.filetracker, c.cfg.WorkingDir()),
 	)
@@ -1384,6 +1395,9 @@ func (c *coordinator) buildTools(ctx context.Context, agent config.Agent, isSubA
 	// is what decides both.
 	if slices.Contains(allowed, tools.QuestionToolName) {
 		allTools = append(allTools, tools.NewQuestionTool(c.questions))
+	}
+	if slices.Contains(allowed, tools.MemoryToolName) {
+		allTools = append(allTools, tools.NewMemoryTool(c.permissions, c.cfg.WorkingDir(), c.cfg.Config().Options.DataDirectory))
 	}
 	if slices.Contains(allowed, tools.TerminalToolName) {
 		allTools = append(allTools, tools.NewTerminalTool(c.permissions, c.terminal, c.cfg.WorkingDir(), c.cfg.Config().Options.DataDirectory, c.cfg.Config().Permissions, c.cfg.Env))
@@ -2017,6 +2031,10 @@ func (c *coordinator) Cancel(sessionID string) {
 
 func (c *coordinator) CancelClient(sessionID, clientID string) {
 	c.currentAgent().CancelClient(sessionID, clientID)
+}
+
+func (c *coordinator) Interrupt(sessionID string) {
+	c.currentAgent().Interrupt(sessionID)
 }
 
 // StopSession implements Coordinator. It keeps cancelling while it waits, so

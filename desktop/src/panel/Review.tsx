@@ -1,19 +1,30 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AtSign, ChevronRight, GitBranch, RefreshCw } from "lucide-react";
-import { EmptyState, ErrorNotice, Loading } from "../components/common";
+import { EmptyState, ErrorNotice, Loading, Segmented } from "../components/common";
 import { Counts, Diff } from "../components/Diff";
+import { LocalMedia } from "../components/Media";
 import { api } from "../lib/api";
 import { busySessionIds } from "../lib/chatState";
 import { errorMessage } from "../lib/errors";
 import { tr } from "../lib/i18n";
+import { isMedia } from "../lib/media";
 import { mention } from "../lib/mention";
 import { within } from "../lib/places";
 import type { GitChange, GitChanges } from "../lib/types";
 import { useKremo } from "../state/KremoStore";
 
-const MARK: Record<string, string> = { added: "A", modified: "M", deleted: "D", renamed: "R" };
+const MARK: Record<string, string> = { added: "A", modified: "M", deleted: "D", renamed: "R", written: "+" };
 
-const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: string) => void }> = ({ dir, change, onOpen }) => {
+/** Against the last commit, or what Kemchyk did in the open chat. */
+type Against = "git" | "chat";
+
+const ChangedFile: React.FC<{
+  dir: string;
+  /** The chat that made the change, or "" for one that Git tells of. */
+  chat: string;
+  change: GitChange;
+  onOpen: (path: string) => void;
+}> = ({ dir, chat, change, onOpen }) => {
   const { workspaceId } = useKremo();
   const [open, setOpen] = useState(false);
   const [diff, setDiff] = useState<string | null>(null);
@@ -23,9 +34,9 @@ const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: str
 
   // Counts change with every edit, so an open diff follows the file.
   useEffect(() => {
-    if (!open) return;
+    if (!open || change.binary) return;
     let over = false;
-    api.gitDiff(workspaceId, dir, path).then(
+    (chat ? api.sessionDiff(workspaceId, chat, path) : api.gitDiff(workspaceId, dir, path)).then(
       (d) => {
         if (over) return;
         setError("");
@@ -36,7 +47,7 @@ const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: str
     return () => {
       over = true;
     };
-  }, [open, workspaceId, dir, path, added, removed, status]);
+  }, [open, workspaceId, dir, chat, path, added, removed, status, change.binary]);
 
   return (
     <li className={`change ${open ? "is-open" : ""}`}>
@@ -58,16 +69,24 @@ const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: str
         <div className="change-body">
           {error ? (
             <p className="error-text">{error}</p>
+          ) : change.binary ? (
+            isMedia(path) && status !== "deleted" ? (
+              <LocalMedia path={within(dir, path)} alt="" />
+            ) : (
+              <p className="muted small">
+                {status === "written"
+                  ? tr("A command wrote this file, so there are no lines to compare.", "Цей файл записала команда, тож рядки порівняти немає з чим.")
+                  : tr("Not a text file.", "Це не текстовий файл.")}
+              </p>
+            )
           ) : diff === null ? (
             <Loading />
-          ) : change.binary ? (
-            <p className="muted small">{tr("Not a text file.", "Це не текстовий файл.")}</p>
           ) : (
             <Diff text={diff} />
           )}
-          {status !== "deleted" && !change.binary && (
+          {status !== "deleted" && !isMedia(path) && (
             <button className="link small" onClick={() => onOpen(path)}>
-              {tr("Open the whole file", "Відкрити весь файл")}
+              {tr("Open the file", "Відкрити файл")}
             </button>
           )}
         </div>
@@ -78,33 +97,52 @@ const ChangedFile: React.FC<{ dir: string; change: GitChange; onOpen: (path: str
 
 /** The project's changes, read anew while someone looks at them. */
 export function useChanges(active: boolean, dir: string) {
-  const { workspaceId, chat } = useKremo();
+  const { workspaceId, chat, sessionId } = useKremo();
+  const [wanted, setAgainst] = useState<Against>("git");
+  const [git, setGit] = useState(true);
+  const against: Against = git ? wanted : "chat";
   const [changes, setChanges] = useState<GitChanges | null>(null);
   const [error, setError] = useState("");
   const busy = busySessionIds(chat).length > 0;
-  /** The folder being asked about. */
+  /** What is being asked about. */
   const asking = useRef<string | null>(null);
 
   useEffect(() => {
     setChanges(null);
     setError("");
+    setGit(true);
   }, [workspaceId, dir]);
+  const asked = against === "chat" ? sessionId : null;
+  useEffect(() => {
+    setChanges(null);
+  }, [asked]);
 
   const load = useCallback(async () => {
-    if (!workspaceId || asking.current === dir) return;
-    asking.current = dir;
+    const question = [dir, against, against === "chat" ? sessionId : ""].join("\n");
+    if (!workspaceId || asking.current === question) return;
+    asking.current = question;
     try {
-      const next = await api.gitChanges(workspaceId, dir);
-      if (asking.current !== dir) return;
+      let next: GitChanges;
+      if (against === "git") {
+        next = await api.gitChanges(workspaceId, dir);
+        // Without Git, the chat still knows what it changed.
+        if (!next.repository && asking.current === question) {
+          setGit(false);
+          return;
+        }
+      } else {
+        next = sessionId ? await api.sessionChanges(workspaceId, sessionId) : { repository: false, branch: "", files: [] };
+      }
+      if (asking.current !== question) return;
       // The same answer keeps its identity, so nothing is drawn again.
       setChanges((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
       setError("");
     } catch (e) {
-      if (asking.current === dir) setError(errorMessage(e));
+      if (asking.current === question) setError(errorMessage(e));
     } finally {
-      if (asking.current === dir) asking.current = null;
+      if (asking.current === question) asking.current = null;
     }
-  }, [workspaceId, dir]);
+  }, [workspaceId, dir, against, sessionId]);
 
   // Once more when a run ends, then only while the agent works.
   useEffect(() => {
@@ -119,47 +157,79 @@ export function useChanges(active: boolean, dir: string) {
     };
   }, [active, busy, load]);
 
-  return { changes, error, load, dir };
+    /** Also looks whether the folder is under Git by now. */
+  const refresh = () => {
+    setGit(true);
+    void load();
+  };
+  return { changes, error, refresh, dir, git, against, setAgainst, session: sessionId };
 }
 
 export const Review: React.FC<ReturnType<typeof useChanges> & { onOpen: (path: string) => void }> = ({
   changes,
   error,
-  load,
+  refresh,
   dir,
+  git,
+  against,
+  setAgainst,
+  session,
   onOpen,
 }) => {
-  if (error && !changes) return <ErrorNotice message={error} onRetry={() => void load()} />;
-  if (!changes) return <Loading />;
-  if (!changes.repository) {
-    return (
-      <EmptyState title={tr("No Git here", "Тут немає Git")}>
-        {tr("Changes show up in folders under Git. Ask Kemchyk to run git init.", "Зміни видно лише в теках із Git. Попросіть Кемчика виконати git init.")}
-      </EmptyState>
-    );
-  }
-  const total = changes.files.reduce((n, f) => ({ a: n.a + f.added, r: n.r + f.removed }), { a: 0, r: 0 });
+  const files = changes?.files ?? [];
+  const total = files.reduce((n, f) => ({ a: n.a + f.added, r: n.r + f.removed }), { a: 0, r: 0 });
+  const chat = against === "chat";
   return (
     <>
       <div className="panel-bar">
-        <span className="branch" title={changes.branch}>
-          <GitBranch size={13} /> {changes.branch || tr("no branch", "без гілки")}
+        {git ? (
+          <Segmented
+            label={tr("Compare with", "З чим порівняти")}
+            value={against}
+            options={[
+              ["git", "Git"],
+              ["chat", tr("This chat", "Цей чат")],
+            ]}
+            onChange={setAgainst}
+          />
+        ) : (
+          <span className="branch">{tr("Changed in this chat", "Змінено в цьому чаті")}</span>
+        )}
+        <span className="branch" title={changes?.branch}>
+          {!chat && changes && (
+            <>
+              <GitBranch size={13} /> {changes.branch || tr("no branch", "без гілки")}
+            </>
+          )}
         </span>
         <Counts added={total.a} removed={total.r} />
-        <button className="icon-btn icon-btn-sm" title={tr("Refresh", "Оновити")} aria-label={tr("Refresh", "Оновити")} onClick={() => void load()}>
+        <button className="icon-btn icon-btn-sm" title={tr("Refresh", "Оновити")} aria-label={tr("Refresh", "Оновити")} onClick={refresh}>
           <RefreshCw size={13} />
         </button>
       </div>
-      {changes.files.length === 0 ? (
+      {error && !changes ? (
+        <ErrorNotice message={error} onRetry={refresh} />
+      ) : !changes ? (
+        <Loading />
+      ) : files.length === 0 ? (
         <EmptyState title={tr("No changes", "Змін немає")}>
-          {tr("Everything matches the last commit.", "Усе так само, як в останньому коміті.")}
+          {chat
+            ? tr("Here you will see which files Kemchyk changed in this chat, and how. It needs no Git.", "Тут буде видно, які файли й як саме Кемчик змінив у цьому чаті. Git для цього не потрібен.")
+            : tr("Everything matches the last commit.", "Усе так само, як в останньому коміті.")}
         </EmptyState>
       ) : (
-        <ul className="changes">
-          {changes.files.map((f) => (
-            <ChangedFile key={f.path} dir={dir} change={f} onOpen={onOpen} />
-          ))}
-        </ul>
+        <>
+          <ul className="changes">
+            {files.map((f) => (
+              <ChangedFile key={f.path} dir={chat ? "" : dir} chat={chat ? session : ""} change={f} onOpen={onOpen} />
+            ))}
+          </ul>
+          {chat && (
+            <p className="muted small panel-note">
+              {tr("Files that commands change without naming them are not listed.", "Файлів, які команди змінили, не назвавши, тут немає.")}
+            </p>
+          )}
+        </>
       )}
     </>
   );

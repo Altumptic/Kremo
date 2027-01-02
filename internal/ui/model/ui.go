@@ -1411,7 +1411,7 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		msg.picker.Load(msg.sessions, m.currentSessionID())
 	case activityLoadedMsg:
 		if d, ok := m.dialog.Dialog(dialog.ActivityID).(*dialog.Activity); ok {
-			d.SetReport(msg.all, msg.report, msg.err)
+			d.SetReport(msg.all, msg.year, msg.report, msg.err)
 		}
 	case chatUsageMsg:
 		m.setChatUsage(msg)
@@ -2915,7 +2915,11 @@ func (m *UI) handleDialogAction(action dialog.Action) tea.Cmd {
 		m.dialog.CloseDialog(dialog.StrataID)
 		cmds = append(cmds, m.openStrataModels(msg.Level))
 	case dialog.ActionLoadActivity:
-		cmds = append(cmds, m.loadActivity(msg.All))
+		cmds = append(cmds, m.loadActivity(msg.All, msg.Year))
+	case dialog.ActionHideModel:
+		cmds = append(cmds, m.hideModel(msg))
+	case dialog.ActionSwitchActivity:
+		cmds = append(cmds, m.switchActivity(msg.On))
 	case dialog.ActionSelectLanguage:
 		if err := m.com.Workspace.SetConfigField(config.ScopeGlobal, "options.language", string(msg.Language)); err != nil {
 			cmds = append(cmds, util.ReportError(err))

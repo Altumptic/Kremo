@@ -8,7 +8,12 @@ export interface ToolResultData {
   isError: boolean;
   /** JSON with what the tool did, such as the diff of an edit. */
   metadata: string;
+  /** A picture that the tool answered with, as an address. */
+  image: string;
 }
+
+const PICTURE = /^image\/(png|jpeg|gif|webp)$/;
+const dataUrl = (mime: string, data: string) => (PICTURE.test(mime) && data ? `data:${mime};base64,${data}` : "");
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
@@ -54,7 +59,12 @@ export function indexToolResults(messages: Message[]): Map<string, ToolResultDat
       if (p.type !== "tool_result") continue;
       const id = str(p.data?.tool_call_id);
       if (id) {
-        out.set(id, { content: str(p.data?.content), isError: p.data?.is_error === true, metadata: str(p.data?.metadata) });
+        out.set(id, {
+          content: str(p.data?.content),
+          isError: p.data?.is_error === true,
+          metadata: str(p.data?.metadata),
+          image: dataUrl(str(p.data?.mime_type), str(p.data?.data)),
+        });
       }
     }
   }
@@ -90,7 +100,7 @@ export function toolSummary(input: string): string {
     const parsed: unknown = JSON.parse(input);
     if (parsed && typeof parsed === "object") {
       const o = parsed as Record<string, unknown>;
-      for (const key of ["command", "file_path", "path", "pattern", "url", "query", "prompt", "name"]) {
+      for (const key of ["command", "file_path", "path", "pattern", "url", "query", "prompt", "note", "name"]) {
         if (typeof o[key] === "string" && o[key]) return clip(o[key] as string);
       }
       // The question tool carries its text one level down.

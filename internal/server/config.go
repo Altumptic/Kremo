@@ -12,6 +12,9 @@ import (
 // settableConfigKeys are the TUI preferences config/set accepts; anything else could route a credential or run code on the server.
 var settableConfigKeys = []string{
 	"options.default_mode",
+	"options.disable_activity",
+	"options.disable_memory",
+	"options.hidden_models",
 	"options.language",
 	"options.notifications",
 	"options.orchestrator",

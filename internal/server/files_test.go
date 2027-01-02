@@ -109,3 +109,29 @@ func TestWorkspaceFilesHonorsCompletionOptions(t *testing.T) {
 	_, body := h.getFiles(t, h.workspace.ID, "")
 	require.JSONEq(t, `["a/","c.go"]`, body)
 }
+
+// TestWorkspaceFolder lists one folder at a time, ignored files included.
+func TestWorkspaceFolder(t *testing.T) {
+	t.Parallel()
+	h := newFilesHarness(t, config.Completions{}, map[string]string{
+		".gitignore":   "dist\n",
+		"a.go":         "",
+		"B/c/deep.go":  "",
+		"B/x.go":       "",
+		"dist/app.exe": "",
+	})
+	for params, want := range map[string]string{
+		"?folder=":         `["B/","dist/",".gitignore","a.go"]`,
+		"?folder=B/":       `["B/c/","B/x.go"]`,
+		"?folder=&limit=1": `["B/"]`,
+		"?folder=dist":     `["dist/app.exe"]`,
+	} {
+		status, body := h.getFiles(t, h.workspace.ID, params)
+		require.Equal(t, http.StatusOK, status, body)
+		require.JSONEq(t, want, body, params)
+	}
+	status, _ := h.getFiles(t, h.workspace.ID, "?folder=../")
+	require.Equal(t, http.StatusBadRequest, status)
+	status, _ = h.getFiles(t, h.workspace.ID, "?folder=gone")
+	require.Equal(t, http.StatusNotFound, status)
+}

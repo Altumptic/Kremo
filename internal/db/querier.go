@@ -29,6 +29,8 @@ type Querier interface {
 	DeleteSessionMessages(ctx context.Context, sessionID string) error
 	DeleteSkillsDisabled(ctx context.Context, name string) error
 	DeleteSkillsEnabled(ctx context.Context, name string) error
+	// What every file edited in a session was before the first of its edits.
+	FirstFileEdits(ctx context.Context, sessionID string) ([]FirstFileEditsRow, error)
 	GetAverageResponseTime(ctx context.Context) (int64, error)
 	GetFile(ctx context.Context, id string) (File, error)
 	GetFileByPathAndSession(ctx context.Context, arg GetFileByPathAndSessionParams) (File, error)

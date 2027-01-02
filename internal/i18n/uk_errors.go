@@ -7,6 +7,11 @@ var ukErrors = map[string]string{
 	"context window of %d tokens too small to continue after compacting": "контекстного вікна на %d токенів замало, навіть після стискання чату",
 	"--by must be tokens, cost or requests":                              "--by має бути tokens, cost або requests",
 	"failed to read the usage: %w":                                       "не вдалося прочитати статистику: %w",
+	"--year must be from 2000 to %d":                                     "--year має бути від 2000 до %d",
+	"there is no such note":                                              "такої нотатки немає",
+	"the memory is full (%d notes): forget some first":                   "пам’ять заповнено (нотаток: %d): спершу забудьте зайві",
+	"a note must be one short text of at most %d characters":             "нотатка має бути одним коротким текстом, не довшим за %d символів",
+	"this note has a secret in it, which the memory must not keep":       "у цій нотатці є ключ або пароль, а їх пам’ять не зберігає",
 	// Undoing and compacting a chat.
 	"there is nothing to undo in this chat":                              "у цьому чаті немає чого відкочувати",
 	"this part of the chat is compacted; bring back the full chat first": "цю частину чату стиснуто, спершу поверніться до точки",

@@ -125,8 +125,20 @@ type (
 	ActionChooseStrataModel struct{ Level config.StrataLevel }
 	// ActionResetStrataModel takes a level's own model away.
 	ActionResetStrataModel struct{ Level config.StrataLevel }
-	// ActionLoadActivity loads the activity of this project or of all.
-	ActionLoadActivity struct{ All bool }
+	// ActionLoadActivity loads the activity of this project or of all, in a
+	// calendar year or, when it is zero, in the one that ends today.
+	ActionLoadActivity struct {
+		All  bool
+		Year int
+	}
+	// ActionHideModel leaves a model out of the lists, or brings it back.
+	ActionHideModel struct {
+		Provider, Model string
+		Hide            bool
+	}
+
+	// ActionSwitchActivity starts or stops keeping the activity.
+	ActionSwitchActivity struct{ On bool }
 	// ActionUndo asks what to take back of the latest step.
 	ActionUndo struct {
 		SessionID string

@@ -233,7 +233,7 @@ func (c *coordinator) fetchSubAgent(parentID, systemPrompt string, fetchTools []
 func (c *coordinator) fetchSubagentTools(tmpDir string, client *http.Client, allowed []string, small Model) []fantasy.AgentTool {
 	return wrapToolsWithHooks(append([]fantasy.AgentTool{
 		tools.NewWebFetchTool(tmpDir, client, pageReaders(allowed)),
-		tools.NewWebSearchTool(client),
+		tools.NewWebSearchTool(client, nil, tmpDir),
 	}, onlyAllowedTools(append(c.readTools(tmpDir, false, small), tools.NewSourcegraphTool(client)), allowed)...), c.hookRunner)
 }
 

@@ -482,6 +482,18 @@ Kremo не торкається. Після @ можна вказати гілк
 		"Показати календар токенів і витрат за днями",
 		"Показати календар: скільки використано кожного дня, які моделі й проєкти найактивніші. Витрати видалених чатів теж враховано.",
 	},
+	"kremo memory": {
+		"Показати, що Кемчик пам’ятає між чатами",
+		"Показати нотатки, які Кемчик зберігає від чату до чату: про вас, вони діють усюди, і про цей проєкт.",
+	},
+	"kremo memory add": {
+		"Додати нотатку",
+		"",
+	},
+	"kremo memory forget": {
+		"Забути нотатку, вказану її текстом",
+		"",
+	},
 	"kremo stats": {
 		"Показати статистику використання",
 		"Створити й показати статистику використання: токени, вартість і активність.",
@@ -506,6 +518,7 @@ Kremo не торкається. Після @ можна вказати гілк
 
 // ukFlags holds the Ukrainian descriptions of the flags by the English ones.
 var ukFlags = map[string]string{
+	"A note about you, for every project":                                                                  "Нотатка про вас, для кожного проєкту",
 	"address of a hosted server":                                                                           "адреса сервера в мережі",
 	"value the server asks for, as NAME=value":                                                             "значення, якого потребує сервер, у вигляді НАЗВА=значення",
 	"Do routine work in the project without asking and ask about the rest":                                 "Звичну роботу в проєкті робити без запитань, про решту питати",
@@ -543,6 +556,7 @@ var ukFlags = map[string]string{
 	"Server host  (HTTP, TCP or Unix socket)":                                                                    "Адреса сервера (HTTP, TCP або сокет Unix)",
 	"Count every project opened with Kremo":                                                                      "Врахувати всі проєкти, які відкривали в Kremo",
 	"How many days back to look":                                                                                 "За скільки останніх днів показати",
+	"Show this calendar year":                                                                                    "Показати цей календарний рік",
 	"What to measure days by: tokens, cost or requests":                                                          "Чим міряти дні: tokens (токени), cost (витрати) чи requests (запити)",
 	"Print the data as JSON":                                                                                     "Вивести дані у форматі JSON",
 	"Aggregate stats from all known projects (from projects.json)":                                               "Статистика всіх відомих проєктів (з projects.json)",
@@ -551,11 +565,16 @@ var ukFlags = map[string]string{
 
 // ukComments holds the Ukrainian comments of the examples.
 var ukComments = map[string]string{
-	"# This project over the last year": "# Цей проєкт за останній рік",
-	"# Every project, by cost":          "# Усі проєкти, за витратами",
-	"# As data for a script":            "# Дані для скрипту",
-	"# See what is connected":           "# Показати, що підключено",
-	"# Find a server":                   "# Знайти сервер",
+	"# This project over the last year":         "# Цей проєкт за останній рік",
+	"# What he remembers here":                  "# Що він тут пам’ятає",
+	"# Add a note about this project":           "# Додати нотатку про цей проєкт",
+	"# Add a note about you, for every project": "# Додати нотатку про вас, для кожного проєкту",
+	"# Forget a note, named by its text":        "# Забути нотатку, вказану її текстом",
+	"# An earlier year":                         "# Один із минулих років",
+	"# Every project, by cost":                  "# Усі проєкти, за витратами",
+	"# As data for a script":                    "# Дані для скрипту",
+	"# See what is connected":                   "# Показати, що підключено",
+	"# Find a server":                           "# Знайти сервер",
 	"# Connect a recommended one, or one from the registry by its full name":  "# Підключити рекомендований або сервер з реєстру за повною назвою",
 	"# Connect a server of your own":                                          "# Підключити власний сервер",
 	"# Disconnect a server":                                                   "# Відключити сервер",

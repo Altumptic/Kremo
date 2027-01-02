@@ -66,6 +66,8 @@ function titleOf(name: string): string {
       return tr("Find files", "Пошук файлів");
     case "grep":
       return tr("Search", "Пошук у файлах");
+    case "memory":
+      return tr("Memory", "Пам’ять");
     case "recall":
       return tr("Search chats", "Пошук у чатах");
     case "sourcegraph":

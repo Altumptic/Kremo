@@ -3,7 +3,7 @@ import { Check, ChevronDown, Cpu } from "lucide-react";
 import type { Tab } from "../lib/storage";
 import { useKremo } from "../state/KremoStore";
 import { tr } from "../lib/i18n";
-import { modelName } from "../lib/models";
+import { hiddenModels, modelName } from "../lib/models";
 import { effortOf } from "../lib/effort";
 import { strataModel, strataName, strataNow } from "../lib/strata";
 import { Segmented } from "./common";
@@ -33,15 +33,20 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
     return () => window.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  const worker = orchestrator?.worker;
+  /** What the list marks: the model of the role being chosen. */
+  const target = role === "level" ? layer?.model : worker;
+  const picked = role === "brain" ? activeModel : `${target?.provider}/${target?.model}`;
   const all = Object.entries(config?.providers ?? {})
     .filter(([, p]) => !p.disable && p.models?.length)
     .map(([id, p]) => ({ id, name: p.name || id, models: p.models ?? [] }));
+  const hidden = hiddenModels(config);
   const total = all.reduce((n, p) => n + p.models.length, 0);
   const wanted = query.trim().toLowerCase();
   const groups = all
     .map((p) => ({
       ...p,
-      models: p.models.filter((m) => `${p.name} ${m.id} ${m.name ?? ""}`.toLowerCase().includes(wanted)),
+      models: p.models.filter((m) => `${p.name} ${m.id} ${m.name ?? ""}`.toLowerCase().includes(wanted) && (!hidden.has(`${p.id}/${m.id}`) || picked === `${p.id}/${m.id}`)),
     }))
     .filter((p) => p.models.length);
   const matches = groups.reduce((n, p) => n + p.models.length, 0);
@@ -50,11 +55,7 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
   const slash = activeModel.indexOf("/");
   const runs = layer && strataModel(config, layer);
   const label = runs?.name || modelName(config, activeModel.slice(0, Math.max(0, slash)), activeModel.slice(slash + 1));
-  const worker = orchestrator?.worker;
   const split = splitting(orchestrator) && worker;
-  /** What the list marks: the model of the role being chosen. */
-  const target = role === "level" ? layer?.model : worker;
-  const picked = role === "brain" ? activeModel : `${target?.provider}/${target?.model}`;
   const effort = activeModel && !layer ? effortOf(agent?.model, agent?.model_cfg) : null;
   const level = runs ? runs.effort : effort?.options.find(([id]) => id === effort.now)?.[1];
 
@@ -136,7 +137,11 @@ export const ModelPicker: React.FC<{ go: (tab: Tab) => void }> = ({ go }) => {
             {matches > SHOWN && (
               <div className="menu-title">{tr(`${matches - SHOWN} more. Type to find one.`, `Ще ${matches - SHOWN}. Почніть писати назву.`)}</div>
             )}
-            {groups.length === 0 && <div className="menu-title">{tr("No model matches.", "Такої моделі немає.")}</div>}
+            {groups.length === 0 && (
+              <div className="menu-title">
+                {wanted ? tr("No model matches.", "Такої моделі немає.") : tr("All models are hidden. Show some in the providers.", "Усі моделі сховано. Покажіть потрібні в провайдерах.")}
+              </div>
+            )}
           </div>
           {effort && role === "brain" && (
             <div className="menu-effort">

@@ -278,8 +278,8 @@ func (w *AppWorkspace) AgentDiscardSummarize(ctx context.Context, sessionID, che
 	return w.app.Agent().DiscardSummarize(ctx, sessionID, checkpointID)
 }
 
-func (w *AppWorkspace) Activity(ctx context.Context, all bool, days int) (activity.Report, error) {
-	return w.app.ActivityReport(ctx, all, days)
+func (w *AppWorkspace) Activity(ctx context.Context, all bool, days int, until time.Time) (activity.Report, error) {
+	return w.app.ActivityReport(ctx, all, days, until)
 }
 
 func (w *AppWorkspace) ChatUsage(ctx context.Context, sessionID string) (activity.Chat, error) {
@@ -484,15 +484,15 @@ func (w *AppWorkspace) WorkingDir() string {
 
 func (w *AppWorkspace) HasLocalFiles() bool { return true }
 
-func (w *AppWorkspace) ListFiles(context.Context) ([]string, error) {
-	return listLocalFiles(w)
+func (w *AppWorkspace) ListFiles(ctx context.Context) ([]string, error) {
+	return listLocalFiles(ctx, w)
 }
 
 // listLocalFiles lists the files of a workspace that has them on this
 // machine.
-func listLocalFiles(w Workspace) ([]string, error) {
+func listLocalFiles(ctx context.Context, w Workspace) ([]string, error) {
 	depth, limit := w.Config().Options.TUI.Completions.Limits()
-	return fsext.ListFiles(w.WorkingDir(), depth, limit)
+	return fsext.ListFiles(ctx, w.WorkingDir(), depth, limit)
 }
 
 func (w *AppWorkspace) GitBranch(context.Context) (string, error) {

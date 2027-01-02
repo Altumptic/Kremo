@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cheaper, count, LEVELS, monthsOf, money, scaleOf, shift, short, weeksOf } from "./activity";
+import { cheaper, count, daysIn, earlier, later, LEVELS, monthsOf, money, scaleOf, shift, short, weeksOf } from "./activity";
 import { setUiLang } from "./i18n";
 import type { ActivityReport, Totals } from "./types";
 
@@ -14,6 +14,7 @@ const report = (days: [string, number][]): ActivityReport => ({
   streak: 0,
   longest_streak: 0,
   saved: 0,
+  ever: { days: 0, longest_streak: 0, total: totals(0) },
 });
 
 afterEach(() => setUiLang("en"));
@@ -70,4 +71,15 @@ describe("words", () => {
     const days = (n: number) => count(n, ["day", "days"], ["день", "дні", "днів"]);
     expect([1, 2, 5, 11, 21, 0].map(days)).toEqual(["1 день", "2 дні", "5 днів", "11 днів", "21 день", "0 днів"]);
   });
+});
+
+it("turns years", () => {
+  const today = new Date(2027, 2, 10);
+  const r = { ...report([]), ever: { first: "2025-06-01", days: 3, longest_streak: 1, total: totals(5) } };
+  expect(earlier(r, 0, today)).toBe(2026);
+  expect(earlier({ ...r, from: "2026-01-01" }, 2026, today)).toBe(2025);
+  expect(earlier({ ...r, from: "2025-01-01" }, 2025, today)).toBe(0);
+  expect(earlier(report([]), 0, today)).toBe(0);
+  expect([later(2025, today), later(2026, today), later(0, today)]).toEqual([2026, 0, 0]);
+  expect([daysIn(2024), daysIn(2026)]).toEqual([366, 365]);
 });

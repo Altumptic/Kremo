@@ -550,3 +550,28 @@ func nextTerminalEvent(t *testing.T, events <-chan pubsub.Event[proto.Terminal])
 		return pubsub.Event[proto.Terminal]{}
 	}
 }
+
+// TestPrivateTerminalNeedsNoChat opens terminals before there is any chat.
+// They leave the one that the chats share free.
+func TestPrivateTerminalNeedsNoChat(t *testing.T) {
+	b, ws := newProviderWorkspace(t, "http://127.0.0.1:1")
+	attachViewer(t, b, ws)
+	_, err := b.OpenTerminal(t.Context(), ws.ID, proto.TerminalOpen{Command: "sleep 30"})
+	require.Error(t, err, "what is not private goes to a chat")
+	var running []*shell.InteractiveSession
+	for range 2 {
+		opened, err := b.OpenTerminal(t.Context(), ws.ID, proto.TerminalOpen{Command: "sleep 30", Private: true})
+		require.NoError(t, err)
+		require.True(t, opened.UserOpened)
+		require.Empty(t, opened.SessionID)
+		session, ok := shell.GetInteractiveSessionManager().Get(opened.ID)
+		require.True(t, ok)
+		running = append(running, session)
+	}
+	_, taken := shell.GetInteractiveSessionManager().Active()
+	require.False(t, taken, "the agent can still open its own")
+	for _, session := range running {
+		require.NoError(t, b.ControlTerminal(ws.ID, session.ID(), proto.TerminalControl{Action: proto.TerminalControlKill}))
+		waitDone(t, session)
+	}
+}

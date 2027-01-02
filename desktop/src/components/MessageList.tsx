@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
+  BookMarked,
   Bot,
   Check,
   ChevronRight,
@@ -33,12 +34,15 @@ import {
   type ToolResultData,
 } from "../lib/parts";
 import { isPlan } from "../lib/plan";
+import { asides, firstLine, splitThinking } from "../lib/thinking";
 import { useKremo } from "../state/KremoStore";
 import { modelName } from "../lib/models";
+import { isMedia } from "../lib/media";
 import { describeStep, fieldsOf, todosOf, type Fields } from "../lib/tools";
 import type { Message, MessagePart } from "../lib/types";
 import { Counts, Diff } from "./Diff";
 import { CopyButton, Markdown } from "./Markdown";
+import { LocalMedia, Picture } from "./Media";
 import { agentName, tr } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
 
@@ -89,6 +93,7 @@ const TOOL_ICONS: [RegExp, React.ReactNode][] = [
   [/^(view|read|grep|glob|ls|search|lsp)/, <FileSearch size={14} />],
   [/^(fetch|web|download|agentic_fetch|sourcegraph)/, <Globe size={14} />],
   [/^mcp/, <Plug size={14} />],
+  [/^memory/, <BookMarked size={14} />],
   [/^todos/, <ListChecks size={14} />],
   [/^question/, <HelpCircle size={14} />],
   [/^(agent|task)/, <Bot size={14} />],
@@ -100,8 +105,9 @@ const toolIcon = (name: string) =>
 const CWD_NOTE = /\n*<cwd>[^<]*<\/cwd>\s*$/;
 
 /** The inside of a step: what it did, in the form that reads best. */
-const StepBody: React.FC<{ name: string; input: string; fields: Fields; result?: ToolResultData; diff: string }> = ({
+const StepBody: React.FC<{ name: string; title: string; input: string; fields: Fields; result?: ToolResultData; diff: string }> = ({
   name,
+  title,
   input,
   fields,
   result,
@@ -123,6 +129,9 @@ const StepBody: React.FC<{ name: string; input: string; fields: Fields; result?:
     }
   }
   if (diff && !result?.isError) return <Diff text={diff} />;
+  const path = [fields.file_path, fields.path].find((p): p is string => typeof p === "string" && isMedia(p));
+  if (result?.image) return <Picture src={result.image} name={title} />;
+  if (path && result && !result.isError) return <LocalMedia path={path} alt="" />;
   const command = name === "bash" && typeof fields.command === "string" ? fields.command : "";
   const output = result?.content.replace(CWD_NOTE, "") ?? "";
   return (
@@ -133,11 +142,19 @@ const StepBody: React.FC<{ name: string; input: string; fields: Fields; result?:
   );
 };
 
+const Thought: React.FC<{ text: string; open: boolean }> = ({ text, open }) => (
+  <Disclosure initially={open} className="tool thinking" label={<span className="tool-summary">{tr("Thought process", "Хід думок")}</span>}>
+    {text}
+  </Disclosure>
+);
+
 const Part: React.FC<{
   part: MessagePart;
   results: Map<string, ToolResultData>;
   mine: boolean;
-}> = ({ part, results, mine }) => {
+  /** Said on the way to a step rather than to the person. */
+  aside: boolean;
+}> = ({ part, results, mine, aside }) => {
   const { thoughts, steps } = useSettings();
   switch (part.type) {
     case "text": {
@@ -145,26 +162,33 @@ const Part: React.FC<{
       if (!raw || part.data?.hidden === true) return null;
       // What the person typed is shown as typed.
       if (mine) return <div className="msg-text">{raw}</div>;
-      const text = withoutNotes(raw);
-      return isPlan(raw) ? (
-        <section className="plan" aria-label={tr("Plan", "План")}>
-          <Markdown text={text} />
-        </section>
-      ) : (
-        <Markdown text={text} />
+      if (isPlan(raw)) {
+        return (
+          <section className="plan" aria-label={tr("Plan", "План")}>
+            <Markdown text={withoutNotes(raw)} />
+          </section>
+        );
+      }
+      const { thinking, text: said } = splitThinking(raw);
+      const text = withoutNotes(said);
+      const thought = thinking && thoughts !== "hidden" && <Thought text={thinking} open={thoughts === "open"} />;
+      if (!text.trim()) return thought || null;
+      return (
+        <>
+          {thought}
+          {aside && thoughts === "hidden" ? (
+            <Disclosure initially={false} className="tool thinking aside" label={<span className="tool-summary">{firstLine(text)}</span>}>
+              <Markdown text={text} media />
+            </Disclosure>
+          ) : (
+            <Markdown text={text} media />
+          )}
+        </>
       );
     }
     case "reasoning": {
       const thinking = partText(part, "thinking");
-      return thinking && thoughts !== "hidden" ? (
-        <Disclosure
-          initially={thoughts === "open"}
-          className="tool thinking" 
-          label={<span className="tool-summary">{tr("Thought process", "Хід думок")}</span>}
-        >
-          {thinking}
-        </Disclosure>
-      ) : null;
+      return thinking && thoughts !== "hidden" ? <Thought text={thinking} open={thoughts === "open"} /> : null;
     }
     case "tool_call": {
       const input = partText(part, "input");
@@ -195,7 +219,7 @@ const Part: React.FC<{
             </>
           }
         >
-          <StepBody name={name} input={input} fields={fieldsOf(input)} result={result} diff={diff} />
+          <StepBody name={name} title={title} input={input} fields={fieldsOf(input)} result={result} diff={diff} />
         </Disclosure>
       );
     }
@@ -232,7 +256,7 @@ const Part: React.FC<{
       const [mime, data] = [partText(part, "MIMEType"), partText(part, "Data")];
       const name = partText(part, "Path").split(/[\\/]/).pop() || tr("Attachment", "Вкладення");
       return /^image\/(png|jpeg|gif|webp)$/.test(mime) && data ? (
-        <img className="msg-image" src={`data:${mime};base64,${data}`} alt={name} />
+        <Picture src={`data:${mime};base64,${data}`} name={name} />
       ) : (
         <span className="pill">
           <Paperclip size={12} /> {name}
@@ -269,6 +293,7 @@ const MessageCard = memo(
     const error = finishError(message);
     const mine = message.role === "user";
     const text = messageText(message);
+    const led = asides(message);
     if (message.is_summary_message && !error) {
       const done = partsOf(message).some((p) => p.type === "finish");
       return (
@@ -306,7 +331,7 @@ const MessageCard = memo(
           </div>
         )}
         {partsOf(message).map((p, i) => (
-          <Part key={i} part={p} results={results} mine={mine} />
+          <Part key={i} part={p} results={results} mine={mine} aside={led.has(p)} />
         ))}
         {error && <div className="notice notice-bad">{error}</div>}
         {mine && text && (
@@ -342,7 +367,7 @@ const MessageCard = memo(
     a.onRollback === b.onRollback &&
     [...toolCallIds([b.message])].every((id) => {
       const [x, y] = [a.results.get(id), b.results.get(id)];
-      return x?.content === y?.content && x?.isError === y?.isError && x?.metadata === y?.metadata;
+      return x?.content === y?.content && x?.image === y?.image && x?.isError === y?.isError && x?.metadata === y?.metadata;
     }),
 );
 

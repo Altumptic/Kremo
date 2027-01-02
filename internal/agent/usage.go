@@ -14,6 +14,11 @@ import (
 // database can't hold a turn for long.
 const usageTimeout = 5 * time.Second
 
+// activityOff reports whether the user does not want a log.
+func (c *coordinator) activityOff() bool {
+	return c.cfg != nil && c.cfg.Config() != nil && c.cfg.Config().Options != nil && c.cfg.Config().Options.DisableActivity
+}
+
 // usageRecorder returns what logs the requests of a main agent or a subagent,
 // or nil without a log.
 func (c *coordinator) usageRecorder(isSubAgent bool) func(Model, string, fantasy.Usage, float64, bool) {
@@ -21,6 +26,9 @@ func (c *coordinator) usageRecorder(isSubAgent bool) func(Model, string, fantasy
 		return nil
 	}
 	return func(model Model, sessionID string, usage fantasy.Usage, cost float64, service bool) {
+		if c.activityOff() {
+			return
+		}
 		// A request was paid for even when its turn was cancelled.
 		ctx, cancel := context.WithTimeout(context.Background(), usageTimeout)
 		defer cancel()

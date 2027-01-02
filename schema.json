@@ -1020,6 +1020,26 @@
           "description": "Disable sending metrics",
           "default": false
         },
+        "disable_activity": {
+          "type": "boolean",
+          "description": "Do not keep what every request used and hide the activity calendar. What was kept before stays on disk.",
+          "default": false
+        },
+        "disable_memory": {
+          "type": "boolean",
+          "description": "Do not remember anything from one chat to the next. What was remembered before stays on disk.",
+          "default": false
+        },
+        "hidden_models": {
+          "items": {
+            "type": "string",
+            "examples": [
+              "openai/gpt-4o-mini"
+            ]
+          },
+          "type": "array",
+          "description": "Models left out of the lists to choose from, each as provider/model. A hidden model still works where it is already chosen."
+        },
         "initialize_as": {
           "type": "string",
           "description": "Name of the context file to create/update during project initialization",

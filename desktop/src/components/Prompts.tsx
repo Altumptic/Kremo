@@ -41,6 +41,8 @@ const Subject: React.FC<{ request: PermissionRequest }> = ({ request }) => {
       </>
     );
   }
+  const line = { web_search: text("query"), memory: text("note") }[request.tool_name];
+  if (line) return <pre className="prompt-details">{line}</pre>;
   const details = typeof request.params === "string" ? request.params : Object.keys(f).length ? JSON.stringify(f, null, 2) : "";
   return (
     <>

@@ -36,7 +36,9 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | `GET`    | `{id}/config`                     | The workspace's resolved config, with secrets redacted.                 |
 | `GET`    | `{id}/orchestrator`               | Whether subagents run on a worker model, and on which.                  |
 | `GET`    | `{id}/strata`                     | The Strata level messages run at, and the model and limits of each.     |
-| `GET`    | `{id}/activity`                   | Use by day, model and project. `?all=true` counts every project, `?days=` from 1 to 3660. |
+| `GET`    | `{id}/activity`                   | Use by day, model and project. `?all=true` counts every project, `?days=` from 1 to 3660, `?until=2026-12-31` for the last day. |
+| `GET`    | `{id}/memory`                     | What the agent remembers about the user and the project.                |
+| `POST`   | `{id}/memory/forget`              | Removes a note: `{"scope": "user", "note": "..."}`.                     |
 | `GET`    | `{id}/providers`                  | The providers available in the workspace.                               |
 | `GET`    | `{id}/providers/{provider}/usage` | The quota a provider's plan reports, read with the server's credential. |
 | `GET`    | `{id}/hyper/credits`              | The remaining Hyper credits, read with the server's credential.         |
@@ -44,6 +46,8 @@ Paths that start with `{id}/` are under `/v1/workspaces/`. For example,
 | `GET`    | `{id}/git/branch`                 | The project's current Git branch.                                       |
 | `GET`    | `{id}/git/changes`                | Files that differ from the last commit.                                 |
 | `GET`    | `{id}/git/diff`                   | The diff of one changed file.                                           |
+| `GET`    | `{id}/sessions/{sid}/changes`     | Files the agent changed in a session, with or without Git.              |
+| `GET`    | `{id}/sessions/{sid}/changes/diff` | The diff of one of them, by `?path=`.                                  |
 | `GET`    | `{id}/files/content`              | One of the project's text files.                                        |
 
 `/v1/projects` returns the list `kremo projects` prints on the server's machine.
@@ -108,6 +112,7 @@ server just goes without the usage meter and Hyper balance.
 | `GET`    | `{id}/agent/sessions/{sid}/jobs/running`             | How many background shells the agent is running for the session.                                |
 | `GET`    | `{id}/agent/sessions/{sid}/prompts/list`             | The waiting prompts.                                                                            |
 | `POST`   | `{id}/agent/sessions/{sid}/prompts/clear`            | Throws the waiting prompts away.                                                                |
+| `POST`   | `{id}/agent/sessions/{sid}/interrupt`                | Ends the running turn, and the waiting prompts run at once.                                     |
 | `POST`   | `{id}/agent/sessions/{sid}/notes`                    | Leaves a note for the next prompt.                                                              |
 | `POST`   | `{id}/agent/sessions/{sid}/summarize`                | Summarizes the session so it takes up less context.                                             |
 | `DELETE` | `{id}/agent/sessions/{sid}/summarize`                | Undoes the latest summary and brings back the messages it replaced. `400` if there is none.     |
@@ -140,7 +145,7 @@ server just goes without the usage meter and Hyper balance.
 | Method | Path                           | What it does                                                                   |
 | ------ | ------------------------------ | ------------------------------------------------------------------------------ |
 | `GET`  | `{id}/terminals`               | Lists the terminals the server runs.                                           |
-| `POST` | `{id}/terminals`               | Opens a terminal for the user, like `!!` in the TUI. `409` if one is running.  |
+| `POST` | `{id}/terminals`               | Opens a terminal for the user, like `!!` in the TUI. `409` if one is running. With `private`, one the agent does not see, and as many as you like. |
 | `GET`  | `{id}/terminals/{tid}/screen`  | What a terminal shows. With `after` and `wait`, waits for a change first.      |
 | `POST` | `{id}/terminals/{tid}/input`   | Types into a terminal. `409` if the agent has its keyboard, or it ended.       |
 | `POST` | `{id}/terminals/{tid}/resize`  | Sets the size of a terminal.                                                   |
@@ -209,7 +214,8 @@ A provider has a key or a login, never both. Setting one with
 | `GET`  | `{id}/project/init-prompt` | The prompt Kremo uses to initialize a project.        |
 
 `files` lets you suggest files to mention, like the TUI does when you type `@`.
-It returns a list of paths:
+With `?folder=src/` it lists only what is right inside that folder, ignored files
+too. It returns a list of paths:
 
 ```json
 ["cmd/", "cmd/main.go", "README.md"]

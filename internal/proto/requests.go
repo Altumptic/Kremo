@@ -329,3 +329,10 @@ type PendingPrompts struct {
 	Permissions []string `json:"permissions"`
 	Questions   []string `json:"questions"`
 }
+
+// MemoryNote names a note the agent keeps between chats.
+type MemoryNote struct {
+	// Scope is "user" or "project".
+	Scope string `json:"scope"`
+	Note  string `json:"note"`
+}

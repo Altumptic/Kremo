@@ -169,15 +169,19 @@ func (ws *Workspace) trackTerminal(req terminal.Request) *hostedTerminal {
 	return t
 }
 
+// noChat stands for the chat of a private terminal that was opened outside of
+// one. It is not the id of any, and a private terminal leaves nothing in a chat.
+const noChat = "none"
+
 // OpenTerminal opens a terminal of the user in a chat session, as "!!" does in
 // the TUI: with their shell, or a command, which is their own and so needs no
-// permission.
+// permission. A private one needs no session, and then runs beside the others.
 func (b *Backend) OpenTerminal(ctx context.Context, workspaceID string, req proto.TerminalOpen) (proto.Terminal, error) {
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return proto.Terminal{}, err
 	}
-	if req.SessionID == "" {
+	if req.SessionID == "" && !req.Private {
 		return proto.Terminal{}, agent.ErrSessionMissing
 	}
 	size := proto.TerminalResize{
@@ -187,8 +191,12 @@ func (b *Backend) OpenTerminal(ctx context.Context, workspaceID string, req prot
 	if err := checkTerminalSize(size); err != nil {
 		return proto.Terminal{}, err
 	}
-	if err := ws.requireSession(ctx, req.SessionID); err != nil {
-		return proto.Terminal{}, err
+	chat := noChat
+	if req.SessionID != "" {
+		if err := ws.requireSession(ctx, req.SessionID); err != nil {
+			return proto.Terminal{}, err
+		}
+		chat = req.SessionID
 	}
 
 	// Held until the terminal ends, which teardown sees to: the database is
@@ -205,8 +213,9 @@ func (b *Backend) OpenTerminal(ctx context.Context, workspaceID string, req prot
 		Env:      ws.Cfg.EnvOn(append(os.Environ(), ws.Env...)),
 		Cols:     size.Cols,
 		Rows:     size.Rows,
-		UserChat: req.SessionID,
+		UserChat: chat,
 		Private:  req.Private,
+		Beside:   chat == noChat,
 	})
 	if err != nil {
 		done()

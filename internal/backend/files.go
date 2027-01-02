@@ -2,11 +2,14 @@ package backend
 
 import (
 	"bytes"
+	"cmp"
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/Altumptic/Kremo/internal/fsext"
@@ -17,7 +20,7 @@ import (
 // ListFiles returns up to limit of the project's files and folders, as
 // [fsext.ListFiles] does: those that match query, best first, or all of them
 // in order when it is empty. They are the ones the TUI suggests after an @.
-func (b *Backend) ListFiles(workspaceID, dir, query string, limit int) ([]string, error) {
+func (b *Backend) ListFiles(ctx context.Context, workspaceID, dir, query string, limit int) ([]string, error) {
 	ws, err := b.GetWorkspace(workspaceID)
 	if err != nil {
 		return nil, err
@@ -27,7 +30,7 @@ func (b *Backend) ListFiles(workspaceID, dir, query string, limit int) ([]string
 		return nil, err
 	}
 	depth, items := ws.Cfg.Config().Options.TUI.Completions.Limits()
-	files, err := fsext.ListFiles(dir, depth, items)
+	files, err := fsext.ListFiles(ctx, dir, depth, items)
 	if err != nil {
 		return nil, err
 	}
@@ -35,6 +38,57 @@ func (b *Backend) ListFiles(workspaceID, dir, query string, limit int) ([]string
 		files = completions.Match(query, files)
 	}
 	return files[:min(len(files), limit)], nil
+}
+
+// ListFolder returns what is right inside a folder of the project, folders
+// first, whether it is ignored or not. The paths are like those of ListFiles.
+func (b *Backend) ListFolder(workspaceID, dir, folder string, limit int) ([]string, error) {
+	ws, err := b.GetWorkspace(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	if dir, err = folderOf(ws, dir); err != nil {
+		return nil, err
+	}
+	local := filepath.FromSlash(cmp.Or(strings.TrimSuffix(folder, "/"), "."))
+	if !filepath.IsLocal(local) {
+		return nil, ErrNotAProjectFile
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	opened, err := root.Open(local)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to open %s: %w", folder, err)
+	}
+	defer opened.Close()
+	entries, err := opened.ReadDir(-1)
+	if err != nil && len(entries) == 0 {
+		return nil, fmt.Errorf("failed to list %s: %w", folder, err)
+	}
+	slices.SortFunc(entries, func(a, b os.DirEntry) int {
+		if a.IsDir() != b.IsDir() {
+			if a.IsDir() {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Or(strings.Compare(strings.ToLower(a.Name()), strings.ToLower(b.Name())), strings.Compare(a.Name(), b.Name()))
+	})
+	out := make([]string, 0, min(len(entries), limit))
+	for _, e := range entries[:min(len(entries), limit)] {
+		path := filepath.ToSlash(filepath.Join(local, e.Name()))
+		if e.IsDir() {
+			path += "/"
+		}
+		out = append(out, path)
+	}
+	return out, nil
 }
 
 // folderOf returns the folder a request about files is for: the workspace's

@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -36,8 +38,8 @@ func (i Info) IsDevelopment() bool {
 
 // Available returns true if there's an update available.
 //
-// If both current and latest are stable versions, returns true if versions are
-// different.
+// If both current and latest are stable versions, returns true if the latest is
+// newer. Versions that do not read as numbers count when they differ.
 // If current is a pre-release and latest isn't, returns true.
 // If latest is a pre-release and current isn't, returns false.
 func (i Info) Available() bool {
@@ -51,7 +53,26 @@ func (i Info) Available() bool {
 	if lpr && !cpr {
 		return false
 	}
-	return i.Current != i.Latest
+	current, ok := numbers(i.Current)
+	latest, ok2 := numbers(i.Latest)
+	if cpr || !ok || !ok2 {
+		return i.Current != i.Latest
+	}
+	return slices.Compare(latest, current) > 0
+}
+
+// numbers reads a stable version like 1.2.3.
+func numbers(version string) ([]int, bool) {
+	parts := strings.Split(strings.TrimPrefix(version, "v"), ".")
+	out := make([]int, 0, len(parts))
+	for _, part := range parts {
+		n, err := strconv.Atoi(part)
+		if err != nil {
+			return nil, false
+		}
+		out = append(out, n)
+	}
+	return out, true
 }
 
 // Check checks if a new version is available.

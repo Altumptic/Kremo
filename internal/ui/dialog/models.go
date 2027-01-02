@@ -143,6 +143,8 @@ type Models struct {
 		UpDown   key.Binding
 		Select   key.Binding
 		Edit     key.Binding
+		Hide     key.Binding
+		Hidden   key.Binding
 		Next     key.Binding
 		Previous key.Binding
 		Close    key.Binding
@@ -154,6 +156,9 @@ type Models struct {
 
 	lastClickTime time.Time
 	lastClickID   string
+
+	// showHidden lists the models the user left out too, to bring them back.
+	showHidden bool
 }
 
 var _ Dialog = (*Models)(nil)
@@ -191,6 +196,16 @@ func NewModels(com *common.Common, isOnboarding bool) (*Models, error) {
 		key.WithKeys("ctrl+e"),
 		key.WithHelp("ctrl+e", i18n.T("edit")),
 	)
+	m.keyMap.Hide = key.NewBinding(
+		key.WithKeys("ctrl+x"),
+		key.WithHelp("ctrl+x", i18n.T("hide")),
+	)
+	m.keyMap.Hidden = key.NewBinding(
+		key.WithKeys("ctrl+o"),
+		key.WithHelp("ctrl+o", i18n.T("hidden ones")),
+	)
+	m.keyMap.Hide.SetEnabled(!isOnboarding)
+	m.keyMap.Hidden.SetEnabled(!isOnboarding)
 	m.keyMap.UpDown = upDownKey("choose")
 	m.keyMap.Next = key.NewBinding(
 		key.WithKeys("down", "ctrl+n"),
@@ -273,6 +288,23 @@ func (m *Models) HandleMsg(msg tea.Msg) Action {
 				Model:          modelItem.SelectedModel(),
 				ModelType:      modelItem.SelectedModelType(),
 				ReAuthenticate: isEdit,
+			}
+		case key.Matches(msg, m.keyMap.Hide):
+			item, ok := m.list.SelectedItem().(*ModelItem)
+			if !ok || item.model.ID == "" {
+				break
+			}
+			provider, model := string(item.prov.ID), item.model.ID
+			hide := !m.com.Config().Options.HidesModel(provider, model)
+			if hide && !m.showHidden {
+				// The next one takes its place under the cursor.
+				m.list.SelectNext()
+			}
+			return ActionHideModel{Provider: provider, Model: model, Hide: hide}
+		case key.Matches(msg, m.keyMap.Hidden):
+			m.showHidden = !m.showHidden
+			if err := m.ReloadProviders(); err != nil {
+				return ActionCmd{util.ReportError(err)}
 			}
 		case key.Matches(msg, m.keyMap.Tab):
 			if m.isOnboarding || m.modelType.strataLevel() != config.StrataOff {
@@ -447,10 +479,16 @@ func (m *Models) ShortHelp() []key.Binding {
 	}
 	edit := m.keyMap.Edit
 	edit.SetEnabled(m.isSelectedConfigured())
-	if m.modelType.strataLevel() != config.StrataOff {
-		return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, edit)
+	hide, hidden := m.keyMap.Hide, m.keyMap.Hidden
+	opts := m.com.Config().Options
+	hidden.SetEnabled(hidden.Enabled() && opts != nil && len(opts.HiddenModels) > 0)
+	if item, ok := m.list.SelectedItem().(*ModelItem); ok && opts.HidesModel(string(item.prov.ID), item.model.ID) {
+		hide.SetHelp("ctrl+x", i18n.T("show"))
 	}
-	return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, m.keyMap.Tab, edit)
+	if m.modelType.strataLevel() != config.StrataOff {
+		return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, edit, hide, hidden)
+	}
+	return dialogHelp(m.keyMap.Select, m.keyMap.Close, m.keyMap.UpDown, m.keyMap.Tab, edit, hide, hidden)
 }
 
 // FullHelp returns the full help view.
@@ -659,7 +697,7 @@ func (m *Models) setProviderItems() error {
 	}
 
 	// Set model groups in the list.
-	m.list.SetGroups(groups...)
+	m.list.SetGroups(m.withoutHidden(groups, currentModel)...)
 	m.selectInitialModel(selectedItemID)
 
 	return nil
@@ -687,4 +725,32 @@ func modelKey(providerID, modelID string) string {
 		return ""
 	}
 	return providerID + ":" + modelID
+}
+
+// withoutHidden takes out the models the user hid, save for the one in use.
+// While those are asked for they stay, and say what they are.
+func (m *Models) withoutHidden(groups []ModelGroup, current config.SelectedModel) []ModelGroup {
+	opts := m.com.Config().Options
+	if opts == nil || len(opts.HiddenModels) == 0 {
+		return groups
+	}
+	var out []ModelGroup
+	for _, group := range groups {
+		had := len(group.Items)
+		group.Items = slices.DeleteFunc(group.Items, func(item *ModelItem) bool {
+			provider := string(item.prov.ID)
+			if !opts.HidesModel(provider, item.model.ID) {
+				return false
+			}
+			if m.showHidden {
+				item.model.Name += " (" + i18n.T("hidden") + ")"
+				return false
+			}
+			return provider != current.Provider || item.model.ID != current.Model
+		})
+		if len(group.Items) > 0 || had == 0 {
+			out = append(out, group)
+		}
+	}
+	return out
 }

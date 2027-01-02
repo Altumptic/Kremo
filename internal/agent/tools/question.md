@@ -1,7 +1,7 @@
 Ask the user structured questions and wait for the answers. Use it for clarification, confirmation, or a choice you cannot make yourself.
 
 Enforced limits (violations return an error):
-- At most 5 questions per call. For more, split into batches and tell the user follow-ups are coming.
+- At most 5 questions per call.
 - Every question needs a one-line `question`; a short markdown `description` is optional.
 - `single_choice` and `multi_choice` need 2 to 5 `choices`, each with a `label`.
 
@@ -13,6 +13,6 @@ Types:
 
 Choice questions already include a free-text fill-in, so never add an "Other" choice.
 
-Several questions render as tabs and end on a confirmation screen. Set `confirm_title` (e.g. "Ready to go?") and `confirm_description`, a summary of what will happen written as if you know their answers.
+Several questions end on a confirmation screen: set `confirm_title` ("Ready to go?") and `confirm_description`, what will happen, written as if you know the answers.
 
 Do not ask what code, docs, or other tools can tell you, or ask permission for a tool call (the permission system does that).

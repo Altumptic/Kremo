@@ -2411,6 +2411,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.queue > small {
+  flex: 0 1 auto;
+}
 .composer.is-dropping {
   border-color: var(--accent);
   background: var(--raised);
@@ -2482,10 +2485,123 @@
   gap: 6px;
   align-self: flex-start;
 }
+/* Pictures and videos keep all their pixels: only the box has a limit. */
 .msg-image {
+  display: block;
   max-width: 100%;
-  max-height: 320px;
+  max-height: min(68vh, 720px);
   border-radius: var(--round-m);
+}
+.media {
+  display: block;
+  max-width: 100%;
+  margin: 10px 0;
+}
+.media audio {
+  display: block;
+  width: min(460px, 100%);
+}
+.media-open {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--round-m);
+  cursor: zoom-in;
+}
+.media-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 4px;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+}
+.media-bar small {
+  flex: none;
+  margin: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+.media-broken {
+  display: block;
+}
+.media-ask {
+  max-width: 100%;
+}
+.code-link {
+  max-width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.code-link code {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong, var(--fg-muted));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.code-link:hover code {
+  color: var(--accent-text);
+  text-decoration-color: currentcolor;
+}
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: rgb(8 9 10 / 94%);
+  color: #f2f2f2;
+}
+.lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fade 0.14s ease both;
+}
+.lightbox-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px 8px 16px;
+  font-size: 13px;
+}
+.lightbox-bar .one-line {
+  flex: 1;
+}
+.lightbox-bar .icon-btn {
+  color: inherit;
+}
+.lightbox-bar .icon-btn:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.lightbox-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 16px;
+}
+.lightbox-body img {
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.lightbox-body.is-full {
+  overflow: auto;
+}
+.lightbox-body.is-full img {
+  flex: none;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 .to-end {
   position: sticky;
@@ -2794,4 +2910,233 @@
   font-weight: 550;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* A picture or a video in the side panel, on squares that show through. */
+.picture {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+.picture > * {
+  margin: auto;
+}
+.picture > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+  background: repeating-conic-gradient(var(--hover) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+}
+.picture.is-full > img {
+  flex: none;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.picture > video {
+  max-height: 100%;
+}
+.picture > audio {
+  width: 100%;
+}
+.picture-bar > span {
+  flex: 1;
+  padding-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.source-numbers mark {
+  background: var(--accent);
+  color: var(--on-accent, var(--bg));
+}
+.panel-note {
+  padding: 8px 14px 14px;
+}
+
+/* Tabs of the terminal and the browser */
+.strip {
+  position: relative;
+  padding-bottom: 0;
+}
+.strip-tabs {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.strip-tabs::-webkit-scrollbar {
+  display: none;
+}
+.strip-tab {
+  display: flex;
+  flex: 0 1 180px;
+  align-items: center;
+  min-width: 76px;
+  height: 30px;
+  border-radius: var(--round-s);
+  color: var(--fg-secondary);
+  font-size: 12.5px;
+}
+.strip-tab:hover {
+  background: var(--hover);
+}
+.strip-tab.active {
+  background: var(--surface);
+  color: var(--fg);
+}
+.strip-tab [role="tab"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px 0 9px;
+}
+.strip-tab svg {
+  flex: none;
+}
+.strip-tab small {
+  flex: none;
+  color: var(--fg-muted);
+}
+.strip-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 5px;
+  border-radius: 50%;
+  color: var(--fg-muted);
+}
+.strip-close:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.browser-menu {
+  flex: none;
+}
+.browser-menu .menu {
+  top: calc(100% + 4px);
+  right: 8px;
+  bottom: auto;
+  left: auto;
+  width: 250px;
+  max-width: calc(100% - 16px);
+  transform-origin: 90% 0;
+}
+.sites {
+  max-height: 260px;
+  margin: 8px 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--round-m);
+}
+.sites label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.sites label:hover {
+  background: var(--hover);
+}
+.sites label:first-child {
+  border-bottom: 1px solid var(--border);
+}
+.sites span {
+  flex: 1;
+}
+.sites small {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sites input {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+/* Years of the activity */
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 20px -8px;
+}
+.years strong {
+  min-width: 108px;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.years p {
+  margin-left: 14px;
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A model of a provider with its eye. */
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.model-chip .icon-btn {
+  color: var(--fg-muted);
+}
+.model-chip.is-off .btn {
+  border-style: dashed;
+  color: var(--fg-muted);
+}
+
+/* The notes Kemchyk keeps. */
+.notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.notes li:last-child {
+  border-bottom: 0;
+}
+
+.row-value {
+  justify-content: flex-end;
+  min-width: 0;
+}
+.row-value .btn {
+  flex: none;
+}
+.input.port {
+  width: 84px;
+}
+.trail .bar-path {
+  flex: 1;
+}
+.aside .disclosure {
+  max-width: 100%;
+}
+.aside .disclosure .tool-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

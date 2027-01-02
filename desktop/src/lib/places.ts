@@ -26,6 +26,9 @@ const key = (path: string) => {
   return /^[a-z]:/i.test(plain) ? plain.toLowerCase() : plain;
 };
 
+/** Names a place in what is stored of it. */
+export const placeKey = (place: { path: string; whole: boolean }) => (place.whole ? "*" : key(place.path));
+
 export const samePath = (a: string, b: string) => key(a) === key(b);
 
 /** Adds folders to a project, each of them once. */
@@ -40,3 +43,12 @@ export function joinRoots(main: string, roots: string[], more: string[]): string
 /** The absolute path of a file, given from a folder of the project. */
 export const within = (dir: string, path: string) =>
   dir ? `${dir.replace(/[\\/]+$/, "")}${dir.includes("\\") ? "\\" : "/"}${dir.includes("\\") ? path.replace(/\//g, "\\") : path}` : path;
+
+/** The path of a file from a folder, with forward slashes. null outside of it. */
+export function inside(dir: string, file: string): string | null {
+  const root = key(dir);
+  const path = file.replace(/\\/g, "/");
+  const same = key(path);
+  if (!dir || !same.startsWith(`${root}/`) || same.split("/").includes("..")) return null;
+  return path.slice(root.length + 1);
+}

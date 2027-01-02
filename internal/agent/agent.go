@@ -191,6 +191,8 @@ type SessionAgent interface {
 	SetSystemPrompt(systemPrompt string)
 	Cancel(sessionID string)
 	CancelClient(sessionID, clientID string)
+	// Interrupt ends the running turn in favor of the queued prompts.
+	Interrupt(sessionID string)
 	CancelAll()
 	HasActiveTurn(sessionID string) bool
 	HasPendingWork(sessionID string) bool

@@ -2,6 +2,7 @@ package dialog
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -36,7 +37,10 @@ func TestPriceNote(t *testing.T) {
 
 func TestActivityDialog(t *testing.T) {
 	t.Parallel()
-	a := NewActivity(newPickerTestCommon())
+	com := newPickerTestCommon()
+	cfg := com.Config()
+	com.Workspace = &modelsTestWorkspace{cfg: cfg}
+	a := NewActivity(com)
 	screen := func(width, height int) string {
 		scr := uv.NewScreenBuffer(width, height)
 		a.Draw(scr, scr.Bounds())
@@ -53,9 +57,9 @@ func TestActivityDialog(t *testing.T) {
 		Models:   []activity.Part{{Provider: "p", Model: "brain-model", Totals: activity.Totals{Tokens: 1500}}},
 		Projects: []activity.Project{{Path: "some-project", Totals: activity.Totals{Tokens: 1500}}},
 	}
-	a.SetReport(true, report, nil)
+	a.SetReport(true, 0, report, nil)
 	require.Contains(t, screen(140, 40), "Adding up...", "a report of another scope is not shown")
-	a.SetReport(false, report, nil)
+	a.SetReport(false, 0, report, nil)
 	text := screen(140, 40)
 	require.Contains(t, text, "Wed, 10 March  no activity")
 	require.Contains(t, text, "brain-model")
@@ -70,8 +74,39 @@ func TestActivityDialog(t *testing.T) {
 	press(tea.KeyEnter)
 	require.Equal(t, activity.MetricCost, a.metric)
 	require.Equal(t, ActionLoadActivity{All: true}, press(tea.KeyTab))
-	a.SetReport(true, report, nil)
+	a.SetReport(true, 0, report, nil)
 	require.Contains(t, screen(140, 40), "some-project")
+
+	// Earlier years are there as soon as something was used in them.
+	require.Nil(t, press('['), "nothing is older")
+	report.Ever = activity.Ever{First: "2024-06-01", Days: 9, Total: activity.Totals{Tokens: 7000}}
+	a.SetReport(true, 0, report, nil)
+	require.Contains(t, screen(140, 40), "Since 1 June 2024: 7K")
+	year := time.Now().Year() - 1
+	require.Equal(t, ActionLoadActivity{All: true, Year: year}, press('['))
+	require.Nil(t, a.HandleMsg(nil))
+	old := report
+	old.From, old.To = fmt.Sprintf("%d-01-01", year), fmt.Sprintf("%d-12-31", year)
+	a.SetReport(true, 0, report, nil)
+	require.NotContains(t, screen(140, 40), fmt.Sprint("‹ ", year, " ›\n"), "a report of another year is not shown")
+	a.SetReport(true, year, old, nil)
+	require.Contains(t, screen(140, 40), fmt.Sprintf("‹ %d ›", year))
+	require.Equal(t, year, a.day.Year())
+	for range 60 {
+		press(tea.KeyLeft)
+		screen(60, 30)
+	}
+	require.Equal(t, year, a.day.Year())
+	require.Equal(t, time.January, a.day.Month(), "a narrow calendar moves along with the day")
+	require.Equal(t, ActionLoadActivity{All: true}, press(']'))
+
+	// Switched off, it only offers to be switched on.
+	require.Equal(t, ActionSwitchActivity{On: false}, press('o'))
+	cfg.Options.DisableActivity = true
+	require.Contains(t, screen(140, 40), "Activity is off")
+	require.Equal(t, ActionSwitchActivity{On: true}, press('o'))
+	require.Nil(t, press(tea.KeyTab))
+	cfg.Options.DisableActivity = false
 
 	// Every size draws something and nothing panics.
 	for width := 10; width < 140; width += 13 {
@@ -79,6 +114,6 @@ func TestActivityDialog(t *testing.T) {
 			screen(width, height)
 		}
 	}
-	a.SetReport(true, report, errors.New("out of reach"))
+	a.SetReport(true, 0, report, errors.New("out of reach"))
 	require.Contains(t, screen(100, 30), "out of reach")
 }

@@ -32,7 +32,7 @@ describe("message parts", () => {
 
   it("reads text, joins results to calls and hides matched tool messages", () => {
     expect(messageText(call)).toBe("Привіт");
-    expect(indexToolResults([call, result]).get("c1")).toEqual({ content: "ok", isError: false, metadata: "" });
+    expect(indexToolResults([call, result]).get("c1")).toEqual({ content: "ok", isError: false, metadata: "", image: "" });
     expect(visibleMessages([call, result]).map((m) => m.id)).toEqual(["1"]);
     expect(visibleMessages([result]).map((m) => m.id)).toEqual(["2"]);
   });

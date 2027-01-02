@@ -1,6 +1,8 @@
 mod api;
 mod browser;
+mod cookies;
 mod icon;
+mod media;
 mod shell;
 mod sidecar;
 mod sse;
@@ -22,6 +24,10 @@ pub fn run() {
         Box::new(tauri::generate_handler![
             api::get_daemon_info,
             api::restart_core,
+            api::core_choice,
+            api::set_core_port,
+            api::reset_core_path,
+            api::pick_core,
             api::kremo_request,
             api::start_sse_stream,
             api::toggle_widget,
@@ -29,7 +35,15 @@ pub fn run() {
             api::show_main_window,
             browser::browser_open,
             browser::browser_place,
+            browser::browser_reset,
             browser::browser_go,
+            cookies::cookie_sources,
+            cookies::cookie_sites,
+            cookies::import_cookies,
+            cookies::import_cookie_file,
+            cookies::clear_cookies,
+            media::file_info,
+            media::reveal_file,
             shell::pick_folders,
             shell::whole_computer,
             shell::list_browsers,
@@ -53,7 +67,7 @@ pub fn run() {
         .plugin(
             tauri::plugin::Builder::<tauri::Wry>::new("kremo-state")
                 .setup(|app, _| {
-                    app.manage(AppState::new());
+                    app.manage(AppState::new(app.path().app_config_dir()?.join("core.json")));
                     app.manage(ShellState::default());
                     Ok(())
                 })
@@ -76,10 +90,14 @@ pub fn run() {
                 })
                 .build(),
         )
+        .register_asynchronous_uri_scheme_protocol(media::SCHEME, |context, request, responder| {
+            let label = context.webview_label().to_string();
+            tauri::async_runtime::spawn_blocking(move || responder.respond(media::serve(&label, &request)));
+        })
         .invoke_handler(move |invoke| {
             // Tauri already refuses pages from elsewhere. This holds even if
             // one ever passes for a page of the app.
-            if invoke.message.webview_ref().label() == browser::LABEL {
+            if browser::is_page(invoke.message.webview_ref().label()) {
                 invoke.resolver.reject("Not available to web pages.");
                 return true;
             }

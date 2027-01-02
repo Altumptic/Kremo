@@ -39,6 +39,10 @@ export const CHOICES = {
   links: ["panel", "browser"],
   /** When the computer may not fall asleep. */
   awake: ["off", "working", "always"],
+  /** Whether pictures of the web in an answer load by themselves. */
+  webImages: ["ask", "always"],
+  /** When Kremo makes itself heard: always, or only behind another window. */
+  soundWhen: ["always", "away", "off"],
 } as const;
 
 /** Preferences that are on or off, with their defaults. */
@@ -47,8 +51,7 @@ export const SWITCHES = {
   mascot: true,
   /** Suggested tasks on a new chat. */
   ideas: true,
-  /** Signals while the window is in the background. */
-  sound: false,
+  /** The taskbar button while the window is in the background. */
   flash: true,
   /** The screen stays on as well while the computer is kept awake. */
   awakeScreen: false,
@@ -95,6 +98,25 @@ export interface Place {
   whole: boolean;
 }
 
+export interface SavedPage {
+  url: string;
+  title: string;
+}
+export const PAGES_MAX = 20;
+
+/** What the side panel of one project was left like. */
+export interface PanelState {
+  open: boolean;
+  tab: PanelTab;
+  /** The tabs of its browser, and the one in front. */
+  pages: SavedPage[];
+  page: number;
+  /** The file it shows: a path from a folder, "" being the project's own. */
+  file: { dir: string; path: string } | null;
+}
+/** Projects whose panel is remembered. */
+const PANELS_MAX = 40;
+
 export interface UiState extends Prefs {
   version: typeof STORAGE_VERSION;
   tab: Tab;
@@ -111,9 +133,11 @@ export interface UiState extends Prefs {
   activeModel: string;
   logsOpen: boolean;
   sidebarOpen: boolean;
+  /** Whether the panel of a project seen for the first time is open. */
   panelOpen: boolean;
-  panelTab: PanelTab;
   panelWidth: number;
+  /** By project, see placeKey. The latest used is the last. */
+  panels: Record<string, PanelState>;
   /** The entry of the registry a connected server came from, by its name. */
   mcpOffers: Record<string, string>;
   /** The greeting of the first launch was shown. */
@@ -134,8 +158,8 @@ export const defaultState = (): UiState => ({
   logsOpen: false,
   sidebarOpen: true,
   panelOpen: true,
-  panelTab: "home",
   panelWidth: 400,
+  panels: {},
   mcpOffers: {},
   greeted: false,
   skillDraft: null,
@@ -175,6 +199,35 @@ function migrate(raw: Record<string, unknown>): Record<string, unknown> {
   return { ...raw, theme, version: 2 };
 }
 
+function parsePanel(v: unknown, open: boolean): PanelState {
+  const data = isObj(v) ? v : {};
+  const { file } = data;
+  return {
+    open: bool(data.open, open),
+    tab: PANEL_TABS.includes(data.tab as PanelTab) ? (data.tab as PanelTab) : "home",
+    pages: Array.isArray(data.pages)
+      ? data.pages
+          .filter(isObj)
+          .map((p) => ({ url: str(p.url), title: str(p.title) }))
+          .filter((p) => /^https?:\/\//.test(p.url))
+          .slice(0, PAGES_MAX)
+      : [],
+    page: typeof data.page === "number" && data.page >= 0 ? Math.floor(data.page) : 0,
+    file: isObj(file) && str(file.path) ? { dir: str(file.dir), path: str(file.path) } : null,
+  };
+}
+
+/** The panel of a project as it was left, or a fresh one. */
+export const panelOf = (state: UiState, project: string): PanelState =>
+  state.panels[project] ?? parsePanel(null, state.panelOpen);
+
+/** What to store after the panel of a project changed. */
+export function withPanel(state: UiState, project: string, change: Partial<PanelState>): Partial<UiState> {
+  const { [project]: now, ...others } = state.panels;
+  const rest = Object.entries(others).slice(1 - PANELS_MAX);
+  return { panels: { ...Object.fromEntries(rest), [project]: { ...(now ?? panelOf(state, project)), ...change } } };
+}
+
 export function parseState(json: string | null): UiState {
   const base = defaultState();
   if (!json) return base;
@@ -212,11 +265,13 @@ export function parseState(json: string | null): UiState {
     logsOpen: bool(data.logsOpen, base.logsOpen),
     sidebarOpen: bool(data.sidebarOpen, base.sidebarOpen),
     panelOpen: bool(data.panelOpen, base.panelOpen),
-    panelTab: PANEL_TABS.includes(data.panelTab as PanelTab) ? (data.panelTab as PanelTab) : base.panelTab,
     panelWidth:
       typeof data.panelWidth === "number" && Number.isFinite(data.panelWidth)
         ? Math.min(PANEL_MAX, Math.max(PANEL_MIN, data.panelWidth))
         : base.panelWidth,
+    panels: isObj(data.panels)
+      ? Object.fromEntries(Object.entries(data.panels).map(([k, v]) => [k, parsePanel(v, base.panelOpen)]))
+      : {},
     mcpOffers: stringMap(data.mcpOffers),
     greeted: bool(data.greeted, base.greeted),
     skillDraft: isObj(skill)
@@ -240,6 +295,13 @@ function scrub(state: UiState): UiState {
   return {
     ...state,
     drafts,
+    // What follows the "?" often signs someone in.
+    panels: Object.fromEntries(
+      Object.entries(state.panels).map(([k, panel]) => [
+        k,
+        { ...panel, pages: panel.pages.map((p) => (containsSecret(p.url) ? { ...p, url: p.url.split(/[?#]/, 1)[0] } : p)) },
+      ]),
+    ),
     widgetDraft: clean(state.widgetDraft),
     skillDraft: skill
       ? { ...skill, description: clean(skill.description), content: clean(skill.content) }

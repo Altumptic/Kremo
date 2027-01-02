@@ -61,16 +61,16 @@ func TestListFiles(t *testing.T) {
 	}
 
 	for _, root := range []string{dir, dir + string(filepath.Separator)} {
-		files, err := ListFiles(root, 0, 0)
+		files, err := ListFiles(t.Context(), root, 0, 0)
 		require.NoError(t, err)
 		require.Equal(t, []string{"a.go", "a/", "a/b.go"}, files)
 	}
 
-	files, err := ListFiles(dir, 1, 0)
+	files, err := ListFiles(t.Context(), dir, 1, 0)
 	require.NoError(t, err)
 	require.Equal(t, []string{"a.go", "a/"}, files)
 
-	_, err = ListFiles(filepath.Join(dir, "missing"), 0, 0)
+	_, err = ListFiles(t.Context(), filepath.Join(dir, "missing"), 0, 0)
 	require.Error(t, err)
 }
 
@@ -87,7 +87,7 @@ func TestListFilesThroughLinks(t *testing.T) {
 	require.NoError(t, os.Symlink(filepath.Join(elsewhere, "a.go"), filepath.Join(dir, "main.go")))
 	require.NoError(t, os.Symlink(filepath.Join(elsewhere, "gone"), filepath.Join(dir, "broken")))
 
-	files, err := ListFiles(dir, 0, 0)
+	files, err := ListFiles(t.Context(), dir, 0, 0)
 	require.NoError(t, err)
 	require.Equal(t, []string{"broken", "docs/", "docs/a.go", "main.go"}, files)
 }

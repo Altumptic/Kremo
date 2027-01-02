@@ -17,9 +17,10 @@ import (
 
 // Options choose what a report covers.
 type Options struct {
-	// Days is how many days back to look, today included. Zero means
-	// [DefaultDays].
+	// Days is how many days to cover. Zero means [DefaultDays].
 	Days int
+	// Until is the last of them. Zero means today.
+	Until time.Time
 	// Path is the project the service belongs to.
 	Path string
 	// DataDir is where that project keeps its data.
@@ -39,8 +40,8 @@ func (s *Service) Report(ctx context.Context, opts Options) (Report, error) {
 	if now.IsZero() {
 		now = time.Now()
 	}
-	b := newBuilder(now, opts.Days)
-	own, err := usageSince(ctx, s.conn, b.from.Unix())
+	b := newBuilder(now, opts.Days, opts.Until)
+	own, err := readUsage(ctx, s.conn)
 	if err != nil {
 		return Report{}, err
 	}
@@ -56,12 +57,12 @@ func (s *Service) Report(ctx context.Context, opts Options) (Report, error) {
 }
 
 // ReportAll adds up the activity of every project without one of its own.
-func ReportAll(ctx context.Context, days int) (Report, error) {
+func ReportAll(ctx context.Context, days int, until time.Time) (Report, error) {
 	list, err := projects.List()
 	if err != nil {
 		return Report{}, err
 	}
-	b := newBuilder(time.Now(), days)
+	b := newBuilder(time.Now(), days, until)
 	b.addProjects(ctx, list, "")
 	return b.report(), ctx.Err()
 }
@@ -91,7 +92,7 @@ func (b *builder) addProjects(ctx context.Context, list []projects.Project, exce
 		r := &result{path: p.Path}
 		results = append(results, r)
 		group.Go(func() error {
-			r.rows, r.err = readProject(ctx, path, b.from.Unix())
+			r.rows, r.err = readProject(ctx, path)
 			return nil
 		})
 	}
@@ -117,28 +118,29 @@ func dirKey(dir string) string {
 	return filepath.Clean(dir)
 }
 
-func readProject(ctx context.Context, path string, since int64) ([]db.UsageSinceRow, error) {
+func readProject(ctx context.Context, path string) ([]db.UsageSinceRow, error) {
 	conn, err := db.ConnectReadOnly(ctx, path)
 	if err != nil {
 		return nil, err
 	}
 	defer conn.Close()
-	return usageSince(ctx, conn, since)
+	return readUsage(ctx, conn)
 }
 
-// usageSince reads what was used from a moment on. A project that this
+// readUsage reads everything that was used, which is what the totals of all
+// time and the first day come from. A project that this
 // version has not opened yet has no log, so its requests are taken from its
 // messages, as the migration will do.
-func usageSince(ctx context.Context, conn *sql.DB, since int64) ([]db.UsageSinceRow, error) {
+func readUsage(ctx context.Context, conn *sql.DB) ([]db.UsageSinceRow, error) {
 	var name string
 	err := conn.QueryRowContext(ctx, `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'usage_log'`).Scan(&name)
 	if err == nil {
-		return db.New(conn).UsageSince(ctx, since)
+		return db.New(conn).UsageSince(ctx, 0)
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
-	rows, err := conn.QueryContext(ctx, usageFromMessages, since)
+	rows, err := conn.QueryContext(ctx, usageFromMessages)
 	if err != nil {
 		return nil, err
 	}
@@ -174,5 +176,4 @@ FROM (
     JOIN sessions s ON s.id = m.session_id
     WHERE m.role = 'assistant' AND COALESCE(m.model, '') <> '' AND COALESCE(m.provider, '') <> ''
 )
-WHERE created_at >= ?
 ORDER BY created_at`

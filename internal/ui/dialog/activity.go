@@ -25,21 +25,23 @@ const ActivityID = "activity"
 
 // Activity is a dialog with a calendar of what was used each day.
 type Activity struct {
-	com    *common.Common
-	help   help.Model
-	all    bool
+	com  *common.Common
+	help help.Model
+	all  bool
+	// year is the calendar year shown, or zero for the one that ends today.
+	year   int
 	metric activity.Metric
 	// report is nil until it is loaded, and stays while another one loads.
 	report  *activity.Report
 	problem string
 	day     time.Time
-	// width is the calendar's, as last drawn.
-	width int
 
 	keyMap struct {
 		Scope  key.Binding
 		Metric key.Binding
 		Move   key.Binding
+		Year   key.Binding
+		Switch key.Binding
 		Close  key.Binding
 	}
 }
@@ -53,6 +55,8 @@ func NewActivity(com *common.Common) *Activity {
 	a.keyMap.Scope = key.NewBinding(key.WithKeys("tab", "shift+tab"), key.WithHelp("tab", i18n.T("all projects")))
 	a.keyMap.Metric = key.NewBinding(key.WithKeys("enter", "space"), key.WithHelp("enter", i18n.T("measure")))
 	a.keyMap.Move = key.NewBinding(key.WithKeys("left", "right", "up", "down"), key.WithHelp("←↑↓→", i18n.T("day")))
+	a.keyMap.Year = key.NewBinding(key.WithKeys("[", "]", "pgup", "pgdown", "х", "ї"), key.WithHelp("[ ]", i18n.T("year")))
+	a.keyMap.Switch = key.NewBinding(key.WithKeys("o", "щ"), key.WithHelp("o", i18n.T("turn off")))
 	a.keyMap.Close = CloseKey()
 	return a
 }
@@ -60,9 +64,15 @@ func NewActivity(com *common.Common) *Activity {
 // ID implements [Dialog].
 func (a *Activity) ID() string { return ActivityID }
 
-// SetReport shows what was loaded, unless the scope has changed since.
-func (a *Activity) SetReport(all bool, report activity.Report, err error) {
-	if all != a.all {
+// off reports whether the user does not want the activity to be kept.
+func (a *Activity) off() bool {
+	cfg := a.com.Config()
+	return cfg != nil && cfg.Options != nil && cfg.Options.DisableActivity
+}
+
+// SetReport shows what was loaded, unless something else was asked for since.
+func (a *Activity) SetReport(all bool, year int, report activity.Report, err error) {
+	if all != a.all || year != a.year {
 		return
 	}
 	if err != nil {
@@ -70,7 +80,7 @@ func (a *Activity) SetReport(all bool, report activity.Report, err error) {
 		return
 	}
 	a.report, a.problem = &report, ""
-	if a.day.IsZero() {
+	if a.day.Before(calendar.First(report)) || a.day.After(calendar.Last(report)) {
 		a.day = calendar.Last(report)
 	}
 }
@@ -84,9 +94,15 @@ func (a *Activity) HandleMsg(msg tea.Msg) Action {
 	switch {
 	case key.Matches(press, a.keyMap.Close):
 		return ActionClose{}
+	case key.Matches(press, a.keyMap.Switch):
+		return ActionSwitchActivity{On: a.off()}
+	case a.off():
+		return nil
 	case key.Matches(press, a.keyMap.Scope):
 		a.all = !a.all
-		return ActionLoadActivity{All: a.all}
+		return ActionLoadActivity{All: a.all, Year: a.year}
+	case key.Matches(press, a.keyMap.Year):
+		return a.turn(press.String())
 	case key.Matches(press, a.keyMap.Metric):
 		next := 0
 		for i, metric := range activity.Metrics {
@@ -101,6 +117,25 @@ func (a *Activity) HandleMsg(msg tea.Msg) Action {
 	return nil
 }
 
+// turn goes to an earlier or a later year.
+func (a *Activity) turn(key string) Action {
+	if a.report == nil {
+		return nil
+	}
+	now := time.Now()
+	year := activity.Later(a.year, now)
+	if key == "[" || key == "pgup" || key == "х" {
+		if year = a.report.Earlier(a.year, now); year == 0 {
+			return nil
+		}
+	}
+	if year == a.year {
+		return nil
+	}
+	a.year = year
+	return ActionLoadActivity{All: a.all, Year: year}
+}
+
 // move chooses another day, staying within the calendar.
 func (a *Activity) move(direction string) {
 	if a.report == nil {
@@ -108,7 +143,7 @@ func (a *Activity) move(direction string) {
 	}
 	step := map[string]int{"left": -7, "right": 7, "up": -1, "down": 1}[direction]
 	day := a.day.AddDate(0, 0, step)
-	if day.Before(calendar.First(*a.report, a.width)) || day.After(calendar.Last(*a.report)) {
+	if day.Before(calendar.First(*a.report)) || day.After(calendar.Last(*a.report)) {
 		return
 	}
 	a.day = day
@@ -133,7 +168,6 @@ func (a *Activity) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	frame := t.Dialog.View.GetHorizontalFrameSize()
 	width := max(0, min(calendar.Width+frame+2, area.Dx()-t.Dialog.View.GetHorizontalBorderSize()))
 	inner := max(0, width-frame-2)
-	a.width = inner
 
 	rc := NewRenderContext(t, width)
 	rc.Title = i18n.T("Activity")
@@ -163,6 +197,8 @@ func (a *Activity) scopeView() string {
 // body draws as many of the parts as there is room for, the calendar first.
 func (a *Activity) body(s calendar.Style, width, room int) string {
 	switch {
+	case a.off():
+		return s.Text.Width(width).Render(i18n.T("Activity is off: Kremo does not keep what requests use. What was kept before is still on this computer."))
 	case a.problem != "":
 		return s.Text.Width(width).Render(a.problem)
 	case a.report == nil:
@@ -171,12 +207,14 @@ func (a *Activity) body(s calendar.Style, width, room int) string {
 	r := *a.report
 	legend := s.Legend() + "   " + s.Strong.Render(calendar.MetricName(a.metric))
 	parts := []string{
+		a.period(s, r),
 		s.Calendar(r, a.metric, a.day, width),
 		legend,
 		"",
 		s.Day(r, a.day),
 		"",
 		s.Summary(r, width),
+		s.Ever(r, width),
 	}
 	out := lipgloss.NewStyle().MaxWidth(width).Render(strings.Join(parts, "\n"))
 	add := func(title string, rows []calendar.Row) {
@@ -200,13 +238,29 @@ func (a *Activity) body(s calendar.Style, width, room int) string {
 	return lipgloss.NewStyle().MaxHeight(max(1, room)).Render(out)
 }
 
+// period names the year shown, with arrows to where there is more.
+func (a *Activity) period(s calendar.Style, r activity.Report) string {
+	arrow := func(text string, on bool) string {
+		if on {
+			return s.Strong.Render(text)
+		}
+		return s.Levels[0].Render(text)
+	}
+	return arrow("‹", r.Earlier(a.year, time.Now()) != 0) + " " + s.Strong.Render(calendar.Period(a.year)) + " " + arrow("›", a.year != 0)
+}
+
 // ShortHelp implements [help.KeyMap].
 func (a *Activity) ShortHelp() []key.Binding {
+	if a.off() {
+		on := a.keyMap.Switch
+		on.SetHelp("o", i18n.T("turn on"))
+		return []key.Binding{on, a.keyMap.Close}
+	}
 	scope := a.keyMap.Scope
 	if a.all {
 		scope.SetHelp("tab", i18n.T("this project"))
 	}
-	return []key.Binding{a.keyMap.Move, a.keyMap.Metric, scope, a.keyMap.Close}
+	return []key.Binding{a.keyMap.Move, a.keyMap.Year, a.keyMap.Metric, scope, a.keyMap.Switch, a.keyMap.Close}
 }
 
 // FullHelp implements [help.KeyMap].

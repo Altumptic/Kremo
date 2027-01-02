@@ -2,6 +2,7 @@ use futures_util::StreamExt;
 use reqwest::Method;
 use serde::Serialize;
 use serde_json::Value;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -9,7 +10,7 @@ use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Emitter, Manager, State};
 use uuid::Uuid;
 
-use crate::sidecar::SidecarHandle;
+use crate::sidecar::{is_core, CoreChoice, SidecarHandle};
 use crate::sse::SseParser;
 
 /// Slowest ordinary call: a first MCP connect may download its server.
@@ -37,13 +38,17 @@ pub struct AppState {
     away: Mutex<Vec<EventStream>>,
     /// One identity for the whole app, shared by both windows.
     client_id: String,
+    /// Where the choice of a core is kept.
+    core_file: PathBuf,
     pub shortcut_ok: AtomicBool,
 }
 
 impl AppState {
-    pub fn new() -> Self {
+    pub fn new(core_file: PathBuf) -> Self {
+        let choice = CoreChoice::load(&core_file);
         Self {
-            sidecar: Mutex::new(SidecarHandle::spawn().map(Arc::new)),
+            sidecar: Mutex::new(SidecarHandle::spawn(&choice).map(Arc::new)),
+            core_file,
             stream: Mutex::new(None),
             away: Mutex::default(),
             client_id: Uuid::new_v4().to_string(),
@@ -144,15 +149,17 @@ pub async fn get_daemon_info(state: State<'_, AppState>) -> Result<DaemonInfo, S
     Ok(info)
 }
 
-/// Starts the core again after it failed to start or exited.
+/// Starts the core again after it failed to start or exited, or, when forced,
+/// in the place of one that works.
 #[tauri::command]
-pub async fn restart_core(state: State<'_, AppState>) -> Result<(), String> {
-    if let Ok(sc) = state.sidecar() {
+pub async fn restart_core(state: State<'_, AppState>, force: bool) -> Result<(), String> {
+    if let (false, Ok(sc)) = (force, state.sidecar()) {
         if sc.exit_reason().is_none() && sc.healthy().await {
             return Ok(());
         }
     }
     state.stop_stream();
+    let choice = CoreChoice::load(&state.core_file);
     let mut guard = state
         .sidecar
         .lock()
@@ -160,8 +167,63 @@ pub async fn restart_core(state: State<'_, AppState>) -> Result<(), String> {
     if let Ok(old) = guard.as_ref() {
         old.shutdown();
     }
-    *guard = SidecarHandle::spawn().map(Arc::new);
+    *guard = SidecarHandle::spawn(&choice).map(Arc::new);
     guard.as_ref().map(|_| ()).map_err(Clone::clone)
+}
+
+/// Which core the user chose.
+#[tauri::command]
+pub async fn core_choice(state: State<'_, AppState>) -> Result<CoreChoice, String> {
+    Ok(CoreChoice::load(&state.core_file))
+}
+
+/// Sets the port of the core. It takes effect with a restart of it.
+#[tauri::command]
+pub async fn set_core_port(state: State<'_, AppState>, port: u16) -> Result<CoreChoice, String> {
+    if port != 0 && port < 1024 {
+        return Err("The port must be from 1024 to 65535.".to_string());
+    }
+    let mut choice = CoreChoice::load(&state.core_file);
+    choice.port = port;
+    choice.save(&state.core_file)?;
+    Ok(choice)
+}
+
+/// Goes back to the core that came with the app.
+#[tauri::command]
+pub async fn reset_core_path(state: State<'_, AppState>) -> Result<CoreChoice, String> {
+    let mut choice = CoreChoice::load(&state.core_file);
+    choice.path.clear();
+    choice.save(&state.core_file)?;
+    Ok(choice)
+}
+
+/// Asks for the program of another core. Only the person can name one, in the
+/// dialog of the system. None when they chose nothing.
+#[tauri::command]
+pub async fn pick_core(app: AppHandle, state: State<'_, AppState>, title: String) -> Result<Option<CoreChoice>, String> {
+    let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
+    if cfg!(windows) {
+        dialog = dialog.add_filter("Kremo", &["exe"]);
+    }
+    if let Some(window) = app.get_window("main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let Some(file) = dialog.pick_file().await else {
+        return Ok(None);
+    };
+    let path = file.path().to_path_buf();
+    let program = path.clone();
+    let fits = tauri::async_runtime::spawn_blocking(move || is_core(&program))
+        .await
+        .unwrap_or(false);
+    if !fits {
+        return Err("This program is not a Kremo core.".to_string());
+    }
+    let mut choice = CoreChoice::load(&state.core_file);
+    choice.path = path.to_string_lossy().into_owned();
+    choice.save(&state.core_file)?;
+    Ok(Some(choice))
 }
 
 #[tauri::command]

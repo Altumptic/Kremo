@@ -64,6 +64,17 @@ func (a *sessionAgent) CancelClient(sessionID, clientID string) {
 	a.settleDroppedCalls(dropped)
 }
 
+// Interrupt ends the running turn so that the prompts queued behind it start
+// now. It does nothing while none is waiting.
+func (a *sessionAgent) Interrupt(sessionID string) {
+	mu := a.sessionMu(sessionID)
+	mu.Lock()
+	defer mu.Unlock()
+	if l, ok := a.activeRequests.Get(sessionID); ok && a.QueuedPrompts(sessionID) > 0 {
+		l.cancel()
+	}
+}
+
 // canceledForClient reports whether CancelClient covers an accepted call.
 // Callers must hold the session's dispatch mutex.
 func (a *sessionAgent) canceledForClient(call SessionAgentCall) bool {
